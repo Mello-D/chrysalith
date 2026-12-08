@@ -735,9 +735,9 @@ instrument's own settings (selected track, click, count-in, REC mode and FOLLOW,
     plays (STOP TO EDIT).
   - **TRIM**: K1 TRACK, K2 PART (a row), K3 CUT START, K4 CUT END: the bars of that row the track sits out, while it
     plays too (from the next bar); both together may take the whole row (MUTED).
-- **REC layer**: C#4 D#4 F#4 G#4 A#4 are sections A–E (stopped: in at once; playing: on the next bar); two or more in
-  one hold, a **quick chain** (each its longest pattern's bars, round and round); B4 **LOOP / SONG** (what PLAY plays
-  elsewhere); C5 **SONG REC** (from the next bar, the sections played and their bars written into the project's rows
+- **REC layer**: F4 G4 A4 B4 C5 are sections A–E (stopped: in at once; playing: on the next bar); two or more in
+  one hold, a **quick chain** (each its longest pattern's bars, round and round); D5 **LOOP / SONG** (what PLAY plays
+  elsewhere); E5 **SONG REC** (from the next bar, the sections played and their bars written into the project's rows
   when stopped). Their keys: the section playing lit, saved ones breathing, empty ones dark. No scenes (Yehnah's): a
   row's mutes are its cuts, and a section keeps its own MIXER mutes.
 - **Saving**: the flash is written only while stopped (a write stops the sound for a moment); SAVE (a section) says
@@ -822,12 +822,12 @@ press; UNDO, REC held + A3, takes any of them back):
 
 | Key | Clear | |
 | --- | --- | --- |
-| **B3** | CLR STEP | the cursor's step emptied (its flags and components too), the cursor on to the next |
-| **D4** | CLR LANE | DRUMS: every hit of STEP's LANE |
-| **D5** | CLR TRACK | the selected track's pattern (REC layer's CLEAR) |
-| **F5** | CLR ALL | every track's, asked first (OCT+ yes) |
+| **F3** | CLR STEP | the cursor's step emptied (its flags and components too), the cursor on to the next |
+| **G3** | CLR LANE | DRUMS: every hit of STEP's LANE |
+| **A3** | CLR TRACK | the selected track's pattern (REC layer's CLEAR) |
+| **B3** | CLR ALL | every track's, asked first (OCT+ yes) |
 
-REC held's CLEAR (D5) and CLEAR ALL (F5) move here: REC held no longer has them (the user, 2026-11-29).
+REC held's CLEAR and CLEAR ALL move here: REC held no longer has them (the user, 2026-11-29).
 
 **Stored** (no compatibility, rule 7): the flags and components ride beside the events, only for the events that have
 them (a section's record has no room for them on every event: 3,584 B, the four patterns already 3,072 at the full

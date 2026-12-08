@@ -302,14 +302,14 @@ key 4 up
 release REC
 wait 30
 expect nev2 1
-# SEQ held: F5 CLR ALL asks first: OCT+ yes (the clears moved off REC held, 2026-11-29)
+# SEQ held: B3 CLR ALL asks first: OCT+ yes (the clears moved off REC held, 2026-11-29)
 press SEQ
 wait 500
 expect sqlayer 1
 shot seqlayer.png
-key 24 down
+key 6 down
 wait 30
-key 24 up
+key 6 up
 release SEQ
 wait 30
 tap OCT+
@@ -985,15 +985,15 @@ tap OCT+
 wait 100
 expect sused 31
 expect scur 4
-# the REC layer: C#4 (section A) stopped: in at once; playing, D#4 (B) on the next bar
+# the REC layer: F4 (section A) stopped: in at once; playing, G4 (B) on the next bar
 tap HOME
 wait 30
 press REC
 wait 500
 shot song-layer.png
-key 8 down
+key 12 down
 wait 30
-key 8 up
+key 12 up
 release REC
 wait 30
 expect scur 0
@@ -1003,9 +1003,9 @@ tap PLAY
 wait 300
 press REC
 wait 500
-key 10 down
+key 14 down
 wait 30
-key 10 up
+key 14 up
 release REC
 wait 30
 expect sreq 1
@@ -1015,12 +1015,12 @@ expect scur 1
 # a quick chain: A and C (F#4) in one hold: from the next bar, A (its longest pattern's bars), then C, round and round
 press REC
 wait 500
-key 8 down
+key 12 down
 wait 30
-key 8 up
-key 13 down
+key 12 up
+key 16 down
 wait 30
-key 13 up
+key 16 up
 release REC
 wait 2100
 expect schain 0
@@ -1062,9 +1062,9 @@ tap HOME
 wait 30
 press REC
 wait 500
-key 19 down
+key 23 down
 wait 30
-key 19 up
+key 23 up
 release REC
 wait 30
 expect srec 1
@@ -1073,9 +1073,9 @@ wait 2100
 expect srec 2
 press REC
 wait 500
-key 10 down
+key 14 down
 wait 30
-key 10 up
+key 14 up
 release REC
 wait 4200
 tap PLAY
@@ -1111,12 +1111,12 @@ expect scur -1
 expect proj 0
 expect sused 31
 expect srows 2
-# a section brings the music back: D#4 in the REC layer (B), stopped: at once
+# a section brings the music back: G4 in the REC layer (B), stopped: at once
 press REC
 wait 500
-key 10 down
+key 14 down
 wait 30
-key 10 up
+key 14 up
 release REC
 wait 30
 expect scur 1
@@ -1209,9 +1209,9 @@ wait 30
 expect edits 0
 press REC
 wait 500
-key 10 down
+key 14 down
 wait 30
-key 10 up
+key 14 up
 release REC
 wait 30
 expect scur 1
@@ -1281,9 +1281,9 @@ wait 30
 expect edits 0
 press REC
 wait 500
-key 10 down
+key 14 down
 wait 30
-key 10 up
+key 14 up
 release REC
 wait 30
 expect scur 1
@@ -1402,9 +1402,9 @@ wait 30
 expect playing 0
 press SEQ
 wait 500
-key 24 down
+key 6 down
 wait 30
-key 24 up
+key 6 up
 release SEQ
 wait 30
 tap OCT+
@@ -1527,12 +1527,12 @@ turn K3 1
 wait 30
 expect nev3 2
 shot seq_step_kit.png
-# K4 MOVE is a melodic page's; on the kit's STEP K4 is ACCENT. SEQ held: D4 CLR LANE (the SD), then A3 UNDO on REC held
+# K4 MOVE is a melodic page's; on the kit's STEP K4 is ACCENT. SEQ held: G3 CLR LANE (the SD), then A3 UNDO on REC held
 press SEQ
 wait 500
-key 9 down
+key 2 down
 wait 30
-key 9 up
+key 2 up
 release SEQ
 wait 30
 expect nev3 0
@@ -1544,12 +1544,12 @@ key 4 up
 release REC
 wait 30
 expect nev3 2
-# B3 CLR STEP: the cursor's step emptied, the cursor on
+# F3 CLR STEP: the cursor's step emptied, the cursor on
 press SEQ
 wait 500
-key 6 down
+key 0 down
 wait 30
-key 6 up
+key 0 up
 release SEQ
 wait 30
 expect nev3 1

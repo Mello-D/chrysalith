@@ -169,7 +169,7 @@ voices, 48 kit presets, and eight sounds on the keys with a hit grid on SEQ > ST
 
 SAVE opens **PROJECT**, **ARRANGE** and **TRIM**: 4 projects of 5 sections each (A to E). A section is a snapshot of the
 whole music, saved to flash. ARRANGE chains sections into a song, TRIM cuts bars out of a track in a row. In the REC
-layer, the keys C#4 D#4 F#4 G#4 A#4 play sections A to E, a quick chain of sections, LOOP / SONG and **SONG REC**.
+layer, the keys F4 G4 A4 B4 C5 play sections A to E, a quick chain of sections, LOOP / SONG and **SONG REC**.
 
 ### Effects
 

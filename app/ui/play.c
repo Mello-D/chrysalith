@@ -20,9 +20,10 @@
  *                   SPACE    K1 SIZE  K2 TONE  K3 COLOUR (clean, tape, drive)  K4 MASTER
  *                   (a section's button again: back to HOME's page)
  *   PLAY            start / stop             REC   arm / disarm the selected track; held, the REC layer:
- *                   F3 MODE  G3 TAP  A3 UNDO  B3 RESTART  C4 FOLLOW  G4 BLUETOOTH  A4 DEVICE; C#4 D#4 F#4 G#4
- *                   A#4 the project's sections A..E (on the next bar; two or more in one hold: a quick chain), B4
- *                   LOOP / SONG (what PLAY plays), C5 SONG REC (the clears are SEQ held's)
+ *                   F3 MODE  G3 TAP  A3 UNDO  B3 RESTART  C4 FOLLOW  D4 BLUETOOTH  E4 DEVICE; F4 G4
+ *                   A4 B4 C5 the project's sections A..E (on the next bar; two or more in one hold: a quick chain), D5
+ *                   LOOP / SONG (what PLAY plays), E5 SONG REC (the clears are SEQ held's). Every layer's keys are the
+ *                   white keys from F3 up, in the order of its screen grid
  *   OCT- OCT+       the track's octave (both: 0); YES / NO when asked
  *   ARP             ARP      K1 MODE  K2 RATE  K3 OCTAVES  K4 GATE (the track's arp: the preset's, then yours)
  *                   FEEL     K1 SWING  K2 CHANCE  K3 HOLD  K4 ORDER
@@ -45,7 +46,7 @@
  *   SEQ             STEP     K1 STEP  K2 NOTE  K3 LENGTH  K4 MOVE (DRUMS: K2 LANE  K3 HIT  K4 ACCENT)
  *                   NOTE     K1 NOTE  K2 FLAG 1  K3 FLAG 2  K4 VELOCITY
  *                   SPICE    K1 NOTE  K2 TYPE  K3 its value  K4 which component (seqpg.c; DESIGN.md §4.2)
- *                   held, the clears: B3 CLR STEP  D4 CLR LANE  D5 CLR TRACK  F5 CLR ALL (asked) */
+ *                   held, the clears: F3 CLR STEP  G3 CLR LANE  A3 CLR TRACK  B3 CLR ALL (asked) */
 
 #define HOLD_MS 400u                     /* a button held this long: its layer */
 static const uint8_t PLATE_K[SYN_NPLATE] = {12, 14, 16, 18, 19, 21, 23, 24, 26};   /* F4 .. G5's white keys */
@@ -59,15 +60,16 @@ static const uint16_t TR_RGB[NT] = {RGB(242, 120, 72), RGB(90, 160, 255), RGB(12
 #define C_GO RGB(90, 230, 120)
 
 /* the REC layer's keys */
-enum { L_MODE = 0, L_TAP = 2, L_UNDO = 4, L_RESTART = 6, L_FOLLOW = 7, L_BLE = 14, L_DEVICE = 16,
-       L_SECA = 8, L_SECB = 10, L_SECC = 13, L_SECD = 15, L_SECE = 17, L_SONG = 18, L_SREC = 19 };
+/* (the grid's cells in order on the white keys from the lowest: F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5) */
+enum { L_MODE = 0, L_TAP = 2, L_UNDO = 4, L_RESTART = 6, L_FOLLOW = 7, L_BLE = 9, L_DEVICE = 11,
+       L_SECA = 12, L_SECB = 14, L_SECC = 16, L_SECD = 18, L_SECE = 19, L_SONG = 21, L_SREC = 23 };
 #define NLAYER 14u
 static const uint8_t LAYER_K[NLAYER] = {L_MODE, L_TAP, L_UNDO, L_RESTART, L_FOLLOW, L_BLE, L_DEVICE,
                                         L_SECA, L_SECB, L_SECC, L_SECD, L_SECE, L_SONG, L_SREC};
 static const char *const LAYER_N[NLAYER] = {"MODE", "TAP", "UNDO", "RESTART", "FOLLOW", "BLUETOOTH", "DEVICE",
                                             "PLAY A", "PLAY B", "PLAY C", "PLAY D", "PLAY E", "LOOP/SONG", "SONG REC"};
-static const char *const LAYER_KEY[NLAYER] = {"F3", "G3", "A3", "B3", "C4", "G4", "A4", "C#4", "D#4", "F#4",
-                                              "G#4", "A#4", "B4", "C5"};
+static const char *const LAYER_KEY[NLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4", "E4", "F4", "G4", "A4",
+                                              "B4", "C5", "D5", "E5"};
 static const uint8_t SEC_K[APP_NSECT] = {L_SECA, L_SECB, L_SECC, L_SECD, L_SECE};
 #define LAYER_SEC0 7u                    /* (LAYER_K's first section key) */
 

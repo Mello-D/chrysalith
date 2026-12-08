@@ -439,8 +439,8 @@ gem never changes a note: it only leans the random choices toward what suits it.
 
 ![SEQ held](img/layer-seq.png)
 
-Hold **SEQ** for the clears; the key's name is shown while it is held, and it acts on press: **B3** CLR STEP, **D4** CLR
-LANE (DRUMS), **D5** CLR TRACK, **F5** CLR ALL (asked first; OCT+ yes). UNDO (REC held, A3) takes any of them back.
+Hold **SEQ** for the clears; the key's name is shown while it is held, and it acts on press: **F3** CLR STEP, **G3** CLR
+LANE (DRUMS), **A3** CLR TRACK, **B3** CLR ALL (asked first; OCT+ yes). UNDO (REC held, A3) takes any of them back.
 
 ---
 
@@ -514,6 +514,8 @@ Hold a button and the keys change job. The screen names each key while it is hel
 
 ### REC held
 
+In every layer (REC, SEQ and HOME held) the keys are the white keys from the lowest, F3, up in the order of the screen's grid, and a key lights while it is pressed; a setting that is on or off shows lit while it is on.
+
 ![REC layer](img/layer-rec.png)
 
 | Key | Job |
@@ -523,11 +525,11 @@ Hold a button and the keys change job. The screen names each key while it is hel
 | A3 | UNDO |
 | B3 | RESTART |
 | C4 | FOLLOW |
-| G4 | Bluetooth on / off |
-| A4 | DEVICE (connect to a Bluetooth MIDI controller) |
-| C#4 D#4 F#4 G#4 A#4 | play sections A to E (stopped: at once; playing: on the next bar); two or more in one hold: a quick chain |
-| B4 | LOOP / SONG: what PLAY plays |
-| C5 | SONG REC: record the sections you play as the song's rows |
+| D4 | Bluetooth on / off |
+| E4 | DEVICE (connect to a Bluetooth MIDI controller) |
+| F4 G4 A4 B4 C5 | play sections A to E (stopped: at once; playing: on the next bar); two or more in one hold: a quick chain |
+| D5 | LOOP / SONG: what PLAY plays |
+| E5 | SONG REC: record the sections you play as the song's rows |
 
 ### HOME held
 

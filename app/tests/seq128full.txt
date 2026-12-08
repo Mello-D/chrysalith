@@ -17,7 +17,7 @@ wait 30
 tap OCT+
 wait 100
 expect sused 0
-# 8 a track: saved, cleared, recalled (REC held, C#4), every event and spice intact
+# 8 a track: saved, cleared, recalled (REC held, F4), every event and spice intact
 expect seqfill 0
 expect seqspice8 0
 expect seqcheck8 0
@@ -33,9 +33,9 @@ tap HOME
 wait 30
 press REC
 wait 500
-key 8 down
+key 12 down
 wait 30
-key 8 up
+key 12 up
 release REC
 wait 100
 expect scur 0

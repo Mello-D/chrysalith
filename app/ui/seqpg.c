@@ -8,17 +8,17 @@
  *          DRUMS: K1 STEP  K2 LANE  K3 HIT (OFF HIT X2 X4 X8 SHORT GHOST FLAM FILL)  K4 ACCENT
  *   NOTE   K1 NOTE (which event of the step)  K2 FLAG 1  K3 FLAG 2  K4 VELOCITY (DRUMS: K2 K3 nothing)
  *   SPICE  K1 NOTE  K2 TYPE  K3 its value  K4 which of the two components (1 / 2)
- *   SEQ held  B3 CLR STEP  D4 CLR LANE  D5 CLR TRACK  F5 CLR ALL (asked) */
+ *   SEQ held  F3 CLR STEP  G3 CLR LANE  A3 CLR TRACK  B3 CLR ALL (asked) */
 
 static void ia_knob(uint32_t tr, uint32_t k, int32_t e);                 /* the IDEA page (idea.c, below) */
 static void ia_card(uint32_t tr, uint32_t k, const char **name, char *w);
 #define SQ_MAXAT 8u                                  /* events at a step the pages see */
 #define SQ_VEL 96u                                   /* a new event's velocity (Yehnah's default) */
-enum { SL_STEP = 6, SL_LANE = 9, SL_TRACK = 21, SL_ALL = 24 };   /* B3 D4 D5 F5 */
+enum { SL_STEP = 0, SL_LANE = 2, SL_TRACK = 4, SL_ALL = 6 };   /* F3 G3 A3 B3: the grid's cells in order */
 #define NSLAYER 4u
 static const uint8_t SLAYER_K[NSLAYER] = {SL_STEP, SL_LANE, SL_TRACK, SL_ALL};
 static const char *const SLAYER_N[NSLAYER] = {"CLR STEP", "CLR LANE", "CLR TRACK", "CLR ALL"};
-static const char *const SLAYER_KEY[NSLAYER] = {"B3", "D4", "D5", "F5"};
+static const char *const SLAYER_KEY[NSLAYER] = {"F3", "G3", "A3", "B3"};
 
 static struct {
     uint8_t cur, lane, ni, cp;                       /* the cursor's step, DRUMS' lane, the event in focus, SPICE's slot */

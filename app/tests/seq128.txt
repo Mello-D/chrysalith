@@ -42,7 +42,7 @@ release REC
 wait 30
 expect nev0 1
 expect evat0 >4095
-# saved as section A, the events cleared, section A recalled (REC held, C#4): the event comes back at the same tick
+# saved as section A, the events cleared, section A recalled (REC held, F4): the event comes back at the same tick
 tap SAVE
 wait 30
 expect page 40
@@ -57,9 +57,9 @@ tap HOME
 wait 30
 press REC
 wait 500
-key 8 down
+key 12 down
 wait 30
-key 8 up
+key 12 up
 release REC
 wait 100
 expect scur 0
