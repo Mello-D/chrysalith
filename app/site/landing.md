@@ -1,20 +1,19 @@
-# TEMPLATE
+# CHRYSALITH
 
-TEMPLATE is the smallest complete firmware for the M-VAVE FM-1, and it's made to be copied. Every control shows
-its name on the screen as you use it. The keys play a simple voice with velocity and pressure, your settings save,
-MIDI goes in and out over USB and Bluetooth and comes in over TRS, and it works with a screen reader. Copy it
-to start your own firmware on fm1-base.
+CHRYSALITH is a four-track synth, drum machine and song sequencer for the M-VAVE FM-1. Each track has a role, an
+instrument and a gem that decides how its four knobs move the sound, and the screen draws the track as a crystal. The
+keys play chords on one finger, and the bass and lead keys only offer notes that fit.
 
-![TEMPLATE while a key is held: C4 in the header with V 90 P 64, FX lit among the buttons, K3 at 3, the key filled](manual/img/screen-playing.png "TEMPLATE on the FM-1's screen")
+![CHRYSALITH on the FM-1's screen: the CRYSTAL page, with the track's lattice and its GEM, PATTERN, AGE and IMPURITY knobs](manual/img/home-crystal.png "CHRYSALITH's CRYSTAL page (host simulator)")
 
-This is version {{VERSION}}. You install it at your own risk, and the installer can put M-VAVE's own firmware back.
+This is version {{VERSION}}, a development release. You install it at your own risk, and the installer can put M-VAVE's own
+firmware back.
 
-- [Try it in the browser](emu/). Play it right here, with sound. It runs the same code as the FM-1, so you don't
-  need one.
+- [Try it in the browser](emu/). It runs the same code as the FM-1, so you don't need one.
 - [Install](install/) it from Chrome or Edge, with the FM-1 connected by USB.
-- The [Manual](manual/) explains the screen, the controls, saving and MIDI.
-- [Download {{PKG}}](firmware/{{PKG}}) to use the command-line installer: `python3 tools/fm1_install.py {{PKG}}`.
-- The [Source](https://github.com/charlesvestal/fm1-base) is under MPL-2.0. It's built on fm1-base and
-  felucca-bsp, which come from Felucca by Leo Kuroshita, Hügelton Instruments.
+- The [Manual](manual/) goes through every page.
+- [Download {{PKG}}](firmware/{{PKG}}) to use the command-line installer: `python3 base/tools/fm1_install.py {{PKG}}`.
+- The [Source](https://github.com/Mello-D/chrysalith) is under GPL-3.0-only. It is built on fm1-base and felucca-bsp
+  (MPL-2.0), and on Yehnah's engines and presets.
 
-M-VAVE and FM-1 are trademarks of their owners. TEMPLATE is not affiliated with M-VAVE.
+M-VAVE and FM-1 are trademarks of their owners. CHRYSALITH is not affiliated with M-VAVE.

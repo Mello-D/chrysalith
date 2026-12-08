@@ -42,24 +42,14 @@ replace "Start here" (move the old one into HANDOFF-ARCHIVE.md, creating it the 
 - **Chords are stored as a chord ID** (set * 12 + chord over Yehnah's sets: synth_chord_on), never by widening steps.
 - Not to be confused with FRASIL (styvesgoupil/frasil, an ice-themed drone firmware): a different concept.
 
-## Start here (2026-12-08, latest: FIRST PUBLIC PUSH DONE (github.com/Mello-D/chrysalith, main 34ffb36); NEXT: the user's pick)
+## Start here (2026-12-08, latest: PUBLIC DOCS written, committed locally, NOT pushed; NEXT: the user's pick)
 
-**State.** CHRYSALITH is public. `./build.sh` (device: image 570,456 B, SRAM spare 8260 B) and `./build.sh --host` with tests/basic.txt both pass clean (no known failures any more); the device build has not been run on hardware since the ASSIST row and GLO redesigns, and little of the sound work has been listened to.
+**State.** README.md, docs/MANUAL.md (the one manual: app/docs is now a symlink to ../docs so fm1-base's site build still finds it), BUILDING.md, CONTRIBUTING.md and an updated LICENSING.md are in, with 34 screens of the host simulator in docs/img/ (palette PNGs at 2x, 376 KB in all; the hero is three of them side by side). `./build.sh`, `./build.sh --host` and tests/basic.txt pass. Nothing is pushed: say "push" and it is a plain `git push` (check `git log -1 --format=%ae` first).
 
-**What changed for the push (2026-12-08).**
-- `base/` (fm1-base f908d83 + felucca-bsp 7b77bfb, both MPL-2.0) is now VENDORED: plain files, no submodule, our edits included (LCD panel init, Yehnah's LED levels). Edit it in place; commit like any other file. `base/.toolchain` is a local symlink, ignored; `base/.venv` and the toolchain are set up by `base/tools/setup_toolchain.sh`.
-- History was squashed to one commit (author `Mello-D@users.noreply.github.com`), merged with GitHub's stub "Initial commit". The old 463-commit history is local only (branch `old-history`, other local branches, and `~/fm1/chrysalith-full-history-2026-12-08.bundle`). **Push only `main`; never `--all`** (the old commits carry a personal email and paths).
-- The 14 DX7 ROM1A voices were dropped (licence unknown); `tools/add_fm6_voices.py` is gone; yehnah_fm6.h is generated again. Nothing may be added from a source whose licence isn't stated: LICENSING.md lists every part.
-- `app/yh/UPSTREAM.md` lists every edit to a copied file (also eng_wheel / eng_lofi / eng_kalimba / eng_modal / SM_CRASH, SM_RIDE); `tools/sync_yh.sh` warns it overwrites them. Upstream pin: Yehnah's working copy `~/JIANT` at 838505b.
-- The 44 top-level `app/*.png` screenshots are untracked (ignored by /app/*.png; docs/img/ ones stay). `.claude/agents/checker.md` is tracked; `.claude/worktrees/` is ignored. Our source files carry `SPDX-License-Identifier: GPL-3.0-only`; give new ones the same.
-- The post-commit hook (tools/githooks, tools/setup_hooks.sh once per clone) still refreshes the emulator and installer; the hook is per clone, so run setup_hooks.sh in any fresh clone.
+**The brief's names were stale; the docs follow the code.** The four knobs are GEM, PATTERN, AGE, IMPURITY (HEAT and GROW are gone, DESIGN §1.5); the generator is the SEQ > IDEA page (37 genres, THROW), not a GEN page; there are 26 engines (not 31: that is Yehnah's store numbering) and 1,104 presets (counted from the *_NP defines and the PRESETS list); 4 tracks, 5 roles (CHORDS BASS LEAD DRUMS GUITAR). MIDI is in only (USB, TRS, Bluetooth); no MIDI out and no clock yet. `app/words.tsv` is still the template's three words (screen-reader text for the pages is not written).
 
-**Pushing from here on.** Plain `git push` (main tracks origin/main). Keep commits free of personal paths, emails and tokens (this clone's git user.email is the noreply address, 2026-12-08; keep it). Check `git log -1 --format=%ae` before pushing.
+**Docs to keep true:** the README's engine table and counts, the manual's pages (regenerate pictures by running app/tests/*.txt, then docs/img names are in the commit); docs/PRESET-DUMP.md and DESIGN.md are older builds (DESIGN §9.1's tables still list the pre-ASSIST pages).
 
-**Not done / open (carried over, the user's call):**
-1. **Listen to and tune the SOUND ASSISTANT** (HOME's fifth page: one scrolling row of 22 words, K1 scrolls, K2..K4 the lit words' amounts, OCT+ keeps, OCT- puts the kept sound back; tables in tools/assistant/words.json -> `tools/gen_assist.py` -> app/synth/assist_tab.h). Weak: THICK, FUZZY off JUNO, PUNCHY on fast attacks. Nothing heard yet.
-2. **Device check** of ASSIST, the GLO redesign (five row-pages, four direct cards), CPU / PEAK with LOAD = FULL / LITE / ECO (LITE is the sweet spot: CEIL 50 / 69 %); backlog 1: LITE richer.
-3. Preset duplicates: which removals to apply (docs/PRESET-DUPES.md; 42 A/B WAVs in app/build/dupes-ab/, unjudged). Iconic sounds batch 2; the m-pyre sound study (github.com/historyofsky/m-pyre); wavetables only if RAM is freed (spare is 8260 B, all of it kept).
-4. README is now a public one (status, licence, built-on): keep it true as features land; LICENSING.md and firmware.json credits (app/fm1.toml is their source) must follow any new third-party material.
+**Not done / open (carried over, the user's call):** the same list as before (assistant listening and tuning, device check of ASSIST and GLO, LITE richer, preset duplicates, iconic sounds batch 2, the m-pyre study, README / LICENSING with any new third-party material). Also new: a screen-reader words.tsv, photos of the hardware if the user supplies them, and the Gemini terms for the gem icons (LICENSING.md).
 
-Next session: "Read the Start here section of HANDOFF.md, then <listen to / tune the sound assistant | device check of ASSIST and GLO | LITE richer | the m-pyre sound study>."
+Next session: "Read the Start here section of HANDOFF.md, then <push the docs | listen to / tune the sound assistant | device check of ASSIST and GLO | the screen reader's words.tsv>."

@@ -3962,3 +3962,28 @@ Next session: "Read the Start here section of HANDOFF.md, then <unison | a devic
 The wider inventory (docs/SOUND-INVENTORY.md) gives the order of all the gaps, confirmed by the user: 1 envelopes / LFOs / matrix, 2 filter, 3 shared oscillator section, 4 effects, 5 unison, 6 wavetables / microtuning.
 Baseline: tests/basic.txt has 6 known failures (kl1, busy3 x3, edrows x2).
 
+
+
+## Start here (archived 2026-12-08, after the docs session)
+
+## Start here (2026-12-08, latest: FIRST PUBLIC PUSH DONE (github.com/Mello-D/chrysalith, main 34ffb36); NEXT: the user's pick)
+
+**State.** CHRYSALITH is public. `./build.sh` (device: image 570,456 B, SRAM spare 8260 B) and `./build.sh --host` with tests/basic.txt both pass clean (no known failures any more); the device build has not been run on hardware since the ASSIST row and GLO redesigns, and little of the sound work has been listened to.
+
+**What changed for the push (2026-12-08).**
+- `base/` (fm1-base f908d83 + felucca-bsp 7b77bfb, both MPL-2.0) is now VENDORED: plain files, no submodule, our edits included (LCD panel init, Yehnah's LED levels). Edit it in place; commit like any other file. `base/.toolchain` is a local symlink, ignored; `base/.venv` and the toolchain are set up by `base/tools/setup_toolchain.sh`.
+- History was squashed to one commit (author `Mello-D@users.noreply.github.com`), merged with GitHub's stub "Initial commit". The old 463-commit history is local only (branch `old-history`, other local branches, and `~/fm1/chrysalith-full-history-2026-12-08.bundle`). **Push only `main`; never `--all`** (the old commits carry a personal email and paths).
+- The 14 DX7 ROM1A voices were dropped (licence unknown); `tools/add_fm6_voices.py` is gone; yehnah_fm6.h is generated again. Nothing may be added from a source whose licence isn't stated: LICENSING.md lists every part.
+- `app/yh/UPSTREAM.md` lists every edit to a copied file (also eng_wheel / eng_lofi / eng_kalimba / eng_modal / SM_CRASH, SM_RIDE); `tools/sync_yh.sh` warns it overwrites them. Upstream pin: Yehnah's working copy `~/JIANT` at 838505b.
+- The 44 top-level `app/*.png` screenshots are untracked (ignored by /app/*.png; docs/img/ ones stay). `.claude/agents/checker.md` is tracked; `.claude/worktrees/` is ignored. Our source files carry `SPDX-License-Identifier: GPL-3.0-only`; give new ones the same.
+- The post-commit hook (tools/githooks, tools/setup_hooks.sh once per clone) still refreshes the emulator and installer; the hook is per clone, so run setup_hooks.sh in any fresh clone.
+
+**Pushing from here on.** Plain `git push` (main tracks origin/main). Keep commits free of personal paths, emails and tokens (this clone's git user.email is the noreply address, 2026-12-08; keep it). Check `git log -1 --format=%ae` before pushing.
+
+**Not done / open (carried over, the user's call):**
+1. **Listen to and tune the SOUND ASSISTANT** (HOME's fifth page: one scrolling row of 22 words, K1 scrolls, K2..K4 the lit words' amounts, OCT+ keeps, OCT- puts the kept sound back; tables in tools/assistant/words.json -> `tools/gen_assist.py` -> app/synth/assist_tab.h). Weak: THICK, FUZZY off JUNO, PUNCHY on fast attacks. Nothing heard yet.
+2. **Device check** of ASSIST, the GLO redesign (five row-pages, four direct cards), CPU / PEAK with LOAD = FULL / LITE / ECO (LITE is the sweet spot: CEIL 50 / 69 %); backlog 1: LITE richer.
+3. Preset duplicates: which removals to apply (docs/PRESET-DUPES.md; 42 A/B WAVs in app/build/dupes-ab/, unjudged). Iconic sounds batch 2; the m-pyre sound study (github.com/historyofsky/m-pyre); wavetables only if RAM is freed (spare is 8260 B, all of it kept).
+4. README is now a public one (status, licence, built-on): keep it true as features land; LICENSING.md and firmware.json credits (app/fm1.toml is their source) must follow any new third-party material.
+
+Next session: "Read the Start here section of HANDOFF.md, then <listen to / tune the sound assistant | device check of ASSIST and GLO | LITE richer | the m-pyre sound study>."

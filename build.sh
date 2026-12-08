@@ -8,7 +8,7 @@
 # Toolchain: base/tools/setup_toolchain.sh (pinned, into base/.toolchain and base/.venv), or JIELI_TOOLCHAIN / AC79_SDK.
 set -e
 cd "$(dirname "$0")"
-[ -f base/tools/build.py ] || { echo "build.sh: no fm1-base: git submodule update --init --recursive"; exit 1; }
+[ -f base/tools/build.py ] || { echo "build.sh: base/ is missing: restore it from git"; exit 1; }
 PY="${PYTHON:-}"
 if [ -z "$PY" ]; then
     if [ -x base/.venv/bin/python ]; then PY=base/.venv/bin/python; else PY=python3; fi
