@@ -1,0 +1,17 @@
+# FX held works on the CRYSTAL page only: on another page (ARP) K3 / K4 keep their own jobs
+wait 600
+kmode 1 0
+kmode 2 0
+sound 0 FM6 TINE EP
+wait 30
+expect fx3 5
+tap ARP
+wait 80
+expect page 30
+press FX
+wait 30
+turn K3 1
+wait 30
+expect arp2 2
+expect fx3 5
+release FX

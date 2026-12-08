@@ -83,7 +83,7 @@ If the FM-1 will not start, hold **REC** while switching it on for update mode.
 | **SAVE** | PROJECT, ARRANGE, TRIM (§11) |
 | **EDIT**, **ENV**, **LFO** | the sound's own settings (§7) |
 | **SEQ** | STEP, NOTE, SPICE, IDEA (§9). Held: the clear tools |
-| **FX** | held: choose AGE's and IMPURITY's effect from any page (§6) |
+| **FX** | held: choose AGE's and IMPURITY's effect on the CRYSTAL page (§6) |
 | **PLAY**, **REC** | transport and recording (§9). REC held: the REC layer |
 | **OCT-**, **OCT+** | the octave, and "no" / "yes" to a question and to keeping or undoing a change on some pages |
 
@@ -314,7 +314,7 @@ GRANULAR, RESONATOR) are all on AGE, so a track has at most one.
 
 ### Choosing the effects: FX held
 
-Hold **FX** and turn **K3** to change AGE's effect, **K4** for IMPURITY's, from any page, a detent an effect. While FX is
+Hold **FX** and turn **K3** to change AGE's effect, **K4** for IMPURITY's, on the CRYSTAL page (on other pages K3 and K4 keep their own jobs), a detent an effect. While FX is
 held, **K1** changes only the gem (the pattern and amounts stay), so you can hear what each gem makes of the same
 setting. Tapping FX alone does nothing. The keys play as usual while FX is down.
 

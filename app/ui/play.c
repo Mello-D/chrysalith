@@ -34,8 +34,8 @@
  *                   TRIM     K1 TRACK  K2 PART  K3 CUT START  K4 CUT END (the bars the track sits out of the row)
  *                   (the music is a section's: power-on starts from the defaults; GLO MENU's settings save
  *                   themselves once stopped and left alone: song/song.c; DESIGN.md §4.1)
- *   FX held         K3 AGE's effect  K4 IMPURITY's, each from its own list (crystal.h CR_FX), from any page; the
- *                   cards show them while held; a tap nothing (DESIGN.md §1.5.4). SEQ's FILL plays while it is held
+ *   FX held         K3 AGE's effect  K4 IMPURITY's, each from its own list (crystal.h CR_FX), on the CRYSTAL page only (the
+ *                   other pages keep their own K3 K4); the cards show them while held; a tap nothing (DESIGN.md §1.5.4). SEQ's FILL plays while it is held
  *   EDIT ENV LFO    SOUND / ENV / LFO: the sound's own settings (synth.h synth_edit_*; DESIGN.md §9.1) as rows of four:
  *                   SELECT the row lit (each row's place on its left, "3/8"), K1..K4 its four; an edit (in the gem's
  *                   colour) is kept over the preset (PRESET keeps it; another engine drops the engine's own), saved
@@ -852,11 +852,11 @@ static const char *ctl_word(uint32_t tr, uint32_t k)
 #include "seqpg.c"                                    /* SEQ's pages: STEP, NOTE, SPICE; SEQ held, the clears */
 #include "idea.c"                                     /* SEQ's IDEA page: a pattern thrown from a genre */
 
-/* FX held (DESIGN.md §1.5.4): K3 K4 go round AGE's / IMPURITY's own list, a detent an effect, from any page; K1 the gem,
+/* FX held (DESIGN.md §1.5.4): K3 K4 go round AGE's / IMPURITY's own list, a detent an effect, on the CRYSTAL page only (the user, 2026-12-08); K1 the gem,
  * K2 nothing. Not under another layer (REC, HOME, SEQ held) or a question. (SEQ's FILL reads FX itself: app.c) */
 static int fx_held(void)
 {
-    return (plat_buttons() >> B_FX & 1u) && !ui.layer && !ui.hlayer && !sq_ui.layer && !ui.ask;
+    return (plat_buttons() >> B_FX & 1u) && ui.sec == S_HOME && ui.page[S_HOME] == P_CRYSTAL && !ui.layer && !ui.hlayer && !sq_ui.layer && !ui.ask;
 }
 
 static void fx_knob(uint32_t tr, uint32_t i, int32_t e)

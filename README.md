@@ -173,7 +173,7 @@ layer, the keys F4 G4 A4 B4 C5 play sections A to E, a quick chain of sections, 
 
 ### Effects
 
-Every effect is on the **AGE** or **IMPURITY** knob and is picked with **FX held + K3 / K4** from any page. AGE has 14
+Every effect is on the **AGE** or **IMPURITY** knob and is picked with **FX held + K3 / K4** on the CRYSTAL page (elsewhere K3 / K4 keep their own jobs). AGE has 14
 (DELAY, SHIMMER, PLAY OF COLOUR, GRANULAR, RESONATOR, CHORUS, PHASER, AUTO-PAN, HARMONY, VOICING, OCTAVE, NOTE REPEATS,
 NOTE SCATTER, STRUM); IMPURITY has 15 (TAPE SATURATION, CASSETTE, VINYL, TAPE STOP, BITCRUSH, DOWNSAMPLE, AM RADIO,
 OLD PHONE, LOW-PASS, OVERDRIVE, AMP, SPUTTER FUZZ, RING MOD, PITCH WOBBLE, LOOSE TIMING). The gem shapes how each
@@ -240,7 +240,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | **REC** | MODE (one pass / loop), TAP tempo, UNDO, RESTART, FOLLOW, Bluetooth, DEVICE, sections A to E, LOOP / SONG, SONG REC |
 | **SEQ** | the clear tools: CLR STEP, CLR LANE, CLR TRACK, CLR ALL |
 | **HOME** | reset K1..K4, the page, or ALL (the track's edits and its four knobs) |
-| **FX** | with K3 / K4: AGE's and IMPURITY's effect from any page; with K1: the gem |
+| **FX** | with K3 / K4: AGE's and IMPURITY's effect on the CRYSTAL page; with K1: the gem |
 
 <table>
 <tr>

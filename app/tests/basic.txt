@@ -559,16 +559,15 @@ expect fx4 24
 tap FX
 wait 30
 expect page 0
-# FX held on another page (SCALE): its K3 K4 turn the effects, the page's own (KEYS, BASE) left as they are
+# FX held on another page (SCALE): the effects are CRYSTAL's only (2026-12-08), K3 K4 stay the page's own (KEYS, BASE)
 tap SEL
 wait 30
 expect page 10
 press FX
 turn K3 1
 wait 30
-expect fx3 10
+expect fx3 9
 expect page 10
-shot fx_held_scale.png
 turn K3 -1
 wait 30
 release FX

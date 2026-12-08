@@ -254,7 +254,7 @@ FX page), the icons (tools/gen_crystals.py). Renders: tools/renders/gem_defaults
 **IMPURITY's side is added at the very end:** the delay's echoes and the chorus carry the dirt in the middle; the
 side's difference itself is not echoed. Tuning by ear is to come (§11).
 
-#### 1.5.4 FX held: the effects from any page (the user, 2026-11-29; built the same day)
+#### 1.5.4 FX held: the effects, on the CRYSTAL page only (the user, 2026-11-29; limited to CRYSTAL 2026-12-08)
 
 **The FX page goes** (the user, 2026-11-29: it isn't needed). It only ever chose the effects: K1 GEM is CRYSTAL's K1
 already, and nothing adjusts an effect itself (its time, feedback, drive come from the gem and the knob's amount,
