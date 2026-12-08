@@ -30,14 +30,14 @@ def write_bin(recs, path):
 def row_of(p):          # no XP extras: the 8 x bytes are 0
     b = list(p["e"]) + list(p["env"]) + [p["fenv"], p["mono"]] + [v + 1 for v in p["fx"]] + [0] + [0] * 8
     return p["name"].encode(), [v & 255 for v in b]
-# name, type, trim, [SPREAD, SIDES, HPF, 0, 0, 0, 0, 0], (ATK DEC SUS REL), fenv, mono, fx (DIST CHOR DLY REV)
+# name, type, trim, [SPREAD, SIDES, HPF, DRIFT, CUT, RES, FILTER, DRIVE], (ATK DEC SUS REL), fenv, mono, fx (DIST CHOR DLY REV)
 PRESETS = [
-    ("INIT", "N", 0, [64, 64, 64, 0, 0, 0, 0, 0], (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
-    ("SUPER PAD", "P", 0, [64, 64, 64, 0, 0, 0, 0, 0], (40, 100, 110, 60), 0, 0, (0, 0, 0, 30)),
-    ("SUPER PAD WIDE", "P", 0, [64, 64, 64, 0, 0, 0, 0, 0], (40, 100, 110, 60), 0, 0, (0, 80, 0, 30)),
-    ("SUPER LEAD", "L", 0, [76, 64, 64, 0, 0, 0, 0, 0], (0, 80, 110, 30), 0, 0, (0, 0, 20, 20)),
-    ("SUPER LEAD WIDE", "L", 0, [76, 64, 64, 0, 0, 0, 0, 0], (0, 80, 110, 30), 0, 0, (0, 70, 20, 20)),
-    ("SUPER BASS", "B", 0, [30, 50, 40, 0, 0, 0, 0, 0], (0, 70, 100, 20), 0, 1, (0, 0, 0, 0)),
+    ("INIT", "N", 0, [64, 64, 64, 0, 127, 0, 0, 0], (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
+    ("SUPER PAD", "P", 0, [64, 64, 64, 0, 127, 0, 0, 0], (40, 100, 110, 60), 0, 0, (0, 0, 0, 30)),
+    ("SUPER PAD WIDE", "P", 0, [64, 64, 64, 0, 127, 0, 0, 0], (40, 100, 110, 60), 0, 0, (0, 80, 0, 30)),
+    ("SUPER LEAD", "L", 0, [76, 64, 64, 0, 127, 0, 0, 0], (0, 80, 110, 30), 0, 0, (0, 0, 20, 20)),
+    ("SUPER LEAD WIDE", "L", 0, [76, 64, 64, 0, 127, 0, 0, 0], (0, 80, 110, 30), 0, 0, (0, 70, 20, 20)),
+    ("SUPER BASS", "B", 0, [30, 50, 40, 0, 127, 0, 0, 0], (0, 70, 100, 20), 0, 1, (0, 0, 0, 0)),
 ]
 def rows():
     return [row_of(dict(name=n, e=e, env=env, fenv=f, mono=m, fx=fx, x=())) for n, t, tr, e, env, f, m, fx in PRESETS]

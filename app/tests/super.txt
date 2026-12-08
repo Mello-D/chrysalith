@@ -29,11 +29,13 @@ midi 90 40 64
 midi 90 47 64
 wait 400
 expect busy0 6
-# stage 3 (2026-12-08): the engine's own filter (FILTER 1, CUT 141, RES 142): closed, it takes the sound away, and a held note still plays
-par 0 143 1
-par 0 141 0
+# stage 3, 4 (2026-12-08): EDIT 1 SPREAD SIDES HPF DRIFT (138..141), EDIT 2 CUT RES FILTER DRIVE (142..145). The engine's own filter closed and
+# DRIFT up: a held note still plays and the part's DRIFT clock ticks for it (the tone itself is measured by tools/measure, not here)
+par 0 144 1
 par 0 142 0
+par 0 143 0
+par 0 141 127
 key 0 down 100
-wait 200
+wait 600
 key 0 up
 wait 200

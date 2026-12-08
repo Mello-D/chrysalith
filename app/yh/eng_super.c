@@ -14,6 +14,8 @@
 #include "super_data.h"                                /* SUPER_PT, SUPER_TRIM (tools/super_presets.py) */
 _Static_assert(sizeof SUPER_PT == SUPER_NP + 1u, "a type a preset");
 #define SP_N 7u
+static uint32_t drift_clk[NTRK];                                      /* (voice.c's: the part's blocks, ticking for SUPER while its DRIFT is up) */
+static int32_t drift_noise(uint32_t seed, uint32_t clk, uint32_t lg);   /* (mod.c: a smooth value noise, no state) */
 #define SP_CH 64u
 #define SP_TAPS 31u
 /* half-band 2 to 1: Kaiser (beta 7) window on a sinc, taps at offsets 1, 3, ... 15 (the centre is 0.499971497, the evens are zero) */
@@ -61,15 +63,16 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     float dt[SP_N], g8[SP_N], a1 = 0.0f, a2 = 0.0f, a3 = 0.0f, ic1 = sp_f(v->s[4]), ic2 = sp_f(v->s[5]);
     uint32_t ph[SP_N], inc[SP_N], i, j, k, c0;
     float yb[2u * SP_CH + SP_TAPS - 1u];
-    const uint32_t hp = (uint32_t)p[P_E2];
-    const uint32_t form = (uint32_t)p[P_E5];                          /* 0 no filter of its own, 1 the filter, 2 the filter after a soft drive */
+    const uint32_t hp = (uint32_t)p[P_E2], ti = (uint32_t)(t - trk) % NTRK;
+    const float dr = (float)p[P_E3] * (0.004f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-7 cents (a new point every 1.5 s) */
+    const uint32_t form = (uint32_t)p[P_E6];                          /* 0 no filter of its own, 1 the filter, 2 the filter after a soft drive */
     float fg = 0.0f, fk = 0.0f, fc = 0.0f, f1 = sp_f(v->s[6]), f2 = sp_f(v->s[7]), dg = 1.0f;
     for (k = 0; k < 3u; k++)
         ph[k] = v->ph[k];
     for (k = 3; k < SP_N; k++)
         ph[k] = (uint32_t)v->s[k - 3u];
     for (k = 0; k < SP_N; k++) {
-        float f = incf * (1.0f + SP_OFF[k] * x * 0.5f);
+        float f = incf * (1.0f + SP_OFF[k] * x * 0.5f + (dr ? (float)drift_noise((uint32_t)(uint16_t)v->mrnd * 7919u + k * 1013u, drift_clk[ti], 10u) * dr : 0.0f));
         inc[k] = (uint32_t)(f * 0.5f);                                /* (the saws run at twice the rate: half the step) */
         dt[k] = f * 0.5f * 2.3283064e-10f;                            /* (1 / 2^32) */
         g8[k] = k == 3u ? cen : sid;
@@ -85,12 +88,12 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     }
     if (form) {                                                       /* a 12 dB TPT state-variable low-pass (Zavalishin), the cutoff in the part's scale (dsp.c: SVF_G),
                                                                        * following the key at half (1/2 semitone per semitone) and the filter envelope (m->cutoff) */
-        float u = (float)p[P_E4] * (1.0f / 127.0f), t = 1.0f - 1.15f * u;
-        fg = (float)fmod_g((p[P_E3] << 8) + m->cutoff + (v->pitch16 - 60 * 16) * 9) * (1.0f / 4096.0f);
-        fk = 2.0f * t * (t < 0.0f ? -t : t);                          /* the damping: 2 (no peak) to -0.045 (it grows: it sings) */
+        float u = (float)p[P_E5] * (1.0f / 127.0f), r = 1.0f - 1.15f * u;
+        fg = (float)fmod_g((p[P_E4] << 8) + m->cutoff + (v->pitch16 - 60 * 16) * 9) * (1.0f / 4096.0f);
+        fk = 2.0f * r * (r < 0.0f ? -r : r);                          /* the damping: 2 (no peak) to -0.045 (it grows: it sings) */
         fc = 2.0f / (24000.0f * 24000.0f);                            /* the damping grows with the band-pass's level: the singing settles (about 3600) */
         if (form == 2u)
-            dg = 1.0f + (float)p[P_E6] * (1.0f / 16.0f);
+            dg = 1.0f + (float)p[P_E7] * (1.0f / 16.0f);
     }
     for (c0 = 0; c0 < n; c0 += SP_CH) {                               /* 64 output samples at a time: the saws run at twice the rate */
         const uint32_t m2 = n - c0 < SP_CH ? n - c0 : SP_CH;           /* into yb (SP_TAPS - 1 samples of history first, replayed from */
@@ -163,23 +166,26 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 #endif
 
 static const sound_row_t SUPER_ROWS[] = {
-    {"SUPER", {P_E0, P_E1, P_E2}, {0, 0, 0}},
+    {"SAWS", {P_E0, P_E1, P_E2}, {0, 0, 0}},
+    {"DRIFT", {P_E3, 0xFF, 0xFF}, {0, 0, 0}},
+    {"FILTER", {P_E4, P_E5, P_E6}, {0, 0, 0}},
+    {"DRIVE", {P_E7, 0xFF, 0xFF}, {0, 0, 0}},
 };
 
 static const engine_t ENG_SUPER = {
     .rows = SUPER_ROWS,
     .nrows = (uint8_t)(sizeof SUPER_ROWS / sizeof SUPER_ROWS[0]),
     .name = "SUPER",
-    .page_title = {"SAWS", "TONE"},
+    .page_title = {"SAWS", "FILTER"},
     .edit = {
         {"SPREAD", F_PCT, 0, 0, 127, 64, 0},
         {"SIDES", F_PCT, 0, 0, 127, 64, 0},
         {"HPF", F_PCT, 0, 0, 127, 64, 0},
+        {"DRIFT", F_PCT, 0, 0, 127, 0, 0},
         {"CUT", F_PCT, 0, 0, 127, 127, 0},
         {"RES", F_PCT, 0, 0, 127, 0, 0},
         {"FILTER", F_INT, 0, 0, 2, 0, 0},
         {"DRIVE", F_PCT, 0, 0, 127, 0, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
     },
     .pk = SUPER_PK,
     .pool = PKP_RES,
@@ -189,5 +195,5 @@ static const engine_t ENG_SUPER = {
     .poly = 8,
     .note_on = sp_note_on,
     .render = sp_render,
-    .knob = {P_E0, P_E1, P_E2, P_E2},
+    .knob = {P_E0, P_E1, P_E2, P_E3},
 };
