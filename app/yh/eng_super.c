@@ -64,7 +64,7 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     uint32_t ph[SP_N], inc[SP_N], i, j, k, c0;
     float yb[2u * SP_CH + SP_TAPS - 1u];
     const uint32_t hp = (uint32_t)p[P_E2], ti = (uint32_t)(t - trk) % NTRK;
-    const float dr = (float)p[P_E3] * (0.012f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-21 cents (a new point every 1.5 s) */
+    const float dr = (float)p[P_E3] * (0.006f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-10 cents: still in tune (a new point every 1.5 s) */
     const uint32_t form = (uint32_t)p[P_E6];                          /* 0 no filter of its own, 1 the filter, 2 the filter after a soft drive */
     float fg = 0.0f, fk = 0.0f, fc = 0.0f, f1 = sp_f(v->s[6]), f2 = sp_f(v->s[7]), dg = 1.0f;
     for (k = 0; k < 3u; k++)
