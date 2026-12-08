@@ -59,3 +59,12 @@ epg 0 0 0
 expect epgn 10
 epg 0 0 0
 expect epgcols 3
+# HYBRID: M3 and M4 (no factory patch routes them) are not on the pages; PTCH M1 M2 are the page's three columns
+sound 0 HYBRID NEON PAD
+wait 100
+epg 0 1 0
+expect epgix 141
+epg 0 1 2
+expect epgix 143
+epg 0 1 3
+expect epgix -1
