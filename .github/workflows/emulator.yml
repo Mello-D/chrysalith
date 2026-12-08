@@ -67,6 +67,7 @@ jobs:
           retry() { for d in 0 5 15 30 60; do sleep $d; "$@" && return 0; done; return 1; }
           retry sh base/tools/setup_toolchain.sh --only uv,python,jieli,ac79-sdk
           ./build.sh --release "${{ steps.stable.outputs.version }}"
+          ./build.sh --web                 # (make_site.py puts the emulator in the site, so it wants this checkout's)
           base/.venv/bin/python base/tools/make_site.py app "app/build/chrysalith-${{ steps.stable.outputs.version }}.fwsc" "${{ steps.stable.outputs.version }}" "$GITHUB_WORKSPACE/_installer"
       - name: "the site with the installer (the emulator stays main's)"
         if: steps.installer.outcome == 'success'
