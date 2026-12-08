@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://mello-d.github.io/chrysalith/emu/"><b>Try the emulator</b></a> ·
   <a href="docs/MANUAL.md">Manual</a> ·
   <a href="BUILDING.md">Building</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
@@ -50,14 +51,18 @@ CHRYSALITH is free software, built on [Yehnah](https://github.com/Mello-D/yehnah
 
 ## Try it first
 
-There is no hosted emulator yet. You can run the browser emulator, which is the firmware compiled to WebAssembly, from
-a checkout (it needs Emscripten; see [BUILDING.md](BUILDING.md)):
+The **[emulator](https://mello-d.github.io/chrysalith/emu/)** is the firmware itself, compiled to WebAssembly and
+drawn as an FM-1 you play with the mouse, a touch screen or the computer keyboard. Nothing is installed and nothing leaves
+your computer. Press "Switch on" (the browser needs one click before it plays sound). It is rebuilt on every push to
+`main`. There is no hosted installer yet.
+
+To run it from a checkout instead (it needs Emscripten; see [BUILDING.md](BUILDING.md)):
 
 ```
 ./test.sh        # builds the emulator and serves it at http://localhost:8000/
 ```
 
-Press "Switch on" (the browser needs one click before it plays sound). The host simulator is the other way to see the
+The host simulator is the other way to see the
 screens: `./build.sh --host` makes a program that runs a script of key presses and writes PNGs of the screen (the
 pictures in this repository come from it).
 
