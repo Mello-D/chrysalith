@@ -19,6 +19,7 @@ CHRYSALITH is free software under the **GNU General Public License, version 3 on
 | the SMPL samples in `app/yh/drum_smpl_data.h` | [Karoryfer Samples](https://www.karoryfer.com/) (Big Rusty Drums, Swirly Drums), as 4-bit ADPCM | CC0 |
 | the cymbals `SM_CRASH`, `SM_RIDE` in `app/yh/drum_smpl_data.h` (`tools/cymbal_data.py`, `tools/cymbals/`) | the crash: Virtuosity Drums' overhead crash (velocity layer 3, round robin 1); the ride: Karoryfer's Big Rusty Drums ride (overhead mic, velocity layer 6); both cut, faded and encoded as 4-bit ADPCM | CC0 |
 | the screen's fonts (`base/assets/fonts/`) | Barlow and Barlow Semi Condensed by The Barlow Project Authors, rasterised into the firmware at build time | SIL OFL 1.1 (`base/assets/fonts/Barlow-OFL.txt`) |
+| `base/web/m-bootloader/` (`fm1-uboot-2.4.fwsc`, `fm1-uboot-2.4.boot`, `LICENSE`) | [m-bootloader](https://github.com/jvitkauskas/m-bootloader) 2.4 by Julius Vitkauskas: its FM-1 installer package and bootloader, which fm1-base's web installer offers to install after the firmware. It is not part of CHRYSALITH's own package; a site build (`base/tools/make_site.py`) copies it and its licence into `firmware/` | MIT |
 | `app/plate/` | the reverb: Mutable Instruments' (Emilie Gillet, `rings/dsp/fx/reverb.h` and `fx_engine.h`, eurorack), ported to C | MIT (its text in `mi_reverb.c`) |
 | `app/h1/` (`gfx.c`, `gfx.h`, `mathx.h`) | [h1](https://github.com/jakehandy/h1) (Jake Handy), its anti-aliased vector drawing (`core/`), for the lattice page; changes listed in `app/h1/UPSTREAM.md` | MIT (`app/h1/LICENSE`) |
 | `README.md`, `BUILDING.md`, `CONTRIBUTING.md`, `docs/` (the manual, the design record and the pictures in `docs/img/`, which are screens of the host simulator), `app/site/`, `app/app.c` (rewritten 2026-11-22), `app/crystal/`, `app/seq/` (after Yehnah's sequencer, rewritten), `app/song/` (after Yehnah's songs, `song_chain.c` `song_main.c` `song_play.c`, themselves after SLOOP 2.4.1's arranger by isod89, GPL-3.0: rewritten), `app/synth/`, `app/ui/play.c`, `tools/`, `build.sh` | CHRYSALITH's own | GPL-3.0-only |
@@ -34,6 +35,8 @@ GPL-3.0 firmware cannot be distributed linked to them.
 ## Packages
 
 Every `.fwsc` also carries three files of JieLi's AC79 SDK (Apache-2.0), fetched by the build, never committed.
+
+The installer on the Pages site also offers [m-bootloader](https://github.com/jvitkauskas/m-bootloader) 2.4 (Julius Vitkauskas, MIT) after the firmware: its package and licence are fm1-base's (`base/web/m-bootloader/`), copied into the site's `firmware/` folder by the site build, and they are not CHRYSALITH's own.
 
 ## Art
 - assets/scene/grotto.jpg (the play page's first backdrop, tools/gen_scene.py; not in the firmware since 2026-11-23): made by the project's
