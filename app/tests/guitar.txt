@@ -1,0 +1,32 @@
+# The GUITAR role (the user, 2026-12-01): CHORDS' keys, the chord as a guitar shape, strummed low to high; a held key
+# strums again at the tempo (1/8), down and up. Renders guitar-strum.wav (a tap each: C, Am, F, G; then C held 1.5 s).
+#   app/build/host/chrysalith_host app/tests/guitar.txt app/build/host
+wait 600
+turn SELECT 2
+wait 30
+turn K1 -1
+wait 30
+expect role 4
+sound 0 GUITAR NYLON
+wait 200
+wav guitar-strum.wav
+key 0 down 100
+wait 100
+key 0 up
+wait 900
+key 4 down 100
+wait 100
+key 4 up
+wait 900
+key 2 down 100
+wait 100
+key 2 up
+wait 900
+key 3 down 100
+wait 100
+key 3 up
+wait 1200
+key 0 down 100
+wait 1500
+key 0 up
+wait 1500

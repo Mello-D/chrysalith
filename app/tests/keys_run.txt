@@ -1,0 +1,37 @@
+# RUN keys (2026-12-04): a BASS / LEAD track's white keys climb through every tier 1 and 2 note of the chord (WHITE's
+# tiers), from its root, round again an octave up; the black keys are WHITE's tier 3; the first note of a round is lit, the last the glow
+#   (./build.sh --host, then app/build/host/chrysalith_host app/tests/keys_run.txt app/build/host)
+wait 600
+# (the default is RUN: these start from WHITE)
+kmode 1 0
+kmode 2 0
+turn ALGO 1
+turn ALGO 1
+wait 30
+expect role 2
+tap SEL
+wait 30
+expect page 10
+turn K3 1
+turn K3 1
+turn K3 1
+wait 30
+expect kmode 3
+# chord 1 of the default set is C major, LEAD: tiers 1 and 2 are C E G and the tensions D A (5 notes), from C4
+expect keynote0 60
+expect keynote2 62
+expect keynote4 64
+expect keynote6 67
+expect keynote7 69
+# the round ends on A (the glow) and begins again on C an octave up (lit)
+expect keynote9 72
+expect keynote11 74
+expect keylvl0 3
+expect keylvl2 2
+expect keylvl7 1
+expect keylvl9 3
+# the black keys: the passing notes, as WHITE's (D4 F4 A4 B4 up from the base)
+expect keynote1 62
+expect keynote3 65
+expect keynote5 69
+expect keynote8 71

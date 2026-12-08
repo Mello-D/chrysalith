@@ -1,0 +1,12 @@
+build/
+app/build/
+# renders (tools/shootout)
+/shootout/
+__pycache__/
+*.pyc
+.DS_Store
+# a yehnah checkout for tools/sync_yh.sh, if kept inside the tree
+/yehnah/
+/base/.toolchain
+/app/*.png
+/.claude/worktrees/

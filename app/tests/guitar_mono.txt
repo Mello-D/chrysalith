@@ -1,0 +1,16 @@
+# A one-note preset (ROUND BASS, mono) doesn't fit CHORDS / GUITAR (the user, 2026-12-01): the role change moves on to
+# the next preset that plays chords.
+#   app/build/host/chrysalith_host app/tests/guitar_mono.txt app/build/host
+wait 600
+turn SELECT 2
+wait 30
+turn K1 1
+wait 30
+expect role 1
+sound 0 FM6 ROUND BASS
+wait 100
+expect preset 2
+turn K1 -1
+wait 30
+expect role 0
+expect preset 3

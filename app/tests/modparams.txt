@@ -1,0 +1,7 @@
+# MOD-PLAN Phase 0: the parameter ids past P_E7 (modulation depth): each has its default on a fresh track, is an edit
+# (editor index), and a section's edit list (pack / unpack) gives it back; the old ids and the sound are untouched.
+wait 600
+# (the first part's own preset may set some of these now: tools/preset_xt.json; INIT is never in it)
+sound 0 ANALOG INIT
+wait 100
+expect modparams 0

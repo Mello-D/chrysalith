@@ -1,0 +1,91 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Copyright (C) 2026 Charles Vestal */
+/* The template: the smallest complete fm1-base firmware. Copy this directory to start a firmware.
+ * This header is the app's half of the contract with the platform (device/unity.c, host/plat_host.c). */
+#pragma once
+#include <stdint.h>
+#include "plat.h"
+
+#define APP_NAME "CHRYSALITH"
+#define APP_SPLASH_RGB RGB(242, 120, 72)
+#define APP_BIG_FONT FONT_M             /* the splash's name and the calibration screens: FONT_L left out (9 KB, 2026-11-25) */
+#define APP_SPLASH                       /* the first screen: the splash film's first frame (ui/splash.c) */
+void app_splash(void);
+#define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
+#define APP_CANVAS_PX (240u * 24u + 2u)  /* the canvas: a run of 24 rows (ui/view.c; the lattice's cache packed apart,
+                                          * 2026-11-28: SRAM for code); + 2: the ink on a word, 48 rows of it whole */
+#define APP_TOUCH                        /* velocity and pressure from the keys (lib/touch.h) */
+#define APP_BTDEV                        /* Bluetooth MIDI devices (lib/btdev.h) */
+#define APP_OVERLOAD                     /* the render over 90 % of its time: a voice fades (synth.c's load guard) */
+#include "bench.h"                       /* (the CPU bench: nothing unless tools/bench builds it) */
+#if CHRYS_BENCH || (defined PLAT_HOST && !defined PLAT_WEB)
+#define APP_HOST_CMD                     /* the bench's script commands, the tests' "sound" (app.c app_host_cmd) */
+int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d);
+#endif
+void app_overload(void);
+#define APP_BLE_AT_BOOT (!template_ble_off())   /* Bluetooth at power-on: as the player left it (REC held) */
+int template_ble_off(void);
+
+/* the store: the app's objects, the panel calibration (the platform's) and Bluetooth's address and pairing among
+ * them, and their flash offsets. The song's (DESIGN.md §4.1) share a pool (base/device/storage.c): the index of the
+ * four projects' arrangements (OBJ_SONGS), the music kept while a song plays (what comes back when it ends: OBJ_LIVE
+ * its settings, OBJ_LIVE0 + track its patterns) and the four projects' five sections each (OBJ_SEC0 +
+ * project * 5 + section), a sector a copy */
+#define APP_NPROJ 4u
+#define APP_NSECT 5u
+enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_SONGS, OBJ_LIVE, OBJ_LIVE0, OBJ_SEC0 = OBJ_LIVE0 + 4,
+       OBJ_NOBJ = OBJ_SEC0 + APP_NPROJ * APP_NSECT };
+#define APP_STORE_POOL
+#define APP_STORE_POOL_BASE 0xC0000u     /* 28 sectors, 0xC0000 .. 0xDBFFF: the pooled objects' 26 and two spare (a
+                                          * save keeps the copy before it). (Was 0xAF000 until 2026-11-25: the region
+                                          * grew; SNG2 / SEC5 so the old copies left in it load as defaults) */
+#define APP_STORE_POOL_N 28u
+#define APP_STORE_POOL_OLD 28u           /* (no layout before the pool) */
+#define APP_STORE_POOL_OBJ0 OBJ_SONGS
+#define APP_STORE_POOL_OBJN (OBJ_NOBJ - OBJ_SONGS)
+/* (a pooled object's offset here is not used on the device; the simulator's flash_dump writes it there) */
+#define APP_POOL_AT(i) (APP_STORE_POOL_BASE + (i) * 0x1000u)
+#define APP_STORE_MAP                                                                                                  \
+    {0xFC000u, 0xDC000u, 0xDE000u, APP_POOL_AT(0), APP_POOL_AT(1), APP_POOL_AT(2), APP_POOL_AT(3), APP_POOL_AT(4),   \
+     APP_POOL_AT(5), APP_POOL_AT(6), APP_POOL_AT(7), APP_POOL_AT(8), APP_POOL_AT(9), APP_POOL_AT(10), APP_POOL_AT(11),   \
+     APP_POOL_AT(12), APP_POOL_AT(13), APP_POOL_AT(14), APP_POOL_AT(15), APP_POOL_AT(16), APP_POOL_AT(17),               \
+     APP_POOL_AT(18), APP_POOL_AT(19), APP_POOL_AT(20), APP_POOL_AT(21), APP_POOL_AT(22), APP_POOL_AT(23),               \
+     APP_POOL_AT(24), APP_POOL_AT(25)}
+
+/* the resource region (app/res; fm1.toml resources): 0x97000 .. 0xBFFFF (41 sectors, 164 KB: the SMPL samples, the
+ * engines' presets and wave tables (2026-11-25), room for the samples DESIGN.md §10 plans); the store's pool above it
+ * to 0xDBFFF, then the store's two pairs */
+#define APP_RES_BASE 0x97000u
+#define APP_RES_SECTORS 41u
+
+/* backup and restore over USB (fm1.toml backup = true, needed by the resource region's transfer): the settings and
+ * the four projects (their arrangements and sections; 2026-11-27: the CPU's test sections are a backup,
+ * tools/bench/testsong.py). Not the music kept while a song plays (OBJ_LIVE*: the pool keeps it), nor the panel's
+ * calibration or Bluetooth's keys */
+#define APP_BACKUP_OBJS                                                                                               \
+    {OBJ_SETTINGS, OBJ_SONGS, OBJ_SEC0 + 0, OBJ_SEC0 + 1, OBJ_SEC0 + 2, OBJ_SEC0 + 3, OBJ_SEC0 + 4, OBJ_SEC0 + 5,      \
+     OBJ_SEC0 + 6, OBJ_SEC0 + 7, OBJ_SEC0 + 8, OBJ_SEC0 + 9, OBJ_SEC0 + 10, OBJ_SEC0 + 11, OBJ_SEC0 + 12,             \
+     OBJ_SEC0 + 13, OBJ_SEC0 + 14, OBJ_SEC0 + 15, OBJ_SEC0 + 16, OBJ_SEC0 + 17, OBJ_SEC0 + 18, OBJ_SEC0 + 19}
+_Static_assert(APP_NPROJ * APP_NSECT == 20u, "APP_BACKUP_OBJS lists every section");
+#define APP_BACKUP_MAGIC 0x53524843u     /* "CHRS" */
+#define APP_BACKUP_VERSION 2u            /* (2: the projects too; a version-1 backup, the settings alone, refused) */
+#define APP_BACKUP_WHAT "replaces the settings and the four projects"
+#define APP_BACKUP_BUF seq_scratch    /* UNDO's patterns (app/seq/seq.c, 4112 B; the song's stage too, never while
+                                       * stopped): lent, the undo forgotten */
+int app_backup_playing(void);
+void app_backup_flush(void);
+void app_backup_hold(int on);
+void app_backup_restored(void);
+
+/* the contract: the platform calls these */
+void app_init(void);                     /* boot: the engine, then the saved settings (or defaults) */
+void app_render(int32_t *lr, uint32_t n, uint32_t master_q12);   /* audio interrupt: n stereo frames, 24-bit */
+void app_panic(void);                    /* silence now (before an update rewrites the flash) */
+void app_ui_init(void);                  /* the first screen, after the splash */
+void app_frame(void);                    /* the UI: input and a redraw, about 60 times a second */
+void app_input_only(void);               /* between frames: input only */
+void app_say(const char *a, const char *b);   /* a short message on the screen and to a screen reader */
+
+/* the host simulator's checks (host/plat_host.c "expect"): octave, wave, note (-1 none), dirty, turnsN */
+#define APP_HOST_EXPECT
+int app_expect(const char *what, int *got);

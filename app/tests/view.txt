@@ -1,0 +1,79 @@
+# the CRYSTAL page (ui/view.c): the lattice on the selected track (CHORDS, CALCITE at power-on), each of the nine gems
+# in turn (K1 GEM), then K2..K4 on one, and notes rippling through it. Run:
+#   app/build/host/chrysalith_host app/tests/view.txt app/build/host/view     (the shots are view/*.png)
+wait 300
+shot v0-default.png
+turn K1 1
+wait 80
+shot v1-c1.png
+turn K1 1
+wait 80
+shot v2-c2.png
+turn K1 1
+wait 80
+shot v3-c3.png
+turn K1 1
+wait 80
+shot v4-c4.png
+turn K1 1
+wait 80
+shot v5-c5.png
+turn K1 1
+wait 80
+shot v6-c6.png
+turn K1 1
+wait 80
+shot v7-c7.png
+turn K1 1
+wait 80
+shot v8-c8.png
+expect crystal 7
+turn K1 -3
+wait 80
+expect crystal 4
+# TOURMALINE: K2 a choice a detent (OFF, then ten patterns, three rhythms each), K3 K4 amounts from 0
+expect ctl0 0
+turn K2 1
+wait 80
+expect ctl0 1
+shot k2-1.png
+turn K2 3
+wait 80
+expect ctl0 4
+shot k2-4.png
+turn K2 9
+wait 80
+expect ctl0 13
+shot k2-13.png
+turn K2 9
+wait 80
+expect ctl0 22
+shot k2-22-quasi.png
+turn K2 3
+wait 80
+expect ctl0 25
+shot k2-25-dendritic.png
+turn K2 3
+wait 80
+expect ctl0 28
+shot k2-28-twinned.png
+turn K2 2
+expect ctl0 30
+turn K2 -30
+expect ctl0 0
+turn K3 40
+wait 80
+shot k3-high.png
+turn K3 -40
+turn K4 25
+wait 80
+shot k4-mid.png
+turn K4 40
+wait 80
+shot k4-high.png
+turn K4 -65
+key 2 down 110
+wait 60
+shot note.png
+key 2 up
+wait 200

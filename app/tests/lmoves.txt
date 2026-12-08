@@ -1,0 +1,44 @@
+# The assist's layer moves (DESIGN §9.4.1; synth_lmoves_get / _set): ECHOEY +5 moves the DELAY floor and the REVERB send
+# (lm2, lm5: the assist's ASL_* order), a section keeps them (saved as A, the sound reloaded, A loaded back).
+wait 600
+sound 0 JUNO JUNO\ 106\ PAD
+wait 300
+turn SELECT 4
+wait 100
+expect page 4
+expect lm2 0
+expect lm5 0
+turn K1 19
+wait 100
+turn K2 5
+wait 100
+tap OCT+
+wait 100
+expect asq 6
+expect lm2 60
+expect lm5 60
+expect lm0 0
+expect lm11 0
+# saved as section A (PROJECT: K4 to SAVE, OCT+)
+tap SAVE
+wait 30
+expect page 40
+turn K4 1
+wait 30
+tap OCT+
+wait 100
+expect sused 1
+# the sound loaded again drops the moves; section A, loaded from the REC layer, brings them back
+sound 0 JUNO JUNO\ 106\ PAD
+wait 300
+expect lm2 0
+expect lm5 0
+press REC
+wait 500
+key 8 down
+wait 30
+key 8 up
+release REC
+wait 300
+expect lm2 60
+expect lm5 60

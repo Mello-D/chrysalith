@@ -1,0 +1,112 @@
+# User presets, the PRESETS page (DESIGN §9.4.1): TYPE's USER (second last, before INIT), K4 ACTION (OFF, SAVE NEW, REPLACE, DELETE;
+# OCT+ does it; REPLACE and DELETE ask), the PRESET knob walking the slots and loading each with its gem setup.
+wait 600
+sound 0 FM6 TINE EP
+wait 300
+up gem 0 4 3 2 5 80 0
+wait 100
+turn SELECT 1
+wait 100
+expect page 1
+expect prtype 0
+expect upn 0
+# TYPE back from ALL: INIT, then USER
+turn K1 -1 200
+wait 100
+turn K1 -1 200
+wait 100
+expect prtype 240
+expect pract 0
+# a stray OCT+ with ACTION OFF does nothing
+tap OCT+
+wait 100
+expect upn 0
+# with no user sound: only OFF and SAVE NEW
+turn K4 1 200
+wait 100
+expect pract 1
+turn K4 1 200
+wait 100
+expect pract 0
+turn K4 1 200
+wait 100
+tap OCT+
+wait 300
+expect upn 1
+expect upfrom 1
+expect prslot 1
+expect pract 0
+# a second, a different gem, saved
+up gem 0 5 1 4 0 0 0
+wait 100
+turn K4 1 200
+wait 100
+tap OCT+
+wait 300
+expect upn 2
+expect upfrom 2
+expect prslot 2
+# REPLACE asks: OCT- no, OCT+ yes (the slot stays, the room the same)
+turn K4 2 200
+wait 100
+expect pract 2
+tap OCT+
+wait 100
+expect ask 6
+tap OCT-
+wait 100
+expect ask 0
+expect upn 2
+expect pract 0
+turn K4 2 200
+wait 100
+tap OCT+
+wait 100
+expect ask 6
+tap OCT+
+wait 300
+expect ask 0
+expect upn 2
+# PRESET walks the slots: slot 1's gem is 4, slot 2's 5
+turn PRESET -1 200
+wait 300
+expect prslot 1
+expect crystal 4
+expect ctl1 80
+expect upfrom 1
+turn PRESET 1 200
+wait 300
+expect prslot 2
+expect crystal 5
+# DELETE asks too; the slot's number goes, the others keep theirs
+turn K4 3 200
+wait 100
+expect pract 3
+tap OCT+
+wait 100
+expect ask 7
+tap OCT-
+wait 100
+expect upn 2
+expect pract 0
+turn K4 3 200
+wait 100
+tap OCT+
+wait 100
+expect ask 7
+tap OCT+
+wait 300
+expect upn 1
+expect prslot 1
+# the bank full by number: 64 slots in the list (1118 presets and 64), SAVE NEW writes nothing
+up fill 0 70
+wait 300
+expect upn 64
+expect prn 1182
+turn K4 1 200
+wait 100
+expect pract 1
+tap OCT+
+wait 300
+expect upn 64
+expect pract 0

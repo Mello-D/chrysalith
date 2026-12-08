@@ -1,0 +1,215 @@
+<title>Chrysalith CPU Costs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; each table a band of rows with a cost bar on one shared 0..SCALE % scale per table */
+:root {
+  --bg: #f6f7f8; --panel: #ffffff; --fg: #1b2026; --muted: #5d6874; --rule: #dde2e7;
+  --accent: #b5643c;          /* selenite's warm peach, darkened for text */
+  --bar: #6f8aa3; --bar-fx: #c9a27e;
+  --ok: #3f8a5f; --warn: #b8860b; --hot: #b9473a;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14181d; --panel: #1b2027; --fg: #e5e9ee; --muted: #98a3af; --rule: #2c333c;
+  --accent: #e39a72; --bar: #7f9bb5; --bar-fx: #c99d75; --ok: #6cc08e; --warn: #e0b43c; --hot: #ee7a6b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14181d; --panel: #1b2027; --fg: #e5e9ee; --muted: #98a3af; --rule: #2c333c;
+  --accent: #e39a72; --bar: #7f9bb5; --bar-fx: #c99d75; --ok: #6cc08e; --warn: #e0b43c; --hot: #ee7a6b; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 36px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 2rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; }
+p { margin: 0; max-width: 68ch; }
+.lede { display: flex; flex-direction: column; gap: 10px; }
+.muted { color: var(--muted); }
+.eyebrow { font: 500 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fact { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.fact b { font: 500 1.35rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.fact span { color: var(--muted); font-size: .85rem; }
+.tbl { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow-x: auto; }
+.tbl.tall { max-height: 640px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--panel); font: 500 .72rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); z-index: 1; }
+th.sort { cursor: pointer; } th.sort:hover, th.sort:focus-visible { color: var(--fg); }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+th.n { text-align: right; }
+tr.click { cursor: pointer; } tr.click:hover td, tr.click:focus-visible td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+tr.sel td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+td.barc { width: 42%; min-width: 160px; }
+.bar { position: relative; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--rule) 60%, transparent); }
+.bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; }
+.bar i.v { background: var(--bar); } .bar i.f { background: var(--bar-fx); }
+.bar i.rng { background: color-mix(in srgb, var(--bar) 45%, transparent); }
+.bar i.med { width: 3px; background: var(--fg); border-radius: 1px; }
+.pill { display: inline-block; font: 500 .7rem/1 var(--mono); padding: 3px 6px; border-radius: 999px; border: 1px solid currentColor; }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.hot { color: var(--hot); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.controls label { display: flex; flex-direction: column; gap: 3px; font: 500 .7rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+select, input { font: 14px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; min-width: 0; }
+select:focus-visible, input:focus-visible, th.sort:focus-visible, tr.click:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.note { font-size: .85rem; color: var(--muted); }
+.group td { font: 500 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: color-mix(in srgb, var(--rule) 30%, transparent); }
+ul.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+@media (max-width: 560px) { td.barc { min-width: 110px; } h1 { font-size: 1.6rem; } }
+</style>
+
+<div class="wrap">
+  <header class="lede">
+    <div class="eyebrow">FM-1 · Chrysalith firmware · CPU audit</div>
+    <h1>Chrysalith CPU Costs</h1>
+    <p>What each sound, each K2–K4 effect and each K1 pattern costs on the FM-1, as <b>% of one core</b>. One core is 100 %; the audio uses two. Section B of the test project (four tracks, every knob up) reads <b>159 %</b> on the busier core, so the device needs about 70 points cut there to play without dropouts.</p>
+    <p class="muted">Estimates: measured on the host simulator, scaled to the device by the devbench's own readings of each engine and effect (method at the end). Trust differences of a few points less than the ranking.</p>
+  </header>
+
+  <div class="facts" id="facts"></div>
+
+  <section id="engines-sec">
+    <div class="eyebrow">Engines</div>
+    <h2>Each engine across its sounds</h2>
+    <p class="muted">A chord of four notes held (C3 G3 C4 E4), each sound with its own preset effects. The bar spans the engine's cheapest to dearest sound; the tick is its median. Select an engine to list its sounds below.</p>
+    <div class="tbl"><table id="eng"></table></div>
+  </section>
+
+  <section id="sounds-sec">
+    <div class="eyebrow">Sounds</div>
+    <h2>Every sound</h2>
+    <div class="controls">
+      <label for="f-eng">Engine<select id="f-eng"></select></label>
+      <label for="f-type">Type<select id="f-type"></select></label>
+      <label for="f-q">Name<input id="f-q" type="search" placeholder="TINE EP"></label>
+      <span class="note" id="f-count"></span>
+    </div>
+    <div class="legend"><span><i style="background:var(--bar)"></i>the voices (the engine)</span><span><i style="background:var(--bar-fx)"></i>the sound's own preset effects</span></div>
+    <div class="tbl tall"><table id="snd"></table></div>
+  </section>
+
+  <section id="knobs-sec">
+    <div class="eyebrow">K2 – K4</div>
+    <h2>The effects a knob can hold, at 100 %</h2>
+    <p class="muted">Measured on CHORDS (TINE EP, SELENITE) playing section A's chords: one knob holding the effect at 100 %, the other two at 0, against all three at 0. So it is the cost the knob <i>adds</i> on that sound. DELAY and ECHO WARP read near zero because TINE EP already runs a delay of its own. A playing aid's extra or longer notes count in its voices. Each part runs its own effects: four tracks with three knobs up pay up to twelve of these at once.</p>
+    <div class="legend"><span><i style="background:var(--bar)"></i>more or fewer notes (playing aids)</span><span><i style="background:var(--bar-fx)"></i>the effect itself</span></div>
+    <div class="tbl"><table id="knob"></table></div>
+  </section>
+
+  <section id="k1-sec">
+    <div class="eyebrow">K1</div>
+    <h2>The lattice patterns</h2>
+    <p class="muted">The same chords, K2–K4 at 0, K1 on each pattern's first rhythm. Small next to the knobs' effects; CHOP and REVERSE cut notes and so save some voices.</p>
+    <div class="tbl"><table id="k1"></table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Method</div>
+    <h2>How these were measured</h2>
+    <ul class="method">
+      <li>Host: <code>tools/bench/costs.py</code> runs every sound, effect and pattern through the firmware's own C in the host simulator (the least of 3 runs), timing the part's voices and effects in ticks a sample.</li>
+      <li>Device: each engine's ticks are scaled by that engine's own ratio, the devbench's reading of its first preset over the host's (DRUM has no devbench reading: the median engine ratio). Effects use the median of the devbench's effect readings over the host's. The ratios differ up to 5x between engines, so an engine's rank on the device can differ from the host's.</li>
+      <li>Sounds: <span id="m-snd"></span> Effects and patterns: section A's chords over 4 bars. Generated <span id="m-date"></span>.</li>
+      <li>Not counted here: each part's fixed costs (the mix, the reverb, the parts' sums, ~10–15 % a core in all), which stay whatever is culled.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const D = /*DATA*/null;
+const TYPES = ["-", "BASS", "LEAD", "PAD", "KEYS", "PIANO", "ORGAN", "PLUCK", "GUITAR", "HARP", "BELL", "MALLET",
+  "STRINGS", "BRASS", "WIND", "VOICE", "ARP", "DRUM", "FX", "INIT", "ACOUSTIC"];
+const AIDS = new Set(["HARMONY", "VOICING", "NOTE REPEATS", "NOTE SCATTER", "STRUM", "NOTE LENGTH", "PITCH DRIFT", "LOOSE TIMING"]);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+const pill = (x, lo, hi) => `<span class="pill ${x >= hi ? "hot" : x >= lo ? "warn" : "ok"}">${x >= hi ? "heavy" : x >= lo ? "mid" : "light"}</span>`;
+const pct = (x, scale) => Math.max(0, Math.min(100, (100 * x) / scale));
+
+const S = D.sounds.map((s) => ({ ...s, tname: TYPES[s.type] || "-" }));
+const byEng = {};
+for (const s of S) (byEng[s.engine] ||= []).push(s);
+const med = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const ENG = Object.entries(byEng).map(([e, l]) => {
+  const d = l.map((s) => s.dev);
+  return { e, n: l.length, min: Math.min(...d), med: med(d), max: Math.max(...d) };
+}).sort((a, b) => b.med - a.med);
+
+// the facts
+{
+  const top = [...S].sort((a, b) => b.dev - a.dev)[0];
+  const k = [...D.knobs].sort((a, b) => b.dev - a.dev)[0];
+  const facts = [
+    [f1(ENG[0].med) + " %", `the dearest engine by median: ${ENG[0].e}`],
+    [f1(top.dev) + " %", `the dearest sound: ${top.name} (${top.engine})`],
+    [f1(k.dev) + " %", `the dearest knob effect: ${k.name}`],
+    [f1(D.base.dev) + " %", "section A's CHORDS with every knob at 0 (TINE EP and its own effects)"],
+  ];
+  $("facts").innerHTML = facts.map(([b, t]) => `<div class="fact"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+}
+
+// the engines
+let engSel = "";
+function drawEngines() {
+  const scale = Math.ceil(Math.max(...ENG.map((r) => r.max)) / 10) * 10;
+  $("eng").innerHTML = `<thead><tr><th>Engine</th><th class="n">Sounds</th><th class="n">Cheapest</th><th class="n">Median</th><th class="n">Dearest</th><th>0 – ${scale} %</th><th></th></tr></thead><tbody>` +
+    ENG.map((r) => `<tr class="click${r.e === engSel ? " sel" : ""}" tabindex="0" data-e="${esc(r.e)}"><td>${esc(r.e)}</td><td class="n">${r.n}</td><td class="n">${f1(r.min)}</td><td class="n">${f1(r.med)}</td><td class="n">${f1(r.max)}</td>` +
+      `<td class="barc"><div class="bar"><i class="rng" style="left:${pct(r.min, scale)}%;width:${pct(r.max - r.min, scale)}%"></i><i class="med" style="left:calc(${pct(r.med, scale)}% - 1px)"></i></div></td><td>${pill(r.med, 15, 25)}</td></tr>`).join("") + "</tbody>";
+  for (const tr of $("eng").querySelectorAll("tr.click")) {
+    const go = () => { engSel = engSel === tr.dataset.e ? "" : tr.dataset.e; $("f-eng").value = engSel; drawEngines(); drawSounds(); if (engSel) $("sounds-sec").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    tr.addEventListener("click", go);
+    tr.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+  }
+}
+
+// the sounds
+let sortKey = "dev", sortDir = -1;
+$("f-eng").innerHTML = `<option value="">All engines</option>` + Object.keys(byEng).sort().map((e) => `<option>${esc(e)}</option>`).join("");
+$("f-type").innerHTML = `<option value="">All types</option>` + [...new Set(S.map((s) => s.tname))].sort().map((t) => `<option>${esc(t)}</option>`).join("");
+function drawSounds() {
+  const e = $("f-eng").value, t = $("f-type").value, q = $("f-q").value.trim().toUpperCase();
+  let rows = S.filter((s) => (!e || s.engine === e) && (!t || s.tname === t) && (!q || s.name.toUpperCase().includes(q)));
+  rows.sort((a, b) => { const x = a[sortKey], y = b[sortKey]; return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir; });
+  const scale = Math.ceil(Math.max(...S.map((s) => s.dev)) / 10) * 10;
+  const th = (k, label, n) => `<th class="sort${n ? " n" : ""}" tabindex="0" data-k="${k}">${label}${sortKey === k ? (sortDir < 0 ? " ↓" : " ↑") : ""}</th>`;
+  $("snd").innerHTML = `<thead><tr>${th("name", "Sound")}${th("engine", "Engine")}${th("tname", "Type")}${th("dev_voices", "Voices", 1)}${th("dev_fx", "Own fx", 1)}${th("dev", "Total %", 1)}<th>0 – ${scale} %</th></tr></thead><tbody>` +
+    rows.map((s) => `<tr><td>${esc(s.name)}</td><td>${esc(s.engine)}</td><td>${esc(s.tname)}</td><td class="n">${f1(s.dev_voices)}</td><td class="n">${f1(s.dev_fx)}</td><td class="n"><b>${f1(s.dev)}</b></td>` +
+      `<td class="barc"><div class="bar"><i class="v" style="width:${pct(s.dev_voices, scale)}%"></i><i class="f" style="left:${pct(s.dev_voices, scale)}%;width:${pct(s.dev_fx, scale)}%"></i></div></td></tr>`).join("") + "</tbody>";
+  $("f-count").textContent = `${rows.length} of ${S.length} sounds`;
+  for (const h of $("snd").querySelectorAll("th.sort")) {
+    const go = () => { const k = h.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "name" || k === "engine" || k === "tname" ? 1 : -1); sortKey = k; drawSounds(); };
+    h.addEventListener("click", go);
+    h.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+  }
+}
+$("f-eng").addEventListener("change", () => { engSel = $("f-eng").value; drawEngines(); drawSounds(); });
+$("f-type").addEventListener("change", drawSounds);
+$("f-q").addEventListener("input", drawSounds);
+
+// the knobs, the patterns
+function delta(rows, el, groups) {
+  const scale = Math.ceil(Math.max(...rows.map((r) => Math.max(0, r.dv) + Math.max(0, r.df))) / 2) * 2;
+  const row = (r) => `<tr><td>${esc(r.name)}</td><td class="n">${f1(r.dv)}</td><td class="n">${f1(r.df)}</td><td class="n"><b>${f1(r.dev)}</b></td>` +
+    `<td class="barc"><div class="bar"><i class="f" style="width:${pct(Math.max(0, r.df), scale)}%"></i><i class="v" style="left:${pct(Math.max(0, r.df), scale)}%;width:${pct(Math.max(0, r.dv), scale)}%"></i></div></td><td>${pill(r.dev, 4, 8)}</td></tr>`;
+  let body = "";
+  for (const [label, rs] of groups) body += (label ? `<tr class="group"><td colspan="6">${esc(label)}</td></tr>` : "") + rs.map(row).join("");
+  el.innerHTML = `<thead><tr><th>Effect</th><th class="n">Notes %</th><th class="n">Effect %</th><th class="n">Total %</th><th>0 – ${scale} %</th><th></th></tr></thead><tbody>${body}</tbody>`;
+}
+const fm6 = D.ratio.engines.FM6, fxr = D.ratio.fx_median;
+const K = D.knobs.map((k) => ({ name: k.name, dv: k.voices * fm6, df: k.fx * fxr, dev: k.dev })).sort((a, b) => b.dev - a.dev);
+delta(K, $("knob"), [["Effects", K.filter((k) => !AIDS.has(k.name))], ["Playing aids", K.filter((k) => AIDS.has(k.name))]]);
+const P = D.patterns.map((k) => ({ name: k.name, dv: k.voices * fm6, df: k.fx * fxr, dev: k.dev })).sort((a, b) => b.dev - a.dev);
+delta(P, $("k1"), [["", P]]);
+
+$("m-snd").textContent = `${S.length} sounds over ${ENG.length} engines, each 1 s held.`;
+$("m-date").textContent = D.date || "";
+drawEngines();
+drawSounds();
+</script>

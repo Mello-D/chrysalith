@@ -1,0 +1,56 @@
+# The GUITAR role, long ringing chords (the user, 2026-12-01): one strum a chord, the next chord damps the old.
+# Renders guitar-long.wav: STEEL C (12 s alone), then Am, F, G 6 s each; CLEAN ELEC the same; then the MUTED ones.
+#   app/build/host/chrysalith_host app/tests/guitar_long.txt app/build/host
+wait 600
+turn SELECT 2
+wait 30
+turn K1 -1
+wait 30
+expect role 4
+sound 0 GUITAR STEEL
+wait 200
+wav guitar-long.wav
+key 0 down 100
+wait 100
+key 0 up
+wait 12000
+key 4 down 100
+wait 100
+key 4 up
+wait 6000
+key 2 down 100
+wait 100
+key 2 up
+wait 6000
+key 3 down 100
+wait 100
+key 3 up
+wait 9000
+sound 0 GUITAR CLEAN ELEC
+wait 200
+key 0 down 100
+wait 100
+key 0 up
+wait 12000
+key 4 down 100
+wait 100
+key 4 up
+wait 6000
+key 2 down 100
+wait 100
+key 2 up
+wait 6000
+sound 0 GUITAR MUTED STEEL
+wait 200
+key 0 down 100
+wait 100
+key 0 up
+wait 1500
+key 4 down 100
+wait 100
+key 4 up
+wait 1500
+key 2 down 100
+wait 100
+key 2 up
+wait 3000

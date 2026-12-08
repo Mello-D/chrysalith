@@ -1,0 +1,107 @@
+# SEQ's IDEA page (docs/DESIGN.md §4.3): ./build.sh --host, then
+#   app/build/host/chrysalith_host app/tests/idea.txt app/build/host
+# K1 GENRE, K2 RHYTHM, K3 PROG, K4 THROW; OCT+ keeps, OCT- puts back what was there before the first throw.
+wait 600
+expect track 0
+expect nev0 0
+tap SEQ
+wait 30
+expect page 80
+turn SELECT 3
+wait 30
+expect page 83
+# CHORDS: a throw writes chord events; a second throw (no keep) replaces them; OCT- puts back the empty pattern
+tap OCT+
+wait 30
+expect nev0 >0
+tap OCT+
+wait 30
+expect nev0 >0
+tap OCT-
+wait 30
+expect nev0 0
+# a genre and a rhythm chosen: POST PUNK is the 29th (alphabetical), the TRESILLO the 4th past GEM
+turn K1 29
+turn K2 4
+turn K3 1
+tap OCT+
+wait 30
+expect nev0 >0
+tap OCT+
+wait 30
+expect nev0 >0
+# BASS (track 1), LEAD (2): notes; DRUMS (3): the genre's bar (HARD TECHNO, 15th; RHYTHM does not apply)
+turn ALGO 1
+wait 30
+tap OCT+
+wait 30
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 30
+expect nev2 >0
+turn ALGO 1
+wait 30
+turn K1 24
+tap OCT+
+wait 30
+expect nev3 >0
+tap OCT-
+wait 30
+expect nev3 0
+# GEM rhythm on LEAD, RANDOM everything else
+turn ALGO -1
+wait 30
+turn K1 -20
+turn K2 -20
+turn K2 2
+tap OCT+
+wait 30
+expect nev2 >0
+shot idea.png
+# DRUMS: every genre writes a pattern, RANDOM included (NEO CLASSICAL has no drum family: the sparse bar)
+turn ALGO 1
+wait 30
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0
+tap OCT+
+wait 400
+expect nev3 >0

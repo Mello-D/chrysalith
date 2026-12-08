@@ -1,0 +1,62 @@
+# Files CHRYSALITH takes from Yehnah (tools/sync_yh.sh): one a line, the path in Yehnah's tree, then where it goes under
+# app/yh/ (default: the same file name). '#' starts a comment. The pinned commit is the first word of the next line.
+# Since 2026-11-23 (step 7: every engine as it is) all of it comes from the user's working copy ~/JIANT: 838505b and
+# its uncommitted changes of 2026-11-20 (yh/UPSTREAM.md); sync with: tools/sync_yh.sh ~/JIANT
+838505b
+# the core: types and parameters, the voice layer (voice.c: ADSR, filter, LFO, glide, unison, VINTAGE), the matrix
+firmware/src/core.h
+firmware/src/pack.h
+firmware/src/res_decl.h
+firmware/src/params.c
+firmware/src/mod.c
+firmware/src/voice.c
+firmware/src/dsp.c
+# the engines (engines.c's table includes every eng_*.c) and their presets, packed (Yehnah's tools/gen_presets.py)
+firmware/src/engines.c
+firmware/src/preset_pack.h
+firmware/src/eng_acid.c
+firmware/src/eng_analog.c
+firmware/src/eng_animal.c
+firmware/src/eng_digital.c
+firmware/src/eng_drift.c
+firmware/src/eng_drum.c
+firmware/src/eng_fm6.c
+firmware/src/eng_fmini.c
+firmware/src/eng_fmini_data.h
+firmware/src/eng_fmini_filter.h
+firmware/src/eng_fmini_pack.h
+firmware/src/eng_formant.c
+firmware/src/eng_guitar.c
+firmware/src/eng_hybrid.c
+firmware/src/eng_juno.c
+firmware/src/eng_kalimba.c
+firmware/src/eng_lofi.c
+firmware/src/eng_modal.c
+firmware/src/eng_noise.c
+firmware/src/eng_omni.c
+firmware/src/eng_phase.c
+firmware/src/eng_plaits.c
+firmware/src/eng_strings.c
+firmware/src/eng_terrain.c
+firmware/src/eng_vector.c
+firmware/src/eng_vps.c
+firmware/src/eng_wheel.c
+firmware/src/eng_wseq.c
+firmware/src/hybrid_pack.h
+firmware/src/hybrid_patches.h
+firmware/src/plaits_tables.h
+firmware/src/terrain_tables.h
+firmware/src/vector_tables.h
+firmware/src/wseq_waves.h
+# FM6's core (Apache-2.0); DRUM's machines and the SMPL kits (CC0 samples)
+firmware/src/fm6_core.c
+firmware/src/drumx_voice.c
+firmware/src/drum_lcd4.c
+firmware/src/drum_hort.c
+firmware/src/drum_smpl.c
+firmware/src/drum_smpl_data.h
+# the chords: the 34 shapes and the HARP sets, the J-6 sets, the guitar chords harp.c reads
+firmware/src/harp.c
+firmware/src/harp_j6.h
+firmware/src/harp_gtr.h
+# generated (tools/sync_yh.sh runs Yehnah's generators): yehnah_tables.h, yehnah_fm6.h into app/yh/tables/

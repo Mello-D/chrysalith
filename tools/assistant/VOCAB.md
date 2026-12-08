@@ -1,0 +1,37 @@
+# ASSIST vocabulary (2026-12-07)
+
+Every word is a measured target, built from controls every engine has (EQ low/mid/high, the filter cutoff and resonance through the engine map, drive, chorus, phaser,
+pan, reverb, crush, attack / decay / sustain / release, detune) and checked by `satcheck.py` on every engine. An engine gets its own list only where the check shows the
+generic one fails (JUNO and PROPHET have them).
+
+The check (`satcheck.py ENG OUT [NP] [WORDS]`, metric `aud.ld`): a word passes on a preset when 0 -> +-5 differs by ld >= 3, 0 -> +-10 by ld >= 5, +-5 -> +-10 by ld >= 2.5
+and the level stays within 6 dB. `ld` is the loudness-weighted third-octave difference in dB after level matching. The thresholds were set from the JUNO clips the user approved
+(2026-12-07); the PROPHET bass clips are the case that did not calibrate (a sub bass has nothing above 200 Hz to change).
+
+## Sources
+- Zacharakis, Pastiadis, Reiss, "An interlanguage study of musical timbre semantic dimensions and their acoustic correlates", Music Perception 2014 / 2015: luminance (brightness,
+  spectral centroid), texture (rough / smooth: noise, inharmonicity, spectral detail), mass (thickness, fullness: low energy, F0).
+- Stables et al., SAFE (ISMIR 2014): descriptors (warm, bright, crisp, thin, punch) tied to EQ / compressor / reverb settings; high disagreement between people on several terms.
+- Synth practice (Sound on Sound, MusicRadar, Anderton's): saw = bright / buzzy, square = hollow, triangle = warm / mellow; lower the cutoff for dark; detune and unison for fat
+  (more oscillators alone are not enough); modulation is the main way to make a sound move; a telephone sound is a band-pass (low cut about 300-400 Hz, high cut about 3-4 kHz, low resonance).
+
+## Words (22)
+| tier | words | target |
+| --- | --- | --- |
+| solid | BRIGHT, SMOOTH, GRITTY, PUNCHY, TIGHT, WIDE, DETUNE, SPACEY, ECHOEY | centroid up / down; highs down and low-mid up; roughness (noise, drive) down / up; attack only; note and tail shorter; side energy up; inharmonic share up; reverb and delay tails |
+| movement | ALIVE, SHINY, WOBBLY | ALIVE: slow, small filter / pitch drift and chorus (kept as the user heard it on the device); WOBBLY: faster, deeper pitch and filter modulation; SHINY: movement plus a little brightness |
+| age | WORN, DUSTY, LOFI | tape-like pitch drift, noise and crackle, highs down, bit crush |
+| fuzzy, redefined | FAT, THICK, FULL | low band up, detune / unison / chorus up (not distortion, not a pitch change); thin side: low band down and the sound leaner |
+| fuzzy, redefined | TINNY, BOXY, CRISP, BITING | TINNY: band-limited, mid-forward (low cut, high cut, mid boost, a little resonance); BOXY: low-mid boost and highs down; CRISP: highs and attack up; BITING: resonance and 2-5 kHz presence |
+
+Dropped (no separate target, duplicates of others): CLEAR, HUGE, OPEN, AIRY, SQUASH, DULL (BRIGHT turned down), WARM (SMOOTH), FUZZY (GRITTY), NASAL (dropped by the user).
+
+## State at the first commit of the 22-word vocabulary (2026-12-07, satcheck over 25 engines x 3 presets)
+Tuned by listening on KALIMBA, FM6 and DIGITAL (and JUNO, PROPHET earlier). The check is strict (a preset is clean only with no flag at all), so read it as a list of where to listen next:
+- fair: WIDE, THICK, TIGHT, FAT's thin side
+- weak negative side: GRITTY, SMOOTH, BOXY, FULL, PUNCHY, BITING, TINNY
+- weak positive side: CRISP, FULL, PUNCHY, BITING, BRIGHT +10, FAT +5 / +10 (the last two sound right on KA / FM / DG)
+- the engines with their own per-engine lists: JUNO, PROPHET, KALIMBA / FM6 / DIGITAL (brightness), DIGITAL (bite, tightness, grit), tightness and pitch lists restored on some engines
+- `words_per_engine_old.json` keeps every per-engine list from before the generic vocabulary (to mine for the engines still weak)
+- the filter move (`kind: filt`): the part filter to HP / BP when it is unused, cutoff `cut`, rising with the amount, `ramp` per step; skipped on ANALOG, PROPHET, ACID, GUITAR (own filters)
+- OSC+ on an engine with its own envelope follows the engine's level (voice.c, voice_t.oxlv)

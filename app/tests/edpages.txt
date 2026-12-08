@@ -1,0 +1,61 @@
+# EDIT ENV LFO as pages (2026-12-08, the user's redesign; synth_edit_pages): epg SEC PAGE COL sets what epgn (pages in the
+# section), epgcols (columns on the page) and epgix (the setting under the column, -1 past the last) answer for
+wait 600
+sound 0 ANALOG FAT LEAD
+wait 100
+epg 0 0 0
+expect epgn 10
+expect epgcols 3
+epg 0 1 0
+expect epgcols 9
+epg 0 2 5
+expect epgcols 6
+expect epgix >0
+epg 0 2 6
+expect epgix -1
+epg 0 9 0
+expect epgcols 4
+# ENV: three envelopes, three curves; LFO: four LFOs, targets, four curves, four MOD pairs, MSEQ, two STEPS
+epg 1 0 0
+expect epgn 6
+expect epgcols 13
+epg 1 1 0
+expect epgcols 10
+epg 2 0 0
+expect epgn 16
+expect epgcols 13
+epg 2 1 0
+expect epgcols 4
+epg 2 15 7
+expect epgcols 8
+expect epgix >0
+# FM6: the operator pages keep OP once, the stage once
+sound 0 FM6 TINE EP
+wait 100
+epg 0 0 0
+expect epgn 12
+epg 0 2 0
+expect epgcols 7
+epg 0 3 0
+expect epgcols 4
+# PROPHET: the shared FILTER joins the engine's (one FILTER page)
+sound 0 PROPHET P5 LEAD
+wait 100
+epg 0 0 0
+expect epgn 13
+epg 0 4 0
+expect epgcols 5
+# a kit: its own pages, FILTER last (no VOICE, EQ ..)
+sound 0 DRUM STUDIO KIT
+wait 100
+epg 0 0 0
+expect epgn 4
+epg 0 3 0
+expect epgcols 4
+# a track on another engine: the table follows it
+sound 0 GUITAR STEEL
+wait 100
+epg 0 0 0
+expect epgn 10
+epg 0 0 0
+expect epgcols 3

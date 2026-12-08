@@ -1,0 +1,1838 @@
+[
+ {
+  "num": "1-1",
+  "name": "Brass",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "A",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 2.1,
+   "OA_PW": 1.7,
+   "MIX_A": 10,
+   "MIX_B": 10,
+   "MIX_N": 0,
+   "F_CUT": 0,
+   "F_RES": 0,
+   "F_ENV": 7.3,
+   "LFO": 6.8,
+   "OB_FREQ": 3.9,
+   "OB_FINE": 0,
+   "OB_PW": 1.6,
+   "F_A": 4.5,
+   "F_D": 5.7,
+   "F_S": 5.1,
+   "F_R": 4.6,
+   "AMP_A": 4.1,
+   "AMP_D": 3.9,
+   "AMP_S": 6.1,
+   "AMP_R": 5.1,
+   "WHEEL": 0,
+   "GLIDE": 6.7
+  },
+  "switches": [
+   "OA_SAW",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "1-2",
+  "name": "Low Strings",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 2.1,
+   "OA_PW": 2.7,
+   "MIX_A": 3.9,
+   "MIX_B": 3.8,
+   "MIX_N": 0,
+   "F_CUT": 5.6,
+   "F_RES": 0,
+   "F_ENV": 0,
+   "LFO": 6.7,
+   "OB_FREQ": 2.1,
+   "OB_FINE": 1.2,
+   "OB_PW": 2.7,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 5.8,
+   "AMP_D": 3.8,
+   "AMP_S": 10,
+   "AMP_R": 5.4,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "WD_PWB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "1-3",
+  "name": "Muted Clav",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 2.0,
+   "OA_PW": 0.9,
+   "MIX_A": 10,
+   "MIX_B": 10,
+   "MIX_N": 0,
+   "F_CUT": 5.5,
+   "F_RES": 2.8,
+   "F_ENV": 4.4,
+   "LFO": 7.1,
+   "OB_FREQ": 2.1,
+   "OB_FINE": 0,
+   "OB_PW": 0.9,
+   "F_A": 0,
+   "F_D": 6.1,
+   "F_S": 6.2,
+   "F_R": 6.7,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 0,
+   "AMP_R": 6.6,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_FILT"
+  ]
+ },
+ {
+  "num": "1-4",
+  "name": "Percussive Electric Piano",
+  "oct_a": [
+   1,
+   7
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "B",
+  "knobs": {
+   "PM_FE": 5.1,
+   "PM_B": 10,
+   "OA_FREQ": 3.7,
+   "OA_PW": 5.1,
+   "MIX_A": 10,
+   "MIX_B": 10,
+   "MIX_N": 0,
+   "F_CUT": 2.1,
+   "F_RES": 6.1,
+   "F_ENV": 2.6,
+   "LFO": 6.2,
+   "OB_FREQ": 4.0,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 0,
+   "F_D": 7.2,
+   "F_S": 2.7,
+   "F_R": 7.1,
+   "AMP_A": 2.8,
+   "AMP_D": 7.8,
+   "AMP_S": 0,
+   "AMP_R": 6.1,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "OA_SYNC",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "1-5",
+  "name": "Flutes",
+  "oct_a": [
+   3,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 1.7,
+   "OA_FREQ": 6.0,
+   "OA_PW": 5.1,
+   "MIX_A": 10,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 2.4,
+   "F_RES": 0,
+   "F_ENV": 3.3,
+   "LFO": 7.6,
+   "OB_FREQ": 5.6,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 5.1,
+   "F_D": 7.3,
+   "F_S": 7.3,
+   "F_R": 5.0,
+   "AMP_A": 5.0,
+   "AMP_D": 6.0,
+   "AMP_S": 8.4,
+   "AMP_R": 5.1,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FILT",
+   "OA_SAW",
+   "F_KBD",
+   "LFO_SQR",
+   "OB_TRI",
+   "OB_LOFREQ",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "1-6",
+  "name": "Harpsichord",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   3,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 4.5,
+   "OA_PW": 1.1,
+   "MIX_A": 6.2,
+   "MIX_B": 10,
+   "MIX_N": 0,
+   "F_CUT": 10,
+   "F_RES": 5.1,
+   "F_ENV": 0,
+   "LFO": 6.5,
+   "OB_FREQ": 6.1,
+   "OB_FINE": 0,
+   "OB_PW": 9.5,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 0.2,
+   "AMP_D": 7.0,
+   "AMP_S": 0,
+   "AMP_R": 3.9,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "WD_PWB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "1-7",
+  "name": "Sync I",
+  "oct_a": [
+   1,
+   3
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "B",
+  "knobs": {
+   "PM_FE": 6.3,
+   "PM_B": 0,
+   "OA_FREQ": 2.7,
+   "OA_PW": 5.1,
+   "MIX_A": 5.1,
+   "MIX_B": 5.1,
+   "MIX_N": 0,
+   "F_CUT": 5.6,
+   "F_RES": 1.6,
+   "F_ENV": 0,
+   "LFO": 7.0,
+   "OB_FREQ": 2.1,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 3.8,
+   "F_D": 6.1,
+   "F_S": 0,
+   "F_R": 7.2,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 7.2,
+   "WHEEL": 0,
+   "GLIDE": 6.2
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_SAW",
+   "OA_SYNC",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_KBD",
+   "WD_FREQB"
+  ]
+ },
+ {
+  "num": "1-8",
+  "name": "Percussive Organ",
+  "oct_a": [
+   3,
+   7
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "B",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 7.2,
+   "OA_PW": 5.0,
+   "MIX_A": 3.8,
+   "MIX_B": 7.2,
+   "MIX_N": 0,
+   "F_CUT": 3.1,
+   "F_RES": 0,
+   "F_ENV": 3.8,
+   "LFO": 7.3,
+   "OB_FREQ": 2.1,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 0,
+   "F_D": 6.1,
+   "F_S": 2.2,
+   "F_R": 3.9,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 3.7,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_KBD",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-1",
+  "name": "Unison Glide With Resonance",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 4.5,
+   "OA_PW": 2.8,
+   "MIX_A": 5.1,
+   "MIX_B": 5.1,
+   "MIX_N": 0,
+   "F_CUT": 1.6,
+   "F_RES": 6.6,
+   "F_ENV": 10,
+   "LFO": 7.2,
+   "OB_FREQ": 2.7,
+   "OB_FINE": 0,
+   "OB_PW": 2.7,
+   "F_A": 0,
+   "F_D": 10,
+   "F_S": 10,
+   "F_R": 7.7,
+   "AMP_A": 0,
+   "AMP_D": 5.1,
+   "AMP_S": 10,
+   "AMP_R": 8.3,
+   "WHEEL": 0,
+   "GLIDE": 6.2
+  },
+  "switches": [
+   "OA_SAW",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB",
+   "UNISON",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-2",
+  "name": "Harmonium",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "A",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 4.4,
+   "OA_PW": 5.1,
+   "MIX_A": 2.7,
+   "MIX_B": 2.7,
+   "MIX_N": 0,
+   "F_CUT": 6.7,
+   "F_RES": 0,
+   "F_ENV": 0,
+   "LFO": 6.7,
+   "OB_FREQ": 3.8,
+   "OB_FINE": 1.6,
+   "OB_PW": 5.1,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 5.5,
+   "AMP_D": 6.1,
+   "AMP_S": 8.4,
+   "AMP_R": 5.6,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "WD_PWB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-3",
+  "name": "Organ With Resonance",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 4.6,
+   "OA_PW": 2.7,
+   "MIX_A": 6.2,
+   "MIX_B": null,
+   "MIX_N": 0,
+   "F_CUT": 3.3,
+   "F_RES": 7.1,
+   "F_ENV": 3.3,
+   "LFO": 7.1,
+   "OB_FREQ": 4.5,
+   "OB_FINE": 0,
+   "OB_PW": 2.7,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 5.1,
+   "F_R": 3.9,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 7.2,
+   "AMP_R": 1.7,
+   "WHEEL": 0,
+   "GLIDE": 6.1
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-4",
+  "name": "Toy Piano",
+  "oct_a": [
+   3,
+   0
+  ],
+  "oct_b": [
+   3,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 6.1,
+   "OA_PW": 5.0,
+   "MIX_A": 5.0,
+   "MIX_B": 10,
+   "MIX_N": 0,
+   "F_CUT": 1.6,
+   "F_RES": 5.0,
+   "F_ENV": 5.0,
+   "LFO": 4.9,
+   "OB_FREQ": 6.3,
+   "OB_FINE": 2.2,
+   "OB_PW": 5.1,
+   "F_A": 0,
+   "F_D": 6.1,
+   "F_S": 7.3,
+   "F_R": 7.6,
+   "AMP_A": 1.6,
+   "AMP_D": 6.1,
+   "AMP_S": 0,
+   "AMP_R": 6.6,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_KBD",
+   "WD_PWA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-5",
+  "name": "Trumpet/Flute",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 2.2,
+   "PM_B": 2.1,
+   "OA_FREQ": 4.5,
+   "OA_PW": 5.1,
+   "MIX_A": 10,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 1.0,
+   "F_RES": 0,
+   "F_ENV": 4.5,
+   "LFO": 7.3,
+   "OB_FREQ": 5.6,
+   "OB_FINE": 0,
+   "OB_PW": 5.1,
+   "F_A": 5.0,
+   "F_D": 7.3,
+   "F_S": 6.2,
+   "F_R": 5.0,
+   "AMP_A": 5.1,
+   "AMP_D": 5.0,
+   "AMP_S": 10,
+   "AMP_R": 5.0,
+   "WHEEL": 0,
+   "GLIDE": 6.2
+  },
+  "switches": [
+   "PD_PWA",
+   "OA_SAW",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_LOFREQ",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-6",
+  "name": "Filter Mod",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 2.0,
+   "PM_B": 5.0,
+   "OA_FREQ": 4.5,
+   "OA_PW": 5.0,
+   "MIX_A": 10,
+   "MIX_B": 10,
+   "MIX_N": 0.0,
+   "F_CUT": 2.3,
+   "F_RES": 5.0,
+   "F_ENV": 0,
+   "LFO": 7.2,
+   "OB_FREQ": 4.5,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 3.9,
+   "F_D": 6.1,
+   "F_S": 0,
+   "F_R": 6.1,
+   "AMP_A": 2.6,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 6.8,
+   "WHEEL": 0,
+   "GLIDE": 6.2
+  },
+  "switches": [
+   "PD_FILT",
+   "OA_SAW",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB",
+   "WD_FILT"
+  ]
+ },
+ {
+  "num": "2-7",
+  "name": "Reed Organ",
+  "oct_a": [
+   3,
+   4
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "B",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 6.7,
+   "OA_PW": 5.1,
+   "MIX_A": 5.1,
+   "MIX_B": 5.1,
+   "MIX_N": 0,
+   "F_CUT": 5.0,
+   "F_RES": 0,
+   "F_ENV": 1.6,
+   "LFO": 7.3,
+   "OB_FREQ": 3.9,
+   "OB_FINE": 0,
+   "OB_PW": 5.1,
+   "F_A": 1.5,
+   "F_D": 0,
+   "F_S": 10,
+   "F_R": 7.3,
+   "AMP_A": 5.0,
+   "AMP_D": 5.1,
+   "AMP_S": 6.2,
+   "AMP_R": 3.9,
+   "WHEEL": 0,
+   "GLIDE": 6.8
+  },
+  "switches": [
+   "OA_PLS",
+   "OA_SYNC",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_KBD",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "2-8",
+  "name": "Brass In Fifths",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   1,
+   7
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 1.7,
+   "OA_PW": 5.0,
+   "MIX_A": 10,
+   "MIX_B": 10,
+   "MIX_N": 0,
+   "F_CUT": 1.6,
+   "F_RES": 0,
+   "F_ENV": 7.3,
+   "LFO": 6.8,
+   "OB_FREQ": 3.3,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 5.0,
+   "F_D": 5.5,
+   "F_S": 6.8,
+   "F_R": 4.9,
+   "AMP_A": 2.8,
+   "AMP_D": 3.8,
+   "AMP_S": 6.1,
+   "AMP_R": 5.1,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_SAW",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB"
+  ]
+ },
+ {
+  "num": "3-1",
+  "name": "Pipe Organ Flutes",
+  "oct_a": [
+   3,
+   0
+  ],
+  "oct_b": [
+   3,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 1.7,
+   "PM_B": 0,
+   "OA_FREQ": 5.9,
+   "OA_PW": 5.1,
+   "MIX_A": 8.4,
+   "MIX_B": 8.5,
+   "MIX_N": 0,
+   "F_CUT": 2.7,
+   "F_RES": 4.9,
+   "F_ENV": 5.0,
+   "LFO": 6.6,
+   "OB_FREQ": 5.9,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 2.7,
+   "F_D": 3.8,
+   "F_S": 5.0,
+   "F_R": 6.2,
+   "AMP_A": 5.0,
+   "AMP_D": 9.7,
+   "AMP_S": 6.1,
+   "AMP_R": 0,
+   "WHEEL": 1.6,
+   "GLIDE": 0
+  },
+  "switches": [
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "3-2",
+  "name": "Sync II",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 7.3,
+   "PM_B": 0,
+   "OA_FREQ": 2.8,
+   "OA_PW": 5.0,
+   "MIX_A": 3.8,
+   "MIX_B": 3.8,
+   "MIX_N": 0,
+   "F_CUT": 3.2,
+   "F_RES": 0,
+   "F_ENV": 4.9,
+   "LFO": 7.4,
+   "OB_FREQ": 2.2,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 3.8,
+   "F_D": 7.3,
+   "F_S": 2.8,
+   "F_R": 3.3,
+   "AMP_A": 0,
+   "AMP_D": 10,
+   "AMP_S": 9.0,
+   "AMP_R": 0,
+   "WHEEL": 0,
+   "GLIDE": 6.2
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "OA_SYNC",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_KBD",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "3-3",
+  "name": "Electric Piano",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 10,
+   "OA_FREQ": 4.5,
+   "OA_PW": 5.2,
+   "MIX_A": 6.1,
+   "MIX_B": 5.1,
+   "MIX_N": 0,
+   "F_CUT": 2.1,
+   "F_RES": 1.8,
+   "F_ENV": 2.7,
+   "LFO": 7.3,
+   "OB_FREQ": 4.5,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 0,
+   "F_D": 7.4,
+   "F_S": 2.8,
+   "F_R": 7.2,
+   "AMP_A": 0,
+   "AMP_D": 7.9,
+   "AMP_S": 0.3,
+   "AMP_R": 7.3,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "OA_SYNC",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "3-4",
+  "name": "High Strings",
+  "oct_a": [
+   3,
+   0
+  ],
+  "oct_b": [
+   3,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 6.2,
+   "OA_PW": 2.7,
+   "MIX_A": 3.8,
+   "MIX_B": 3.9,
+   "MIX_N": 0,
+   "F_CUT": 6.0,
+   "F_RES": 0,
+   "F_ENV": 3.9,
+   "LFO": 8.6,
+   "OB_FREQ": 6.3,
+   "OB_FINE": 1.4,
+   "OB_PW": 2.7,
+   "F_A": 7.2,
+   "F_D": 7.0,
+   "F_S": 8.4,
+   "F_R": 5.4,
+   "AMP_A": 6.2,
+   "AMP_D": 3.9,
+   "AMP_S": 10,
+   "AMP_R": 6.1,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "WD_PWB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "3-5",
+  "name": "Octave Sawteeth",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 2.6,
+   "OA_PW": 5.2,
+   "MIX_A": 3.9,
+   "MIX_B": 3.9,
+   "MIX_N": 0,
+   "F_CUT": 10,
+   "F_RES": 0,
+   "F_ENV": 0,
+   "LFO": 7.9,
+   "OB_FREQ": 4.4,
+   "OB_FINE": 0,
+   "OB_PW": 5.1,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 6.3,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 6.1,
+   "WHEEL": 0,
+   "GLIDE": 6.2
+  },
+  "switches": [
+   "OA_SAW",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB"
+  ]
+ },
+ {
+  "num": "3-6",
+  "name": "Release-Repeat",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 4.4,
+   "PM_B": 0,
+   "OA_FREQ": 4.3,
+   "OA_PW": 9.0,
+   "MIX_A": 8.3,
+   "MIX_B": 8.4,
+   "MIX_N": 0,
+   "F_CUT": 6.6,
+   "F_RES": 3.0,
+   "F_ENV": 2.3,
+   "LFO": 10,
+   "OB_FREQ": 4.3,
+   "OB_FINE": 1.1,
+   "OB_PW": 8.4,
+   "F_A": 2.7,
+   "F_D": 0,
+   "F_S": 10,
+   "F_R": 4.8,
+   "AMP_A": 2.3,
+   "AMP_D": 4.2,
+   "AMP_S": 8.5,
+   "AMP_R": 6.2,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_PWA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "3-7",
+  "name": "Delayed Harmonic",
+  "oct_a": [
+   4,
+   0
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "B",
+  "knobs": {
+   "PM_FE": 5.1,
+   "PM_B": 0,
+   "OA_FREQ": 9.0,
+   "OA_PW": 5.2,
+   "MIX_A": 5.0,
+   "MIX_B": 5.0,
+   "MIX_N": 0,
+   "F_CUT": 6.0,
+   "F_RES": 3.2,
+   "F_ENV": 0,
+   "LFO": 8.8,
+   "OB_FREQ": 2.1,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 0,
+   "F_D": 6.1,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 5.1,
+   "WHEEL": 0,
+   "GLIDE": 6.3
+  },
+  "switches": [
+   "PD_PWA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "3-8",
+  "name": "Echo-Repeat",
+  "oct_a": [
+   3,
+   0
+  ],
+  "oct_b": [
+   3,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 8.1,
+   "OA_FREQ": 9.0,
+   "OA_PW": 5.2,
+   "MIX_A": 10,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 2.7,
+   "F_RES": 0,
+   "F_ENV": 3.3,
+   "LFO": 8.9,
+   "OB_FREQ": 7.7,
+   "OB_FINE": 1.4,
+   "OB_PW": 5.8,
+   "F_A": 0,
+   "F_D": 4.9,
+   "F_S": 5.0,
+   "F_R": 5.9,
+   "AMP_A": 0.3,
+   "AMP_D": 1.7,
+   "AMP_S": 6.0,
+   "AMP_R": 6.5,
+   "WHEEL": 0.0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FILT",
+   "OA_SAW",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_KBD",
+   "WD_FREQA",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-1",
+  "name": "Pulse-Width Mod",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 10,
+   "OA_FREQ": 4.5,
+   "OA_PW": 5.0,
+   "MIX_A": 10,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 4.5,
+   "F_RES": 7.2,
+   "F_ENV": 0,
+   "LFO": 6.6,
+   "OB_FREQ": 2.6,
+   "OB_FINE": 0,
+   "OB_PW": 4.9,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 2.6,
+   "AMP_D": 4.4,
+   "AMP_S": 7.3,
+   "AMP_R": 8.4,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_PWA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_LOFREQ",
+   "WD_PWA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-2",
+  "name": "Slow Sync Sweep",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 10,
+   "PM_B": 0,
+   "OA_FREQ": 4.1,
+   "OA_PW": 1.7,
+   "MIX_A": 4.3,
+   "MIX_B": 4.4,
+   "MIX_N": 0,
+   "F_CUT": 10,
+   "F_RES": 0,
+   "F_ENV": 9.8,
+   "LFO": 8.7,
+   "OB_FREQ": 4.4,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 7.9,
+   "F_D": 7.6,
+   "F_S": 0,
+   "F_R": 6.2,
+   "AMP_A": 0,
+   "AMP_D": 4.2,
+   "AMP_S": 7.2,
+   "AMP_R": 6.7,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "OA_SYNC",
+   "LFO_SQR",
+   "OB_KBD",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-3",
+  "name": "Fourths With Resonance",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   1,
+   7
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 4.4,
+   "OA_PW": 1.6,
+   "MIX_A": 6.2,
+   "MIX_B": 6.2,
+   "MIX_N": 0,
+   "F_CUT": 2.7,
+   "F_RES": 7.3,
+   "F_ENV": 8.4,
+   "LFO": 4.4,
+   "OB_FREQ": 3.8,
+   "OB_FINE": 0,
+   "OB_PW": 7.3,
+   "F_A": 8.5,
+   "F_D": 8.5,
+   "F_S": 0,
+   "F_R": 8.5,
+   "AMP_A": 4.4,
+   "AMP_D": 6.2,
+   "AMP_S": 8.5,
+   "AMP_R": 8.4,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "OA_PLS",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "WD_PWB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-4",
+  "name": "Sweeping Harmonics",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 10,
+   "OA_FREQ": 3.7,
+   "OA_PW": 5.1,
+   "MIX_A": 5.0,
+   "MIX_B": 0,
+   "MIX_N": 0.2,
+   "F_CUT": 7.0,
+   "F_RES": 7.0,
+   "F_ENV": 0.2,
+   "LFO": 0.6,
+   "OB_FREQ": 5.5,
+   "OB_FINE": 0,
+   "OB_PW": 4.9,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 2.8,
+   "AMP_D": 0.5,
+   "AMP_S": 10,
+   "AMP_R": 10,
+   "WHEEL": 10,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_PWA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_LOFREQ",
+   "WD_FILT",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-5",
+  "name": "Slow Sync",
+  "oct_a": [
+   2,
+   0
+  ],
+  "oct_b": [
+   0,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 7.4,
+   "PM_B": 0,
+   "OA_FREQ": 4.4,
+   "OA_PW": 4.1,
+   "MIX_A": 6.1,
+   "MIX_B": 4.0,
+   "MIX_N": 0,
+   "F_CUT": 3.1,
+   "F_RES": 0,
+   "F_ENV": 8.4,
+   "LFO": 7.2,
+   "OB_FREQ": 0,
+   "OB_FINE": 0,
+   "OB_PW": 3.9,
+   "F_A": 8.4,
+   "F_D": 0,
+   "F_S": 10,
+   "F_R": 8.5,
+   "AMP_A": 2.7,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 8.5,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "OA_SYNC",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "WD_FILT"
+  ]
+ },
+ {
+  "num": "4-6",
+  "name": "Random Arpeggiator",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 10,
+   "OA_FREQ": 1.1,
+   "OA_PW": 2.7,
+   "MIX_A": 6.2,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 1.5,
+   "F_RES": 0,
+   "F_ENV": 0,
+   "LFO": 3.9,
+   "OB_FREQ": 1.7,
+   "OB_FINE": 0,
+   "OB_PW": 1.7,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 0,
+   "AMP_D": 3.3,
+   "AMP_S": 10,
+   "AMP_R": 10,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FILT",
+   "OA_SAW",
+   "F_KBD",
+   "LFO_SAW",
+   "OB_PLS",
+   "OB_LOFREQ",
+   "WD_FREQB",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-7",
+  "name": "Sawtooth Arpeggiator",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 10,
+   "OA_FREQ": 2.1,
+   "OA_PW": 5.1,
+   "MIX_A": 7.1,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 5.2,
+   "F_RES": 5.0,
+   "F_ENV": 0,
+   "LFO": 5.1,
+   "OB_FREQ": 0,
+   "OB_FINE": 0,
+   "OB_PW": 5.1,
+   "F_A": 0,
+   "F_D": 10,
+   "F_S": 5.0,
+   "F_R": 10,
+   "AMP_A": 1.7,
+   "AMP_D": 5.5,
+   "AMP_S": 9.5,
+   "AMP_R": 10,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_PWA",
+   "PD_FILT",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_SAW",
+   "OB_LOFREQ",
+   "WD_PWA",
+   "WD_FILT",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "4-8",
+  "name": "Clangorous Bells",
+  "oct_a": [
+   2,
+   6
+  ],
+  "oct_b": [
+   2,
+   -1
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 10,
+   "OA_FREQ": 4.9,
+   "OA_PW": 5.1,
+   "MIX_A": 10,
+   "MIX_B": 5.1,
+   "MIX_N": 0,
+   "F_CUT": 2.7,
+   "F_RES": 5.1,
+   "F_ENV": 2.7,
+   "LFO": 4.2,
+   "OB_FREQ": 4.4,
+   "OB_FINE": 0,
+   "OB_PW": 5.0,
+   "F_A": 0,
+   "F_D": 7.3,
+   "F_S": 2.7,
+   "F_R": 7.3,
+   "AMP_A": 0,
+   "AMP_D": 7.9,
+   "AMP_S": 0,
+   "AMP_R": 8.5,
+   "WHEEL": 0,
+   "GLIDE": 0.2
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "5-1",
+  "name": "Alien",
+  "oct_a": [
+   0,
+   0
+  ],
+  "oct_b": [
+   5,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 5.1,
+   "OA_FREQ": 0,
+   "OA_PW": 5.0,
+   "MIX_A": 0,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 5.0,
+   "F_RES": 10,
+   "F_ENV": 0.5,
+   "LFO": 0.8,
+   "OB_FREQ": 10,
+   "OB_FINE": 10,
+   "OB_PW": 5.0,
+   "F_A": 10,
+   "F_D": 10,
+   "F_S": 0,
+   "F_R": 10,
+   "AMP_A": 7.9,
+   "AMP_D": 10,
+   "AMP_S": 10,
+   "AMP_R": 10,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FILT",
+   "LFO_TRI",
+   "OB_TRI",
+   "WD_FREQB",
+   "UNISON",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "5-2",
+  "name": "Noise Sweep",
+  "oct_a": [
+   0,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 7.1,
+   "OA_FREQ": 0,
+   "OA_PW": 5.0,
+   "MIX_A": 0,
+   "MIX_B": 0,
+   "MIX_N": 10,
+   "F_CUT": 2.8,
+   "F_RES": 6.2,
+   "F_ENV": 0,
+   "LFO": 2.0,
+   "OB_FREQ": 0,
+   "OB_FINE": 0,
+   "OB_PW": 4.9,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 6.2,
+   "AMP_R": 10,
+   "WHEEL": 1.9,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FILT",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_LOFREQ",
+   "WD_FILT",
+   "UNISON",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "5-3",
+  "name": "Descending Bells",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": [
+   1,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 4.0,
+   "PM_B": 10,
+   "OA_FREQ": 2.0,
+   "OA_PW": 5.1,
+   "MIX_A": 10,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 1.6,
+   "F_RES": 6.2,
+   "F_ENV": 2.7,
+   "LFO": 5.1,
+   "OB_FREQ": 2.0,
+   "OB_FINE": 0,
+   "OB_PW": 2.7,
+   "F_A": 0,
+   "F_D": 8.5,
+   "F_S": 10,
+   "F_R": 9.6,
+   "AMP_A": 0,
+   "AMP_D": 7.3,
+   "AMP_S": 10,
+   "AMP_R": 9.2,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_PWA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "5-4",
+  "name": "Descending Pulse Wave Mod",
+  "oct_a": [
+   1,
+   0
+  ],
+  "oct_b": "LF",
+  "basic": "",
+  "knobs": {
+   "PM_FE": 7.8,
+   "PM_B": 6.2,
+   "OA_FREQ": 2.0,
+   "OA_PW": 3.8,
+   "MIX_A": 7.2,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 5.0,
+   "F_RES": 6.1,
+   "F_ENV": 2.8,
+   "LFO": 7.3,
+   "OB_FREQ": 4.0,
+   "OB_FINE": 0,
+   "OB_PW": 3.8,
+   "F_A": 0,
+   "F_D": 9.7,
+   "F_S": 5.0,
+   "F_R": 6.5,
+   "AMP_A": 0.8,
+   "AMP_D": 5.6,
+   "AMP_S": 10,
+   "AMP_R": 7.4,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FREQA",
+   "OA_PLS",
+   "F_KBD",
+   "LFO_SAW",
+   "OB_PLS",
+   "OB_LOFREQ",
+   "OB_KBD",
+   "WD_FREQA",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "5-5",
+  "name": "Helicopter",
+  "oct_a": [
+   0,
+   0
+  ],
+  "oct_b": [
+   1,
+   4
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 0,
+   "OA_FREQ": 0,
+   "OA_PW": 2.7,
+   "MIX_A": 10,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 5.6,
+   "F_RES": 0,
+   "F_ENV": 0,
+   "LFO": 7.8,
+   "OB_FREQ": 3.1,
+   "OB_FINE": 0,
+   "OB_PW": 4.9,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 8.4,
+   "AMP_D": 0,
+   "AMP_S": 10,
+   "AMP_R": 10,
+   "WHEEL": 0,
+   "GLIDE": 9.5
+  },
+  "switches": [
+   "OA_PLS",
+   "OA_SYNC",
+   "LFO_TRI",
+   "LFO_SQR",
+   "WD_FILT",
+   "UNISON",
+   "RELEASE"
+  ]
+ },
+ {
+  "num": "5-6",
+  "name": "Resonance Bells",
+  "oct_a": [
+   0,
+   0
+  ],
+  "oct_b": [
+   2,
+   0
+  ],
+  "basic": "",
+  "knobs": {
+   "PM_FE": 0,
+   "PM_B": 4.9,
+   "OA_FREQ": 0,
+   "OA_PW": 5.0,
+   "MIX_A": 0,
+   "MIX_B": 0,
+   "MIX_N": 0,
+   "F_CUT": 3.3,
+   "F_RES": 10,
+   "F_ENV": 0,
+   "LFO": 3.9,
+   "OB_FREQ": 3.8,
+   "OB_FINE": 0,
+   "OB_PW": 6.7,
+   "F_A": 0,
+   "F_D": 0,
+   "F_S": 0,
+   "F_R": 0,
+   "AMP_A": 0,
+   "AMP_D": 0,
+   "AMP_S": 6.6,
+   "AMP_R": 7.1,
+   "WHEEL": 0,
+   "GLIDE": 0
+  },
+  "switches": [
+   "PD_FILT",
+   "F_KBD",
+   "LFO_TRI",
+   "OB_PLS",
+   "OB_KBD",
+   "WD_FILT",
+   "RELEASE"
+  ]
+ }
+]

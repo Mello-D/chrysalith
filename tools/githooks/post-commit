@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# After every commit: rebuild and restart the emulator (:8000) and the installer site (:8001) in the background
+# (tools/refresh.sh; log in build/refresh.log). Switched on by tools/setup_hooks.sh.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+nohup tools/refresh.sh > /dev/null 2>&1 &
+exit 0

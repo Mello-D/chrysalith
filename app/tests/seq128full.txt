@@ -1,0 +1,44 @@
+# SEQ 128 step 5b: a section of four 128-step tracks, each 128 events and some spiced, saved and recalled intact
+#   ./build.sh --host, then app/build/host/chrysalith_host app/tests/seq128full.txt app/build/host
+# A record: the head 168 B + the edits (1 B a track here) + 4 x 128 x 6 = 3072 B + 7 B a spiced event, in the 3840 B a store
+# object holds. 8 spiced a track (224 B) fits; 32 a track (896 B) is 4144 B and SAVE refuses, "TOO FULL"
+wait 600
+expect track 0
+expect seqfill 0
+expect seqspice32 0
+expect seqcheck32 0
+expect nev0 128
+expect nev3 128
+tap SAVE
+wait 30
+expect page 40
+turn K4 1
+wait 30
+tap OCT+
+wait 100
+expect sused 0
+# 8 a track: saved, cleared, recalled (REC held, C#4), every event and spice intact
+expect seqfill 0
+expect seqspice8 0
+expect seqcheck8 0
+expect page 40
+turn K4 1
+wait 30
+tap OCT+
+wait 100
+expect sused 1
+expect seqclr 1
+expect nev0 0
+tap HOME
+wait 30
+press REC
+wait 500
+key 8 down
+wait 30
+key 8 up
+release REC
+wait 100
+expect scur 0
+expect nev0 128
+expect nev3 128
+expect seqcheck8 0

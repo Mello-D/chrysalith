@@ -1,0 +1,51 @@
+# CHRYSALITH's build settings (base/tools/build.py; every key is documented at the top of that file)
+name = "CHRYSALITH"               # names the build's files (APP_NAME is in app.h)
+id_prefix = "FM-1_74"          # package identity: dev FM-1_7400, releases FM-1_74XXYYZZ (provisional: check no other
+                               # firmware on the FM-1 Firmware Hub uses it before the first release)
+usb_manufacturer = "chrysalith"
+usb_product = "CHRYSALITH FM-1"
+asm = ["synth/fm6_op_pi32.S"]       # FM6's operator loop scheduled by hand (tools/bench/fm6_asm.py writes it)
+o2 = ["synth/synth.c", "plate/mi_reverb.c", "h1/gfx.c"]   # separate units at -O2: the synth (Yehnah's engines in it), the plate,
+                                                         # h1's drawing (the characters)
+unity_opt = "z"          # the non-synth code at -Oz (2026-12-08, the user: the app slot was full; the synth, plate and gfx stay -O2)
+cpu2 = true                    # the second core renders some of the parts (synth.c render_chunk; base/docs/SECOND-CORE.md)
+cpu2_fallback = true           # .. and if it fails, one core until power-off (no restart)
+ram_layout = "packed"          # one SRAM budget (base/tools/build.py): Yehnah's engines and voice layer (step 7) outgrew the fixed pool
+ram_code_allow = ["drum_bus", "drum_mach_block", "drum_render", "drum_side_begin", "dx_run", "fm6_block",
+                  "fm6_render", "lay_block", "lay_pulse", "ld_fire", "ly_c_ring", "ly_res", "mod_begin", "mod_end",
+                  "mod_voice", "part_block", "parts_into", "parts_job", "split_voices", "synth_render", "tf_run",
+                  "tf_sides"]
+                               # B's engines run from RAM (yh_compat.h YH_RAM, 2026-11-28): their calls through a pointer
+                               # (YH_FAR): into XIP plat_core (the core), memset / memcpy / res_blob (a kit or patch change, an SMPL hit's
+                               # sample), the rest RAM code (yh_mulsh, tsvf_coef_k, fm6_env_advance, FM6's operator loops)
+                               # (2026-11-28, the second group and the rest of B's hot graph: the part's block, the layers,
+                               # the render; out far: plat_core, plat_ticks24, the cpu2 calls, memset / memcpy, a note on /
+                               # off (trk_note_on1 / off1), ly_patp (19 KB, not in B), track_comb, syn_shed)
+lcd_panel = true               # the screen started as M-VAVE's own firmware does (no reset, its voltages and gammas):
+                               # newer FM-1 panels show wrong colours without it (base/device/lcd.c LCD_SEQ)
+include = ["yh", "yh/tables", "plate"]        # the ported Yehnah files and their generated tables; the plate's header
+words = "words.tsv"
+gen = ["res/mkres.py {gen}"]    # the resource region's payload (app/res/mkres.py: the SMPL samples)
+resources = "{gen}/chrys_res.bin"
+resources_what = "the drum samples"
+backup = true                  # (the resource region's transfer is the restore's)
+backup_holds = "the settings and the four projects"   # (app.h APP_BACKUP_OBJS)
+# Bluetooth: fm1-base's own stack only. The app is GPL-3.0 (engines and chords from yehnah), so JieLi's closed
+# Bluetooth libraries must never be linked: keep ble_stack = "own" (LICENSING.md)
+ble = true                     # Bluetooth MIDI with a computer or a phone
+ble_stack = "own"              # Optimist's stack in base/bt/ (MPL-2.0), no JieLi library
+ble_pairing = true             # pairing and an encrypted link (the bond kept)
+ble_central = true             # the FM-1 connects to Bluetooth MIDI controllers too (one link at a time)
+ble_diag = false               # the link layer's counters, rings and console `blell` left out (7.8 KB flash, 2.8 KB RAM; 2026-11-25)
+font_trim = true               # each glyph stored as its lit box: the same pixels, the fonts ~55 % smaller (34 KB; 2026-11-25)
+boot_pack = true               # .ram_text and .data LZMA-packed, unpacked at boot (6.7 KB; 2026-11-25)
+# the site (base/tools/make_site.py, base/tools/publish_site.sh)
+tagline = "songs that grow like crystals"
+repo = "https://github.com/Mello-D/chrysalith"
+licence = "GPL-3.0-only"
+credits = "Built on fm1-base and felucca-bsp; sounds and chords from Yehnah, JIANT FM and Felucca, engines from Clipper, FoMni, FiMba-1, FMini-1 and Optimist (Mutable Instruments Plaits); the SMPL kits from Karoryfer Samples (CC0) and the crash cymbal from Virtuosity Drums (CC0)."
+author = "Mello-D"
+description = "CHRYSALITH grows songs like crystals. Notes seed a lattice that heats, ages and purifies into chords and patterns over Yehnah-derived engines, with drums, a plate reverb and Bluetooth MIDI. The starting page shows the track's crystal lattice, reshaped by its four controls and rippling with every note."
+tags = ["generative", "ambient", "chords", "synth", "sequencer"]
+install = "https://mello-d.github.io/chrysalith/install/"   # the public page, once there is one (./install.sh serves a local one)
+screenshot = "docs/img/screen.png"

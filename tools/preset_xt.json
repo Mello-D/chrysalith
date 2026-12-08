@@ -1,0 +1,1774 @@
+{
+ "ANALOG": {
+  "WARM PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "JUNO PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "FAT LEAD": {
+   "P_VOICE": 3,
+   "P_DETUNE": 30,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70,
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "ACID 303": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "FUNK BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "TRAP PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "SYN BRASS": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "PAN FLUTE": {
+   "P_TEMPER": 1
+  },
+  "MONO BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "MINI BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "MINI LEAD": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "TAURUS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "PROPH LEAD": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "UNI STAB": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "SQR PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "DYN BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "NEON SAW": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "JUMP BRASS": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "FLAT BEAT": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "BABY IM YOURS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "PROTO OPT 1": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "NIGHTCALL BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  }
+ },
+ "HY": {
+  "NEON PAD": {
+   "P_VOICE": 5,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70,
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "POLY PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "HOOVER": {
+   "P_VOICE": 3,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "FM KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "REESE": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "VOX": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "RISER": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "GLASS PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "DRONE": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "SAW PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "POLYMOD KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CLAV": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "ORGAN": {
+   "P_TEMPER": 1
+  },
+  "FLUTE": {
+   "P_TEMPER": 1
+  },
+  "PLUCK 2": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "CHOIR": {
+   "P_TEMPER": 1
+  },
+  "SYNC PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "HOLLOW PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "VINT PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "WARM PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "SLOW SWEEP": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "ENSEMBLE": {
+   "P_TEMPER": 1
+  },
+  "SOFT KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SOFT EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "TAPE KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "WURLI": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "NOISE WASH": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "WIND RISE": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "SPACEDRONE": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "DRONE UNI": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "BP QUACK": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  }
+ },
+ "JUNO": {
+  "OUTRUN PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "DREAM PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "SAW LEAD 106": {
+   "P_VOICE": 3,
+   "P_DETUNE": 30,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70,
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "SYNTHWAVE LD": {
+   "P_VOICE": 3,
+   "P_DETUNE": 30,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70,
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "JUNO BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "POLY KEYS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "80S HITS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "JUNO PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SUB BASS 106": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "ARP PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "JUNO ORGAN": {
+   "P_TEMPER": 1
+  },
+  "BRASS": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "BRASS SWELL": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "TRUMPET": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "FLUTES": {
+   "P_TEMPER": 1
+  },
+  "CHOIR": {
+   "P_TEMPER": 1
+  },
+  "PIANO I": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "ORGAN I": {
+   "P_TEMPER": 1
+  },
+  "COMBO ORGAN": {
+   "P_TEMPER": 1
+  },
+  "CALLIOPE": {
+   "P_TEMPER": 3
+  },
+  "E PIANO I": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "E PIANO II": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "BRASS III": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "ENG HORN": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "BRASS ENS": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "KOTO": {
+   "P_TEMPER": 5
+  },
+  "DARK PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "FUNKY I": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "SYN BASS I": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "LEAD I": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "LEAD II": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "LEAD III": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "FUNKY II": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "FUNKY III": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "PIANO II": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CLAV": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SWEEP I": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "PLUCK SWEEP": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "SWEEP II": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "PLUCK BELL": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "WAH RELEASE": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "ORGAN 3": {
+   "P_TEMPER": 1
+  },
+  "PERC PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "ORCHESTRAL": {
+   "P_TEMPER": 1
+  },
+  "ORGAN BELL": {
+   "P_TEMPER": 1
+  },
+  "ACCORDION": {
+   "P_TEMPER": 1
+  },
+  "BRASS 2": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 28
+  },
+  "SHARP REED": {
+   "P_TEMPER": 1
+  },
+  "BASS PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "CONTACT WAH": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "CLAV 2": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40,
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "ORGAN 2": {
+   "P_TEMPER": 1
+  },
+  "BASSOON": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "TOY RHODES": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "MEOW BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  },
+  "OWGAN": {
+   "P_TEMPER": 3
+  },
+  "GAZE SWELL": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "NEON DRIVE": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "TAKE ON ME": {
+   "P_EN2_ATK": 5,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 55,
+   "P_EN2_REL": 50,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 24
+  },
+  "NIGHTCALL ARP": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 35,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 40
+  },
+  "PROTO OPT 2": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  }
+ },
+ "FMINI": {
+  "WARM PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "TITAN": {
+   "P_VOICE": 3,
+   "P_DETUNE": 30,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "PULSE HERO": {
+   "P_VOICE": 3,
+   "P_DETUNE": 30,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "PLUCK ARP": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "PAD SWELL": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "REESE": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "CHOIR": {
+   "P_TEMPER": 1
+  },
+  "SWEEP PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "ANGELS": {
+   "P_TEMPER": 1
+  },
+  "AIR PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "PLUCK SAW": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "FUNK ARP": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "POP PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "CLAVINET": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SYNTH PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DARK DRONE": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "ALIEN CHOIR": {
+   "P_TEMPER": 1
+  },
+  "IRON DRONE": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "JET SWEEP": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "VELVET EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SOUL KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "HONEY LEAD": {
+   "P_TEMPER": 5
+  },
+  "SWELL PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "CHOIR SOFT": {
+   "P_TEMPER": 1
+  },
+  "KOTO": {
+   "P_TEMPER": 5
+  },
+  "CLAV FUNK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "STEEL PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "PLUCK ARP 2": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "CLAV SOFT": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "WURLI 2": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "E.PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "ELEC PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CHORUS EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DEEP SWELL 2": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "GHOST CHOIR": {
+   "P_TEMPER": 1
+  },
+  "PULSE DRONE": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  }
+ },
+ "PROPHET": {
+  "P5 STRING PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "P5 LEAD": {
+   "P_VOICE": 3,
+   "P_DETUNE": 30,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70
+  },
+  "P5 CLAV": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "P5 KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "TRI KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "NOISE SWEEP": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "AIR TONIGHT": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "PURPLE KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "STRING ENSEMBLE": {
+   "P_TEMPER": 1
+  },
+  "CHOIR": {
+   "P_TEMPER": 1
+  },
+  "KOTO": {
+   "P_TEMPER": 5
+  },
+  "E PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PULSE ORGAN": {
+   "P_TEMPER": 1
+  },
+  "SWEEP DOWN": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "FLUTE": {
+   "P_TEMPER": 1
+  },
+  "GLIGLI CLAVI": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CHORUS EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PIANO 2": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PWM PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "VOCAL PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PIANORGANISM": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PLAIN PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "FUNKEY": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "SLAP BASS P6": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "WIND ORGAN": {
+   "P_TEMPER": 1
+  },
+  "CLUB ORGAN 2": {
+   "P_TEMPER": 1
+  },
+  "CHIFFY ORGAN 2": {
+   "P_TEMPER": 1
+  },
+  "RESO FLUTE": {
+   "P_TEMPER": 1
+  },
+  "PSYCHO CHOIR": {
+   "P_TEMPER": 1
+  },
+  "WOBBLY CHURCH": {
+   "P_TEMPER": 1
+  },
+  "HARP PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "PS TOY PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PS REED ORGAN": {
+   "P_TEMPER": 1
+  }
+ },
+ "STRINGS": {
+  "ENSEMBLE": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70,
+   "P_TEMPER": 1
+  },
+  "CHOIR STR": {
+   "P_TEMPER": 1
+  }
+ },
+ "VECTOR": {
+  "VS PAD": {
+   "P_VOICE": 4,
+   "P_DETUNE": 40,
+   "P_UPHASE": 2,
+   "P_UBLEND": 70,
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "VOX MORPH": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "ORGAN DRIFT": {
+   "P_TEMPER": 1
+  },
+  "HOLLOW KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CHOIR VS": {
+   "P_TEMPER": 1
+  },
+  "DIODE VS BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 25,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 2,
+   "P_M5AMT": 36
+  }
+ },
+ "DIGITAL": {
+  "RHODES": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DX RHODES": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "WURLI": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CLAV": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "AFRO KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "BASS GTR": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "FM PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "FM GRAND": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SUITCASE": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "TOY PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "PERC ORGAN": {
+   "P_TEMPER": 1
+  },
+  "QRT PIPE": {
+   "P_TEMPER": 3
+  }
+ },
+ "PHASE": {
+  "SOFT KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "RESO PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "CZ ORGAN": {
+   "P_TEMPER": 1
+  },
+  "CZ SWEEP": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "CZ CHOIR": {
+   "P_TEMPER": 1
+  },
+  "CZ PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "CZ EPIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CZ FLUTE": {
+   "P_TEMPER": 1
+  },
+  "CZ CLAV": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CZ SLAP BASS": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "CZ VOICE": {
+   "P_TEMPER": 1
+  }
+ },
+ "FORMANT": {
+  "CHOIR AAH": {
+   "P_TEMPER": 1
+  },
+  "OOH PAD": {
+   "P_TEMPER": 1
+  },
+  "AIR CHOIR": {
+   "P_TEMPER": 1
+  },
+  "MALE CHOIR": {
+   "P_TEMPER": 1
+  }
+ },
+ "WHEEL": {
+  "SOUL ORGAN": {
+   "P_TEMPER": 1
+  },
+  "GOSPEL": {
+   "P_TEMPER": 3
+  },
+  "JAZZ ORGAN": {
+   "P_TEMPER": 1
+  },
+  "DIRTY B3": {
+   "P_TEMPER": 3
+  },
+  "HOUSE ORGN": {
+   "P_TEMPER": 1
+  },
+  "ROCK ORGAN": {
+   "P_TEMPER": 1
+  },
+  "CHAPEL": {
+   "P_TEMPER": 3
+  },
+  "REGGAE ORG": {
+   "P_TEMPER": 1
+  },
+  "FULL ORGAN": {
+   "P_TEMPER": 1
+  },
+  "SOFT FLUTE": {
+   "P_TEMPER": 1
+  },
+  "BLUES ORGN": {
+   "P_TEMPER": 1
+  },
+  "STRING ORG": {
+   "P_TEMPER": 1
+  },
+  "REED ORGAN": {
+   "P_TEMPER": 1
+  }
+ },
+ "DRUM": {
+  "STUDIO KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "TIGHT KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "DEEP KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "MARCH KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "THUMP KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "DARK KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "SUB KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "BOX KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "TOY KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "PAD KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "TAPE KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "FACTORY": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "BIG ROOM": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "UNDERWATER": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "ZAP KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "SMALL JAZZ": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "HEAVY KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "BLUES KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "ROOTS KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "RNB KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "FUNK KIT": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  },
+  "BIG ROCK": {
+   "P_CP_RAT": 1,
+   "P_CP_THR": 70,
+   "P_CP_MK": 8
+  }
+ },
+ "FM6": {
+  "TINE EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DRAWBARS": {
+   "P_TEMPER": 3
+  },
+  "NYLON PICK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "TINE EP 2": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "CLAVINET": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "FLUTE": {
+   "P_TEMPER": 1
+  },
+  "DX ORCHESTRA": {
+   "P_TEMPER": 1
+  },
+  "DX PIANO 1": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DX E.PIANO 1": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DX E.ORGAN 1": {
+   "P_TEMPER": 1
+  },
+  "DX PIPES 1": {
+   "P_TEMPER": 3
+  },
+  "DX CLAV 1": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "DX VOICE 1": {
+   "P_TEMPER": 1
+  }
+ },
+ "OMNI": {
+  "OMNI CHORD": {
+   "P_TEMPER": 3
+  },
+  "WARM CHORD": {
+   "P_TEMPER": 3
+  },
+  "BRIGHT ORGAN": {
+   "P_TEMPER": 1
+  }
+ },
+ "KALIMBA": {
+  "MBIRA": {
+   "P_TEMPER": 5
+  }
+ },
+ "GUITAR": {
+  "KOTO": {
+   "P_TEMPER": 5
+  },
+  "SHAMISEN": {
+   "P_TEMPER": 5
+  },
+  "MUTED SHAMISEN": {
+   "P_TEMPER": 5
+  },
+  "SITAR": {
+   "P_TEMPER": 5
+  },
+  "PICK BASS": {
+   "P_EQ_LO": -3
+  },
+  "FINGER BASS": {
+   "P_EQ_LO": -3
+  },
+  "THUMB BASS": {
+   "P_EQ_LO": -3
+  },
+  "MUTED BASS": {
+   "P_EQ_LO": -3
+  },
+  "PICKED BASS": {
+   "P_EQ_LO": -3,
+   "P_DTYPE": 7
+  },
+  "DRIVEN BASS": {
+   "P_EQ_LO": -3,
+   "P_DTYPE": 7
+  },
+  "FUZZ BASS GTR": {
+   "P_EQ_LO": -3,
+   "P_DTYPE": 7
+  }
+ },
+ "ACID": {
+  "ACID LINE": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "SQUELCH": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "DEEP 303": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "DIST ACID": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "ACID LEAD": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  },
+  "ACID HOUSE": {
+   "P_FSLP": 1,
+   "P_FDRV": 35
+  }
+ },
+ "DRIFT": {
+  "OCTAVE CLOUD": {
+   "P_TEMPER": 5
+  },
+  "DRIFT KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  }
+ },
+ "PLAITS": {
+  "ADD ORGAN": {
+   "P_TEMPER": 1
+  },
+  "FOLD PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "FMT CHOIR": {
+   "P_TEMPER": 1
+  }
+ },
+ "VPS": {
+  "VOX PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  },
+  "HOLLOW KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "VPS CHOIR": {
+   "P_TEMPER": 1
+  }
+ },
+ "MODAL": {
+  "RHODES": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "RHODES BARK": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SUITCASE": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SOFT EP": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "GRAND PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "SOFT PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "BRIGHT PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "FELT PIANO": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  }
+ },
+ "WSEQ": {
+  "SWEEP PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  }
+ },
+ "TERRAIN": {
+  "RIPPLE PAD": {
+   "P_LF2_RATE": 28,
+   "P_LF2_WAVE": 0,
+   "P_M6SRC": 15,
+   "P_M6DST": 2,
+   "P_M6AMT": 22
+  },
+  "ORBIT KEYS": {
+   "P_EQ_LO": 2,
+   "P_EQ_MID": -1,
+   "P_EQ_HI": 2
+  },
+  "TERRA PLUCK": {
+   "P_CP_RAT": 2,
+   "P_CP_THR": 56,
+   "P_CP_MK": 15
+  }
+ }
+}

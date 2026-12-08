@@ -1,0 +1,34 @@
+# IDEA's drum phrasing (2026-12-04): a pattern, whatever its length, starts with a crash and ends with a fill (the hats stop, the snare / toms play),
+# and keeps its time on the hat or the ride; a 128-step ROCK pattern has a few crashes (not one a bar) and stays inside the event cap
+#   ./build.sh --host, then app/build/host/chrysalith_host app/tests/idea_phrase.txt app/build/host
+wait 600
+tap HOME
+wait 30
+turn ALGO 3
+wait 30
+turn SELECT 2
+wait 30
+turn K3 16
+wait 30
+expect steps3 128
+tap SEQ
+wait 30
+turn SELECT 3
+wait 30
+turn K1 32
+turn K4 1
+wait 30
+tap OCT+
+wait 100
+expect nev3 >20
+expect nev3 <129
+expect ncrash3 >0
+expect ncrash3 <5
+tap OCT+
+wait 100
+expect nev3 <129
+expect ncrash3 <5
+tap OCT+
+wait 100
+expect nev3 <129
+expect ncrash3 <5

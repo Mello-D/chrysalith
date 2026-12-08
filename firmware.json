@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "chrysalith",
+  "name": "chrysalith",
+  "author": "Mello-D",
+  "license": "GPL-3.0-only",
+  "tagline": "songs that grow like crystals",
+  "description": "CHRYSALITH grows songs like crystals. Notes seed a lattice that heats, ages and purifies into chords and patterns over Yehnah-derived engines, with drums, a plate reverb and Bluetooth MIDI. The starting page shows the track's crystal lattice, reshaped by its four controls and rippling with every note.",
+  "tags": ["generative", "ambient", "chords", "synth", "sequencer"],
+  "install": "https://mello-d.github.io/chrysalith/install/",
+  "source": "https://github.com/Mello-D/chrysalith",
+  "screenshot": "docs/img/screen.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["bluetooth-midi", "bluetooth-midi-devices", "usb-audio-in", "usb-audio-out", "second-core", "velocity", "pressure", "screen-reader", "backup", "resources"]
+  },
+  "credits": "Built on fm1-base and felucca-bsp; sounds and chords from Yehnah, JIANT FM and Felucca, engines from Clipper, FoMni, FiMba-1, FMini-1 and Optimist (Mutable Instruments Plaits); the SMPL kits from Karoryfer Samples (CC0) and the crash cymbal from Virtuosity Drums (CC0)."
+}

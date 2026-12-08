@@ -1,0 +1,18 @@
+# LEAD's keys, WHITE layout: every black key has a note (the scale notes that are not chord tones, the tensions too)
+#   (./build.sh --host, then app/build/host/chrysalith_host app/tests/keys_lead.txt app/build/host)
+wait 600
+turn ALGO 1
+turn ALGO 1
+wait 30
+expect role 2
+expect keynote1 >0
+expect keynote3 >0
+expect keynote5 >0
+expect keynote8 >0
+expect keynote10 >0
+expect keynote13 >0
+expect keynote15 >0
+expect keynote17 >0
+expect keynote20 >0
+expect keynote22 >0
+expect keynote25 >0

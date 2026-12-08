@@ -1,0 +1,30 @@
+# GUITAR + LATCH (the user, 2026-12-01): a latched chord acts as a held key (strums again at the division) and rings on
+# release. Renders guitar-latch.wav: LATCH on, C tapped (repeats 2 s), Am (replaces it), LATCH off (rings out).
+#   app/build/host/chrysalith_host app/tests/guitar_latch.txt app/build/host
+wait 600
+turn SELECT 2
+wait 30
+turn K1 -1
+wait 30
+expect role 4
+sound 0 GUITAR NYLON
+wait 200
+wav guitar-latch.wav
+key 25 down 100
+wait 50
+key 25 up
+wait 50
+expect latch 1
+key 0 down 100
+wait 100
+key 0 up
+wait 2000
+key 4 down 100
+wait 100
+key 4 up
+wait 2000
+key 25 down 100
+wait 50
+key 25 up
+expect latch 0
+wait 3000

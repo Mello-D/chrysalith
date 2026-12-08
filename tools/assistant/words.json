@@ -1,0 +1,2706 @@
+{
+ "_doc": "Sound assistant, prototype v2 (2026-12-05). AXES are the perceptual dimensions; each has the generic moves (part-level parameters, which work on every engine) and, per engine, moves that REPLACE the generic ones where the engine has a better way. WORDS mix axes with a sign and a strength; the opposite word is the same mix negated. Move kinds: add (the default: base + d x amount x direction, kept in lo..hi), enum (an enum slot: up to the value 'up' for a positive direction, down to 'down' for a negative one), layer (a layer's floor or the reverb send, relative). engage: the least value a part-filter move must reach to be heard. Positive direction = more of the axis name.",
+ "amounts": {
+  "a bit": 0.5,
+  "": 1.0,
+  "a lot": 2.0
+ },
+ "engine_map": {
+  "ANALOG": {
+   "P_FCUT": [
+    "P_E4",
+    1
+   ],
+   "P_FRES": [
+    "P_E5",
+    1
+   ],
+   "P_FDRV": [
+    "P_E6",
+    1
+   ]
+  },
+  "PROPHET": {
+   "P_FCUT": [
+    "P_E3",
+    1
+   ],
+   "P_FRES": [
+    "P_E4",
+    1
+   ],
+   "P_FDRV": [
+    "P_E7",
+    1
+   ]
+  },
+  "ACID": {
+   "P_FCUT": [
+    "P_E1",
+    1
+   ],
+   "P_FRES": [
+    "P_E2",
+    1
+   ],
+   "P_FDRV": [
+    "P_E6",
+    1
+   ]
+  },
+  "GUITAR": {
+   "P_FCUT": [
+    "P_E4",
+    1
+   ],
+   "P_REL": [
+    "P_E7",
+    -1
+   ]
+  }
+ },
+ "axes": {
+  "brightness": {
+   "generic": [
+    {
+     "p": "P_FCUT",
+     "d": 25,
+     "lo": 30,
+     "hi": 127,
+     "k": 0.9,
+     "nosafe": true,
+     "posonly": true,
+     "primary": true
+    },
+    {
+     "p": "P_FCUT",
+     "d": 25,
+     "lo": 30,
+     "hi": 127,
+     "k": 1.0,
+     "nosafe": true,
+     "negonly": true,
+     "primary": true
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": 6,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.5,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": 6,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.8,
+     "negonly": true
+    },
+    {
+     "p": "P_EQ_MF",
+     "d": 40,
+     "lo": 0,
+     "hi": 127,
+     "k": 0.9,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_MID",
+     "d": 3,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.7,
+     "posonly": true
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "negonly": true,
+     "k": 0.8
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "p": "P_E5",
+      "d": 28,
+      "lo": 20,
+      "hi": 127,
+      "nosafe": true,
+      "k": 0.3,
+      "primary": true
+     },
+     {
+      "p": "P_E6",
+      "d": 6,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "p": "P_E6",
+      "d": 6,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.4,
+      "posonly": true
+     },
+     {
+      "p": "P_E1",
+      "d": -25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_E3",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 3,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "p": "P_E0",
+      "kind": "enum",
+      "up": 2,
+      "down": 1,
+      "engage": 80
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.8
+     }
+    ],
+    "PROPHET": [
+     {
+      "p": "P_E3",
+      "d": 28,
+      "lo": 22,
+      "hi": 127,
+      "k": 0.3,
+      "primary": true
+     },
+     {
+      "p": "P_E0",
+      "kind": "enum",
+      "up": 1,
+      "down": 2,
+      "engage": 60,
+      "negonly": true
+     },
+     {
+      "p": "P_COUNT + FX_P_BW",
+      "kind": "enum",
+      "up": 1,
+      "down": 2,
+      "engage": 60,
+      "negonly": true
+     },
+     {
+      "p": "P_E4",
+      "d": 6,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "p": "P_E5",
+      "d": 6,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 3,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "p": "P_E2",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.2,
+      "posonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 5.0
+     }
+    ],
+    "DIGITAL": [
+     {
+      "p": "P_E4",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "posonly": true,
+      "primary": true
+     },
+     {
+      "p": "P_E4",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "negonly": true,
+      "primary": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.7
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.5
+     }
+    ],
+    "FM6": [
+     {
+      "p": "P_E2",
+      "d": 22,
+      "lo": 0,
+      "hi": 80,
+      "posonly": true,
+      "k": 0.45,
+      "primary": true
+     },
+     {
+      "p": "P_FCUT",
+      "d": 25,
+      "lo": 30,
+      "hi": 127,
+      "k": 1.0,
+      "negonly": true,
+      "primary": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.7
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.5
+     }
+    ],
+    "KALIMBA": [
+     {
+      "p": "P_E3",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_E1",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.4
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.8,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.8
+     }
+    ],
+    "MODAL": [
+     {
+      "p": "P_E3",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_E1",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.4
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.8,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.8
+     }
+    ],
+    "OMNI": [
+     {
+      "p": "P_E6",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.8,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.8
+     }
+    ],
+    "LOFI": [
+     {
+      "p": "P_E7",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.8,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.8
+     }
+    ]
+   },
+   "desc": "How bright or dark it sounds"
+  },
+  "grit": {
+   "generic": [
+    {
+     "p": "P_FDRV",
+     "d": 40,
+     "lo": 0,
+     "hi": 127,
+     "k": 0.7,
+     "primary": true
+    },
+    {
+     "layer": "DRIVE",
+     "d": 50,
+     "k": 1.4,
+     "primary": true
+    },
+    {
+     "p": "P_FCUT",
+     "d": -3,
+     "lo": 0,
+     "hi": 127,
+     "engage": 124
+    },
+    {
+     "layer": "CRUSH",
+     "d": 20,
+     "k": 0.5
+    },
+    {
+     "p": "P_FCUT",
+     "d": 15,
+     "lo": 60,
+     "hi": 127,
+     "k": 0.3,
+     "negonly": true,
+     "nosafe": true
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": 15,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.5,
+     "negonly": true
+    },
+    {
+     "p": "P_ATK",
+     "d": -20,
+     "lo": 0,
+     "hi": 50,
+     "k": 0.4,
+     "negonly": true,
+     "nosafe": true
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "negonly": true,
+     "k": 0.6
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "layer": "DRIVE",
+      "d": 20,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 20,
+      "k": 0.5,
+      "lo": -12,
+      "hi": 12,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 20,
+      "k": 0.5,
+      "lo": -12,
+      "hi": 12,
+      "negonly": true
+     },
+     {
+      "p": "P_E6",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "p": "P_E5",
+      "d": 15,
+      "lo": 45,
+      "hi": 127,
+      "k": 0.3,
+      "negonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_E3",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "posonly": true,
+      "k": 0.5
+     },
+     {
+      "p": "P_E3",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "negonly": true,
+      "k": 0.8
+     },
+     {
+      "layer": "CRUSH",
+      "d": 20,
+      "k": 0.35
+     }
+    ],
+    "PROPHET": [
+     {
+      "p": "P_E7",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "layer": "DRIVE",
+      "d": 20,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_ATK",
+      "d": -20,
+      "lo": 0,
+      "hi": 60,
+      "k": 0.6,
+      "negonly": true
+     },
+     {
+      "p": "P_E0",
+      "kind": "enum",
+      "up": 1,
+      "down": 2,
+      "engage": 50,
+      "negonly": true
+     },
+     {
+      "p": "P_E2",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.4,
+      "posonly": true
+     },
+     {
+      "p": "P_E2",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.8,
+      "negonly": true
+     },
+     {
+      "p": "P_E4",
+      "d": 6,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.4,
+      "negonly": true
+     },
+     {
+      "p": "P_E3",
+      "d": 15,
+      "lo": 20,
+      "hi": 127,
+      "k": 0.35,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 20,
+      "k": 0.5,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "layer": "CRUSH",
+      "d": 20,
+      "k": 0.35
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 5.0
+     }
+    ],
+    "DIGITAL": [
+     {
+      "layer": "CRUSH",
+      "d": 20,
+      "k": 0.35,
+      "primary": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 20,
+      "k": 1.0,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": -20,
+      "k": 0.5,
+      "lo": -12,
+      "hi": 12
+     }
+    ]
+   },
+   "desc": "How clean or dirty: drive and fuzz"
+  },
+  "space": {
+   "generic": [
+    {
+     "layer": "REV",
+     "d": 35,
+     "primary": true
+    },
+    {
+     "p": "P_REL",
+     "d": 25,
+     "lo": 0,
+     "hi": 127
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "layer": "REV",
+      "d": 35,
+      "primary": true
+     },
+     {
+      "p": "P_E7",
+      "kind": "enum",
+      "up": 2,
+      "down": 0
+     },
+     {
+      "p": "P_REL",
+      "d": 25,
+      "lo": 0,
+      "hi": 127
+     }
+    ]
+   },
+   "desc": "How roomy or dry: tail and reverb"
+  },
+  "thickness": {
+   "generic": [
+    {
+     "kind": "filt",
+     "cut": 28,
+     "down": 1,
+     "up": 2,
+     "negonly": true,
+     "engage": 30
+    },
+    {
+     "p": "P_OX_LVL",
+     "d": 40,
+     "lo": 0,
+     "hi": 90,
+     "k": 0.8,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_LO",
+     "d": 5,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.33
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": -6,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.6,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_MID",
+     "d": 2,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.2
+    },
+    {
+     "p": "P_DETUNE",
+     "d": 25,
+     "lo": 0,
+     "hi": 127,
+     "k": 0.5
+    },
+    {
+     "layer": "CHORUS",
+     "d": 30,
+     "k": 0.5
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "posonly": true,
+     "k": 0.2
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "negonly": true,
+     "k": 0.6
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "p": "P_E2",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_E2",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.75,
+      "negonly": true
+     },
+     {
+      "p": "P_E0",
+      "kind": "enum",
+      "up": 0,
+      "down": 1,
+      "engage": 80,
+      "negonly": true
+     },
+     {
+      "p": "P_E4",
+      "kind": "enum",
+      "up": 0,
+      "down": 2,
+      "engage": 80
+     },
+     {
+      "p": "P_E7",
+      "kind": "enum",
+      "up": 1,
+      "down": 0,
+      "engage": 80
+     },
+     {
+      "p": "P_E1",
+      "d": -25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.25,
+      "posonly": true
+     },
+     {
+      "p": "P_E1",
+      "d": -25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.75,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 1.0
+     }
+    ],
+    "PROPHET": [
+     {
+      "p": "P_E1",
+      "d": 40,
+      "lo": 0,
+      "hi": 64,
+      "k": 0.6,
+      "posonly": true
+     },
+     {
+      "p": "P_E1",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.19,
+      "negonly": true
+     },
+     {
+      "p": "P_E3",
+      "d": -15,
+      "lo": 0,
+      "hi": 95,
+      "k": 0.35,
+      "negonly": true
+     },
+     {
+      "p": "P_E6",
+      "d": 25,
+      "lo": 0,
+      "hi": 18,
+      "k": 0.3
+     },
+     {
+      "p": "P_COUNT + FX_P_BF",
+      "kind": "enum",
+      "up": 12,
+      "down": 24,
+      "engage": 65,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.12,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "negonly": true,
+      "k": 0.5
+     }
+    ]
+   },
+   "desc": "How much low end and weight"
+  },
+  "snap": {
+   "generic": [
+    {
+     "p": "P_ATK",
+     "d": -30,
+     "lo": 0,
+     "hi": 80,
+     "k": 0.9,
+     "nosafe": true,
+     "primary": true
+    },
+    {
+     "p": "P_CP_RAT",
+     "kind": "enum",
+     "up": 3,
+     "down": 0,
+     "engage": 25,
+     "posonly": true
+    },
+    {
+     "p": "P_CP_THR",
+     "d": -40,
+     "lo": 20,
+     "hi": 127,
+     "k": 0.5,
+     "posonly": true
+    },
+    {
+     "p": "P_CP_ATK",
+     "d": 20,
+     "lo": 30,
+     "hi": 80,
+     "k": 0.5,
+     "posonly": true
+    },
+    {
+     "p": "P_CP_MK",
+     "d": 40,
+     "lo": 0,
+     "hi": 50,
+     "k": 1.0,
+     "posonly": true
+    },
+    {
+     "p": "P_SUS",
+     "d": -20,
+     "lo": 30,
+     "hi": 127,
+     "k": 0.5,
+     "posonly": true,
+     "nosafe": true
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": 15,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.25,
+     "negonly": true
+    },
+    {
+     "layer": "GAIN",
+     "d": 16,
+     "posonly": true,
+     "k": 1.2
+    }
+   ],
+   "engines": {
+    "KALIMBA": [
+     {
+      "p": "P_E7",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_E1",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5
+     },
+     {
+      "p": "P_CP_RAT",
+      "kind": "enum",
+      "up": 3,
+      "down": 0,
+      "engage": 25,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_THR",
+      "d": -40,
+      "lo": 20,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_ATK",
+      "d": 20,
+      "lo": 30,
+      "hi": 80,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_MK",
+      "d": 40,
+      "lo": 0,
+      "hi": 50,
+      "k": 1.0,
+      "posonly": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 30,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 15,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 1.2
+     }
+    ],
+    "MODAL": [
+     {
+      "p": "P_E7",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_E1",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5
+     },
+     {
+      "p": "P_CP_RAT",
+      "kind": "enum",
+      "up": 3,
+      "down": 0,
+      "engage": 25,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_THR",
+      "d": -40,
+      "lo": 20,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_ATK",
+      "d": 20,
+      "lo": 30,
+      "hi": 80,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_MK",
+      "d": 40,
+      "lo": 0,
+      "hi": 50,
+      "k": 1.0,
+      "posonly": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 30,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 15,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 1.2
+     }
+    ],
+    "GUITAR": [
+     {
+      "p": "P_E1",
+      "d": 16,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.0,
+      "primary": true
+     },
+     {
+      "p": "P_CP_RAT",
+      "kind": "enum",
+      "up": 3,
+      "down": 0,
+      "engage": 25,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_THR",
+      "d": -40,
+      "lo": 20,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_ATK",
+      "d": 20,
+      "lo": 30,
+      "hi": 80,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_MK",
+      "d": 40,
+      "lo": 0,
+      "hi": 50,
+      "k": 1.0,
+      "posonly": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 30,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 15,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 1.2
+     }
+    ],
+    "FM6": [
+     {
+      "p": "P_CP_RAT",
+      "kind": "enum",
+      "up": 3,
+      "down": 0,
+      "engage": 25,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_THR",
+      "d": -40,
+      "lo": 20,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_ATK",
+      "d": 20,
+      "lo": 30,
+      "hi": 80,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_MK",
+      "d": 40,
+      "lo": 0,
+      "hi": 50,
+      "k": 1.0,
+      "posonly": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 30,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 15,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 1.2
+     }
+    ],
+    "OMNI": [
+     {
+      "p": "P_CP_RAT",
+      "kind": "enum",
+      "up": 3,
+      "down": 0,
+      "engage": 25,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_THR",
+      "d": -40,
+      "lo": 20,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_ATK",
+      "d": 20,
+      "lo": 30,
+      "hi": 80,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_CP_MK",
+      "d": 40,
+      "lo": 0,
+      "hi": 50,
+      "k": 1.0,
+      "posonly": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 30,
+      "hi": 127,
+      "k": 0.5,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 15,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 1.2
+     }
+    ]
+   },
+   "desc": "How sharp or soft each note starts"
+  },
+  "tightness": {
+   "generic": [
+    {
+     "p": "P_SUS",
+     "d": -20,
+     "lo": 0,
+     "hi": 127,
+     "k": 1.1,
+     "nosafe": true,
+     "primary": true
+    },
+    {
+     "p": "P_DEC",
+     "d": -10,
+     "lo": 80,
+     "hi": 127,
+     "k": 1.0,
+     "nosafe": true,
+     "primary": true
+    },
+    {
+     "p": "P_REL",
+     "d": -30,
+     "lo": 80,
+     "hi": 127,
+     "k": 1.5,
+     "primary": true
+    },
+    {
+     "layer": "GAIN",
+     "d": 16,
+     "posonly": true,
+     "k": 0.8
+    }
+   ],
+   "engines": {
+    "GUITAR": [
+     {
+      "p": "P_E7",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_E3",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ],
+    "PLAITS": [
+     {
+      "p": "P_E6",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ],
+    "ACID": [
+     {
+      "p": "P_E4",
+      "d": -25,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ],
+    "DIGITAL": [
+     {
+      "p": "P_E5",
+      "d": -25,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ],
+    "KALIMBA": [
+     {
+      "p": "P_E6",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_E2",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ],
+    "MODAL": [
+     {
+      "p": "P_E6",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_E2",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ],
+    "OMNI": [
+     {
+      "p": "P_E7",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_E3",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "primary": true
+     },
+     {
+      "p": "P_SUS",
+      "d": -20,
+      "lo": 0,
+      "hi": 127,
+      "k": 1.1,
+      "nosafe": true
+     },
+     {
+      "p": "P_DEC",
+      "d": -10,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true
+     },
+     {
+      "p": "P_REL",
+      "d": -30,
+      "lo": 80,
+      "hi": 127,
+      "k": 1.5
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "posonly": true,
+      "k": 0.8
+     }
+    ]
+   },
+   "desc": "How long each note rings out"
+  },
+  "movement": {
+   "generic": [
+    {
+     "layer": "CHORUS",
+     "d": 40,
+     "primary": true
+    },
+    {
+     "layer": "PHASER",
+     "d": 25,
+     "primary": true
+    },
+    {
+     "p": "P_LRATE",
+     "d": 20,
+     "lo": 0,
+     "hi": 127,
+     "posonly": true
+    },
+    {
+     "p": "P_LD_FLT",
+     "d": 18,
+     "lo": -64,
+     "hi": 63,
+     "tozero": true,
+     "primary": true
+    },
+    {
+     "p": "P_LD_PIT",
+     "d": 2,
+     "lo": -64,
+     "hi": 63,
+     "tozero": true,
+     "primary": true
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "p": "P_E7",
+      "kind": "enum",
+      "up": 2,
+      "down": 0,
+      "primary": true
+     },
+     {
+      "layer": "PHASER",
+      "d": 25,
+      "primary": true
+     },
+     {
+      "p": "P_LRATE",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "posonly": true
+     },
+     {
+      "p": "P_LD_FLT",
+      "d": 18,
+      "lo": -64,
+      "hi": 63,
+      "tozero": true,
+      "primary": true
+     },
+     {
+      "p": "P_LD_PIT",
+      "d": 2,
+      "lo": -64,
+      "hi": 63,
+      "tozero": true,
+      "primary": true
+     }
+    ]
+   },
+   "desc": "How much it moves: chorus and LFO"
+  },
+  "width": {
+   "generic": [
+    {
+     "layer": "CHORUS",
+     "d": 50
+    },
+    {
+     "layer": "PAN",
+     "d": 40
+    },
+    {
+     "layer": "REV",
+     "d": 15
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "p": "P_E7",
+      "kind": "enum",
+      "up": 2,
+      "down": 0
+     },
+     {
+      "layer": "PAN",
+      "d": 40
+     },
+     {
+      "layer": "REV",
+      "d": 15
+     }
+    ]
+   },
+   "desc": "How wide the stereo image is"
+  },
+  "body": {
+   "generic": [
+    {
+     "p": "P_OX_LVL",
+     "d": 40,
+     "lo": 0,
+     "hi": 40,
+     "k": 0.5,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_LO",
+     "d": 3,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.33,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_LO",
+     "d": 3,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.3,
+     "negonly": true
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": -6,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.6,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_MID",
+     "d": 2,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.2,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_MID",
+     "d": 2,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.2,
+     "negonly": true
+    },
+    {
+     "layer": "CHORUS",
+     "d": 30,
+     "k": 0.5
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "posonly": true,
+     "k": 0.2
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "negonly": true,
+     "k": 0.15
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "p": "P_E2",
+      "d": 30,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.45,
+      "posonly": true
+     },
+     {
+      "p": "P_E2",
+      "d": 30,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.7,
+      "negonly": true
+     },
+     {
+      "p": "P_E0",
+      "kind": "enum",
+      "up": 0,
+      "down": 1,
+      "engage": 60,
+      "negonly": true
+     },
+     {
+      "p": "P_E4",
+      "kind": "enum",
+      "up": 0,
+      "down": 2,
+      "engage": 60
+     },
+     {
+      "p": "P_E7",
+      "kind": "enum",
+      "up": 1,
+      "down": 0,
+      "engage": 60
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 1.0
+     }
+    ],
+    "PROPHET": [
+     {
+      "p": "P_E1",
+      "d": 40,
+      "lo": 0,
+      "hi": 64,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_COUNT + FX_P_BF",
+      "kind": "enum",
+      "up": 12,
+      "down": 24,
+      "engage": 60,
+      "posonly": true
+     },
+     {
+      "p": "P_E3",
+      "d": -15,
+      "lo": 0,
+      "hi": 95,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.3
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.3,
+      "posonly": true
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.12,
+      "negonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     },
+     {
+      "layer": "GAIN",
+      "d": 16,
+      "negonly": true,
+      "k": 0.4
+     }
+    ],
+    "KALIMBA": [
+     {
+      "kind": "filt",
+      "cut": 40,
+      "down": 1,
+      "up": 2,
+      "negonly": true,
+      "engage": 30,
+      "ramp": 0.15
+     },
+     {
+      "p": "P_OX_LVL",
+      "d": 40,
+      "lo": 0,
+      "hi": 40,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.33,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.3,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": -6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.6,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.2,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.2,
+      "negonly": true
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.5
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.2
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.15
+     }
+    ]
+   },
+   "desc": "How full the low mids are"
+  },
+  "bite": {
+   "generic": [
+    {
+     "p": "P_EQ_MID",
+     "d": 3,
+     "lo": -12,
+     "hi": 10,
+     "posonly": true
+    },
+    {
+     "p": "P_EQ_MID",
+     "d": 3,
+     "lo": -12,
+     "hi": 12,
+     "k": 0.25,
+     "negonly": true
+    },
+    {
+     "p": "P_EQ_HI",
+     "d": 1,
+     "lo": -12,
+     "hi": 12
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "posonly": true,
+     "k": 0.6
+    }
+   ],
+   "engines": {
+    "JUNO": [
+     {
+      "p": "P_E6",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.55
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 3,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     }
+    ],
+    "PROPHET": [
+     {
+      "p": "P_E4",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 1.0
+     },
+     {
+      "p": "P_E3",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.12,
+      "posonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 1.5
+     }
+    ],
+    "DIGITAL": [
+     {
+      "p": "P_E4",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "posonly": true
+     },
+     {
+      "p": "P_E4",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 3,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     }
+    ]
+   },
+   "desc": "How much edge the mids have"
+  },
+  "age": {
+   "desc": "How worn or lo-fi it sounds",
+   "generic": [
+    {
+     "layer": "WEAR",
+     "d": 40
+    },
+    {
+     "layer": "WOBBLE",
+     "d": 25
+    },
+    {
+     "layer": "CRACKLE",
+     "d": 15
+    },
+    {
+     "layer": "CRUSH",
+     "d": 15
+    }
+   ],
+   "engines": {}
+  },
+  "echo": {
+   "desc": "How much it echoes",
+   "generic": [
+    {
+     "layer": "DELAY",
+     "d": 40,
+     "primary": true
+    },
+    {
+     "layer": "REV",
+     "d": 10
+    }
+   ],
+   "engines": {}
+  },
+  "pitch": {
+   "desc": "How steady or loose the pitch is",
+   "generic": [
+    {
+     "p": "P_OX_LVL",
+     "d": 20,
+     "lo": 0,
+     "hi": 80
+    },
+    {
+     "p": "P_OX_FINE",
+     "d": 8,
+     "lo": -50,
+     "hi": 50,
+     "tozero": true
+    },
+    {
+     "p": "P_DETUNE",
+     "d": 20,
+     "lo": 0,
+     "hi": 127
+    },
+    {
+     "p": "P_VINT",
+     "d": 25,
+     "lo": 0,
+     "hi": 127
+    }
+   ],
+   "engines": {
+    "FM6": [
+     {
+      "p": "P_E6",
+      "d": 20,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_VINT",
+      "d": 25,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_FM3_SUS",
+      "d": -25,
+      "lo": 0,
+      "hi": 127
+     }
+    ],
+    "DRIFT": [
+     {
+      "p": "P_E5",
+      "d": 20,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_VINT",
+      "d": 25,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_FM3_SUS",
+      "d": -25,
+      "lo": 0,
+      "hi": 127
+     }
+    ],
+    "VPS": [
+     {
+      "p": "P_E6",
+      "d": 20,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_VINT",
+      "d": 25,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_FM3_SUS",
+      "d": -25,
+      "lo": 0,
+      "hi": 127
+     }
+    ],
+    "PHASE": [
+     {
+      "p": "P_E4",
+      "d": 20,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_VINT",
+      "d": 25,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_FM3_SUS",
+      "d": -25,
+      "lo": 0,
+      "hi": 127
+     }
+    ]
+   }
+  },
+  "dynamics": {
+   "desc": "How even the loudness is",
+   "generic": [
+    {
+     "p": "P_CP_RAT",
+     "kind": "enum",
+     "up": 2,
+     "down": 0
+    },
+    {
+     "p": "P_CP_ATK",
+     "kind": "enum",
+     "up": 30,
+     "down": 30
+    },
+    {
+     "p": "P_CP_THR",
+     "kind": "enum",
+     "up": 60,
+     "down": 80
+    },
+    {
+     "p": "P_CP_MK",
+     "d": 35,
+     "lo": 0,
+     "hi": 127
+    },
+    {
+     "layer": "GAIN",
+     "d": -16,
+     "posonly": true,
+     "k": 0.6
+    }
+   ],
+   "engines": {}
+  },
+  "vibrato": {
+   "desc": "How much the pitch wavers: vibrato and wobble",
+   "generic": [
+    {
+     "p": "P_LD_PIT",
+     "d": 8,
+     "lo": 0,
+     "hi": 40
+    },
+    {
+     "layer": "WOBBLE",
+     "d": 25
+    }
+   ]
+  }
+ },
+ "words": {
+  "BRIGHT": {
+   "mix": {
+    "brightness": 1
+   },
+   "opposite": "DARK",
+   "desc": "Opens the filter, more highs",
+   "opp_desc": "Closes the filter, softer highs",
+   "comp": "BRIGHTER",
+   "opp_comp": "DARKER"
+  },
+  "GRITTY": {
+   "mix": {
+    "grit": 0.8
+   },
+   "opposite": "CLEAN",
+   "desc": "A little rough grit",
+   "opp_desc": "Smooths the edges",
+   "comp": "GRITTIER",
+   "opp_comp": "SMOOTHER"
+  },
+  "THICK": {
+   "mix": {
+    "thickness": 1,
+    "body": 0.6,
+    "width": 0.4
+   },
+   "opposite": "THIN",
+   "desc": "More low end and body",
+   "opp_desc": "Less low end",
+   "comp": "THICKER",
+   "opp_comp": "THINNER"
+  },
+  "PUNCHY": {
+   "mix": {
+    "snap": 1.0
+   },
+   "opposite": "SOFT",
+   "desc": "Faster, sharper attack",
+   "opp_desc": "Slower, softer attack",
+   "comp": "PUNCHIER",
+   "opp_comp": "SOFTER"
+  },
+  "TIGHT": {
+   "mix": {
+    "tightness": 1.0
+   },
+   "opposite": "LOOSE",
+   "desc": "Notes get short: the sustain is cut away",
+   "opp_desc": "Notes ring on and sustain longer",
+   "comp": "TIGHTER",
+   "opp_comp": "LOOSER"
+  },
+  "FAT": {
+   "mix": {
+    "thickness": 1.3,
+    "body": 0.9
+   },
+   "opposite": "SKINNY",
+   "desc": "Thicker, fuller and heavier",
+   "opp_desc": "Thinner and brighter",
+   "comp": "FATTER",
+   "opp_comp": "SKINNIER"
+  },
+  "SMOOTH": {
+   "mix": {
+    "brightness": -0.5,
+    "thickness": 0.3
+   },
+   "opposite": "HARSH",
+   "desc": "Softer and rounder, less harsh",
+   "opp_desc": "Harsher and sharper",
+   "comp": "SMOOTHER",
+   "opp_comp": "HARSHER"
+  },
+  "CRISP": {
+   "mix": {
+    "brightness": 0.7,
+    "snap": 0.5
+   },
+   "opposite": "MUDDY",
+   "desc": "Bright, with a sharper attack",
+   "opp_desc": "Dark, with a soft attack",
+   "comp": "CRISPER",
+   "opp_comp": "MUDDIER"
+  },
+  "ALIVE": {
+   "mix": {
+    "movement": 1
+   },
+   "opposite": "STATIC",
+   "desc": "Adds movement: chorus, LFO",
+   "opp_desc": "Takes movement away",
+   "comp": "MORE ALIVE",
+   "opp_comp": "MORE STATIC"
+  },
+  "SHINY": {
+   "mix": {
+    "movement": 0.7,
+    "brightness": 0.4
+   },
+   "opposite": "STILL",
+   "desc": "Moving, brighter highs",
+   "opp_desc": "Steady, no movement",
+   "comp": "SHINIER",
+   "opp_comp": "STILLER"
+  },
+  "WIDE": {
+   "mix": {
+    "width": 1
+   },
+   "opposite": "NARROW",
+   "desc": "A wider stereo image",
+   "opp_desc": "Narrower, more centred",
+   "comp": "WIDER",
+   "opp_comp": "NARROWER"
+  },
+  "FULL": {
+   "mix": {
+    "body": 2.2
+   },
+   "opposite": "HOLLOW",
+   "desc": "More low-mid body",
+   "opp_desc": "Less low-mid body",
+   "comp": "FULLER",
+   "opp_comp": "MORE HOLLOW"
+  },
+  "BITING": {
+   "mix": {
+    "bite": 1
+   },
+   "opposite": "MELLOW",
+   "desc": "More mid bite and drive",
+   "opp_desc": "Less bite, softer mids",
+   "comp": "MORE BITING",
+   "opp_comp": "MELLOWER"
+  },
+  "WORN": {
+   "mix": {
+    "age": 1
+   },
+   "opposite": "FRESH",
+   "desc": "Tape wear, wobble and crackle",
+   "opp_desc": "Cleaner and steadier",
+   "comp": "MORE WORN"
+  },
+  "DUSTY": {
+   "mix": {
+    "age": 0.7,
+    "brightness": -0.4
+   },
+   "opposite": "CLEANER",
+   "desc": "Crackle and a duller top",
+   "opp_desc": "Cleaner and brighter",
+   "comp": "DUSTIER"
+  },
+  "LOFI": {
+   "mix": {
+    "age": 1,
+    "grit": 0.3,
+    "brightness": -0.3
+   },
+   "opposite": "HIFI",
+   "desc": "Crushed, worn and dull",
+   "opp_desc": "Clean and full range",
+   "comp": "MORE LOFI"
+  },
+  "ECHOEY": {
+   "mix": {
+    "echo": 1
+   },
+   "opposite": "DRIER",
+   "desc": "Adds echoes (delay)",
+   "opp_desc": "Drier: fewer echoes",
+   "comp": "MORE ECHOEY"
+  },
+  "SPACEY": {
+   "mix": {
+    "echo": 0.6,
+    "space": 1
+   },
+   "opposite": "CLOSER",
+   "desc": "Echoes and a roomy tail",
+   "opp_desc": "Drier and closer",
+   "comp": "SPACIER"
+  },
+  "DETUNE": {
+   "mix": {
+    "pitch": 1
+   },
+   "opposite": "STEADIER",
+   "desc": "Voices drift apart in pitch",
+   "opp_desc": "Steadier, more in tune",
+   "comp": "MORE DETUNED"
+  },
+  "WOBBLY": {
+   "mix": {
+    "vibrato": 1
+   },
+   "opposite": "STEADY",
+   "desc": "Pitch drifts and wobbles",
+   "opp_desc": "Steady pitch",
+   "comp": "WOBBLIER"
+  },
+  "TINNY": {
+   "mix": {
+    "thickness": -1.3,
+    "brightness": -0.4,
+    "bite": 1.0
+   },
+   "opposite": "FULL",
+   "desc": "Thin and boxed like a telephone",
+   "opp_desc": "Fuller, less tinny",
+   "comp": "TINNIER",
+   "opp_comp": "FULLER"
+  },
+  "BOXY": {
+   "mix": {
+    "body": 1.6,
+    "brightness": -0.3
+   },
+   "opposite": "OPEN",
+   "desc": "Boxed-in low mids, hollow",
+   "opp_desc": "Less boxy, clearer low mids",
+   "comp": "BOXIER",
+   "opp_comp": "CLEARER"
+  }
+ },
+ "expect": {
+  "BRIGHT": [
+   "centroid",
+   1
+  ],
+  "THICK": [
+   "low",
+   1
+  ],
+  "PUNCHY": [
+   "punch",
+   1
+  ],
+  "TIGHT": [
+   "tail",
+   -1
+  ],
+  "GRITTY": [
+   "flat",
+   1
+  ],
+  "FAT": [
+   "low",
+   1
+  ],
+  "SMOOTH": [
+   "centroid",
+   -1
+  ],
+  "CRISP": [
+   "centroid",
+   1
+  ],
+  "ALIVE": [
+   "motion",
+   1
+  ],
+  "SHINY": [
+   "motion",
+   1
+  ],
+  "WIDE": [
+   "width",
+   1
+  ],
+  "FULL": [
+   "low",
+   1
+  ],
+  "BITING": [
+   "pres",
+   1
+  ],
+  "WORN": [
+   "flat",
+   1
+  ],
+  "DUSTY": [
+   "centroid",
+   -1
+  ],
+  "LOFI": [
+   "flat",
+   1
+  ],
+  "ECHOEY": [
+   "release",
+   1
+  ],
+  "SPACEY": [
+   "release",
+   1
+  ],
+  "DETUNE": [
+   "inharm",
+   1
+  ],
+  "WOBBLY": [
+   "wob",
+   1
+  ],
+  "TINNY": [
+   "low",
+   -1
+  ],
+  "BOXY": [
+   "low",
+   1
+  ]
+ }
+}

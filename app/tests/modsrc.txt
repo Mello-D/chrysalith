@@ -1,0 +1,163 @@
+# MOD-PLAN Phase 2: the new matrix sources run only when a slot reads them. Slot 5: LFO 2 -> CUT, slot 6: ENV 2 -> CUT,
+# slot 8: LFO 4 -> SHP (ids: 219.. slot 5, 222.. slot 6, 228.. slot 8; sources 15 LFO2, 17 LFO4, 18 ENV2). Nothing reads LFO 3 / ENV 3.
+wait 600
+expect track 0
+par 0 4315 15
+par 0 4316 2
+par 0 4317 40
+par 0 4318 18
+par 0 4319 2
+par 0 4320 40
+par 0 4324 17
+par 0 4325 3
+par 0 4326 40
+par 0 4276 100
+par 0 4302 100
+key 0 down 100
+wait 400
+expect modsrc 31
+key 0 up
+wait 200
+# Phase 3: LFO 2's WAVE = CURVE (5) with nodes 127 0 127 0 127 0 127 0, LIN: its table (shape 1) peaks at 0, 18, 36, .. and is 0 at 9, 27 ..
+par 0 4277 5
+par 0 4336 127
+par 0 4337 0
+par 0 4338 127
+par 0 4339 0
+par 0 4340 127
+par 0 4341 0
+par 0 4342 127
+par 0 4343 0
+key 0 down 100
+wait 300
+expect curve64 255
+expect curve73 0
+expect curve82 255
+expect curve91 0
+key 0 up
+wait 200
+# the filter gap: SLOPE 24 and DRIVE set on a track (ids 297 / 298 + 0x1000, CUT 50) run without a fault
+par 0 4393 1
+par 0 4394 80
+par 0 113 50
+key 0 down 100
+wait 300
+key 0 up
+wait 200
+# the shared oscillator section: OSC+ (299.. LEVEL WAVE OCT FINE PW SYNC) pulse, synced, runs without a fault
+par 0 4395 80
+par 0 4396 3
+par 0 4397 -1
+par 0 4399 30
+par 0 4400 60
+key 0 down 100
+wait 300
+key 0 up
+wait 200
+# the effects gap: EQ (4401.. LOW MID HIGH MID-F), COMP (RATIO THRESH ATTACK RELEASE MAKEUP), FLANGER (AMOUNT RATE DEPTH MANUAL FDBK),
+# the slot order (4415..4418): all on, the order reversed, then a repeated slot; runs without a fault
+par 0 4401 6
+par 0 4402 -6
+par 0 4403 8
+par 0 4405 3
+par 0 4406 40
+par 0 4409 30
+par 0 4410 100
+par 0 4414 60
+key 0 down 100
+wait 300
+par 0 4415 3
+par 0 4416 2
+par 0 4417 1
+par 0 4418 0
+wait 300
+par 0 4418 3
+wait 200
+key 0 up
+wait 200
+# the unison gap: PHASE (4419: 0 RANDOM 1 ALIGNED 2 EVEN) and BLEND (4420) under VOICE UNI (4133 = 3), then UNI4 (5); runs without a fault
+par 0 4133 3
+par 0 4140 60
+par 0 4420 30
+key 0 down 100
+wait 300
+par 0 4419 1
+wait 200
+par 0 4419 2
+wait 200
+key 0 up
+wait 200
+par 0 4133 5
+key 0 down 100
+wait 300
+par 0 4419 0
+par 0 4420 0
+wait 200
+key 0 up
+wait 200
+par 0 4133 0
+par 0 4420 100
+# the microtuning gap: TEMPER (4421: 0 12-TET 1 JUST 2 PYTHAG 3 MEANTONE 4 WERCK 3 5 RAST), the tonic SCL ROOT (4124); every temperament, a note each, no fault
+par 0 4421 1
+key 0 down 100
+wait 300
+key 0 up
+wait 200
+par 0 4421 2
+key 0 down 100
+wait 300
+key 0 up
+wait 200
+par 0 4421 5
+key 0 down 100
+wait 300
+key 0 up
+wait 200
+par 0 4421 0
+# the CPU work: GLO > PLAY's LOAD (K3: FULL, LITE, ECO; stops at the ends) lightens the gap features while they sound (UNI4 as UNI2, no 24 dB / FLANGER;
+# ECO also no DRIVE / COMP / OSC+); every feature set, each mode, no fault, and back to FULL
+par 0 4133 5
+par 0 4140 60
+par 0 4393 1
+par 0 4394 80
+par 0 4395 80
+par 0 4396 2
+par 0 4405 3
+par 0 4410 100
+par 0 113 60
+tap GLO
+wait 50
+turn SELECT 3
+wait 50
+expect load 0
+turn K3 1
+wait 30
+expect load 1
+key 0 down 100
+wait 300
+key 0 up
+wait 100
+turn K3 1
+wait 30
+expect load 2
+key 0 down 100
+wait 300
+key 0 up
+wait 100
+turn K3 1
+wait 30
+expect load 2
+turn K3 -1
+turn K3 -1
+wait 30
+expect load 0
+key 0 down 100
+wait 300
+key 0 up
+wait 200
+par 0 4133 0
+par 0 4394 0
+par 0 4395 0
+par 0 4405 0
+par 0 4410 0
+par 0 113 127

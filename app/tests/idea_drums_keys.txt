@@ -1,0 +1,33 @@
+# IDEA's drum throw on the key-mapped kits: the shoegaze (33rd, alphabetical) and jazz (33 + 26 = the 21st, K1 turns add and wrap) throws: the backbeat crash and the ride are the kit's keys (key hits), HARD TECHNO's phrase crash and fills too
+#   ./build.sh --host, then app/build/host/chrysalith_host app/tests/idea_drums_keys.txt app/build/host
+wait 600
+tap SEQ
+wait 30
+turn SELECT 3
+wait 30
+expect page 83
+turn ALGO 3
+wait 30
+sound 3 DRUM STUDIO KIT
+wait 500
+wav idea-drums-keys.wav
+turn K1 33
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+expect nkey3 >0
+tap PLAY
+wait 6000
+tap PLAY
+wait 200
+turn K1 26
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+expect nkey3 >0
+tap PLAY
+wait 6000
+tap PLAY
+wait 200

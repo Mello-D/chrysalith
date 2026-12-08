@@ -1,0 +1,68 @@
+# SEQ 128 step 5: a 128-step track recorded past tick 4095 (step 85) survives UNDO, a saved section and its recall
+#   ./build.sh --host, then app/build/host/chrysalith_host app/tests/seq128.txt app/build/host
+wait 600
+expect track 0
+tap HOME
+wait 30
+turn SELECT 2
+wait 30
+expect page 2
+turn K3 16
+wait 30
+expect steps0 128
+# REC from stop counts a bar in (2 s at 120 BPM), then records: a note 12 s in is step 96 (tick 4608)
+tap REC
+wait 17500
+key 0 down 100
+wait 100
+key 0 up
+wait 30
+tap REC
+wait 30
+tap PLAY
+wait 100
+expect nev0 1
+expect evat0 >4095
+expect steps0 128
+# UNDO takes the take back, again brings it back (REC held, A3)
+press REC
+wait 500
+key 4 down
+wait 30
+key 4 up
+release REC
+wait 30
+expect nev0 0
+press REC
+wait 500
+key 4 down
+wait 30
+key 4 up
+release REC
+wait 30
+expect nev0 1
+expect evat0 >4095
+# saved as section A, the events cleared, section A recalled (REC held, C#4): the event comes back at the same tick
+tap SAVE
+wait 30
+expect page 40
+turn K4 1
+wait 30
+tap OCT+
+wait 100
+expect sused 1
+expect seqclr 1
+expect nev0 0
+tap HOME
+wait 30
+press REC
+wait 500
+key 8 down
+wait 30
+key 8 up
+release REC
+wait 100
+expect scur 0
+expect nev0 1
+expect evat0 >4095
+expect steps0 128

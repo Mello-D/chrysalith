@@ -1,0 +1,99 @@
+# User presets, the bank (DESIGN §9.4.1; song/userpre.c): a track's sound with its edits, the assist's positions and layer moves
+# and its gem setup into a slot, loaded back on another track, kept over a power-off, deleted; the room counted.
+wait 600
+expect upn 0
+sound 0 FM6 TINE EP
+wait 300
+turn SELECT 4
+wait 100
+turn K1 19
+wait 100
+turn K2 5
+wait 100
+tap OCT+
+wait 100
+expect asq 8
+expect lm2 68
+expect lm5 68
+up gem 0 4 3 2 5 80 0
+wait 100
+expect crystal 4
+expect ctl0 3
+expect ctl1 80
+expect ctl2 0
+expect fx3 2
+expect fx4 19
+expect upfree 3822
+expect edits 0
+# save: slot 1
+up save 0 0
+expect uprc 1
+expect upn 1
+# the sound reloaded on track 0 drops it all, the slot brings it back
+sound 0 FM6 TINE EP
+wait 300
+up gem 0 0 0 0 0 0 0
+wait 100
+expect lm2 0
+expect lm5 0
+expect crystal 0
+expect ctl1 0
+up load 0 1
+expect uprc 0
+wait 200
+expect lm2 68
+expect lm5 68
+expect asq 8
+expect crystal 4
+expect ctl0 3
+expect ctl1 80
+expect ctl2 0
+expect fx3 2
+expect fx4 19
+# a second slot, a third; delete the first: the numbers stay; the next new one takes the lowest free
+up save 0 0
+expect uprc 2
+up save 0 0
+expect uprc 3
+expect upn 3
+up del 1
+expect upn 2
+up save 0 0
+expect uprc 1
+expect upn 3
+up del 1
+up del 2
+up del 3
+expect upn 0
+expect upfree 3822
+# the role: track 3 is DRUMS, a pad is refused (nothing changed)
+up save 0 0
+expect uprc 1
+up load 3 1
+expect uprc 2
+# 64 slots at most: the bank full by number, then nothing is written
+up del 1
+up fill 0 70
+expect upn 64
+up save 0 0
+expect uprc 0
+up clear
+expect upn 0
+# kept over a power-off: saved, written (the autosave), a power-on, the slot back and loading
+up save 0 0
+expect uprc 1
+wait 2000
+expect dirty 0
+reboot
+wait 600
+expect upn 1
+sound 0 FM6 TINE EP
+wait 300
+expect lm2 0
+up load 0 1
+wait 200
+expect lm2 68
+expect lm5 68
+expect crystal 4
+expect ctl1 80
+expect fx4 19

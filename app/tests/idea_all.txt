@@ -1,0 +1,822 @@
+# SEQ's IDEA page: every genre (37, alphabetical) on every role writes a pattern (./build.sh --host, then
+#   app/build/host/chrysalith_host app/tests/idea_all.txt app/build/host)
+wait 600
+tap SEQ
+wait 30
+turn SELECT 3
+wait 30
+expect page 83
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30
+turn K1 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev1 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev2 >0
+turn ALGO 1
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+turn ALGO 1
+wait 30

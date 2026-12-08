@@ -1,0 +1,130 @@
+{
+"ACID POLY": [
+[
+"P_VINT",
+30
+]
+],
+"BURNING BASS": [
+[
+"P_VINT",
+30
+]
+],
+"CHOP BASS": [
+[
+"P_VINT",
+30
+]
+],
+"E PIANO": [
+[
+"P_VINT",
+45
+],
+[
+"P_FM3_SUS",
+105
+]
+],
+"GLASS PAD": [
+[
+"P_VINT",
+45
+],
+[
+"P_FM3_SUS",
+105
+]
+],
+"LFO WOBBLE": [
+[
+"P_VINT",
+30
+]
+],
+"P5 CLAV": [
+[
+"P_VINT",
+45
+],
+[
+"P_FM3_SUS",
+105
+]
+],
+"POLY BASS": [
+[
+"P_VINT",
+30
+]
+],
+"PWM LEAD": [
+[
+"P_VINT",
+30
+]
+],
+"RIGHT PLACE": [
+[
+"P_VINT",
+45
+],
+[
+"P_FM3_SUS",
+105
+]
+],
+"SLAP BASS": [
+[
+"P_VINT",
+30
+]
+],
+"SQUARE BASS": [
+[
+"P_VINT",
+30
+]
+],
+"SUB BASS": [
+[
+"P_VINT",
+30
+]
+],
+"SYNC BASS": [
+[
+"P_VINT",
+30
+]
+],
+"SYNC GROWL": [
+[
+"P_VINT",
+30
+]
+],
+"SYNC RESO": [
+[
+"P_VINT",
+30
+]
+],
+"SYNC SWEEP": [
+[
+"P_VINT",
+30
+]
+],
+"TRI KEYS": [
+[
+"P_VINT",
+45
+],
+[
+"P_FM3_SUS",
+105
+]
+]
+}

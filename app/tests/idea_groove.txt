@@ -1,0 +1,22 @@
+# IDEA's drums are the groove (2026-12-04): each throw is a new groove in the genre, and the bass follows the kick
+#   ./build.sh --host, then app/build/host/chrysalith_host app/tests/idea_groove.txt app/build/host
+wait 600
+tap SEQ
+wait 30
+turn SELECT 3
+wait 30
+expect page 83
+# POP (the 28th genre; its bass follows the kick, ROCK drives eighths), K4 ALL: every track thrown, the drums first
+turn K1 28
+turn K4 1
+wait 30
+tap OCT+
+wait 100
+expect nev3 >0
+expect nev1 >0
+expect kicklock1 >40
+# a second throw: a different groove (the drums' events differ), the bass still on the kick
+tap OCT+
+wait 100
+expect nev3 >0
+expect kicklock1 >40

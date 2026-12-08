@@ -1,0 +1,147 @@
+# The sound assistant (ASSIST, HOME's fifth page: edit.c synth_assist_*, tools/assistant -> assist_tab.h). the list: K1 the word, K2 its amount -10..+10,
+# heard live (a step moves each parameter a tenth of its range; +10 / -10 stop at the limits); OCT+ keeps it, OCT- (another word, part or
+# page) puts the kept sound back; a kept position stays with its word, and a new sound on the part resets them. An edit is kept over a preset
+wait 600
+sound 0 JUNO JUNO\ 106\ PAD
+wait 300
+turn SELECT 4
+wait 100
+expect page 4
+expect asq 0
+expect xp307 0
+# K2 live: EQ HI moves on a curve (x^1.25 of 12): 1 -> 1, 2 -> 3, and ten steps are at the limit
+turn K2 1
+wait 100
+expect asq 1
+expect aspend 1
+expect xp307 1
+turn K2 1
+wait 100
+expect xp307 3
+turn K2 10
+wait 100
+expect asq 10
+expect xp307 12
+# OCT- brings the kept sound back
+tap OCT-
+wait 100
+expect asq 0
+expect aspend 0
+expect xp307 0
+# OCT+ keeps a position; K1 to the next word and back, the amount still there (and the sound)
+turn K2 3
+wait 100
+tap OCT+
+wait 100
+expect asq 3
+expect aspend 0
+expect xp307 5
+turn K1 1
+wait 100
+expect asq 0
+turn K1 -1
+wait 100
+expect asq 3
+expect xp307 5
+# from the kept 3, a preview; another word does NOT put it back (the list): both stay pending, OCT+ keeps both, OCT- drops both
+turn K2 2
+wait 100
+expect xp307 10
+turn K1 1
+wait 100
+expect aspend 1
+expect xp307 10
+turn K2 2
+wait 100
+expect asq 2
+turn K1 -1
+wait 100
+expect asq 5
+tap OCT+
+wait 100
+expect aspend 0
+expect asq 5
+turn K1 1
+wait 100
+expect asq 2
+turn K2 -3
+tap OCT-
+wait 100
+expect asq 2
+expect aspend 0
+turn K1 -1
+wait 100
+expect asq 5
+# K1 scrolls on three words (GRITTY is the fourth word) and back
+# (a word whose primary parameter is already at its limit rests at -10 / +10: this pad's drive is at its lowest, so GRITTY rests at -10)
+turn K1 1
+wait 100
+turn K1 1
+wait 100
+turn K1 1
+wait 100
+expect asq -10
+turn K1 -1
+wait 100
+turn K1 -1
+wait 100
+turn K1 -1
+wait 100
+expect asq 5
+# the other way: -10 is the limit below, and leaving the page puts the kept sound back
+turn K2 -16
+wait 100
+expect asq -10
+turn SELECT -1
+wait 100
+expect aspend 0
+turn SELECT 1
+wait 100
+expect page 4
+expect asq 5
+# a new sound on the part resets the positions
+# (the positions start where the preset is on each word's scale: STRINGS' cutoff leaves room for 7 steps up, so BRIGHT rests at +3)
+sound 0 JUNO JUNO\ STRINGS
+wait 300
+expect asq 3
+expect aspend 0
+# a word whose primary parameter is already at its limit rests at -10 / +10 (the preset has all of it it can); turning back moves away
+sound 0 DIGITAL RHODES
+wait 300
+turn K1 1
+wait 100
+turn K1 1
+wait 100
+turn K1 1
+wait 100
+expect asq -10
+turn K2 1
+wait 100
+expect asq -9
+expect aspend 1
+turn K2 -1
+wait 100
+expect asq -10
+# the rest position is where the preset sits on the word's scale: the first word (BRIGHT) on this preset has its cutoff 7 steps below the top
+sound 0 DIGITAL RHODES
+wait 300
+turn K1 -1
+wait 100
+turn K1 -1
+wait 100
+turn K1 -1
+wait 100
+expect asq 3
+# K3 and K4 are the next two words (SMOOTH, CRISP): the amounts apart, K1 stops at the last column (22 words, the lit three end at 22)
+expect asc 0
+turn K3 2
+turn K4 -3
+wait 100
+expect asq3 2
+expect asq4 -3
+turn K1 30
+wait 100
+expect asc 19
+turn K1 -30
+wait 100
+expect asc 0

@@ -1,0 +1,54 @@
+# SEQ's IDEA page, IDEA ALL and the genre's sound (./build.sh --host, then
+#   app/build/host/chrysalith_host app/tests/idea_sound.txt app/build/host)
+# K4 ALL: OCT+ writes every track at once; OCT- puts every pattern back with one undo
+wait 600
+tap SEQ
+wait 30
+turn SELECT 3
+wait 30
+expect page 83
+expect tempo 90
+turn K4 1
+wait 30
+tap OCT+
+wait 60
+expect nev0 >0
+expect nev1 >0
+expect nev2 >0
+expect nev3 >0
+tap OCT+
+wait 60
+expect nev3 >0
+tap OCT-
+wait 60
+expect nev0 0
+expect nev1 0
+expect nev2 0
+expect nev3 0
+expect tempo 90
+# K4 ALL+SOUND with JAZZ (the 21st genre): the tempo moves into 120-180, the sends move; OCT- puts it all back
+turn K1 21
+turn K4 2
+wait 30
+tap OCT+
+wait 60
+expect nev3 >0
+expect tempo >119
+expect set >-1
+expect send0 >-65
+tap OCT-
+wait 60
+expect nev0 0
+expect tempo 90
+expect send0 0
+expect set 0
+expect root 0
+# a minor genre (DUB TECHNO, the 11th): a MIN chord set (8 .. 15)
+turn K1 28
+wait 30
+tap OCT+
+wait 60
+expect set >7
+tap OCT-
+wait 60
+expect set 0

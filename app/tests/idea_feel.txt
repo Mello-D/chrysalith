@@ -1,0 +1,64 @@
+# IDEA feel (2026-12-04): the genre's family of chord sets, its swing and shuffle, a guitar chord preset making the track a GUITAR, PROG 4-6, the drums' K2 FEEL
+#   ./build.sh --host, then app/build/host/chrysalith_host app/tests/idea_feel.txt app/build/host
+wait 600
+tap SEQ
+wait 30
+turn SELECT 3
+wait 30
+expect page 83
+expect shuffle 50
+expect swing 50
+# JAZZ (the 21st), ALL+SOUND: a set of the J-6's JAZZ family (sets 26 .. 40), the eighths shuffled, the 16ths straight
+turn K1 21
+turn K4 3
+wait 30
+tap OCT+
+wait 100
+expect set >25
+expect set <41
+expect shuffle 64
+expect nev1 >0
+tap OCT-
+wait 100
+expect set 0
+expect shuffle 50
+# ROCK (the 32nd): the chord track is a GUITAR (role 4) or CHORDS (0) by the preset it was given; GT ROCK sets are the guitar families
+turn K1 11
+tap OCT+
+wait 100
+expect nev0 >0
+expect role >-1
+tap OCT-
+wait 100
+# HIP HOP (the 16th): its 16ths swung 58 %
+turn K1 -16
+wait 30
+tap OCT+
+wait 100
+expect swing 58
+tap OCT-
+wait 100
+expect swing 50
+# PROG 4 .. 6 are the genre's class progressions: a throw each writes chords
+turn K1 16
+turn K3 4
+tap OCT+
+wait 60
+expect nev0 >0
+turn K3 1
+tap OCT+
+wait 60
+expect nev0 >0
+turn K3 1
+tap OCT+
+wait 60
+expect nev0 >0
+# the drums' K2 is FEEL: WILD throws still write
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+wait 30
+turn K2 3
+tap OCT+
+wait 60
+expect nev3 >0

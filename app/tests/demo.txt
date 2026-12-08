@@ -1,0 +1,289 @@
+# The renders for listening (the firmware itself, in the host simulator):
+#   app/build/host/chrysalith_host app/tests/demo.txt app/build/host
+# Step 1: demo-chords.wav: CHORDS live (C, Am, F, G) with the plate strummed; demo-loop.wav: the same chords recorded,
+# a bass and a lead recorded over them in WHITE (any key a right note), two passes played back. CALCITE, 90 BPM.
+# The controls: the same loop, one pass each, CHORDS BASS and LEAD moved together, each under its power-on gem
+# (CHORDS CALCITE, BASS AMETHYST GEODE, LEAD BLACK OPAL; DESIGN §1.5), from 0: step2-age (K3 50: CHORUS, OCTAVE,
+# SHIMMER), step2-impurity (K4 50: VINYL, OLD PHONE, CASSETTE), step2-lattice (K2's third choice: CHOP 3).
+wait 600
+wav demo-chords.wav
+key 0 down 100
+wait 300
+strum 7 15 40
+wait 700
+key 0 up
+key 4 down 90
+wait 300
+strum 7 15 40
+wait 700
+key 4 up
+key 2 down 90
+wait 300
+strum 15 7 40
+wait 700
+key 2 up
+key 3 down 100
+wait 300
+strum 7 15 40
+wait 1800
+key 3 up
+wait 2500
+wavstop
+# CHORDS recorded: REC from stop counts a bar in (2667 ms at 90 BPM), then one chord a bar for 4 bars
+tap REC
+wait 2667
+key 0 down 100
+wait 2600
+key 0 up
+wait 67
+key 4 down 90
+wait 2600
+key 4 up
+wait 67
+key 2 down 90
+wait 2600
+key 2 up
+wait 67
+key 3 down 100
+wait 2550
+key 3 up
+tap REC
+wait 50
+# BASS (SEL), recorded from the next pass: quarter notes on white keys, whatever the chord
+turn ALGO 1
+tap REC
+wait 17
+key 4 down 100
+wait 600
+key 4 up
+wait 67
+key 2 down 80
+wait 600
+key 2 up
+wait 67
+key 4 down 90
+wait 600
+key 4 up
+wait 67
+key 7 down 80
+wait 600
+key 7 up
+wait 67
+key 4 down 100
+wait 600
+key 4 up
+wait 67
+key 2 down 80
+wait 600
+key 2 up
+wait 67
+key 4 down 90
+wait 600
+key 4 up
+wait 67
+key 7 down 80
+wait 600
+key 7 up
+wait 67
+key 4 down 100
+wait 600
+key 4 up
+wait 67
+key 2 down 80
+wait 600
+key 2 up
+wait 67
+key 4 down 90
+wait 600
+key 4 up
+wait 67
+key 7 down 80
+wait 600
+key 7 up
+wait 67
+key 4 down 100
+wait 600
+key 4 up
+wait 67
+key 2 down 80
+wait 600
+key 2 up
+wait 67
+key 4 down 90
+wait 600
+key 4 up
+wait 67
+key 7 down 80
+wait 550
+key 7 up
+tap REC
+wait 50
+# LEAD (ENV): a phrase in eighths and quarters on white keys from C4 up, never a wrong note
+turn ALGO 1
+tap REC
+wait 17
+key 9 down 90
+wait 600
+key 9 up
+wait 67
+key 11 down 80
+wait 266
+key 11 up
+wait 67
+key 12 down 85
+wait 266
+key 12 up
+wait 67
+key 11 down 80
+wait 1200
+key 11 up
+wait 133
+key 9 down 90
+wait 600
+key 9 up
+wait 67
+key 7 down 80
+wait 266
+key 7 up
+wait 67
+key 9 down 80
+wait 266
+key 9 up
+wait 67
+key 11 down 90
+wait 1267
+key 11 up
+wait 67
+key 12 down 95
+wait 600
+key 12 up
+wait 67
+key 14 down 85
+wait 600
+key 14 up
+wait 67
+key 12 down 80
+wait 266
+key 12 up
+wait 67
+key 11 down 80
+wait 266
+key 11 up
+wait 67
+key 9 down 85
+wait 600
+key 9 up
+wait 67
+key 7 down 90
+wait 1200
+key 7 up
+wait 133
+key 9 down 80
+wait 600
+key 9 up
+wait 67
+key 6 down 85
+wait 1900
+key 6 up
+tap REC
+wait 50
+expect nev0 4
+expect nev1 16
+wav demo-loop.wav
+wait 21334
+wavstop
+tap PLAY
+wait 3000
+# step2-age: CHORDS, BASS, LEAD's K3 AGE by 25 detents (2 a detent)
+turn ALGO -2
+wait 20
+turn K3 25
+wait 20
+turn ALGO 1
+wait 20
+turn K3 25
+wait 20
+turn ALGO 1
+wait 20
+turn K3 25
+wait 20
+tap PLAY
+wav step2-age.wav
+wait 10667
+tap PLAY
+wait 2500
+wavstop
+turn ALGO -2
+wait 20
+turn K3 -25
+wait 20
+turn ALGO 1
+wait 20
+turn K3 -25
+wait 20
+turn ALGO 1
+wait 20
+turn K3 -25
+wait 20
+# step2-impurity: CHORDS, BASS, LEAD's K4 IMPURITY by 25 detents (2 a detent)
+turn ALGO -2
+wait 20
+turn K4 25
+wait 20
+turn ALGO 1
+wait 20
+turn K4 25
+wait 20
+turn ALGO 1
+wait 20
+turn K4 25
+wait 20
+tap PLAY
+wav step2-impurity.wav
+wait 10667
+tap PLAY
+wait 2500
+wavstop
+turn ALGO -2
+wait 20
+turn K4 -25
+wait 20
+turn ALGO 1
+wait 20
+turn K4 -25
+wait 20
+turn ALGO 1
+wait 20
+turn K4 -25
+wait 20
+# step2-lattice: CHORDS, BASS, LEAD's K2 PATTERN to its third choice
+turn ALGO -2
+wait 20
+turn K2 3
+wait 20
+turn ALGO 1
+wait 20
+turn K2 3
+wait 20
+turn ALGO 1
+wait 20
+turn K2 3
+wait 20
+tap PLAY
+wav step2-lattice.wav
+wait 10667
+tap PLAY
+wait 2500
+wavstop
+turn ALGO -2
+wait 20
+turn K2 -3
+wait 20
+turn ALGO 1
+wait 20
+turn K2 -3
+wait 20
+turn ALGO 1
+wait 20
+turn K2 -3
+wait 20

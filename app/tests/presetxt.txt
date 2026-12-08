@@ -1,0 +1,36 @@
+# tools/preset_xt.json -> app/yh/preset_xt.h (synth.c preset_xt): the unison batch of the preset review (2026-12-05); xpN = part 0's p[N]
+wait 600
+sound 0 JUNO OUTRUN PAD
+wait 100
+expect xp37 4
+expect xp44 40
+expect xp323 2
+expect xp324 70
+sound 0 JUNO SAW LEAD 106
+wait 100
+expect xp37 3
+expect xp44 30
+sound 0 ANALOG SUPERSAW
+wait 100
+expect xp323 0
+expect xp324 100
+# every engine of the batch (the table is sorted by the engine's number)
+sound 0 HYBRID NEON PAD
+wait 100
+expect xp37 5
+sound 0 MINI TITAN
+wait 100
+expect xp37 3
+expect xp44 30
+sound 0 PROPHET P5 LEAD
+wait 100
+expect xp37 3
+sound 0 STRINGS ENSEMBLE
+wait 100
+expect xp37 4
+sound 0 VECTOR VS PAD
+wait 100
+expect xp37 4
+sound 0 ANALOG FAT LEAD
+wait 100
+expect xp37 3
