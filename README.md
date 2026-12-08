@@ -121,7 +121,7 @@ HOME is a row of five pages, walked with SELECT.
   that dirties it, and sets how much. At 0 the preset plays exactly as designed.
 - **Seeds.** Each track has a seed that fixes the dice of its generated patterns, its humanise, its echoes and the
   crystal's picture, so an idea comes out the same each time and is saved with the section.
-- **Sounds.** 1,116 presets over 27 engines, in one list. User presets can be saved from PRESETS.
+- **Sounds.** 1,117 presets over 27 engines, in one list. User presets can be saved from PRESETS.
 
 ### The sound assistant (ASSIST)
 
@@ -196,7 +196,7 @@ over the preset.
 
 ## Engines
 
-Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engines**, with **1,116 presets** in all
+Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engines**, with **1,117 presets** in all
 (from the build; `docs/PRESET-DUMP.md` lists the sounds of an earlier build):
 
 | Engine | Presets | What it is |
@@ -221,7 +221,7 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engin
 | **PLAITS** | 19 | some of Mutable Instruments Plaits' models in fixed point |
 | **PROPHET** | 210 | a Prophet-5-style voice on ANALOG's oscillators and ladder filter |
 | **STRINGS** | 15 | a 1970s string machine with divide-down registers |
-| **SUPER** | 12 | a seven-saw supersaw voice, this project's own, in development (SPREAD, SIDES, HPF, DRIFT and an optional filter; the presets are a first French house / synthwave set) |
+| **SUPER** | 13 | a seven-saw supersaw voice, this project's own, in development (SPREAD, SIDES, HPF, DRIFT and an optional filter; the presets are a first French house / synthwave set) |
 | **TERRAIN** | 11 | wavetable surfaces you scan over |
 | **VECTOR** | 19 | vector synthesis, after the Prophet VS and the Wavestation |
 | **VOICE** | 15 | sung vowels: formant synthesis after Klatt |
@@ -265,7 +265,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | | |
 | --- | --- |
 | Tracks | 4, one of them at most DRUMS |
-| Sounds | 27 engines, 1,116 presets, user presets |
+| Sounds | 27 engines, 1,117 presets, user presets |
 | Keyboard | 27 keys; roles CHORDS, BASS, LEAD, DRUMS, GUITAR |
 | Gems | 9, each with its timing and two default effects |
 | Effects | AGE: 14, IMPURITY: 15, plate reverb |
