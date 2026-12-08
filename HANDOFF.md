@@ -42,9 +42,9 @@ replace "Start here" (move the old one into HANDOFF-ARCHIVE.md, creating it the 
 - **Chords are stored as a chord ID** (set * 12 + chord over Yehnah's sets: synth_chord_on), never by widening steps.
 - Not to be confused with FRASIL (styvesgoupil/frasil, an ice-themed drone firmware): a different concept.
 
-## Start here (2026-12-08, latest: BUGS AND IMPROVEMENTS, six local commits on main, NOT pushed; NEXT: the user's pick)
+## Start here (2026-12-08, latest: BUGS AND IMPROVEMENTS, pushed, STABLE moved; NEXT: the user's pick)
 
-**State.** `git log 3a9cd34..HEAD`: nothing pushed, `STABLE` still `4f409f8 0.1` (the live site's manual and installer are the old ones; ask before moving it). `./build.sh`, `./build.sh --host`, tests/basic.txt and the area scripts pass. Done this session, one commit each, each with a test:
+**State.** `git log 3a9cd34..HEAD`: all pushed to main, `STABLE` is `985ce19 0.1` (the live site's manual, installer and firmware were rebuilt from it and checked: /, /emu/, /install/, /manual/ and the firmware bin all 200; ask before moving it again). `./build.sh`, `./build.sh --host`, tests/basic.txt and the area scripts pass. Done this session, one commit each, each with a test:
 1. **ARP HOLD**: HOLD turned off with no key down let the latched notes go (arp.c arp_set; tests/arp_hold.txt).
 2. **Layers' keys** (the user's call): REC, SEQ and HOME held put their functions on the white keys from F3 up in the order of the screen's grid (REC: F3 MODE G3 TAP A3 UNDO B3 RESTART C4 FOLLOW D4 BLUETOOTH E4 DEVICE F4..C5 sections A..E D5 LOOP/SONG E5 SONG REC; SEQ held: F3 CLR STEP G3 LANE A3 TRACK B3 ALL; HOME held was already F3..D4). The tests' key numbers, README, MANUAL, DESIGN and layer-rec / layer-seq pictures follow.
 3. **FX held** works on the CRYSTAL page only (play.c fx_held; tests/fx_page.txt). Other pages keep their own K3 K4. SEQ's FILL is unchanged.
@@ -57,4 +57,4 @@ replace "Start here" (move the old one into HANDOFF-ARCHIVE.md, creating it the 
 
 **Not done / open (the user's call):** listen to and tune the SOUND ASSISTANT (weak: THICK, FUZZY off JUNO, PUNCHY on fast attacks; nothing heard yet); device check of ASSIST, GLO, the layer keys and LOAD modes; preset duplicates (docs/PRESET-DUPES.md); iconic sounds batch 2; the screen reader's `app/words.tsv`; MIDI out and clock.
 
-Next session: "Read the Start here section of HANDOFF.md, then <push the six commits and move STABLE | listen to / tune the sound assistant | device check | the ARP card labels>."
+Next session: "Read the Start here section of HANDOFF.md, then <listen to / tune the sound assistant | device check | the ARP card labels>."
