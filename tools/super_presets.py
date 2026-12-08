@@ -38,6 +38,14 @@ PRESETS = [
     ("SUPER LEAD", "L", 0, [76, 64, 64, 0, 127, 0, 0, 0], (0, 80, 110, 30), 0, 0, (0, 0, 20, 20)),
     ("SUPER LEAD WIDE", "L", 0, [76, 64, 64, 0, 127, 0, 0, 0], (0, 80, 110, 30), 0, 0, (0, 70, 20, 20)),
     ("SUPER BASS", "B", 0, [30, 50, 40, 0, 127, 0, 0, 0], (0, 70, 100, 20), 0, 1, (0, 0, 0, 0)),
+    # (2026-12-09, stage 5: the French house / synthwave set; documented shapes only where a source has them: Nightcall's arpeggio is a three-voice saw unison with a
+    #  plucked envelope and a heavily shaped filter, its verse bass a resonant sweep, its chorus bass two saws an octave apart with the filter half open, its keys unison and chorus)
+    ("SUPER ARP PLUCK", "A", 0, [44, 64, 50, 15, 52, 45, 1, 0], (0, 52, 0, 22), 46, 0, (0, 20, 30, 20)),
+    ("SUPER SWEEP BASS", "B", 0, [20, 50, 30, 0, 36, 92, 1, 0], (0, 72, 55, 20), 52, 1, (0, 0, 0, 0)),
+    ("SUPER OCT BASS", "B", 0, [14, 40, 36, 0, 64, 30, 1, 0], (0, 60, 100, 20), 20, 1, (10, 0, 0, 0)),
+    ("SUPER CHORD STAB", "K", 0, [58, 64, 60, 12, 60, 24, 1, 0], (0, 46, 0, 24), 40, 0, (0, 40, 30, 25)),
+    ("SUPER KEYS", "K", 0, [56, 64, 60, 20, 127, 0, 0, 0], (0, 90, 90, 40), 0, 0, (0, 85, 0, 30)),
+    ("SUPER SOLO LEAD", "L", 0, [68, 70, 56, 25, 127, 0, 0, 0], (6, 90, 110, 40), 0, 1, (0, 60, 25, 35)),
 ]
 def rows():
     return [row_of(dict(name=n, e=e, env=env, fenv=f, mono=m, fx=fx, x=())) for n, t, tr, e, env, f, m, fx in PRESETS]
