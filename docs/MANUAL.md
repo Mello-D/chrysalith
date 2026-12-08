@@ -34,7 +34,9 @@ report it.
 
 ### Install
 
-This is custom firmware, at your own risk. Build it with [BUILDING.md](../BUILDING.md), then either:
+This is custom firmware, at your own risk. The quickest way is the browser installer at
+<https://mello-d.github.io/chrysalith/install/> (Chrome or Edge): connect the FM-1 by USB and follow the page. To install
+your own build instead, make it with [BUILDING.md](../BUILDING.md), then either:
 
 - run `./install.sh`, open <http://localhost:8001/install/> in Chrome or Edge, connect the FM-1 by USB and install; or
 - run `python3 base/tools/fm1_install.py app/build/chrysalith.fwsc` (it needs `mido` and `python-rtmidi`).

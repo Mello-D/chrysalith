@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://mello-d.github.io/chrysalith/install/"><b>Install in the browser</b></a> ·
   <a href="https://mello-d.github.io/chrysalith/emu/"><b>Try the emulator</b></a> ·
   <a href="docs/MANUAL.md">Manual</a> ·
   <a href="BUILDING.md">Building</a> ·
@@ -54,7 +55,7 @@ CHRYSALITH is free software, built on [Yehnah](https://github.com/Mello-D/yehnah
 The **[emulator](https://mello-d.github.io/chrysalith/emu/)** is the firmware itself, compiled to WebAssembly and
 drawn as an FM-1 you play with the mouse, a touch screen or the computer keyboard. Nothing is installed and nothing leaves
 your computer. Press "Switch on" (the browser needs one click before it plays sound). It is rebuilt on every push to
-`main`. There is no hosted installer yet.
+`main`. The [installer](https://mello-d.github.io/chrysalith/install/) is on the same site.
 
 To run it from a checkout instead (it needs Emscripten; see [BUILDING.md](BUILDING.md)):
 
@@ -68,14 +69,17 @@ pictures in this repository come from it).
 
 ## Install
 
-This is custom firmware, at your own risk.
+This is custom firmware, at your own risk, and the build has not yet been tried on a real FM-1 since the ASSIST and GLO
+pages were redesigned.
 
-1. Build the package (see [BUILDING.md](BUILDING.md)): `./build.sh` makes `app/build/chrysalith.fwsc`.
-2. **In the browser** (Chrome or Edge): `./install.sh` makes a release package and the local installer site and serves it
-   at <http://localhost:8001/install/>. Connect the FM-1 by USB and follow the page.
-3. **Command line:** `python3 base/tools/fm1_install.py app/build/chrysalith.fwsc` (needs `pip install mido python-rtmidi`;
-   from WSL, run it from Windows, because USB MIDI is not reachable from WSL: see [BUILDING.md](BUILDING.md)).
-4. If the FM-1 will not start, hold **REC** while switching it on for update mode.
+1. **In the browser** (Chrome or Edge): open the **[installer](https://mello-d.github.io/chrysalith/install/)**, connect the
+   FM-1 by USB and follow the page. It installs release 0.1, the build named in the `STABLE` file.
+2. **Or build it yourself.** Build the package (see [BUILDING.md](BUILDING.md)): `./build.sh` makes `app/build/chrysalith.fwsc`.
+   - **In the browser:** `./install.sh` makes a release package and the local installer site and serves it
+     at <http://localhost:8001/install/>. Connect the FM-1 by USB and follow the page.
+   - **Command line:** `python3 base/tools/fm1_install.py app/build/chrysalith.fwsc` (needs `pip install mido python-rtmidi`;
+     from WSL, run it from Windows, because USB MIDI is not reachable from WSL: see [BUILDING.md](BUILDING.md)).
+3. If the FM-1 will not start, hold **REC** while switching it on for update mode.
 
 ## A tour
 
