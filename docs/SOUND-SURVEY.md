@@ -1,0 +1,82 @@
+# Sound-quality survey (2026-12-08)
+
+Report only: nothing in any engine has changed. Listening is the user's; every claim about a competitor is from public
+pages (links below), nothing decompiled or copied. Numbers marked **ours** are from `tools/measure/measure.py`.
+
+## 1. What the three firmwares say about themselves
+
+| | Shrub (Xfer, closed) | InfeKt-FM1 (j0kerpack) | h1 (Jake Handy, MIT) |
+| --- | --- | --- | --- |
+| Basis | Serum 1 plus Serum 2 parts; 2 wavetable oscs, sub, noise; 72 tables; 76 filter types; 7-slot FX rack | Virus B/C-like VA: 3 oscs (sine-saw-pulse morph, sync, FM), sub, ring mod; 2 multimode filters, 4 routings | A cue/instrument firmware, not a general synth: 8 voices, recordings (mu-law/ADPCM), echo, reverb, limiter |
+| Voices | 8 notes, up to 8 unison each, pool of 16; CPU governor steals a voice smoothly | 16 voices (14 on LOW latency), two parts; "unison auto" gives chords fewer unison voices | 8 voices; second core renders half |
+| Filter | one paraphonic filter shared by all notes | per voice, "analog modes", saturation curves; filter 1 matched to a Virus within ~0.5 dB (author's chart) | per voice velocity 12 dB LP only |
+| Stated trade | author: "choosing polyphony vs quality"; distortion uses lighter oversampling; DRAFT mode reads oscillators more coarsely | author: cannot match the original's quality; improved unison chords; reverb size depends on Bluetooth state | 44.1 kHz float; Freeverb-style reverb, ping-pong echo, look-ahead limiter at 0.7 then soft clip |
+| Documented | not: sample rate, interpolation, anti-aliasing | not: sample rate, anti-aliasing, algorithms | not read: oscillator/filter code, block size |
+| Licence | closed | GPL-3.0 (+ platform exception); source in repo `firmware/` | MIT |
+
+What the public pages let us conclude, and no more:
+- **Nobody documents the thing that matters most, anti-aliasing.** Their good reputation can't be traced to a published technique.
+  Shrub's wavetable/filter *quality* is a CPU budget decision (they trade it for polyphony and say so).
+- **Both big ones spend CPU on fewer, richer voices**, and manage load actively (Shrub's governor, InfeKt's latency/voice setting, h1's cap).
+  Ours has a load guard too (`synth_load`).
+- **InfeKt's real claim is calibration**: measure the reference, fit the model to the measurement. That is a method we can copy
+  without any of their code (and it suits our measurement harness).
+- **h1 is not a sound-quality benchmark for synthesis.** What it offers is a small, readable, MIT effects chain (limiter before soft clip,
+  tone knob, ping-pong echo). We already use its drawing code.
+- Reviewers' "sounds very good" for Shrub is opinion; the one stated reason is wavetable content and the Serum filter set.
+
+Next step if you want it: InfeKt's source is GPL-3.0 and in a public repo, so its filter/oscillator code *can* be read and, with the
+GPL-3.0-only vs "GPL-3.0 with an additional permission" wording checked in LICENSING.md, even reused. I have not read it. Shrub I
+can't read at all.
+
+## 2. What ours does (read from source)
+
+- 44.1 kHz, 256-frame blocks (`app.h`), two cores, 8 voices (12 with the second core when load allows), integer math in most engines.
+- Mix: dry + plate reverb tail, `softclip` (tanh, `dsp.c`) once at the master with the master gain after it, 24-bit out,
+  TAPE and DRIVE colours. **No dither, no limiter, no DC blocker found** (grep of app/yh, app/synth).
+- Oscillators: PolyBLEP on ANALOG/PROPHET (`an_blep`, 32-bit phase), blep on FORMANT; DIGITAL limits its FM index to avoid Carson
+  sidebands; FM6 has a documented aliasing fix. Wavetable engines (TERRAIN, VECTOR, WSEQ, VPS) - interpolation and mip-mapping not yet checked.
+- Chorus, delay and the character effects read their delay lines **linearly interpolated and often at half rate** (layers.c: "linear between pairs") to save CPU.
+- Reverb: Mutable Instruments (Rings) Griesinger plate, a good choice, picked by ear in a shootout.
+- Smoothing: master gain ramped per chunk; ~6 ms parameter smoothing; engine switch cross-fades 11.6 ms.
+
+## 3. Measurements so far (ours, first run)
+
+`python3 tools/measure/measure.py OUTDIR [ENG..]`: held notes at C4, C6, C7, FFT, power off the harmonic series. **This first run is not
+yet a fair comparison**: it uses each engine's first factory preset, which may be detuned, unison, drum or noise, so a bad number
+may be the patch. The 16-bit host WAV also bounds the floor near -96 dBFS. What it does show:
+- Silence: -240 dBFS, DC 0 (the pipeline is silent when idle).
+- Cleanest at C4 (-48 to -52 dB off-harmonic): DIGITAL, PHASE, FM6, HYBRID, PLAITS, TERRAIN, VECTOR, VPS. They rise
+  at C7 (DIGITAL -22 dB, PHASE -30 dB): likely real aliasing at the top octave, worth a controlled test.
+- ANALOG, PROPHET, JUNO, WSEQ, STRINGS read -3 to -16 dB off-harmonic: these first presets are detuned/unison, so unreadable until the harness forces detune off.
+
+## 4. Gaps and ranked proposals (nothing done; each changes sound, so your call)
+
+Ranked by expected audible gain per cost; costs are estimates, none benched.
+
+1. **Controlled measurement stage** (no sound change, cheap): force each engine to a plain patch (no detune, unison, filter open) and
+   add filter sweep / self-oscillation, envelope-curve and effect-tail tests. Needed before any claim below.
+2. **Master output: add a limiter / headroom plan and TPDF dither at the 24-bit stage** (small CPU, no RAM). Today a chord hits
+   `softclip` directly. Expected gain: smoother loud passages; dither is inaudible at 24 bits, so low value there.
+3. **Aliasing at high notes** in DIGITAL, PHASE and (to be measured) the wavetable engines: band-limit or index-limit by note. Medium CPU on
+   the engine; the highest audible gain *if* the controlled test confirms it (bright leads above C6).
+4. **Effects interpolation**: chorus / flanger / delays at half rate with linear reads give a duller, noisier modulation than
+   cubic/allpass reads. Cost: small to medium CPU. Needs A/B listening before deciding.
+5. **Filter character** (Shrub/InfeKt's draw): our per-engine filters are the yh/Clipper/FMini ones; the shared track filter and resonance
+   self-oscillation have not been measured. A calibrated target (InfeKt's method) is possible for a few engines.
+6. **Guitar and drums** (you want these kept): measure first. Guitar ideas from ENGINE-GAPS (hammer-on, extra models) plus string-body
+   resonance and pick noise; drums: velocity layers and round robins in the SMPL set (flash is the limit, not CPU).
+7. **Voice count versus quality governor** like Shrub's, a *user* "quality vs polyphony" switch; we already have the guard, a switch is cheap.
+
+## 5. What I need from you
+
+- Which of 1 to 7 to take, in order. I'd do 1, then 3 and 4 as measured A/Bs.
+- Do you want me to read InfeKt's GPL source for its filter and unison design (I'd say what the licence allows first), or recordings of Shrub for measurement?
+- RAM: any RAM-resident change needs a budget plan (4 B margin).
+
+## Sources
+
+[Shrub guide](https://shrub.audio/guide/), [Synth Anatomy](https://synthanatomy.com/2026/11/xfer-records-shrub-serum-for-m-vave-fm-1-before-gta-6.html),
+[Synthtopia](https://www.synthtopia.com/content/2026/11/15/steve-dudas-shrub-brings-serum-wavetable-synthesizer-to-the-m-vave-fm-1/),
+[InfeKt-FM1](https://j0kerpack.github.io/InfeKt-FM1), [its repo](https://github.com/j0kerpack/InfeKt-FM1),
+[h1](https://github.com/jakehandy/h1), [h1 architecture](https://github.com/jakehandy/h1/blob/main/docs/ARCHITECTURE.md).
