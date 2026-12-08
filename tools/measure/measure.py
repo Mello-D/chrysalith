@@ -23,7 +23,8 @@ def run(script, tag, out):
 # the clean patch: par ids (params.c) set after the INIT loads, then the note. Generic: DETUNE 44 = 0, VINTG 125 = 0, SPICE 126 = 0,
 # DRIFT 73 = 127 (127 is 0 %). Per engine (its own slots 138..145, read from pdump): OVR. CLEAN=0 in the env leaves INIT as it is.
 GENERIC = {44: 0, 125: 0, 126: 0, 73: 127}
-OVR = {"ANALOG": {139: 0, 140: 0, 142: 127, 143: 0},                     # DTN 0, MIX 0 (osc 1 only), CUT open, RES 0
+OVR = {"SUPER": {138: 0, 139: 0, 140: 0},                              # SPREAD 0 (one pitch), SIDES, HPF off
+       "ANALOG": {139: 0, 140: 0, 142: 127, 143: 0},                     # DTN 0, MIX 0 (osc 1 only), CUT open, RES 0
        "JUNO": {140: 0, 143: 127, 144: 0, 145: 0},                       # SUB 0, CUT, RES, CHOR off
        "PROPHET": {139: 0, 144: 0, 141: 127, 142: 0},                    # MIX 0 (osc A), DTN 0, CUT, RES
        "STRINGS": {138: 0, 140: 0, 141: 0, 142: 127, 143: 0},            # 8' only, ENS (the BBD chorus) 0, CUT open, RATE 0

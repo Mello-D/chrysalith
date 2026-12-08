@@ -70,3 +70,5 @@ engine does after stage 4 comes back to you first.
   Detune law and mix curve are the sketch's, unchanged, until you choose by ear.
 - Measured (stage 2's first number, early): one saw at C4 / C6 / C7 / C8: -45 / -40 / -36 / -35 dB off-harmonic with the two-sample PolyBLEP (a first-order one
   gave -37 at C4). ANALOG's -62 at C4 is not comparable: its filter takes the top off. Oversampling or a wider correction is a stage-2 decision.
+
+- 2026-12-08, stage 2 (top end): the oscillator runs at 2x (88.2 kHz) and a 31-tap half-band (Kaiser beta 7) decimates it, replaying 30 samples of history from the phase each 64-sample chunk (no per-voice RAM; free SRAM unchanged at 8196 B). Measured off-harmonic power, one saw, C3/C4/C5/C6/C7: 1x -48.3/-45.4/-42.6/-40.0/-36.0 dB; 2x -45.4/-42.6/-40.1/-38.1/-33.8 dB (2 to 3 dB more aliasing, the top end restored: the prototype showed -0.6 dB at 6-13 kHz against -2.4, and -2 dB above 13 kHz against -7.4). Host CPU for six notes: about 2.7x the 1x oscillator. vcost (6) is still an unbenched estimate and likely too low; it needs the unit.

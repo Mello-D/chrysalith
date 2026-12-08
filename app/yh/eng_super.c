@@ -7,12 +7,17 @@
  *   EDIT 1  SPREAD  how far the six side saws sit from the centre (0 .. 127: 0 one saw's pitch, 127 about +-5 %)
  *           SIDES   the side saws' level against the centre (64 = the curve's own)
  *           HPF     the per-note high-pass on the stack, as a multiple of the note's frequency (0 off, 64 = 1 x)
+ * Oscillator: the saws run at 88.2 kHz (a 31-tap half-band takes them down), in 64-sample chunks that replay their history from the phase: no state kept.
  * Voice state: ph[0..2] and s[0..3] the seven saws' phases (random at each fresh note), s[4], s[5] the high-pass's two integrators (floats).
  * No filter and no envelope of its own yet (stage 3): the part's ADSR is the amplitude. Mono; the width of the sketches is the part's chorus. */
 #include "fastmath.h"
 #include "super_data.h"                                /* SUPER_PT, SUPER_TRIM (tools/super_presets.py) */
 _Static_assert(sizeof SUPER_PT == SUPER_NP + 1u, "a type a preset");
 #define SP_N 7u
+#define SP_CH 64u
+#define SP_TAPS 31u
+/* half-band 2 to 1: Kaiser (beta 7) window on a sinc, taps at offsets 1, 3, ... 15 (the centre is 0.499971497, the evens are zero) */
+static const float SP_HB[8] = {0.313737466f, -0.0930905437f, 0.0439889791f, -0.0215919023f, 0.00980408201f, -0.00377247227f, 0.00106450368f, -0.000125861305f};
 static const float SP_OFF[SP_N] = {-0.11002313f, -0.06288439f, -0.01952356f, 0.0f, 0.01991221f, 0.06216538f, 0.10745242f};
 static uint32_t sp_rng = 0x2545F491u;
 static inline uint32_t sp_rand(void)
@@ -54,7 +59,8 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const float norm = 12000.0f / fm_sqrtf(cen * cen + 6.0f * sid * sid);   /* (equal power whatever the spread) */
     const float incf = (float)m->inc;
     float dt[SP_N], g8[SP_N], a1 = 0.0f, a2 = 0.0f, a3 = 0.0f, ic1 = sp_f(v->s[4]), ic2 = sp_f(v->s[5]);
-    uint32_t ph[SP_N], inc[SP_N], i, k;
+    uint32_t ph[SP_N], inc[SP_N], i, j, k, c0;
+    float yb[2u * SP_CH + SP_TAPS - 1u];
     const uint32_t hp = (uint32_t)p[P_E2];
     for (k = 0; k < 3u; k++)
         ph[k] = v->ph[k];
@@ -62,8 +68,8 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         ph[k] = (uint32_t)v->s[k - 3u];
     for (k = 0; k < SP_N; k++) {
         float f = incf * (1.0f + SP_OFF[k] * x * 0.5f);
-        inc[k] = (uint32_t)f;
-        dt[k] = f * 2.3283064e-10f;                                   /* (1 / 2^32) */
+        inc[k] = (uint32_t)(f * 0.5f);                                /* (the saws run at twice the rate: half the step) */
+        dt[k] = f * 0.5f * 2.3283064e-10f;                            /* (1 / 2^32) */
         g8[k] = k == 3u ? cen : sid;
     }
     if (hp) {                                                         /* 12 dB high-pass at (hp / 64) x the note's frequency */
@@ -75,35 +81,49 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         a2 = gg * a1;
         a3 = gg * a2;
     }
-    for (i = 0; i < n; i++) {
-        float y = 0.0f, h;
-        int32_t o;
+    for (c0 = 0; c0 < n; c0 += SP_CH) {                               /* 64 output samples at a time: the saws run at twice the rate */
+        const uint32_t m2 = n - c0 < SP_CH ? n - c0 : SP_CH;           /* into yb (SP_TAPS - 1 samples of history first, replayed from */
+        const uint32_t cnt = 2u * m2 + SP_TAPS - 1u;                   /* the phase: a saw is a pure function of it, so no state is kept) */
+        for (j = 0; j < cnt; j++)
+            yb[j] = 0.0f;
         for (k = 0; k < SP_N; k++) {
-            float u = (float)ph[k] * 2.3283064e-10f, s = u + u - 1.0f, d = dt[k], b = 0.0f;
-            if (u < d + d) {                                          /* up to two samples after the wrap: the step's residual, */
-                float r = u / d;                                      /* the step smoothed by a cubic B-spline two samples wide (the */
-                b = r < 1.0f ? -1.0f + r * (1.3333334f + r * r * (-0.6666667f + r * 0.25f))   /* saw falls by 2: twice the unit step's residual) */
-                             : -(2.0f - r) * (2.0f - r) * (2.0f - r) * (2.0f - r) * 0.083333336f;
-            } else if (u > 1.0f - d - d) {                            /* and two samples before it (the residual is odd) */
-                float r = (1.0f - u) / d;
-                b = r < 1.0f ? 1.0f - r * (1.3333334f + r * r * (-0.6666667f + r * 0.25f))
-                             : (2.0f - r) * (2.0f - r) * (2.0f - r) * (2.0f - r) * 0.083333336f;
+            uint32_t q = ph[k] - (SP_TAPS - 1u) * inc[k];
+            const float d = dt[k], g = g8[k];
+            for (j = 0; j < cnt; j++) {
+                float u = (float)q * 2.3283064e-10f, s = u + u - 1.0f, b = 0.0f;
+                if (u < d + d) {                                      /* up to two samples after the wrap: the step's residual, */
+                    float r = u / d;                                  /* the step smoothed by a cubic B-spline two samples wide (the */
+                    b = r < 1.0f ? -1.0f + r * (1.3333334f + r * r * (-0.6666667f + r * 0.25f))   /* saw falls by 2: twice the unit step's residual) */
+                                 : -(2.0f - r) * (2.0f - r) * (2.0f - r) * (2.0f - r) * 0.083333336f;
+                } else if (u > 1.0f - d - d) {                        /* and two samples before it (the residual is odd) */
+                    float r = (1.0f - u) / d;
+                    b = r < 1.0f ? 1.0f - r * (1.3333334f + r * r * (-0.6666667f + r * 0.25f))
+                                 : (2.0f - r) * (2.0f - r) * (2.0f - r) * (2.0f - r) * 0.083333336f;
+                }
+                yb[j] += (s - b) * g;
+                q += inc[k];
             }
-            y += (s - b) * g8[k];
-            ph[k] += inc[k];
+            ph[k] += m2 * 2u * inc[k];
         }
-        if (hp) {
-            float v3 = y - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
-            ic1 = v1 + v1 - ic1;
-            ic2 = v2 + v2 - ic2;
-            h = y - 1.41421356f * v1 - v2;
-        } else {
-            h = y;
+        for (i = 0; i < m2; i++) {                                    /* the 31-tap half-band: 2 to 1, the centre sample at 2i + 15 */
+            const float *w = yb + 2u * i + (SP_TAPS - 1u) / 2u;
+            float y = 0.499971497f * w[0], h;
+            int32_t o;
+            for (j = 1; j < 16u; j += 2u)
+                y += SP_HB[j >> 1] * (w[j] + w[-(int32_t)j]);
+            if (hp) {
+                float v3 = y - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
+                ic1 = v1 + v1 - ic1;
+                ic2 = v2 + v2 - ic2;
+                h = y - 1.41421356f * v1 - v2;
+            } else {
+                h = y;
+            }
+            o = (int32_t)(h * norm);
+            if (o > 16000 || o < -16000)
+                o = soft_knee(o, 16000);
+            out[c0 + i] += mulq15(mulq15(o << 1, amp_at(m, c0 + i)), VOICE_FS) << 1;
         }
-        o = (int32_t)(h * norm);
-        if (o > 16000 || o < -16000)
-            o = soft_knee(o, 16000);
-        out[i] += mulq15(mulq15(o << 1, amp_at(m, i)), VOICE_FS) << 1;
     }
     for (k = 0; k < 3u; k++)
         v->ph[k] = ph[k];
