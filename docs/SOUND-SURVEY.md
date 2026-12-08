@@ -54,7 +54,15 @@ host WAV is 16-bit, so floors near -96 dBFS are the limit. (An earlier run with 
 - The five that were unresolved were INIT settings, not the harness: FMINI's INIT has the filter envelope modulate the pitch (PM>FREQ 2), FORMANT has BREATH noise on, WSEQ's RATE 40 sweeps the
   wave (sidebands +-9 Hz), WHEEL's REG 4 puts the 16' and 5 1/3' drawbars on (fundamental an octave down). The script turns each off (`OVR`).
 - Inharmonic or aliasing by design (not scored): DRUM, NOISE, KALIMBA, MODAL, ANIMAL, OMNI, GUITAR, LOFI (a chip: its aliasing is the sound).
-- Not measured yet: filter response and self-oscillation, envelope curves, effect tails, the master stage.
+- **Filter** (`tools/measure/response.py`; ANALOG's own filter, a C2 saw against the filter open): the roll-off is -10 to -13 dB/octave (a 12 dB two-pole), the
+  -3 dB point follows CUT (CUT 30 about 196 Hz, 70 about 520 Hz at RES 0, 90 about 1.3 kHz), RES 110 raises the peak 5 to 8 dB. After the note off, RES 127 does **not** self-oscillate
+  (the ring is gone in 10 ms): a filter that never sings is one of the things the "good" synths are praised for, so that is a gap to listen to. The shared track filter (par 112 to 114) could not be
+  measured on other engines: no steady source there (the script says so).
+- **Envelope** (ANALOG, ATK / DEC / REL at 0, 32, 64, 96, 127): ATK 0 to 32 are both 20 ms (a floor); 10-90 % times 90 ms, 850 ms, 3.96 s at 64, 96, 127; the level half way through the attack
+  is 0.45 to 0.53 (**linear, not the analog exponential**); the release is exponential-looking (about -28 dB half way to -60) but REL 127 has not reached -60 dB in 8 s; DEC 96 to 127 settle in 0.46 s and 3 s.
+- **Effects** (ANALOG, one note, send at 100): the reverb tail reaches -60 dB in 3.9 s with a slightly decorrelated L/R (-0.24); the delay's repeats are irregular in this short test (a
+  longer note and the delay's own TIME setting are needed to read the repeat time); the chorus at its top spreads the pitch about 80 cents.
+- Not measured yet: the master stage (clip curve, headroom), per-engine filters other than ANALOG's, oscillators' wavetable interpolation.
 
 ## 4. Gaps and ranked proposals (nothing done; each changes sound, so your call)
 

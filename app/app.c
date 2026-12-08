@@ -1609,6 +1609,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         plat_unlock(f);
         return 1;
     }
+    if (!strcmp(cmd, "send")) {                 /* send T V: part T's reverb send (0..127), as the MIXER's SPACE sets it (tools/measure/response.py) */
+        uint32_t f = plat_lock();
+        synth_send((uint32_t)atoi(a) % NT, atoi(b));
+        plat_unlock(f);
+        return 1;
+    }
     if (!strcmp(cmd, "floor")) {                /* floor T NAME D: a part effect moved by D (synth.c synth_host_floor) */
         extern void synth_host_floor(uint32_t part, const char *name, int32_t d);
         uint32_t f = plat_lock();
