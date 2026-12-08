@@ -133,7 +133,18 @@ plays sends a ripple across it. The four cards:
 | **K3 AGE** | AGE's effect and how much of it (0 to 127) |
 | **K4 IMPURITY** | IMPURITY's effect and how much of it |
 
-At 0 the preset plays exactly as designed. The lattice changes with the knobs: PATTERN picks the system, AGE adds
+At 0 the preset plays exactly as designed. The same track and sound with both knobs at 0, with AGE turned up and with
+IMPURITY turned up:
+
+<table>
+<tr>
+<td align="center"><img src="img/crystal-plain.png" width="240" alt="CRYSTAL with AGE and IMPURITY at 0"><br><sub>both at 0</sub></td>
+<td align="center"><img src="img/crystal-age.png" width="240" alt="CRYSTAL with AGE turned up"><br><sub>AGE turned up</sub></td>
+<td align="center"><img src="img/crystal-impurity.png" width="240" alt="CRYSTAL with IMPURITY turned up"><br><sub>IMPURITY turned up</sub></td>
+</tr>
+</table>
+
+The lattice changes with the knobs: PATTERN picks the system, AGE adds
 points and shapes to the net, IMPURITY splits its colour.
 
 <table>
@@ -194,7 +205,8 @@ it, the pan as a dot on a line, and MUTE / SOLO. A solo dims the silenced tracks
 
 ![ASSIST](img/home-assist.png)
 
-The sound assistant: one row of 22 words (BRIGHT, GRITTY, THICK, PUNCHY, TIGHT, FAT, SMOOTH, CRISP, ALIVE, SHINY, WIDE,
+The sound assistant is a simpler way to get the sound you want: instead of hunting through an engine's parameters, you scroll
+a row of words and turn up how much of each you want. It is one row of 22 words (BRIGHT, GRITTY, THICK, PUNCHY, TIGHT, FAT, SMOOTH, CRISP, ALIVE, SHINY, WIDE,
 FULL, BITING, WORN, DUSTY, LOFI, ECHOEY, SPACEY, DETUNE, WOBBLY, TINNY, BOXY). Three are lit at a time, and each lit
 word has its own card with a short description and an amount from -10 to +10.
 
@@ -215,7 +227,8 @@ words, and a section keeps the moves.
 ## 5. Tracks, roles and the keys
 
 The role sets what the keys do and what the lights show whenever its track is selected. Any mix of roles is allowed
-except **one DRUMS at most**.
+except **one DRUMS at most**. The roles are made to work together: the CHORDS track sets the chord, and BASS and LEAD
+follow it, so a song comes together without you choosing every note.
 
 | Role | The keys |
 | --- | --- |
@@ -364,8 +377,8 @@ lane (§14).
 ## 9. The sequencer
 
 **PLAY** starts and stops the transport. **REC** arms recording on the selected track; while it is lit a tap turns it
-off. What you play is stored as events (free in time, 48 ticks a 1/16). A pattern is up to 128 steps, 64 to start, with
-its own length per track (TRACKS > K3).
+off. What you play is stored as events (free in time, 48 ticks a 1/16). Every track holds **up to 128 steps**, 64 to start,
+each track with its own length (TRACKS > K3).
 
 - **REC held**: the REC layer (§12): MODE (one pass or loop), TAP tempo, UNDO, RESTART, FOLLOW, Bluetooth, DEVICE and the
   section keys.

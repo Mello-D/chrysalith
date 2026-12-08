@@ -100,6 +100,17 @@ HOME is a row of five pages, walked with SELECT.
 </tr>
 </table>
 
+- **AGE and IMPURITY, shown.** The same track and sound with both knobs at 0, with AGE turned up and with IMPURITY
+  turned up: AGE puts points and shapes on the lattice, IMPURITY splits and wobbles its lines.
+
+<table>
+<tr>
+<td align="center"><img src="docs/img/crystal-plain.png" width="300" alt="CRYSTAL with AGE and IMPURITY at 0"><br><sub>both at 0: the preset as designed</sub></td>
+<td align="center"><img src="docs/img/crystal-age.png" width="300" alt="CRYSTAL with AGE turned up"><br><sub>AGE turned up</sub></td>
+<td align="center"><img src="docs/img/crystal-impurity.png" width="300" alt="CRYSTAL with IMPURITY turned up"><br><sub>IMPURITY turned up</sub></td>
+</tr>
+</table>
+
 - **Four controls a track.** K1 **GEM** picks one of nine gems (DIAMOND, BISMUTH, OBSIDIAN, STIBNITE, TOURMALINE, BLACK
   OPAL, PYRITE, AMETHYST GEODE, CALCITE), each with its own timing. K2 **PATTERN** picks a lattice pattern (or OFF, the
   gem's own). K3 **AGE** picks an effect that makes the sound move, and sets how much. K4 **IMPURITY** picks an effect
@@ -110,15 +121,16 @@ HOME is a row of five pages, walked with SELECT.
 
 ### The sound assistant (ASSIST)
 
-ASSIST is HOME's fifth page: one scrolling row of 22 words (for example BRIGHT, SMOOTH, CRISP, GRITTY, SPACEY, THICK).
+ASSIST is a simpler way to get the sound you want: instead of hunting through an engine's parameters, you scroll a row
+of words and turn up how much of each you want. It is HOME's fifth page: one scrolling row of 22 words (for example BRIGHT, SMOOTH, CRISP, GRITTY, SPACEY, THICK).
 **K1** scrolls the row, **K2..K4** set the amounts (-10 to +10) of the three lit words, and you hear each change as it
 is made. **OCT+** keeps the sound; **OCT-** puts the kept sound back. The words are tables of parameter moves per
 engine, made by `tools/gen_assist.py` from `tools/assistant/words.json`.
 
 ### Sequencer
 
-REC and PLAY work as in Yehnah: REC arms the selected track, PLAY starts the transport, and what you play is recorded
-as events (up to 128 steps a track, 64 to start with). SEQ opens four pages: **STEP**, **NOTE**, **SPICE** and **IDEA**.
+The sequencer holds **up to 128 steps on every track**, each track with its own length (64 to start with). REC and PLAY
+work as in Yehnah: REC arms the selected track, PLAY starts the transport, and what you play is recorded as events. SEQ opens four pages: **STEP**, **NOTE**, **SPICE** and **IDEA**.
 Holding SEQ opens the clear tools. The **IDEA** page writes a pattern for the selected track from a genre (37 of them),
 a rhythm cell and one of the genre's progressions: **OCT+** throws a new idea, **OCT-** puts back what was there.
 
@@ -130,7 +142,10 @@ a rhythm cell and one of the genre's progressions: **OCT+** throws a new idea, *
 </tr>
 </table>
 
-### Chords and notes that fit
+### Tracks, roles and notes that fit
+
+There are four tracks, and each takes a **role**: CHORDS, BASS, LEAD, DRUMS or GUITAR (one DRUMS at most). The role
+sets what the keys do, and the roles work together, which is what makes writing a song easy to get into.
 
 - **CHORDS** is Yehnah's HARP layout: the lowest 12 keys are the set's 12 chords, the white keys above are the "plate"
   (the last chord's notes, one a key, to strum), with octave and whole-tone bends and a latch. The SCALE page picks the
