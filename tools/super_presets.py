@@ -47,6 +47,15 @@ PRESETS = [
     ("SUPER KEYS", "K", 0, [56, 64, 60, 20, 127, 0, 0, 0], (0, 90, 90, 40), 0, 0, (0, 85, 0, 30)),
     ("SUPER SOLO LEAD", "L", 0, [38, 64, 56, 6, 127, 0, 0, 0], (6, 90, 110, 40), 0, 1, (0, 60, 25, 35)),
     ("SUPER SOLO WIDE", "L", 0, [68, 70, 56, 25, 127, 0, 0, 0], (6, 90, 110, 40), 0, 1, (0, 60, 25, 35)),   # (the first SOLO LEAD: wider and drifting, kept beside the tighter one)
+    # (2026-12-09, the second set: JP-8000-style trance and French house sounds; shapes from the usual descriptions, none from a patch dump)
+    ("SUPER TRANCE LD", "L", 0, [96, 90, 56, 10, 127, 0, 0, 0], (0, 90, 110, 45), 0, 1, (0, 70, 35, 40)),
+    ("SUPER TRANCE PAD", "P", 0, [88, 85, 64, 12, 127, 0, 0, 0], (55, 100, 110, 80), 0, 0, (0, 90, 0, 55)),
+    ("SUPER SWEEP PAD", "P", 0, [60, 64, 48, 10, 20, 35, 1, 0], (90, 100, 100, 70), 50, 0, (0, 70, 0, 45)),
+    ("SUPER BRASS", "R", 0, [34, 64, 40, 8, 42, 20, 1, 0], (18, 80, 80, 30), 34, 0, (0, 40, 10, 25)),
+    ("SUPER SUB BASS", "B", 0, [6, 30, 0, 0, 40, 8, 1, 0], (0, 70, 100, 25), 18, 1, (0, 0, 0, 0)),
+    ("SUPER HOUSE BASS", "B", 0, [12, 40, 0, 0, 30, 52, 1, 0], (0, 55, 45, 18), 60, 1, (0, 0, 0, 0)),
+    ("SUPER STRINGS", "S", 0, [38, 64, 80, 18, 127, 0, 0, 0], (60, 100, 110, 70), 0, 0, (0, 100, 0, 50)),
+    ("SUPER OUTRUN ARP", "A", 0, [30, 60, 60, 6, 74, 28, 1, 0], (0, 38, 0, 14), 30, 0, (0, 30, 40, 25)),
 ]
 def rows():
     return [row_of(dict(name=n, e=e, env=env, fenv=f, mono=m, fx=fx, x=())) for n, t, tr, e, env, f, m, fx in PRESETS]
