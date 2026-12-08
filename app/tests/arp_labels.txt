@@ -1,0 +1,17 @@
+# ARP page cards: every word must fit its card (2 OCTAVES, AS PLAYED, LOW TO HIGH were clipped). Read the three shots: nothing cut.
+wait 600
+kmode 1 0
+kmode 2 0
+sound 0 FM6 TINE EP
+wait 30
+tap ARP
+wait 80
+turn K3 1
+wait 30
+shot arp_row0.png
+turn SELECT 1
+wait 30
+shot arp_row1.png
+turn K4 1
+wait 30
+shot arp_row1b.png

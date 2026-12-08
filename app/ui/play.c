@@ -1119,8 +1119,7 @@ static void arp_text(uint32_t tr, uint32_t pg, uint32_t k, char *w, int32_t *bar
         else if (k == 1u)
             text_cat(w, ARP_RATE_N[a[SYN_ARP_RATE] % 13u]);
         else if (k == 2u) {
-            int_text(a[SYN_ARP_OCT], w);
-            text_cat(w, a[SYN_ARP_OCT] == 1u ? " OCTAVE" : " OCTAVES");
+            int_text(a[SYN_ARP_OCT], w);              /* (the card's name says OCTAVES; "2 OCTAVES" was clipped) */
         } else {
             int_text((int32_t)((a[SYN_ARP_GATE] * 100u + 63u) / 127u), w);
             text_cat(w, "%");
@@ -1138,7 +1137,7 @@ static void arp_text(uint32_t tr, uint32_t pg, uint32_t k, char *w, int32_t *bar
         } else if (k == 2u)
             text_cat(w, a[SYN_ARP_HOLD] ? "ON" : "OFF");
         else
-            text_cat(w, a[SYN_ARP_ORDER] ? "AS PLAYED" : "LOW TO HIGH");
+            text_cat(w, a[SYN_ARP_ORDER] ? "PLAYED" : "PITCH");
     }
 }
 static const char *const ARP_KNOB_N[2][4] = {{"MODE", "RATE", "OCTAVES", "GATE"}, {"SWING", "CHANCE", "HOLD", "ORDER"}};
