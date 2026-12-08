@@ -29,3 +29,11 @@ midi 90 40 64
 midi 90 47 64
 wait 400
 expect busy0 6
+# stage 3 (2026-12-08): the engine's own filter (FILTER 1, CUT 141, RES 142): closed, it takes the sound away, and a held note still plays
+par 0 143 1
+par 0 141 0
+par 0 142 0
+key 0 down 100
+wait 200
+key 0 up
+wait 200

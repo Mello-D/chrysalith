@@ -46,7 +46,7 @@ static void sp_note_on(track_t *t, voice_t *v)
             v->ph[i] = sp_rand();
         for (i = 0; i < 4u; i++)
             v->s[i] = (int32_t)sp_rand();
-        v->s[4] = v->s[5] = 0;
+        v->s[4] = v->s[5] = v->s[6] = v->s[7] = 0;
     }
 }
 
@@ -62,6 +62,8 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     uint32_t ph[SP_N], inc[SP_N], i, j, k, c0;
     float yb[2u * SP_CH + SP_TAPS - 1u];
     const uint32_t hp = (uint32_t)p[P_E2];
+    const uint32_t form = (uint32_t)p[P_E5];                          /* 0 no filter of its own, 1 the filter, 2 the filter after a soft drive */
+    float fg = 0.0f, fk = 0.0f, fc = 0.0f, f1 = sp_f(v->s[6]), f2 = sp_f(v->s[7]), dg = 1.0f;
     for (k = 0; k < 3u; k++)
         ph[k] = v->ph[k];
     for (k = 3; k < SP_N; k++)
@@ -80,6 +82,15 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         a1 = 1.0f / (1.0f + gg * (gg + kk));
         a2 = gg * a1;
         a3 = gg * a2;
+    }
+    if (form) {                                                       /* a 12 dB TPT state-variable low-pass (Zavalishin), the cutoff in the part's scale (dsp.c: SVF_G),
+                                                                       * following the key at half (1/2 semitone per semitone) and the filter envelope (m->cutoff) */
+        float u = (float)p[P_E4] * (1.0f / 127.0f), t = 1.0f - 1.15f * u;
+        fg = (float)fmod_g((p[P_E3] << 8) + m->cutoff + (v->pitch16 - 60 * 16) * 9) * (1.0f / 4096.0f);
+        fk = 2.0f * t * (t < 0.0f ? -t : t);                          /* the damping: 2 (no peak) to -0.045 (it grows: it sings) */
+        fc = 2.0f / (24000.0f * 24000.0f);                            /* the damping grows with the band-pass's level: the singing settles (about 3600) */
+        if (form == 2u)
+            dg = 1.0f + (float)p[P_E6] * (1.0f / 16.0f);
     }
     for (c0 = 0; c0 < n; c0 += SP_CH) {                               /* 64 output samples at a time: the saws run at twice the rate */
         const uint32_t m2 = n - c0 < SP_CH ? n - c0 : SP_CH;           /* into yb (SP_TAPS - 1 samples of history first, replayed from */
@@ -119,6 +130,19 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             } else {
                 h = y;
             }
+            if (form) {
+                float x = h, kk = fk + fc * f1 * f1, hpf, bp, lp;
+                if (form == 2u) {                                     /* DRIVE: a soft clip in front (x / (1 + |x| / 14000)) */
+                    x *= dg;
+                    x = x / (1.0f + (x < 0.0f ? -x : x) * (1.0f / 14000.0f));
+                }
+                hpf = (x - (kk + fg) * f1 - f2) / (1.0f + fg * (fg + kk));
+                bp = fg * hpf + f1;
+                lp = fg * bp + f2;
+                f1 = fg * hpf + bp;
+                f2 = fg * bp + lp;
+                h = lp;
+            }
             o = (int32_t)(h * norm);
             if (o > 16000 || o < -16000)
                 o = soft_knee(o, 16000);
@@ -131,6 +155,8 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         v->s[k - 3u] = (int32_t)ph[k];
     v->s[4] = sp_bits(ic1);
     v->s[5] = sp_bits(ic2);
+    v->s[6] = sp_bits(f1);
+    v->s[7] = sp_bits(f2);
 }
 
 #if YEHNAH_PACK_SRC   /* the plain table: the source of the packed one (preset_pack.h: tools/super_presets.py; edit there) */
@@ -149,10 +175,10 @@ static const engine_t ENG_SUPER = {
         {"SPREAD", F_PCT, 0, 0, 127, 64, 0},
         {"SIDES", F_PCT, 0, 0, 127, 64, 0},
         {"HPF", F_PCT, 0, 0, 127, 64, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
+        {"CUT", F_PCT, 0, 0, 127, 127, 0},
+        {"RES", F_PCT, 0, 0, 127, 0, 0},
+        {"FILTER", F_INT, 0, 0, 2, 0, 0},
+        {"DRIVE", F_PCT, 0, 0, 127, 0, 0},
         {"-", F_INT, 0, 0, 0, 0, 0},
     },
     .pk = SUPER_PK,
