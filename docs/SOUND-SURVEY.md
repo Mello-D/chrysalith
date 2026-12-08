@@ -40,22 +40,24 @@ can't read at all.
 - Reverb: Mutable Instruments (Rings) Griesinger plate, a good choice, picked by ear in a shootout.
 - Smoothing: master gain ramped per chunk; ~6 ms parameter smoothing; engine switch cross-fades 11.6 ms.
 
-## 3. Measurements so far (ours, first run)
+## 3. Measurements so far (ours)
 
-`python3 tools/measure/measure.py OUTDIR [ENG..]`: held notes at C4, C6, C7, FFT, power off the harmonic series. **This first run is not
-yet a fair comparison**: it uses each engine's first factory preset, which may be detuned, unison, drum or noise, so a bad number
-may be the patch. The 16-bit host WAV also bounds the floor near -96 dBFS. What it does show:
-- Silence: -240 dBFS, DC 0 (the pipeline is silent when idle).
-- Cleanest at C4 (-48 to -52 dB off-harmonic): DIGITAL, PHASE, FM6, HYBRID, PLAITS, TERRAIN, VECTOR, VPS. They rise
-  at C7 (DIGITAL -22 dB, PHASE -30 dB): likely real aliasing at the top octave, worth a controlled test.
-- ANALOG, PROPHET, JUNO, WSEQ, STRINGS read -3 to -16 dB off-harmonic: these first presets are detuned/unison, so unreadable until the harness forces detune off.
+`python3 tools/measure/measure.py OUTDIR [ENG..]`: each engine's INIT preset, made clean (DETUNE, VINTG, SPICE, DRIFT off, plus the engine's own
+spread, chorus, filter and resonance slots: `OVR` in the script), held notes C4, C6, C7, 32768-point Blackman-Harris FFT; the power that is not on
+a harmonic of the played note (dB re the total) and the worst such peak re the fundamental. `f0peaks` 1 = the pitch is not spread. The
+host WAV is 16-bit, so floors near -96 dBFS are the limit. (An earlier run with a Hann window showed a false -49 dB floor everywhere: window leakage, not the synth.)
+- Silence: -240 dBFS, DC 0.
+- Clean at C7 (worst peak below -55 dB): ANALOG, DRIFT, FM6, HYBRID, JUNO, PROPHET, TERRAIN (and C4/C6 for most).
+- **Rising with pitch, likely real aliasing:** DIGITAL (C4 -69, C6 -46, C7 -22 dB, worst peak -7 dB at C7), PHASE (-69, -48, -30), VECTOR
+  (-67, -46, -45), VPS (-69, -60, -44), PLAITS, ACID and STRINGS (-39 to -38 at C7). These are the candidates for the band-limiting work (proposal 3).
+- Not yet clean / unresolved: FMINI, FORMANT, WSEQ, WHEEL, LOFI (the patch still isn't one plain oscillator, or the engine's pitch isn't the played note). Inharmonic by design: DRUM, NOISE, KALIMBA, MODAL, ANIMAL, OMNI, GUITAR.
+- Not measured yet: filter response and self-oscillation, envelope curves, effect tails, the master stage.
 
 ## 4. Gaps and ranked proposals (nothing done; each changes sound, so your call)
 
 Ranked by expected audible gain per cost; costs are estimates, none benched.
 
-1. **Controlled measurement stage** (no sound change, cheap): force each engine to a plain patch (no detune, unison, filter open) and
-   add filter sweep / self-oscillation, envelope-curve and effect-tail tests. Needed before any claim below.
+1. **Controlled measurement stage**: the clean patch is built (section 3); still to add: filter sweep / self-oscillation, envelope-curve and effect-tail tests, and the five unresolved engines.
 2. **Master output: add a limiter / headroom plan and TPDF dither at the 24-bit stage** (small CPU, no RAM). Today a chord hits
    `softclip` directly. Expected gain: smoother loud passages; dither is inaudible at 24 bits, so low value there.
 3. **Aliasing at high notes** in DIGITAL, PHASE and (to be measured) the wavetable engines: band-limit or index-limit by note. Medium CPU on
