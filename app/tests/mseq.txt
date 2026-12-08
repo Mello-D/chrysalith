@@ -1,0 +1,42 @@
+# The modulation step sequence and the transport's clock (the part-level audit, 2026-12-08: ms_clock, song.playing and the tempo
+# were never fed, so MSEQ stayed on its step 1, the STEP source was a constant, LFOs in time ran at 120 BPM and RETRIG BAR did nothing).
+# Slot 5 (ids 219..): STEP (13) -> CUT (2), AMT 60. MSEQ: LEN 4 (93), DIV 2 = 1/16 (94), SLEW 0 (95), the levels 96..: 10 100 20 90.
+wait 600
+kmode 1 0
+kmode 2 0
+sound 0 ANALOG INIT
+wait 300
+par 0 4315 13
+par 0 4316 2
+par 0 4317 60
+par 0 93 4
+par 0 94 2
+par 0 95 0
+par 0 96 10
+par 0 97 100
+par 0 98 20
+par 0 99 90
+key 0 down 100
+wait 100
+# stopped: the clock holds at 0, the sequence on its first step
+expect msclk 0
+expect msv 10
+tap PLAY
+wait 120
+# playing at 90 BPM, a 1/16 is 167 ms (the tap itself takes ~60 ms: the clock is at 1 here): the levels 100 20 90 10 100 as it steps
+expect msclk 1
+expect msv 100
+wait 167
+expect msclk 2
+expect msv 20
+wait 167
+expect msv 90
+wait 167
+expect msv 10
+wait 167
+expect msv 100
+tap PLAY
+wait 100
+expect msclk 0
+key 0 up
+wait 100

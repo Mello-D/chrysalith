@@ -469,6 +469,11 @@ static uint32_t lfo_skew(uint32_t ph, int32_t skw)
 }
 
 static uint32_t beat_samples(void);                     /* (fx.c) */
+/* an LFO in time while the transport plays: its phase from the transport's clock (flash, called YH_FAR from the RAM code) */
+static __attribute__((noinline)) void lfo_grid_f(uint32_t *php, uint32_t len, int32_t phase)
+{
+    *php = (uint32_t)(((uint64_t)(ms_clock % len) << 32) / len) + (phase > 0 ? (uint32_t)phase << 25 : 0u);
+}
 /* one LFO's phase a block (LFO 1's and LFO 2..4's alike): r the RATE (< 0 in time), phase its PHASE */
 YH_RAM static __attribute__((noinline)) void lfo_adv(uint32_t *php, int32_t r, int32_t phase)
 {
@@ -480,7 +485,7 @@ YH_RAM static __attribute__((noinline)) void lfo_adv(uint32_t *php, int32_t r, i
         if (len < 64u)
             len = 64u;
         if (song.playing)
-            *php = (uint32_t)(((uint64_t)(ms_clock % len) << 32) / len) + (phase > 0 ? (uint32_t)phase << 25 : 0u);
+            YH_FAR(lfo_grid_f)(php, len, phase);
         else
             *php += (uint32_t)(((uint64_t)CTL << 32) / len);
     } else
@@ -521,7 +526,7 @@ static inline void lfo_fade_step(int32_t *fade, int32_t f)
     }
 }
 /* RETRIG BAR: the phase restarts on each bar of the transport (4/4) while it plays */
-YH_RAM static __attribute__((noinline)) int lfo_bar(uint32_t *bar)
+static __attribute__((noinline)) int lfo_bar_f(uint32_t *bar)
 {
     uint32_t b;
     if (!song.playing)
@@ -532,10 +537,17 @@ YH_RAM static __attribute__((noinline)) int lfo_bar(uint32_t *bar)
     *bar = b;
     return 1;
 }
+#define lfo_bar(b) YH_FAR(lfo_bar_f)(b)
 static void track_lfo_tick(track_t *t)
 {
     uint32_t old = t->lfo_ph;
     const int16_t *p = t->p;
+    uint32_t j;
+    for (j = 0; j < NMSLOT; j++)
+        if (p[msl(j)] == MS_STEP && p[msl(j) + 2u]) {
+            ms_tick(t);                                 /* (the step sequence's level for the matrix, once a block, for every slot reading it; here, in flash: mod_begin is RAM) */
+            break;
+        }
     if (p[P_LF1_MOD] == 1 && t->lf1_done)
         old = t->lfo_ph = 0xFFFFFFFFu;                  /* (1SHOT: its cycle has run: held at the end) */
     else {

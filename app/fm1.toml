@@ -12,7 +12,7 @@ cpu2 = true                    # the second core renders some of the parts (synt
 cpu2_fallback = true           # .. and if it fails, one core until power-off (no restart)
 ram_layout = "packed"          # one SRAM budget (base/tools/build.py): Yehnah's engines and voice layer (step 7) outgrew the fixed pool
 ram_code_allow = ["drum_bus", "drum_mach_block", "drum_render", "drum_side_begin", "dx_run", "fm6_block",
-                  "fm6_render", "lay_block", "lay_pulse", "ld_fire", "ly_c_ring", "ly_res", "mod_begin", "mod_end",
+                  "fm6_render", "lay_block", "lay_pulse", "ld_fire", "lfo_adv", "lfo_x_tick", "ly_c_ring", "ly_res", "mod_begin", "mod_end",
                   "mod_voice", "part_block", "parts_into", "parts_job", "split_voices", "synth_render", "tf_run",
                   "tf_sides"]
                                # B's engines run from RAM (yh_compat.h YH_RAM, 2026-11-28): their calls through a pointer

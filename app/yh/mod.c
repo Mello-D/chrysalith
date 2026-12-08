@@ -175,7 +175,7 @@ static void mod_voice_add(uint32_t s, uint32_t d, int32_t x, int32_t a, int32_t 
 }
 
 /* (Yehnah) MS_STEP: the level of the step now towards t->ms_v, at SLEW's pace (0: at once; 127: ~1.5 s) */
-YH_RAM static __attribute__((noinline)) void ms_tick(track_t *t)
+static __attribute__((noinline)) void ms_tick_f(track_t *t)
 {
     const int16_t *p = t->p;
     uint32_t per = div_samples((uint32_t)p[P_MSDIV]), len = p[P_MSLEN] > 0 ? (uint32_t)p[P_MSLEN] : 1u;
@@ -186,6 +186,8 @@ YH_RAM static __attribute__((noinline)) void ms_tick(track_t *t)
     }
     t->ms_v += ((target - t->ms_v) * (32767 / (1 + s * s / 8))) >> 15;   /* (a block's step: 1 / (1 + s^2 / 8)) */
 }
+/* (the clock-fed code that is cold stays in flash and the RAM code calls it YH_FAR: the RAM budget (build.sh, SRAM headroom) cannot hold it) */
+#define ms_tick(t) YH_FAR(ms_tick_f)(t)
 
 /* before a part's block (fx.c mix_part): the per-track offsets, the per-block destinations into t->p.
  * 0 = no slot active (then nothing changed) */
@@ -212,11 +214,6 @@ YH_RAM static __attribute__((noinline)) int mod_begin(track_t *t)
                 mp->emask |= (uint8_t)(1u << (sj - MS_ENV2));
         }
     }
-    for (j = k; j < NMSLOT; j++)
-        if (p[msl(j)] == MS_STEP && p[msl(j) + 2u]) {
-            ms_tick(t);                                 /* (once, for every slot reading it) */
-            break;
-        }
     mp->on = 1;
     mp->amp = 0;
     mp->nv = mp->nk = 0;

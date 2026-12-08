@@ -408,11 +408,14 @@ YH_RAM __attribute__((noinline)) static void ly_view_swap(uint32_t k, ly_view_t 
 void synth_echo_time(uint32_t samples)               /* a 1/16 at the tempo */
 {
     ly_gl.six = samples < 256u ? 256u : samples;
+    yh_six = ly_gl.six;                                  /* (Yehnah's tempo: the LFOs in time, the step sequence's DIV; it stayed 120 BPM) */
 }
 
 void synth_bar_pos(float six)
 {
     ly_bar = six;
+    song.playing = six >= 0.0f;                          /* (Yehnah's transport: LFOs in time lock to it, RETRIG BAR, the step sequence; none ran) */
+    ms_clock = six >= 0.0f ? (uint32_t)(six * (float)yh_six) : 0u;   /* (samples since step 1, modulo 12 bars) */
 }
 
 void synth_layer_modes(uint32_t part, const uint8_t *mode)

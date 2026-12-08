@@ -2518,6 +2518,10 @@ int app_expect(const char *what, int *got)
         extern uint32_t synth_host_curve(uint32_t n);
         *got = (int)synth_host_curve((uint32_t)atoi(what + 5));
     }
+    else if (!strcmp(what, "msv") || !strcmp(what, "msclk")) {   /* the step sequence's level now / the transport's clock in 1/16s (synth_host_msv) */
+        extern uint32_t synth_host_msv(void), synth_host_msclk(void);
+        *got = (int)(what[2] == 'v' ? synth_host_msv() : synth_host_msclk());
+    }
     else if (!strcmp(what, "modsrc")) {               /* (MOD-PLAN Phase 2) which sources ran (synth_host_modsrc) */
         extern uint32_t synth_host_modsrc(void);
         *got = (int)synth_host_modsrc();

@@ -1405,6 +1405,10 @@ uint32_t synth_host_modsrc(void)
     return (t->lx[0].ph != 0) | e2 << 1 | (t->lx[2].ph != 0) << 2 | (t->lx[1].ph == 0) << 3 | (!e3) << 4 | r;
 }
 
+/* the host's expect "msv": part 0's step-sequence level now (0..127; the matrix source STEP) and "msclk": the transport's clock in 1/16s */
+uint32_t synth_host_msv(void) { return (uint32_t)trk[0].ms_v >> 8; }
+uint32_t synth_host_msclk(void) { return yh_six ? ms_clock / yh_six : 0u; }
+
 /* the host's expect "curveN": MOD-PLAN Phase 3: part 0's drawn curve read at entry N & 63 of 64, N = shape * 64 + entry (0..255) */
 uint32_t synth_host_curve(uint32_t n) { return (uint32_t)cv_at(&trk[0].p[P_CV((n >> 6) % 7u, 0)], (n & 63u) * 65535u / 63u) >> 7; }
 
