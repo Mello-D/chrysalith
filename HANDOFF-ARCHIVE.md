@@ -3987,3 +3987,18 @@ Baseline: tests/basic.txt has 6 known failures (kl1, busy3 x3, edrows x2).
 4. README is now a public one (status, licence, built-on): keep it true as features land; LICENSING.md and firmware.json credits (app/fm1.toml is their source) must follow any new third-party material.
 
 Next session: "Read the Start here section of HANDOFF.md, then <listen to / tune the sound assistant | device check of ASSIST and GLO | LITE richer | the m-pyre sound study>."
+
+
+## Start here (archived 2026-12-08, after the Pages session)
+
+## Start here (2026-12-08, latest: PUBLIC DOCS written, committed locally, NOT pushed; NEXT: the user's pick)
+
+**State.** README.md, docs/MANUAL.md (the one manual: app/docs is now a symlink to ../docs so fm1-base's site build still finds it), BUILDING.md, CONTRIBUTING.md and an updated LICENSING.md are in, with 34 screens of the host simulator in docs/img/ (palette PNGs at 2x, 376 KB in all; the hero is three of them side by side). `./build.sh`, `./build.sh --host` and tests/basic.txt pass. Nothing is pushed: say "push" and it is a plain `git push` (check `git log -1 --format=%ae` first).
+
+**The brief's names were stale; the docs follow the code.** The four knobs are GEM, PATTERN, AGE, IMPURITY (HEAT and GROW are gone, DESIGN §1.5); the generator is the SEQ > IDEA page (37 genres, THROW), not a GEN page; there are 26 engines (not 31: that is Yehnah's store numbering) and 1,104 presets (counted from the *_NP defines and the PRESETS list); 4 tracks, 5 roles (CHORDS BASS LEAD DRUMS GUITAR). MIDI is in only (USB, TRS, Bluetooth); no MIDI out and no clock yet. `app/words.tsv` is still the template's three words (screen-reader text for the pages is not written).
+
+**Docs to keep true:** the README's engine table and counts, the manual's pages (regenerate pictures by running app/tests/*.txt, then docs/img names are in the commit); docs/PRESET-DUMP.md and DESIGN.md are older builds (DESIGN §9.1's tables still list the pre-ASSIST pages).
+
+**Not done / open (carried over, the user's call):** the same list as before (assistant listening and tuning, device check of ASSIST and GLO, LITE richer, preset duplicates, iconic sounds batch 2, the m-pyre study, README / LICENSING with any new third-party material). Also new: a screen-reader words.tsv, photos of the hardware if the user supplies them, and the Gemini terms for the gem icons (LICENSING.md).
+
+Next session: "Read the Start here section of HANDOFF.md, then <push the docs | listen to / tune the sound assistant | device check of ASSIST and GLO | the screen reader's words.tsv>."
