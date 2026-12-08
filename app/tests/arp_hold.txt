@@ -1,0 +1,28 @@
+# ARP HOLD: with HOLD on the notes latch after the key is up; turning HOLD off must let them go (the arp stops).
+wait 600
+kmode 1 0
+kmode 2 0
+sound 0 FM6 TINE EP
+wait 30
+tap ARP
+wait 80
+expect page 30
+turn K1 1
+wait 30
+expect arpon 1
+turn SELECT 1
+wait 30
+turn K3 1
+wait 30
+expect arp6 1
+key 0 down 100
+wait 100
+key 0 up
+wait 300
+expect arpheld 3
+# HOLD off with no key down: nothing held, nothing sounding
+turn K3 -1
+wait 300
+expect arp6 0
+expect arpheld 0
+expect arpnote 0

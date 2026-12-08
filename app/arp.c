@@ -77,6 +77,8 @@ static void arp_set(uint32_t tr, const uint8_t *p, uint32_t pat, uint32_t more)
     a->gate = (uint8_t)clamp(p[SYN_ARP_GATE], 1, 127);
     a->swing = (uint8_t)clamp(p[SYN_ARP_SWING], 0, 100);
     a->prob = (uint8_t)clamp(p[SYN_ARP_PROB], 0, 127);
+    if (a->hold && !p[SYN_ARP_HOLD] && !a->phys)   /* HOLD turned off with no key down: the latched notes go */
+        a->nheld = 0;
     a->hold = (uint8_t)(p[SYN_ARP_HOLD] != 0);
     a->order = (uint8_t)(p[SYN_ARP_ORDER] != 0);
     a->pat = (uint8_t)(pat % 8u);
