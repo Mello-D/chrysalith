@@ -18,3 +18,14 @@ wait 200
 sound 0 SUPER SUPER BASS
 wait 300
 expect preset 5
+# a six-note chord must keep all six voices (the cost budget once held SUPER to 4: a note went missing)
+sound 0 SUPER SUPER PAD
+wait 300
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 400
+expect busy0 6
