@@ -293,15 +293,34 @@ where they are.
 | AMETHYST GEODE | trigonal | 1/2 | OCTAVE / OLD PHONE |
 | CALCITE | trigonal | 1/8, and a second a 1/16 later | CHORUS / VINYL |
 
-**AGE** is how the sound moves, and the gem shapes it: DIAMOND glints on each 1/16, BISMUTH climbs four stairs a note,
-OBSIDIAN drifts freely, STIBNITE moves at the start of each note, TOURMALINE builds while a note is held, BLACK OPAL
-pulses on triplets, PYRITE switches hard on the 1/8s, AMETHYST GEODE swells after release, CALCITE repeats every
-movement a 1/16 later at half strength.
+### What each gem does to the sound
 
-**IMPURITY** is where the dirt lands: DIAMOND on the highs, spread wide; BISMUTH on higher notes, in four steps;
-OBSIDIAN clean up to 60 % and then it shatters; STIBNITE in short trains of 1/64 jabs; TOURMALINE by the velocity; BLACK
-OPAL in six patches a bar; PYRITE on odd and even notes by turns; AMETHYST GEODE in a ringing band at the chord's root;
-CALCITE differently on the left and the right.
+The gem never changes a note and never touches the preset itself. It decides **how AGE and IMPURITY act**: when the AGE
+effect moves, where the IMPURITY dirt lands, and what character the effect has (bright or dark, wide or narrow, gritty
+or clean, steady or loose). The shaping grows with the knob: turned low you mostly hear the plain effect, turned high
+you hear the gem's own idea. Hold FX and turn K1 to swap gems while keeping the effects and amounts, to hear what each
+gem makes of the same setting.
+
+| Gem | AGE: how the effect moves | IMPURITY: where the dirt lands | Character it gives the effects |
+| --- | --- | --- | --- |
+| DIAMOND | A short glint on every 1/16, strongest at the start of the note | On the highs: the higher the note, the more; left and right each get their own amount on each 1/16 | Brightest and cleanest; wide; steady, in steps |
+| BISMUTH | Four stairs through each note, one every dotted 1/8 (three against four) | On higher notes, held to four levels that change on the dotted 1/8s | Bright, gritty and heavy; fairly steady, in steps |
+| OBSIDIAN | Drifts freely on no grid, smooth and chaotic | Plain effect up to 60 % of the knob; above that a new random level every 40 to 90 ms, wilder to the top | Dark, gritty and loose; smooth, unpredictable |
+| STIBNITE | Only at the start of each note, falling back in about 80 ms | Short trains of three 1/64 jabs, about one a beat | Bright, fairly loose; fast timing (1/32); smooth |
+| TOURMALINE | Builds over two beats while a note is held, falls back on release | Set by the velocity of the hit | Wide and clean; steady, in steps |
+| BLACK OPAL | A pulse on every 1/8 triplet | Six patches a bar, each its own level | Fairly bright and wide; the loosest; smooth |
+| PYRITE | Switches hard on and off on the 1/8s | Odd and even notes by turns, strong then faint | Bright, gritty and heavy; hard steps |
+| AMETHYST GEODE | Low while a note is held, then swells over the tail and is full a 1/2 after release | A narrow ringing band at the chord's root, the rest left cleaner | Mellow and narrow; slow timing (1/2); steady, smooth |
+| CALCITE | Every move on the 1/8s repeated a 1/16 later at half strength | Left and right differently: one side the knob's dirt, the other the later, quieter image | Wide, fairly loose; double-imaged; steps |
+
+The gem's timing is also the time of the effects that have one: DELAY's echo (DIAMOND a 1/16 slap, AMETHYST GEODE a 1/2
+echo, OBSIDIAN free), CHORUS and PHASER speed, the spacing of NOTE REPEATS, and the spread of STRUM. Past half the
+knob the effect also moves nearer its edge, more so on the loose gems (BLACK OPAL, OBSIDIAN, STIBNITE, CALCITE) than on the
+steady ones (DIAMOND, TOURMALINE, PYRITE).
+
+### The effects
+
+**AGE** is how the sound moves; **IMPURITY** is where the dirt lands. Each chooses from its own list:
 
 | AGE (14) | IMPURITY (15) |
 | --- | --- |
