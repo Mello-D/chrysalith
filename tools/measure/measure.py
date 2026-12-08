@@ -27,21 +27,21 @@ OVR = {"ANALOG": {139: 0, 140: 0, 142: 127, 143: 0},                     # DTN 0
        "JUNO": {140: 0, 143: 127, 144: 0, 145: 0},                       # SUB 0, CUT, RES, CHOR off
        "PROPHET": {139: 0, 144: 0, 141: 127, 142: 0},                    # MIX 0 (osc A), DTN 0, CUT, RES
        "STRINGS": {138: 0, 140: 0, 141: 0, 142: 127, 143: 0},            # 8' only, ENS (the BBD chorus) 0, CUT open, RATE 0
-       "WSEQ": {144: 127, 145: 0},
+       "WSEQ": {139: 127, 144: 127, 145: 0},                                # RATE 127: the sequence still (RATE 40 sweeps the wave: +-9 Hz sidebands)
        "DRIFT": {140: 0, 141: 0, 142: 0, 143: 0, 144: 0},
-       "FMINI": {138: 127, 139: 0, 144: 0},
+       "FMINI": {138: 127, 139: 0, 144: 0, 367: 0},                      # PM>FREQ 0 (INIT has the filter envelope modulate the pitch)
        "ACID": {139: 127, 140: 0, 141: 0, 144: 0},
        "LOFI": {141: 0, 142: 0, 143: 0, 144: 0, 145: 127},
-       "FORMANT": {140: 0, 141: 0, 145: 0},
-       "WHEEL": {142: 0, 143: 0, 145: 0}}                                # PERC off, CLICK 0, ROTR 0
+       "FORMANT": {140: 0, 141: 0, 143: 0, 145: 0},                      # BREATH 0 (the noise)
+       "WHEEL": {138: 0, 142: 0, 143: 0, 145: 0}}                         # REG 0 (INIT's REG 4 mixes the 16' and 5 1/3': the fundamental is an octave down), PERC off, CLICK 0, ROTR 0
 # by design not a harmonic series (the alias column is not meaningful): struck or noisy or chaotic
 # not clean yet (the patch itself is still not one plain oscillator, or the pitch is not the played note): read as unresolved
-UNRESOLVED = {"FMINI", "FORMANT", "WSEQ", "WHEEL", "LOFI"}
-INHARM = {"DRUM", "NOISE", "KALIMBA", "MODAL", "ANIMAL", "OMNI", "GUITAR"}
+UNRESOLVED = set()   # (none now)
+INHARM = {"DRUM", "NOISE", "KALIMBA", "MODAL", "ANIMAL", "OMNI", "GUITAR", "LOFI"}   # (LOFI: a chip: its aliasing is the sound)
 def spec(eng, name, note, out, tag):
     n = NAME.get(eng, eng); vel = os.environ.get("VEL", "64")
     pars = {} if os.environ.get("CLEAN") == "0" else {**GENERIC, **OVR.get(eng, {})}
-    ps = "".join("par 0 %d %d\n" % (k, v) for k, v in pars.items())
+    ps = "".join("par 0 %d %d\n" % (k if k < 326 else 4096 + k, v) for k, v in pars.items())   # (patch settings 326 up: 4096 + id, as audit_params.py)
     s = "wait 600\nsound 0 %s %s\nwait 300\n" % (n, name) + ps + "wait 100\nwav %s.wav\nmidi 90 %02x %s\nwait 1400\nmidi 80 %02x 0\nwait 1600\nwavstop\n" % (tag, note, vel, note)
     return run(s, tag, out)
 def alias(x, note):

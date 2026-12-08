@@ -47,10 +47,13 @@ spread, chorus, filter and resonance slots: `OVR` in the script), held notes C4,
 a harmonic of the played note (dB re the total) and the worst such peak re the fundamental. `f0peaks` 1 = the pitch is not spread. The
 host WAV is 16-bit, so floors near -96 dBFS are the limit. (An earlier run with a Hann window showed a false -49 dB floor everywhere: window leakage, not the synth.)
 - Silence: -240 dBFS, DC 0.
-- Clean at C7 (worst peak below -55 dB): ANALOG, DRIFT, FM6, HYBRID, JUNO, PROPHET, TERRAIN (and C4/C6 for most).
-- **Rising with pitch, likely real aliasing:** DIGITAL (C4 -69, C6 -46, C7 -22 dB, worst peak -7 dB at C7), PHASE (-69, -48, -30), VECTOR
-  (-67, -46, -45), VPS (-69, -60, -44), PLAITS, ACID and STRINGS (-39 to -38 at C7). These are the candidates for the band-limiting work (proposal 3).
-- Not yet clean / unresolved: FMINI, FORMANT, WSEQ, WHEEL, LOFI (the patch still isn't one plain oscillator, or the engine's pitch isn't the played note). Inharmonic by design: DRUM, NOISE, KALIMBA, MODAL, ANIMAL, OMNI, GUITAR.
+- Clean at C7 (worst peak below -55 dB): ANALOG, DRIFT, FM6, HYBRID, JUNO, PROPHET, TERRAIN, WSEQ, WHEEL (and C4/C6 for most).
+- **Rising with pitch, likely real aliasing** (off-harmonic dB re total at C4 / C6 / C7): DIGITAL (-69 / -46 / -22; worst peak -7 dB at C7),
+  PHASE (-69 / -48 / -30), VECTOR (-67 / -46 / -45), VPS (-69 / -60 / -44), FMINI (-49 / -32 / -24), FORMANT (-70 / -63 / -18), and
+  PLAITS, ACID and STRINGS (about -39 to -38 at C7). These are the candidates for the band-limiting work (proposal 3).
+- The five that were unresolved were INIT settings, not the harness: FMINI's INIT has the filter envelope modulate the pitch (PM>FREQ 2), FORMANT has BREATH noise on, WSEQ's RATE 40 sweeps the
+  wave (sidebands +-9 Hz), WHEEL's REG 4 puts the 16' and 5 1/3' drawbars on (fundamental an octave down). The script turns each off (`OVR`).
+- Inharmonic or aliasing by design (not scored): DRUM, NOISE, KALIMBA, MODAL, ANIMAL, OMNI, GUITAR, LOFI (a chip: its aliasing is the sound).
 - Not measured yet: filter response and self-oscillation, envelope curves, effect tails, the master stage.
 
 ## 4. Gaps and ranked proposals (nothing done; each changes sound, so your call)
