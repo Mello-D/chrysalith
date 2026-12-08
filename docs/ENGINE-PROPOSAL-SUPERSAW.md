@@ -37,7 +37,7 @@ The sketch's width came from panning each saw. Two ways:
 My suggestion: A in stage 1 (to hear it), B only if A isn't close enough.
 
 ## Where the code goes (what "building an engine" touches)
-New file `app/synth/eng_super.c` (its own engine, own header comment, own licence line in LICENSING.md: this project's, GPL-3.0-only), then the registration
+New file `app/yh/eng_super.c` (as PROPHET and GUITAR, our own engines, sit there; its own engine, own header comment, own licence line in LICENSING.md: this project's, GPL-3.0-only), then the registration
 every engine needs: one `#include` and one table entry in `app/yh/engines.c`, an `ENGI_` id in `core.h`, an instrument entry, its EDIT/SOUND rows, a
 preset name table, a level trim, and a case in `voice.c` where engines are singled out. Plus `tools/measure` entries, a test script in `app/tests/`, and
 README, MANUAL and the site updated in the same commit. Cost and RAM are unbenched until stage 2; the SRAM spare is 4 B, so the voice state goes in the
@@ -65,4 +65,8 @@ engine does after stage 4 comes back to you first.
 - SRAM margin is 4 B; the engine's state must fit the shared pool or the RAM-code budget has to be replanned.
 
 ## Decision log
-(empty: yours to fill as we go)
+- 2026-12-08 stage 1 built (not yet judged by you): the engine in `app/yh/eng_super.c`, registered as ENGI_SUPER 31 / IN_SUPER 26, 6 presets (INIT, SUPER PAD,
+  SUPER PAD WIDE, SUPER LEAD, SUPER LEAD WIDE, SUPER BASS), three controls (SPREAD, SIDES, HPF), mono, width from the part's chorus (option A).
+  Detune law and mix curve are the sketch's, unchanged, until you choose by ear.
+- Measured (stage 2's first number, early): one saw at C4 / C6 / C7 / C8: -45 / -40 / -36 / -35 dB off-harmonic with the two-sample PolyBLEP (a first-order one
+  gave -37 at C4). ANALOG's -62 at C4 is not comparable: its filter takes the top off. Oversampling or a wider correction is a stage-2 decision.

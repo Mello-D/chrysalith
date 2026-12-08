@@ -682,6 +682,7 @@ static uint32_t vcost(const track_t *t)
                                                          * its engine: the player wants all of them (the load guard still sheds) */
         return VCOST_ANALOG;
     switch (t->engine) {
+    case ENGI_SUPER: return 10u;                          /* (an estimate: seven BLEP saws, unbenched) */
     case ENGI_JUNO: case ENGI_DRIFT: return 8u;
     case ENGI_FM6: case ENGI_PLAITS: return 7u;
     case ENGI_HYBRID: case ENGI_VOICE: case ENGI_PROPHET: return 6u;

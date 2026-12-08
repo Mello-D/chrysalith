@@ -47,9 +47,9 @@
 #define YEHNAH_NOISE 1          /* (chord-harp fork) NOISE (eng_noise.c): built again (2026-10-25, ambient textures;
                                   * ~2.7 KB); 0 leaves it out, engine 11 reserved. ANIMAL needs it (noise_inc) */
 #endif
-#define NENGINES 31              /* the stores' engine numbers 0..30 (engines.c ENGINES[], append-only; 0.8.3: 14 ANIMAL;
+#define NENGINES 32              /* the stores' engine numbers 0..30 (engines.c ENGINES[], append-only; 0.8.3: 14 ANIMAL;
                                   * chord-harp fork: 15 JUNO, 16 OMNI, 17 KALIMBA, 18 LCD-4 (retired), 19 GUITAR, 20 ACID, 21 DRIFT,
-                                  * 22 PLAITS, 23 STRINGS, 24 VPS, 25 MODAL, 26 WSEQ, 27 TERRAIN, 28 VECTOR, 29 HYBRID, 30 PROPHET. A user preset's favourite and the
+                                  * 22 PLAITS, 23 STRINGS, 24 VPS, 25 MODAL, 26 WSEQ, 27 TERRAIN, 28 VECTOR, 29 HYBRID, 30 PROPHET, 31 SUPER. A user preset's favourite and the
                                   * editor's FAV_GET / FAV_SET name NENGINES (was 15); favorites.c favorite_byte: engines
                                   * 16..30 in rows 0..14's upper half) */
 #define ENGI_DIGITAL 1u          /* (chord-harp fork, 2026-10-30: Clipper's DIGITAL, a plain engine again) */
@@ -369,6 +369,7 @@ static inline void fmx_set(int16_t *p, uint32_t k, int32_t v)
 #define ENGI_WSEQ 26u            /* (chord-harp fork) eng_wseq.c: wave sequencing, from Clipper via Optimist */
 #define ENGI_TERRAIN 27u         /* (chord-harp fork, 2026-11-02) eng_terrain.c: Clipper's wave terrain */
 #define ENGI_VECTOR 28u          /* (chord-harp fork, 2026-11-02) eng_vector.c: Clipper's vector synthesis */
+#define ENGI_SUPER 31u           /* (2026-12-08) eng_super.c: a seven-saw supersaw voice, our own (docs/ENGINE-PROPOSAL-SUPERSAW.md) */
 #define ENGI_PROPHET 30u         /* (2026-12-02) eng_prophet.c: a Prophet-5, our own (ANALOG's oscillators and ladder) */
 #define ENGI_HYBRID 29u          /* (chord-harp fork, 2026-11-04) eng_hybrid.c: Clipper's HYBRID voice */
 #define ENGI_TRIO 6u             /* (0.4) folded into ANALOG (analog_from_trio) */

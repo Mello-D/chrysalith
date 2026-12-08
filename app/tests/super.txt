@@ -1,0 +1,20 @@
+# SUPER (2026-12-08, stage 1, docs/ENGINE-PROPOSAL-SUPERSAW.md): the engine is an instrument of its own, its presets load by name, and its
+# three controls (SPREAD, SIDES, HPF) take values. The sound itself is measured by tools/measure (measure.py), not here.
+#   app/build/host/chrysalith_host app/tests/super.txt app/build/host
+wait 600
+kmode 1 0
+kmode 2 0
+sound 0 SUPER SUPER LEAD
+wait 300
+expect inst 26
+expect preset 3
+par 0 138 100
+par 0 139 10
+par 0 140 0
+key 0 down 100
+wait 200
+key 0 up
+wait 200
+sound 0 SUPER SUPER BASS
+wait 300
+expect preset 5

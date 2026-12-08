@@ -3,7 +3,7 @@
 <h1 align="center">CHRYSALITH</h1>
 
 <p align="center"><b>A four-track, crystal-themed synth, drum machine and song sequencer for the M-VAVE FM-1</b><br>
-26 synthesis engines, chords on one finger, bass and lead keys that only offer notes that fit, a sound assistant, and a screen that draws each track as a crystal</p>
+27 synthesis engines, chords on one finger, bass and lead keys that only offer notes that fit, a sound assistant, and a screen that draws each track as a crystal</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-blue.svg" alt="License: GPL-3.0-only"></a>
@@ -121,7 +121,7 @@ HOME is a row of five pages, walked with SELECT.
   that dirties it, and sets how much. At 0 the preset plays exactly as designed.
 - **Seeds.** Each track has a seed that fixes the dice of its generated patterns, its humanise, its echoes and the
   crystal's picture, so an idea comes out the same each time and is saved with the section.
-- **Sounds.** 1,104 presets over 26 engines, in one list. User presets can be saved from PRESETS.
+- **Sounds.** 1,110 presets over 27 engines, in one list. User presets can be saved from PRESETS.
 
 ### The sound assistant (ASSIST)
 
@@ -196,7 +196,7 @@ over the preset.
 
 ## Engines
 
-Any engine can go on any pitched track; DRUM goes on the DRUMS track. **26 engines**, with **1,104 presets** in all
+Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engines**, with **1,110 presets** in all
 (from the build; `docs/PRESET-DUMP.md` lists the sounds of an earlier build):
 
 | Engine | Presets | What it is |
@@ -221,6 +221,7 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **26 engin
 | **PLAITS** | 19 | some of Mutable Instruments Plaits' models in fixed point |
 | **PROPHET** | 210 | a Prophet-5-style voice on ANALOG's oscillators and ladder filter |
 | **STRINGS** | 15 | a 1970s string machine with divide-down registers |
+| **SUPER** | 6 | a seven-saw supersaw voice, this project's own, in development (oscillator only so far: SPREAD, SIDES, HPF) |
 | **TERRAIN** | 11 | wavetable surfaces you scan over |
 | **VECTOR** | 19 | vector synthesis, after the Prophet VS and the Wavestation |
 | **VOICE** | 15 | sung vowels: formant synthesis after Klatt |
@@ -228,7 +229,7 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **26 engin
 | **WHEEL** | 15 | a tonewheel organ with drawbars and a rotary speaker |
 | **WSEQ** | 17 | a sequence of up to 16 steps, each with its own wave, pitch and level |
 
-The engines come from Yehnah, with the exception of PROPHET, which is this project's own. The [manual](docs/MANUAL.md)
+The engines come from Yehnah, with the exception of PROPHET and SUPER, which are this project's own. The [manual](docs/MANUAL.md)
 lists the engines' pages. Nothing here says a preset sounds good: it has not all been listened to.
 
 ## The layers
@@ -264,7 +265,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | | |
 | --- | --- |
 | Tracks | 4, one of them at most DRUMS |
-| Sounds | 26 engines, 1,104 presets, user presets |
+| Sounds | 27 engines, 1,110 presets, user presets |
 | Keyboard | 27 keys; roles CHORDS, BASS, LEAD, DRUMS, GUITAR |
 | Gems | 9, each with its timing and two default effects |
 | Effects | AGE: 14, IMPURITY: 15, plate reverb |

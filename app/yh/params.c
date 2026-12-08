@@ -94,7 +94,7 @@ static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN",
 static const char *const N_ENGNAME[] = {"ANALOG", "DIGITAL", "PHASE", "LOFI", "-", "VOICE", "-", "WHEEL", "-", "-",
                                              "DRUM", "NOISE", "FM6", "-", "ANIMAL", "JUNO", "OMNI", "KALIMBA", "MINI",
                                              "GUITAR", "ACID", "DRIFT", "PLAITS", "STRINGS", "VPS",
-                                             "MODAL", "WSEQ", "TERRAIN", "VECTOR", "HYBRID", "PROPHET"};   /* (Yehnah:
+                                             "MODAL", "WSEQ", "TERRAIN", "VECTOR", "HYBRID", "PROPHET", "SUPER"};   /* (Yehnah:
                                              * SAMPLE 4, GRAIN 8, SLICE 13 retired; 0.8.3 ANIMAL; chord-harp fork 15 JUNO,
                                              * 16 OMNI, 17 KALIMBA, 18 LCD-4, 19 GUITAR, 20 ACID, 21 DRIFT, 22 PLAITS,
                                              * 23 STRINGS, 24 VPS, 25 MODAL, 26 WSEQ, 27 TERRAIN, 28 VECTOR, 29 HYBRID) */
