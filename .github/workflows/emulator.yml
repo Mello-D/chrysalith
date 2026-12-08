@@ -39,13 +39,8 @@ jobs:
           mkdir -p _site
           cp -r app/build/emu _site/emu
           cp -r app/build/fonts _site/fonts
-          cat > _site/index.html <<'EOF'
-          <!doctype html>
-          <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0; url=emu/">
-          <title>CHRYSALITH</title>
-          <p><a href="emu/">CHRYSALITH's browser emulator</a>
-          EOF
+          cp site/index.html _site/index.html
+          cp -r docs/img _site/img
       # the installer: STABLE's commit, as a release (JieLi's toolchain and three files of their SDK are downloaded; gitee
       # resets connections from the runners now and then, so the steps retry, and the cache keeps them)
       - name: the installer's commit
@@ -78,6 +73,8 @@ jobs:
         run: |
           rm -rf _installer/emu
           cp -r _site/emu _installer/emu
+          cp site/index.html _installer/index.html
+          cp -r docs/img _installer/img
           rm -rf _site
           mv _installer _site
       - uses: actions/upload-pages-artifact@v3

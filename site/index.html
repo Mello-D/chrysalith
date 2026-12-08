@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     CHRYSALITH's front page on GitHub Pages (.github/workflows/emulator.yml copies it to the site's index.html and docs/img to img/).
+     Hand-written, no build step, no outside host: its font is the site's own fonts/fonts.css (Barlow, SIL OFL 1.1). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHRYSALITH: a crystal synth for the FM-1</title>
+<meta name="description" content="CHRYSALITH turns the M-VAVE FM-1 into a four-track synth, drum machine and song sequencer: 26 engines, chords on one finger, bass and lead keys that only offer notes that fit, and a screen that draws each track as a crystal.">
+<link rel="icon" href="img/home-crystal.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --bg: #f4f0fb; --surf: #ebe4f7; --fg: #1d1233; --dim: #5d4f7d; --line: #cbbfe3;
+          --theme: #5b2fb3; --accent: #0b8a93; --on: #f4f0fb; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0d0a18; --surf: #1a1430; --fg: #ece6fa; --dim: #a99fc4; --line: #3a2f5e;
+          --theme: #b9a2ff; --accent: #4fe3d4; --on: #0d0a18; }
+  }
+  :root[data-theme="dark"] { --bg: #0d0a18; --surf: #1a1430; --fg: #ece6fa; --dim: #a99fc4; --line: #3a2f5e;
+          --theme: #b9a2ff; --accent: #4fe3d4; --on: #0d0a18; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 18px/1.6 "Barlow", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--theme); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  img { max-width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  h2 { font: 600 30px/1.2 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 8px; color: var(--accent); }
+  h3 { font-size: 18px; margin: 0 0 4px; }
+  .lead { color: var(--dim); margin: 0 0 28px; max-width: 640px; }
+  section { padding: 56px 0 0; }
+
+  .top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 4px 20px; flex-wrap: wrap; min-height: 52px; }
+  .brand { font: 700 22px/1 "Barlow Semi Condensed", "Barlow", sans-serif; letter-spacing: .06em; color: var(--accent);
+           text-decoration: none; margin-right: auto; }
+  .top a:not(.brand) { color: var(--fg); text-decoration: none; font-size: 16px; font-weight: 600; padding: 12px 0; }
+  .top a:not(.brand):hover { color: var(--accent); }
+
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: 48px 0 0; }
+  .hero img { width: 100%; border: 2px solid var(--accent); border-radius: 4px; background: #000; }
+  h1 { font: 700 64px/1 "Barlow Semi Condensed", "Barlow", sans-serif; letter-spacing: .04em; margin: 0 0 12px; color: var(--accent); }
+  .tag { font-size: 22px; line-height: 1.35; margin: 0 0 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .chips li { font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase;
+              color: var(--theme); border: 1px solid var(--line); background: var(--surf); padding: 6px 10px; border-radius: 3px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 4px;
+         background: var(--accent); color: var(--on); }
+  .btn:hover { color: var(--on); filter: brightness(1.1); }
+  .btn.alt { background: none; color: var(--theme); border: 2px solid var(--theme); }
+  .btn.alt:hover { color: var(--accent); border-color: var(--accent); }
+  .note { font-size: 15px; color: var(--dim); margin: 16px 0 0; max-width: 560px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--surf); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; }
+  .card h3 { color: var(--theme); }
+  .card p { margin: 0; color: var(--dim); font-size: 16px; }
+
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .shots figure { margin: 0; }
+  .shots img { border: 1px solid var(--line); border-radius: 4px; background: #000; }
+  .shots figcaption { font-size: 15px; color: var(--dim); margin-top: 6px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--accent); font-weight: 600; width: 28%; }
+  .engines { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 0 0 16px; }
+  .engines li { font: 600 14px/1 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); background: var(--surf);
+                padding: 7px 10px; border-radius: 3px; }
+  .engines small { color: var(--dim); font-weight: 400; }
+  .steps { padding-left: 22px; max-width: 700px; }
+  .steps li { margin-bottom: 8px; }
+  .needs-installer { display: none; }
+  .has-installer .needs-installer { display: revert; }
+  .has-installer .no-installer { display: none; }
+  footer { margin-top: 64px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; }
+  footer p { margin: 0 0 8px; max-width: 760px; }
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
+    h1 { font-size: 48px; }
+    .cards, .shots { grid-template-columns: 1fr; }
+    .top .wrap { gap: 0 16px; }
+  }
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#">CHRYSALITH</a>
+  <a href="#what">What it does</a>
+  <a href="#screens">Screens</a>
+  <a href="#engines">Engines</a>
+  <a href="#install">Install</a>
+  <a href="manual/" class="needs-installer">Manual</a>
+  <a href="https://github.com/Mello-D/chrysalith/blob/main/docs/MANUAL.md" class="no-installer">Manual</a>
+  <a href="https://github.com/Mello-D/chrysalith">Source</a>
+</div></nav>
+
+<div class="wrap">
+  <div class="hero">
+    <img src="img/hero.png" alt="CHRYSALITH on the FM-1's screen (host simulator): the CRYSTAL page, TRACKS and ASSIST">
+    <div>
+      <h1>CHRYSALITH</h1>
+      <p class="tag">A four-track synth, drum machine and song sequencer for the M-VAVE FM-1, where every track is a crystal.</p>
+      <ul class="chips"><li>26 engines</li><li>1,104 presets</li><li>9 gems</li><li>4 tracks</li><li>GPL-3.0</li></ul>
+      <div class="btns">
+        <a class="btn" href="emu/">Try the emulator</a>
+        <a class="btn alt needs-installer" href="install/">Install on your FM-1</a>
+        <a class="btn alt" href="https://github.com/Mello-D/chrysalith">Source on GitHub</a>
+      </div>
+      <p class="note">In development. It plays and sequences, but little of the sound work has been listened to, and the device build has not been tried on hardware since the ASSIST and GLO pages were redesigned.</p>
+    </div>
+  </div>
+
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="lead">Each track has a role, an instrument and a gem. The gem decides how its four knobs move the sound, and the screen draws it as a crystal lattice.</p>
+    <div class="cards">
+      <div class="card"><h3>Chords on one finger</h3><p>Pick a chord set and play its chords from the lowest twelve keys. The white keys above strum the last chord.</p></div>
+      <div class="card"><h3>Notes that fit</h3><p>The bass and lead keys offer the notes that work over the chord now playing, in three key modes.</p></div>
+      <div class="card"><h3>Gems and four knobs</h3><p>GEM, PATTERN, AGE and IMPURITY. Nine gems, each with its own timing, 14 moving effects and 15 dirtying ones.</p></div>
+      <div class="card"><h3>A sound assistant</h3><p>ASSIST is a row of words (GRITTY, SPACEY, THICK ...) that move an engine's parameters. You hear each change as you make it.</p></div>
+      <div class="card"><h3>A sequencer and ideas</h3><p>Record on four tracks, edit by step, note and spice, and throw a pattern from one of 37 genres.</p></div>
+      <div class="card"><h3>Songs</h3><p>Four projects of five sections, an arrangement, trims, and SONG REC to record a song as you play the sections.</p></div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <h2>On the screen</h2>
+    <p class="lead">These are the real screens from the host simulator, not mock-ups.</p>
+    <div class="shots">
+      <figure><img src="img/home-crystal.png" alt="CRYSTAL"><figcaption>CRYSTAL: the track's lattice and its four knobs</figcaption></figure>
+      <figure><img src="img/home-assist.png" alt="ASSIST"><figcaption>ASSIST: words that move the sound</figcaption></figure>
+      <figure><img src="img/home-tracks.png" alt="TRACKS"><figcaption>TRACKS: role, mute, length and tempo</figcaption></figure>
+      <figure><img src="img/home-presets.png" alt="PRESETS"><figcaption>PRESETS: one list over every engine</figcaption></figure>
+      <figure><img src="img/seq-idea.png" alt="SEQ IDEA"><figcaption>IDEA: genre, rhythm, progression</figcaption></figure>
+      <figure><img src="img/song-arrange.png" alt="ARRANGE"><figcaption>ARRANGE: sections into a song</figcaption></figure>
+      <figure><img src="img/edit-sound.png" alt="EDIT"><figcaption>EDIT: the engine's own settings</figcaption></figure>
+      <figure><img src="img/lattice-twinned.png" alt="A twinned lattice"><figcaption>PATTERN picks the lattice: here, twinned</figcaption></figure>
+      <figure><img src="img/layer-rec.png" alt="The REC layer"><figcaption>REC held: sections, tap tempo, undo</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="play">
+    <h2>Try it now</h2>
+    <p class="lead">The emulator is the firmware itself, compiled to WebAssembly and drawn as an FM-1 you play with the mouse, a touch screen or the computer keyboard. Nothing is installed and nothing leaves your computer. Press "Switch on" once so the browser lets it play sound.</p>
+    <div class="btns"><a class="btn" href="emu/">Open the emulator</a></div>
+  </section>
+
+  <section id="engines">
+    <h2>Engines</h2>
+    <p class="lead">26 engines and 1,104 presets, from <a href="https://github.com/Mello-D/yehnah">Yehnah</a> and this project's own PROPHET. Any engine on any pitched track; DRUM on the DRUMS track.</p>
+    <ul class="engines">
+      <li>ACID <small>11</small></li><li>ANALOG <small>47</small></li><li>ANIMAL <small>25</small></li><li>DIGITAL <small>34</small></li>
+      <li>DRIFT <small>15</small></li><li>DRUM <small>48</small></li><li>FM6 <small>23</small></li><li>GUITAR <small>40</small></li>
+      <li>HYBRID <small>85</small></li><li>JUNO <small>123</small></li><li>KALIMBA <small>17</small></li><li>LOFI <small>12</small></li>
+      <li>MINI <small>210</small></li><li>MODAL <small>22</small></li><li>NOISE <small>15</small></li><li>OMNI <small>18</small></li>
+      <li>PHASE <small>27</small></li><li>PLAITS <small>19</small></li><li>PROPHET <small>210</small></li><li>STRINGS <small>15</small></li>
+      <li>TERRAIN <small>11</small></li><li>VECTOR <small>19</small></li><li>VOICE <small>15</small></li><li>VPS <small>11</small></li>
+      <li>WHEEL <small>15</small></li><li>WSEQ <small>17</small></li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="lead">This is custom firmware: you install it at your own risk.</p>
+    <p class="needs-installer">Open the <a href="install/">installer</a> in Chrome or Edge, connect the FM-1 by USB and follow the page. It can also put M-VAVE's own firmware back.</p>
+    <div class="no-installer">
+      <p>There is no hosted installer yet, because the build has not been tried on a real FM-1. To build and install it yourself:</p>
+      <ol class="steps">
+        <li>Follow <a href="https://github.com/Mello-D/chrysalith/blob/main/BUILDING.md">BUILDING.md</a> to set up the toolchain and run <code>./build.sh</code>.</li>
+        <li>Run <code>./install.sh</code> for a local installer, or <code>python3 base/tools/fm1_install.py app/build/chrysalith.fwsc</code>.</li>
+        <li>If the FM-1 will not start, hold REC while switching it on for update mode.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="specs">
+    <h2>Specifications</h2>
+    <table>
+      <tr><th>Tracks</th><td>4, one of them at most DRUMS. Roles: CHORDS, BASS, LEAD, DRUMS, GUITAR</td></tr>
+      <tr><th>Sounds</th><td>26 engines, 1,104 presets, user presets</td></tr>
+      <tr><th>Gems</th><td>9, each with its own timing and two default effects</td></tr>
+      <tr><th>Effects</th><td>AGE: 14. IMPURITY: 15. A plate reverb</td></tr>
+      <tr><th>Sequencer</th><td>Up to 128 steps a track, events free in time, ratchets, IDEA with 37 genres</td></tr>
+      <tr><th>Songs</th><td>4 projects of 5 sections, an arrangement, TRIM, SONG REC</td></tr>
+      <tr><th>MIDI</th><td>In over USB, TRS and Bluetooth. No MIDI out and no clock yet</td></tr>
+    </table>
+  </section>
+</div>
+
+<footer><div class="wrap">
+  <p><b>CHRYSALITH</b> is free software, GPL-3.0-only. The platform in <code>base/</code> is MPL-2.0, and some engines, samples and ports keep their own licences: <a href="https://github.com/Mello-D/chrysalith/blob/main/LICENSING.md">LICENSING.md</a> lists the origin of every part.</p>
+  <p>Built on <a href="https://github.com/Mello-D/yehnah">Yehnah</a>, <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a> and <a href="https://github.com/hugelton/felucca-bsp">felucca-bsp</a>. Thanks to everyone credited in the <a href="https://github.com/Mello-D/chrysalith#credits">README</a>.</p>
+  <p>M-VAVE and FM-1 are trademarks of their owners. CHRYSALITH is not affiliated with or endorsed by them.</p>
+</div></footer>
+<script>
+  /* the installer and the manual are on the site only when STABLE names a build (the workflow): show their links if there */
+  fetch("install/", { method: "HEAD" }).then(function (r) {
+    if (r.ok) document.documentElement.classList.add("has-installer");
+  }).catch(function () {});
+</script>
+</body>
+</html>

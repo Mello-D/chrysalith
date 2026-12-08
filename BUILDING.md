@@ -126,5 +126,5 @@ The **installer** goes up only when a file named `STABLE` exists at the root: on
 `6c3a4dd 0.1`). That commit is built as a release with JieLi's toolchain, and the site gets its installer page, package
 and manual (`base/tools/make_site.py`, as `./install.sh` does locally); the emulator stays `main`'s. To publish a new
 installer, change `STABLE` and push (or run the workflow by hand); delete `STABLE` to take it down. If the installer's build
-fails the emulator is still published. Set Settings > Pages > Source to "GitHub Actions" once. Do not publish the
+fails the emulator is still published. The front page is `site/index.html` (hand-written, with the pictures of `docs/img/`; its installer and manual links show only when the site has them). Set Settings > Pages > Source to "GitHub Actions" once. Do not publish the
 installer before the build has been tried on a real FM-1.
