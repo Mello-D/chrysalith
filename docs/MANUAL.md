@@ -374,7 +374,7 @@ CHORDS track gives:
 | ENV | ENV 1 (ATK DEC SUS REL DELAY HOLD VEL A-CURVE D-CURVE LOOP, and the targets FILTER PITCH SHAPE); ENV 2; ENV 3; CURVE 1 to 3 |
 | LFO | LFO 1 to 4 (RATE WAVE PHASE FADE SKEW POLAR SMOOTH RETRIG MODE START END RANDOM DEPTH); TARGETS (AMP PITCH FILTER SHAPE); CURVE 1 to 4; MOD 1-2 to 7-8 (SRC DEST AMT); MSEQ (LEN DIV SLEW); STEPS 1-8, 9-16 |
 
-FM6 adds its operator rows (OPERATOR, OPERATOR 2, OP ENV, with OP and STAGE as choices). A kit has its own pages (§8).
+FM6 adds its operator rows (OPERATOR, OPERATOR 2, OP ENV, with OP and STAGE as choices). On FM6 the ENV page shows only ENV 1's ATK, DEC and REL (its operators have their own envelopes), and no CURVE 1. A kit has its own pages (§8).
 
 The part effects, the arpeggiator, the level trim and the mod wheel's target are left out of EDIT: CHRYSALITH's own
 layers and the ARP page do those jobs.

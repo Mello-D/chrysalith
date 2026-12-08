@@ -1128,7 +1128,7 @@ tap ENV
 wait 30
 expect page 60
 expect edits 0
-expect epages 6
+expect epages 5                                   # (an FM6 part: ENV 1's CURVE page is hidden, the engine ignores it)
 expect edk2 0
 shot edit-env-before.png
 turn K2 4

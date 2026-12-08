@@ -168,6 +168,14 @@ static const char *const ED_STEP_N[16] = {"1", "2", "3", "4", "5", "6", "7", "8"
                                           "15", "16"};
 #define ED_NROWS(a) ((uint32_t)(sizeof(a) / sizeof((a)[0])))
 
+/* FM6's ENV page: ENV 1's controls the engine ignores (its operators have their own envelopes: ATK DEC REL still reach it; the part-level
+ * audit, tools/assistant/audit_part.py, 2026-12-08). id is an ED_ENV cell's: below 0x100 a plain id, else X(id) */
+static int ed_fm6_env1_dead(uint32_t id)
+{
+    uint32_t i = ed_ix(id);
+    return i == P_SUS || i == P_ED_FLT || i == P_ED_PIT || i == P_ED_SHP || i == P_ELOOP ||
+           (i >= P_EN1_DLY && i <= P_EN1_VEL) || (i >= P_CV(4, 0) && i <= P_CV(4, 8)) || i == P_EN1_CRV;
+}
 /* is this id left out of the engine's flat list? (nothing on these pages, FM6's SLOT, a kit's MORPH) */
 static int ed_eng_skip(const track_t *t, uint32_t id)
 {
@@ -463,6 +471,8 @@ static uint32_t ed_cell(const track_t *t, uint32_t page, uint32_t row, uint32_t 
         *grp = r->name;
         id = r->id[k & 3u];
         if (syn_is_drum(t) && (id == P_ED_SHP || id == P_LD_SHP))   /* (a kit's SHAPE: its MORPH, gone) */
+            return 0xFFu;
+        if (page == SYN_EP_ENV && eng_idx(t->eng_req) == ENGI_FM6 && ed_fm6_env1_dead(id))
             return 0xFFu;
         if (id >= P_MS0 && id <= P_MS15)
             *lab = ED_STEP_N[id - P_MS0];

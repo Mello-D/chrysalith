@@ -68,3 +68,9 @@ epg 0 1 2
 expect epgix 143
 epg 0 1 3
 expect epgix -1
+# FM6's ENV page hides ENV 1's controls the engine ignores (audit_part.py): ENV 1 keeps ATK DEC REL, ENV 1's CURVE page goes
+sound 0 FM6 TINE EP
+wait 100
+epg 1 0 0
+expect epgn 5
+expect epgcols 3
