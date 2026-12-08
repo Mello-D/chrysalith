@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # The browser emulator on GitHub Pages (https://mello-d.github.io/chrysalith/): the firmware's sources compiled to
 # WebAssembly, rebuilt on every push to main. Needs Settings > Pages > Source: "GitHub Actions", once.
-# Emulator only: no installer yet (that needs the JieLi toolchain and a release build checked on a real FM-1).
+# The emulator is main as it is. The INSTALLER is published only when a file named STABLE exists at the repository's root
+# (one line: COMMIT VERSION, for example "6c3a4dd 0.1"): that commit is built as a release with JieLi's toolchain, and the site
+# gets its installer, package and manual; the emulator stays main's. No STABLE: emulator only. To publish a new installer,
+# change STABLE and push (or run the workflow); delete STABLE to take the installer down. If the installer's build fails,
+# the emulator is still published.
 name: emulator
 on:
   push:
@@ -19,6 +23,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                 # (STABLE's commit)
       - name: fonts need Pillow with raqm
         run: sudo apt-get update && sudo apt-get install -y libfribidi0 libraqm0
       - name: Python environment (base/.venv, pinned)
@@ -28,7 +34,7 @@ jobs:
           version: 6.0.13                # (the version the emulator was built and tried with)
       - name: the emulator
         run: ./build.sh --web
-      - name: the site
+      - name: "the site: the emulator"
         run: |
           mkdir -p _site
           cp -r app/build/emu _site/emu
@@ -40,6 +46,40 @@ jobs:
           <title>CHRYSALITH</title>
           <p><a href="emu/">CHRYSALITH's browser emulator</a>
           EOF
+      # the installer: STABLE's commit, as a release (JieLi's toolchain and three files of their SDK are downloaded; gitee
+      # resets connections from the runners now and then, so the steps retry, and the cache keeps them)
+      - name: the installer's commit
+        id: stable
+        run: |
+          if [ -s STABLE ]; then
+            set -- $(cat STABLE)
+            git worktree add rel "$1"
+            echo "version=$2" >> "$GITHUB_OUTPUT"
+            echo "found=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: the toolchain cache
+        if: steps.stable.outputs.found == '1'
+        uses: actions/cache@v4
+        with:
+          path: rel/base/.toolchain
+          key: toolchain-${{ hashFiles('base/tools/toolchain.lock') }}
+      - name: the installer's release build and site
+        id: installer
+        if: steps.stable.outputs.found == '1'
+        continue-on-error: true
+        working-directory: rel
+        run: |
+          retry() { for d in 0 5 15 30 60; do sleep $d; "$@" && return 0; done; return 1; }
+          retry sh base/tools/setup_toolchain.sh --only uv,python,jieli,ac79-sdk
+          ./build.sh --release "${{ steps.stable.outputs.version }}"
+          base/.venv/bin/python base/tools/make_site.py app "app/build/chrysalith-${{ steps.stable.outputs.version }}.fwsc" "${{ steps.stable.outputs.version }}" "$GITHUB_WORKSPACE/_installer"
+      - name: "the site with the installer (the emulator stays main's)"
+        if: steps.installer.outcome == 'success'
+        run: |
+          rm -rf _installer/emu
+          cp -r _site/emu _installer/emu
+          rm -rf _site
+          mv _installer _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

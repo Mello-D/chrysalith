@@ -118,3 +118,13 @@ If the FM-1 will not start, hold **REC** while switching it on for update mode. 
 commit; `tools/sync_yh.sh YEHNAH_DIR` copies them from a Yehnah checkout at that commit. **It overwrites our edits to some
 of them**: `app/yh/UPSTREAM.md` lists every edit, so commit first, sync, then read the diff and apply the edits again.
 Do not rewrite a copied file; adapt it in `app/yh/yh_compat.h` where you can.
+
+## Publishing on GitHub Pages
+
+`.github/workflows/emulator.yml` publishes the site to Pages. The emulator is `main` as it is, rebuilt on every push.
+The **installer** goes up only when a file named `STABLE` exists at the root: one line, `COMMIT VERSION` (for example
+`6c3a4dd 0.1`). That commit is built as a release with JieLi's toolchain, and the site gets its installer page, package
+and manual (`base/tools/make_site.py`, as `./install.sh` does locally); the emulator stays `main`'s. To publish a new
+installer, change `STABLE` and push (or run the workflow by hand); delete `STABLE` to take it down. If the installer's build
+fails the emulator is still published. Set Settings > Pages > Source to "GitHub Actions" once. Do not publish the
+installer before the build has been tried on a real FM-1.
