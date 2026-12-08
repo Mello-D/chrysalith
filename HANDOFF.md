@@ -51,7 +51,7 @@ replace "Start here" (move the old one into HANDOFF-ARCHIVE.md, creating it the 
 4. **tools/assistant/audit_params.py**: every engine slot at lo / hi against the preset, byte for byte (`audit_params.py ABS_OUTDIR [ENG..]`; env VEL (hex) and PICKS). Findings: ACID ACC / SWP need an accented note, NOISE TRK a note off C4, MINI MOD a MOD TO, ANALOG / PROPHET's patch settings are conditional (probe_cond.py); DRUM MORPH and FM6 SLOT are deliberately off the pages; **HYBRID M3 / M4 were dead** (no patch routes them) and are now off the edit pages (edit.c ed_eng_skip; tests/edpages.txt). Part-level controls (LFOs, matrix, envelopes) were not audited.
 5. **MANUAL §6** has a table of what each gem does to the sound.
 
-**Small things noticed, not done:** the ARP page clips "OCTAVES" and "LOW TO HIGH" on its cards.
+**Small things noticed, not done:** (the ARP card labels are fixed: 2, PITCH, PLAYED.)
 
 **Before anyone is pointed at the installer:** the build has not been run on a real FM-1 since the ASSIST and GLO redesigns, and the new layer keys have not been tried on the unit; the package identity `FM-1_74` (app/fm1.toml) is provisional; the gem icons and the grotto backdrop were made with Gemini and its terms are unconfirmed (LICENSING.md, Art). The rest of the old Start here still holds (GitHub Pages and STABLE, pushing only on "push", docs to keep true): it is in HANDOFF-ARCHIVE.md.
 
