@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The browser emulator on GitHub Pages (https://mello-d.github.io/chrysalith/): the firmware's sources compiled to
+# WebAssembly, rebuilt on every push to main. Needs Settings > Pages > Source: "GitHub Actions", once.
+# Emulator only: no installer yet (that needs the JieLi toolchain and a release build checked on a real FM-1).
+name: emulator
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: fonts need Pillow with raqm
+        run: sudo apt-get update && sudo apt-get install -y libfribidi0 libraqm0
+      - name: Python environment (base/.venv, pinned)
+        run: sh base/tools/setup_toolchain.sh --only python
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.13                # (the version the emulator was built and tried with)
+      - name: the emulator
+        run: ./build.sh --web
+      - name: the site
+        run: |
+          mkdir -p _site
+          cp -r app/build/emu _site/emu
+          cp -r app/build/fonts _site/fonts
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=emu/">
+          <title>CHRYSALITH</title>
+          <p><a href="emu/">CHRYSALITH's browser emulator</a>
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
