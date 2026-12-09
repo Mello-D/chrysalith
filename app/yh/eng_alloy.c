@@ -161,7 +161,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 kres = 3.9f * (float)fmx_get(p, FX_P_PMB) * (1.0f / 127.0f);   /* and the ladder's feedback, 0 to 3.9 (4 sings) */
     const int32_t kf = (fmx_get(p, FX_P_AF) * 9) >> 6;                /* KEY: the cutoff's follow, 64 = 9 (SUPER's), 127 = 18 */
     const int32_t oct = clamp(fmx_get(p, FX_A_PW), -2, 1);              /* BASIC's octave, -2 .. +1 (-1 as before) */
-    const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct), tpos = (float)fmx_get(p, FX_A_RING) * ((float)(AL_TNF - 1) / 127.0f);
+    const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct), tpos = (float)clamp(fmx_get(p, FX_A_RING) * 256 + (m->shape - (64 << 8)), 0, 127 * 256) * ((float)(AL_TNF - 1) / (127.0f * 256.0f));   /* (the modulation matrix's SHP destination moves the position: an LFO or an envelope sweeps the table) */
     const uint32_t wmode = (uint32_t)fmx_get(p, FX_P_PDF) & 3u;          /* BEND MIRROR SYNC WRAP */
     const float wtgt = (float)clamp(fmx_get(p, FX_P_PMF), 0, 127) * (1.0f / 127.0f);
     const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */                         /* BASIC's frequency: the copy whose last harmonic stays under about 21 kHz (the half-band takes the rest) */

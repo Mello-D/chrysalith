@@ -1576,5 +1576,64 @@
    "P_CP_THR": 56,
    "P_CP_MK": 15
   }
+ },
+ "ALLOY": {
+  "TABLE PAD": {
+   "P_LF2_RATE": 18,
+   "P_LF2_WAVE": 0,
+   "P_M5SRC": 15,
+   "P_M5DST": 3,
+   "P_M5AMT": 25,
+   "P_M6SRC": 15,
+   "P_M6DST": 16,
+   "P_M6AMT": 15
+  },
+  "SYNC SWEEP": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 70,
+   "P_EN2_SUS": 20,
+   "P_EN2_REL": 30,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 30,
+   "P_M6SRC": 18,
+   "P_M6DST": 16,
+   "P_M6AMT": 20
+  },
+  "MIRROR PLUCK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 40,
+   "P_EN2_SUS": 0,
+   "P_EN2_REL": 30,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 45
+  },
+  "WRAP BRASS": {
+   "P_EN2_ATK": 45,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 80,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 35
+  },
+  "GLASS MORPH": {
+   "P_LF2_RATE": 12,
+   "P_LF2_WAVE": 0,
+   "P_M5SRC": 15,
+   "P_M5DST": 3,
+   "P_M5AMT": 50
+  },
+  "FOLD TABLE": {
+   "P_LF2_RATE": 45,
+   "P_LF2_WAVE": 0,
+   "P_M5SRC": 15,
+   "P_M5DST": 3,
+   "P_M5AMT": 25,
+   "P_M6SRC": 15,
+   "P_M6DST": 16,
+   "P_M6AMT": 15
+  }
  }
 }
