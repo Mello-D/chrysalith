@@ -63,10 +63,10 @@ static uint32_t hy_inc(int32_t pitch16, int32_t fine, int32_t off)
 #include "eng_wseq.c"           /* (chord-harp fork) WSEQ: Clipper's wave sequencing (GPL-3.0, via Optimist) */
 #include "eng_terrain.c"        /* (chord-harp fork) TERRAIN: Clipper's wave terrain (GPL-3.0, fbd8434) */
 #include "eng_vector.c"         /* (chord-harp fork) VECTOR: Clipper's vector synthesis (GPL-3.0, fbd8434) */
-#include "eng_alloy.c"         /* (2026-12-09) ALLOY: a chained voice (our own) */
 #include "eng_super.c"         /* (2026-12-08) SUPER: a seven-saw supersaw voice (our own) */
 #include "eng_prophet.c"       /* (2026-12-02) PROPHET: a Prophet-5 on ANALOG's oscillators and ladder (our own) */
 #include "eng_hybrid.c"         /* (chord-harp fork) HYBRID: Clipper's 3 oscillators, 2 filters, the matrix (GPL-3.0, 7bc15a9) */
+#include "eng_alloy.c"         /* (2026-12-09) ALLOY: a chained voice (our own), its voices in HYBRID's pool: after eng_hybrid.c */
 #include "eng_digital.c"        /* DIGITAL: four-operator FM (chord-harp fork, 2026-10-30: Clipper's again, GPL-3.0) */
 
 /* PHYS (engine 9): retired in TONIC (its 50 KB of voice state went to the song and the drums); SAMPLE (4), GRAIN (8) and

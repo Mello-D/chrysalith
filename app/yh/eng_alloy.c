@@ -2,18 +2,17 @@
  * Copyright (C) 2026 CHRYSALITH */
 /* ALLOY (2026-12-09, stage 1: the chain skeleton), engine 13 (the slot SLICE left): a voice that is a short chain, our own, written from published maths
  * (SUPER's two-sample PolyBLEP and 2x half-band; a 12 dB TPT state-variable filter after Zavalishin). docs/ENGINE-PROPOSAL-MEGA.md has the plan.
- *   sources  SAWS: 1 to 5 detuned saws; BASIC: one oscillator an octave down (saw, square, triangle, sine); both are rendered at 88.2 kHz and halved.
+ *   sources  SAWS: 1 to 7 detuned saws; BASIC: one oscillator an octave down (saw, square, triangle, sine); both are rendered at 88.2 kHz and halved.
  *   stages   two slots, each OFF, FILTER, DRIVE or FOLD, run in slot order: the ORDER is which module sits in which slot.
  *            Every stage is a function of one amount; the filter's resonance is fixed (stage 2 lays the controls out properly).
- * Voice state (all of the voice_t): ph[0..2], s[0], s[1] the five saws' phases, s[2] BASIC's, s[3], s[4] slot 1's filter (floats), s[5], s[6] slot 2's.
- * Stage 1 limits: no run-time labels (the enum names are fixed), five saws not seven (the state), no packed settings, no unit cost yet. */
-#include "fastmath.h"
+ * Voice state: an entry of HYBRID's pool (al_vs_t, below). Limits so far: no run-time labels (the enum names are fixed), no packed settings, no unit cost yet.
+#include "fastmath.h" */
 #include "alloy_data.h"                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
 _Static_assert(sizeof ALLOY_PT == ALLOY_NP + 1u, "a type a preset");
 #define AL_CH 64u
 #define AL_TAPS 31u
 static const float AL_HB[8] = {0.313737466f, -0.0930905437f, 0.0439889791f, -0.0215919023f, 0.00980408201f, -0.00377247227f, 0.00106450368f, -0.000125861305f};
-static const float AL_OFF[5] = {0.0f, -0.0195f, 0.0199f, -0.0629f, 0.0622f};   /* (Szabo's inner offsets, centre first: SAWS n uses the first n) */
+static const float AL_OFF[7] = {0.0f, -0.01952356f, 0.01991221f, -0.06288439f, 0.06216538f, -0.11002313f, 0.10745242f};   /* (Szabo's offsets, centre first: SAWS n uses the first n) */
 static uint32_t al_rng = 0x2545F491u;
 static inline uint32_t al_rand(void)
 {
@@ -69,18 +68,38 @@ static inline float al_fold_F(float z)
     return sec ? 1.25f - P : P;
 }
 
+/* the voice's state lives in an entry of HYBRID's pool (eng_hybrid.c hy_pool: 12 entries of 220 B for all parts, the owner arrays hy_owner / hy_vslot, v->s[0] = entry + 1): ALLOY takes
+ * entries from the same array, so it costs no RAM of its own. hy_busy there counts an ALLOY voice as busy; this file is included after eng_hybrid.c */
+typedef struct {
+    uint32_t tag;                                /* AL_TAG: an entry another engine used is cleared (a part that changed engine under a sounding voice) */
+    uint32_t ph[8];                              /* the seven saws' phases, BASIC's (7) */
+    int32_t st[4][2];                            /* a stage slot's state (a filter: two floats' bits; a fold: the last z); four slots, two in use */
+} al_vs_t;
+#define AL_TAG 0xA110A110u
+_Static_assert(sizeof(al_vs_t) <= sizeof(hy_voice_t) && _Alignof(hy_voice_t) >= _Alignof(al_vs_t), "an ALLOY voice fits a pool entry");
+static al_vs_t *al_voice(const track_t *t, const voice_t *v)
+{
+    hy_voice_t *hv = hy_voice(t, v);
+    return hv && ((al_vs_t *)hv)->tag == AL_TAG ? (al_vs_t *)hv : 0;
+}
+
 static void al_note_on(track_t *t, voice_t *v)
 {
+    al_vs_t *vs;
     uint32_t i;
-    (void)t;
-    if (!v->env && !v->env_out) {
-        for (i = 0; i < 3u; i++)
-            v->ph[i] = al_rand();
-        for (i = 0; i < 3u; i++)
-            v->s[i] = (int32_t)al_rand();
-        for (i = 3; i < 8u; i++)
-            v->s[i] = 0;
+    if (t < &trk[0] || t >= &trk[NPART])
+        return;
+    vs = al_voice(t, v);
+    if (!vs) {                                   /* no entry (or another engine's): a new one, cleared */
+        vs = (al_vs_t *)hy_take(t, v);
+        vs->tag = AL_TAG;
+    } else if (v->env || v->env_out) {
+        return;                                  /* a note taken again while it sounds: the phases run on */
     }
+    for (i = 0; i < 8u; i++)
+        vs->ph[i] = al_rand();
+    for (i = 0; i < 4u; i++)
+        vs->st[i][0] = vs->st[i][1] = 0;
 }
 
 enum { AM_OFF, AM_FILTER, AM_DRIVE, AM_FOLD };
@@ -91,26 +110,26 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const uint32_t ns = (uint32_t)p[P_E0], wave = (uint32_t)p[P_E3], mod[2] = {(uint32_t)p[P_E4], (uint32_t)p[P_E5]}, amt[2] = {(uint32_t)p[P_E6], (uint32_t)p[P_E7]};
     const float x = (float)p[P_E1] * (1.0f / 127.0f), lvl = (float)p[P_E2] * (1.0f / 127.0f);
     const float incf = (float)m->inc, norm = 12000.0f / fm_sqrtf((float)ns + lvl * lvl);
-    uint32_t ph[6], inc[6], i, j, k, c0, sl;
-    float dt[6], gn[6], fg[2] = {0, 0}, fk[2], fs[2][2], dg[2], fc = 2.0f / (24000.0f * 24000.0f);
+    al_vs_t *vs = al_voice(t, v);
+    uint32_t ph[8], inc[8], i, j, k, c0, sl;
+    float dt[8], gn[8], fg[2] = {0, 0}, fk[2], fs[2][2], dg[2], fc = 2.0f / (24000.0f * 24000.0f);
     float yb[2u * AL_CH + AL_TAPS - 1u];
-    for (k = 0; k < 3u; k++)
-        ph[k] = v->ph[k];
-    ph[3] = (uint32_t)v->s[0];
-    ph[4] = (uint32_t)v->s[1];
-    ph[5] = (uint32_t)v->s[2];                                        /* BASIC's */
-    for (k = 0; k < 5u; k++) {
-        float f = incf * (1.0f + AL_OFF[k] * x * 0.85f);
+    if (!vs)
+        return;                                                       /* (its entry was taken by another voice) */
+    for (k = 0; k < 8u; k++)
+        ph[k] = vs->ph[k];                                            /* [7] BASIC's */
+    for (k = 0; k < 7u; k++) {
+        float f = incf * (1.0f + AL_OFF[k] * x * 0.5f);
         inc[k] = (uint32_t)(f * 0.5f);
         dt[k] = f * 0.5f * 2.3283064e-10f;
         gn[k] = k < ns ? 1.0f : 0.0f;
     }
-    inc[5] = (uint32_t)(incf * 0.25f);                                /* an octave down, at twice the rate */
-    dt[5] = incf * 0.25f * 2.3283064e-10f;
-    gn[5] = lvl;
+    inc[7] = (uint32_t)(incf * 0.25f);                                /* an octave down, at twice the rate */
+    dt[7] = incf * 0.25f * 2.3283064e-10f;
+    gn[7] = lvl;
     for (sl = 0; sl < 2u; sl++) {
-        fs[sl][0] = al_f(v->s[3u + 2u * sl]);
-        fs[sl][1] = al_f(v->s[4u + 2u * sl]);
+        fs[sl][0] = al_f(vs->st[sl][0]);
+        fs[sl][1] = al_f(vs->st[sl][1]);
         fk[sl] = 0.36f;                                               /* the damping: a clear peak, not singing */
         dg[sl] = 1.0f + (float)amt[sl] * (1.0f / 16.0f);
         if (mod[sl] == AM_FILTER)
@@ -120,7 +139,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         const uint32_t m2 = n - c0 < AL_CH ? n - c0 : AL_CH, cnt = 2u * m2 + AL_TAPS - 1u;
         for (j = 0; j < cnt; j++)
             yb[j] = 0.0f;
-        for (k = 0; k < 6u; k++) {
+        for (k = 0; k < 8u; k++) {
             uint32_t q = ph[k] - (AL_TAPS - 1u) * inc[k];
             const float d = dt[k], g = gn[k];
             if (g == 0.0f) {
@@ -129,7 +148,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             }
             for (j = 0; j < cnt; j++) {
                 float u = (float)q * 2.3283064e-10f, s;
-                if (k < 5u || wave == 0u) {
+                if (k < 7u || wave == 0u) {
                     s = al_saw(u, d);
                 } else if (wave == 1u) {                              /* square: a saw less the same saw half a cycle on */
                     float u2 = u + 0.5f;
@@ -184,14 +203,11 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             out[c0 + i] += mulq15(mulq15(o << 1, amp_at(m, c0 + i)), VOICE_FS) << 1;
         }
     }
-    for (k = 0; k < 3u; k++)
-        v->ph[k] = ph[k];
-    v->s[0] = (int32_t)ph[3];
-    v->s[1] = (int32_t)ph[4];
-    v->s[2] = (int32_t)ph[5];
+    for (k = 0; k < 8u; k++)
+        vs->ph[k] = ph[k];
     for (sl = 0; sl < 2u; sl++) {
-        v->s[3u + 2u * sl] = al_bits(fs[sl][0]);
-        v->s[4u + 2u * sl] = al_bits(fs[sl][1]);
+        vs->st[sl][0] = al_bits(fs[sl][0]);
+        vs->st[sl][1] = al_bits(fs[sl][1]);
     }
 }
 
@@ -210,7 +226,7 @@ static const engine_t ENG_ALLOY = {
     .name = "ALLOY",
     .page_title = {"SOURCE", "STAGES"},
     .edit = {
-        {"SAWS", F_INT, 0, 1, 5, 5, 0},
+        {"SAWS", F_INT, 0, 1, 7, 5, 0},
         {"SPREAD", F_PCT, 0, 0, 127, 64, 0},
         {"BASIC", F_PCT, 0, 0, 127, 0, 0},
         {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_WAVE},

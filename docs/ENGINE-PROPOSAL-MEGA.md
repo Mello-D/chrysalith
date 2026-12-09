@@ -168,3 +168,11 @@ settings and the patch cost; (d) four stage slots, the part's resonance and key 
 ### DRIVE rescaled (2026-12-09): amount 0 is now an exact bypass; the clip is faded in over the dry signal (host, off-harmonic energy, 1 saw)
 A4: no drive -40.7 dB; drive 0 / 32 / 64 / 127: -40.7 / -36.1 / -31.2 / -26.4. A5: -75.1; -75.1 / -50.9 / -41.0 / -33.2. A6: -76.0; -76.0 / -56.7 / -45.5 / -36.2. Level (RMS) rises 0.058 to 0.086 over the range
 (about 3.4 dB). The drive still adds aliasing as the amount rises (it is a colouring stage; no antialiasing): the user's ear decides whether that is wanted. The SOFT BASS preset's drive amount (20) now means less than it did.
+
+## Stage 2, part 1 built (2026-12-09; the user approved sharing HYBRID's pool)
+ALLOY's voice state (al_vs_t: a tag, eight phases, four stage slots of two words, 68 B) lives in an entry of hy_pool; hy_busy (eng_hybrid.c, the one change there) counts an ALLOY voice as busy; eng_alloy.c is
+included after eng_hybrid.c. **SAWS now 1 to 7** (SUPER's seven offsets, spread factor 0.5 as SUPER's: a narrower stack than the five-saw presets had; their SPREAD went 50 to 90). Free RAM unchanged (8,196 B), both
+builds and the basic, super and alloy scripts pass (alloy.txt: seven saws, a six-note chord keeps six voices). vcost 8 -> 6 (the host renders three voices of ALLOY with 7 saws at the same cost as SUPER and HYBRID: 0.5 %;
+coarse, unbenched on the unit). Off-harmonic energy (SPREAD 0, no stages): A4 -40.7 dB (1 saw), -40.5 (5), -42.8 (7); A5 -75.1, -70.9, -73.6: seven saws alias no worse than one.
+**Not tested:** ALLOY and HYBRID sounding on two parts at once (the host's scripted MIDI reaches part 0 only), so the sharing of the 12 entries between the two engines is read from the code, not exercised. A voice whose
+part changes engine under it plays silent until its next note (the tag mismatch).

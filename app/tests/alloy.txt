@@ -22,3 +22,24 @@ key 0 down 100
 wait 200
 key 0 up
 wait 200
+# stage 2 (2026-12-09): the voices' state is in HYBRID's pool (12 entries, all parts). Seven saws, a six-note chord on part 0 keeps all six voices; with six HYBRID
+# (ALLOY and HYBRID on different parts at once is not scripted: the host's MIDI reaches part 0 only here)
+par 0 138 7
+sound 0 ALLOY ALLOY INIT
+par 0 138 7
+wait 300
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 400
+expect busy0 6
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
+wait 2500

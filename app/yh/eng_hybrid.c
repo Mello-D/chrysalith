@@ -538,7 +538,7 @@ static int hy_busy(uint32_t k)                       /* its voice still sounds (
         return 0;
     t = &trk[(hy_owner[k] - 1u) % NPART];
     v = &t->v[hy_vslot[k] % NVOICE];
-    return v->active && (uint32_t)v->s[0] == k + 1u && t->engine == ENGI_HYBRID;
+    return v->active && (uint32_t)v->s[0] == k + 1u && (t->engine == ENGI_HYBRID || t->engine == ENGI_ALLOY);   /* (2026-12-09: ALLOY's voices share the pool) */
 }
 static hy_voice_t *hy_take(track_t *t, voice_t *v)   /* a free entry, else one by the voice's age (seldom) */
 {

@@ -34,8 +34,8 @@ def row_of(p):          # no XP extras: the 8 x bytes are 0
 # (stage 1: modules 0 OFF 1 FILTER 2 DRIVE 3 FOLD; the two ORDER presets differ only in which slot holds which module)
 PRESETS = [
     ("INIT", "N", 0, [5, 64, 0, 0, 0, 0, 64, 64], (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
-    ("ALLOY FLT-FOLD", "L", 0, [5, 50, 40, 0, 1, 3, 56, 36], (0, 80, 90, 30), 40, 0, (0, 30, 20, 20)),
-    ("ALLOY FOLD-FLT", "L", 0, [5, 50, 40, 0, 3, 1, 36, 56], (0, 80, 90, 30), 40, 0, (0, 30, 20, 20)),
+    ("ALLOY FLT-FOLD", "L", 0, [5, 90, 40, 0, 1, 3, 56, 36], (0, 80, 90, 30), 40, 0, (0, 30, 20, 20)),
+    ("ALLOY FOLD-FLT", "L", 0, [5, 90, 40, 0, 3, 1, 36, 56], (0, 80, 90, 30), 40, 0, (0, 30, 20, 20)),
     ("ALLOY SOFT BASS", "B", 0, [3, 20, 90, 0, 1, 2, 40, 20], (0, 70, 100, 20), 20, 1, (0, 0, 0, 0)),
     ("ALLOY SINE SUB", "B", 0, [1, 0, 127, 3, 0, 0, 64, 64], (0, 70, 110, 25), 0, 1, (0, 0, 0, 0)),
 ]
