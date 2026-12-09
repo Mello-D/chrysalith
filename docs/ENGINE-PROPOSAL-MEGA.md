@@ -107,3 +107,17 @@ chain and the order are, so every stage is judged by the user's ear against the 
 The big payoff is the first four rows: ANALOG, SUPER, JUNO, STRINGS, PROPHET, MINI and HYBRID together are about 710 of the 1,125 presets and seven engines. So the first module set
 is the subtractive family's: SAW STACK, BASIC (with sync), WAVETABLE, FILTER (12 dB) and a 24 dB LADDER, DRIVE, FOLDER, PHASE SHAPER, and a MIX. FM PAIR, NOISE, a bit-crusher and an
 ADDITIVE source come after, in the order of what each lets us retire.
+
+## Stage 0 report (2026-12-09; read from the code and the build, nothing changed)
+**Slot 13 (SLICE).** Reusable, with three small edits, none made yet: (1) core.h `eng_gone()` stops listing ENGI_SLICE; (2) engines.c ENGINES[13] points at ENG_ALLOY instead of ENG_GONE
+(and ENGINE_ORDER gets ALLOY); (3) `ENGI_ALLOY 13u` replaces `ENGI_SLICE`. Risk: a sound stored as SLICE today (an old project, a user preset) is mapped to ANALOG by eng_gone; once 13 is
+ALLOY such a sound would load as an ALLOY patch with SLICE's old values. The project rule says no compatibility is owed yet; the stores' own version marker could be used if that changes.
+Not checked: whether a stored-engine number is range-checked anywhere else (editor, assistant); that is stage 1's first grep.
+**Flash.** The image is 573,664 B (text 517,476 B + RAM-code 89,680 B). The build prints no flash limit, and base/bsp/docs/FLASH.md says only that the driver defaults to 1 MiB and allows up to 16 MiB. **I
+did not find the real limit for this image: unknown, to read from the loader or the device.** So a 16 KB wavetable cannot yet be called safe. Code sizes of existing engines (symbols, rough): FM6 20 KB,
+DRUM 18 KB, PROPHET 11 KB, HYBRID about 15 KB with its hy_ helpers, FMINI 8 KB, PLAITS 11 KB, SUPER 4 KB; the seven engines ALLOY could retire first are about 30 KB, so retiring them gives back little
+flash: **flash is not the reason to do this**, the free engine slots and the fewer-to-maintain engines are.
+**RAM.** SRAM 466,940 of 475,136 B used, free 8,196 B with 8,192 kept spare. The pool is 234,044 B; the big users are ly_echo 64 KB, ly_ring/ly_pat/buf 32 KB each, then hy_pool 2.6 KB, gt_line 13 KB.
+HYBRID's hy_pool is only 2.6 KB (12 voices), so a pooled ALLOY voice array of similar size is plausible, but **ALLOY's voice size is not yet designed**: 12 voices x (3 sources + 4 stage states) could be
+3 to 5 KB. Retiring an engine frees its statics (for example hy_pool 2.6 KB, FMINI's tables, ANALOG's), which would pay for it; the exact amount needs the map file for each.
+**Conclusion.** Stage 1 can start in the host (no RAM or flash limit applies there). Two numbers still need the unit or the loader: the flash ceiling and the real voice cost. Neither blocks stage 1.
