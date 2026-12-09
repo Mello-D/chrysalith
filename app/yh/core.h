@@ -53,7 +53,7 @@
                                   * editor's FAV_GET / FAV_SET name NENGINES (was 15); favorites.c favorite_byte: engines
                                   * 16..30 in rows 0..14's upper half) */
 #define ENGI_DIGITAL 1u          /* (chord-harp fork, 2026-10-30: Clipper's DIGITAL, a plain engine again) */
-#define NENG_SHOWN (NENGINES - 4 - !YEHNAH_ANIMAL - !YEHNAH_NOISE)   /* the engines one can pick: PRESETS,
+#define NENG_SHOWN (NENGINES - 5 - !YEHNAH_ANIMAL - !YEHNAH_NOISE)   /* the engines one can pick: PRESETS,
                                                 * the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
                                                 * Yehnah SAMPLE 4, GRAIN 8, SLICE 13, the fork's
@@ -379,7 +379,7 @@ static inline void fmx_set(int16_t *p, uint32_t k, int32_t v)
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_TRIO ||
+    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_TRIO || e == ENGI_HYBRID ||
            (!YEHNAH_ANIMAL && e == ENGI_ANIMAL) || (!YEHNAH_NOISE && e == ENGI_NOISE) ||   /* (chord-harp fork: not built) */
            0;
 }

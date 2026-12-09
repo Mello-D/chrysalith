@@ -6,7 +6,7 @@ kmode 1 0
 kmode 2 0
 sound 0 ALLOY ALLOY FLT-FOLD
 wait 300
-expect inst 27
+expect inst 26
 expect preset 1
 key 0 down 100
 wait 200
@@ -22,8 +22,8 @@ key 0 down 100
 wait 200
 key 0 up
 wait 200
-# stage 2 (2026-12-09): the voices' state is in HYBRID's pool (12 entries, all parts). Seven saws, a six-note chord on part 0 keeps all six voices; with six HYBRID
-# (ALLOY and HYBRID on different parts at once is not scripted: the host's MIDI reaches part 0 only here)
+# stage 2 (2026-12-09): the voices' state is in its own pool (12 entries, all parts; until 2026-12-09 HYBRID's). Seven saws, a six-note chord on part 0 keeps all six voices; with six HYBRID
+# (two engines on different parts at once is not scripted: the host's MIDI reaches part 0 only here)
 par 0 326 7
 sound 0 ALLOY ALLOY INIT
 par 0 326 7

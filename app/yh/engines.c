@@ -65,11 +65,10 @@ static uint32_t hy_inc(int32_t pitch16, int32_t fine, int32_t off)
 #include "eng_vector.c"         /* (chord-harp fork) VECTOR: Clipper's vector synthesis (GPL-3.0, fbd8434) */
 #include "eng_super.c"         /* (2026-12-08) SUPER: a seven-saw supersaw voice (our own) */
 #include "eng_prophet.c"       /* (2026-12-02) PROPHET: a Prophet-5 on ANALOG's oscillators and ladder (our own) */
-#include "eng_hybrid.c"         /* (chord-harp fork) HYBRID: Clipper's 3 oscillators, 2 filters, the matrix (GPL-3.0, 7bc15a9) */
-#include "eng_alloy.c"         /* (2026-12-09) ALLOY: a chained voice (our own), its voices in HYBRID's pool: after eng_hybrid.c */
+#include "eng_alloy.c"         /* (2026-12-09) ALLOY: a chained voice (our own) */
 #include "eng_digital.c"        /* DIGITAL: four-operator FM (chord-harp fork, 2026-10-30: Clipper's again, GPL-3.0) */
 
-/* PHYS (engine 9): retired in TONIC (its 50 KB of voice state went to the song and the drums); SAMPLE (4), GRAIN (8) and
+/* HYBRID (29): retired 2026-12-09 (core.h eng_gone). PHYS (engine 9): retired in TONIC (its 50 KB of voice state went to the song and the drums); SAMPLE (4), GRAIN (8) and
  * SLICE (13): retired in Yehnah (core.h eng_gone). The numbers stay reserved, as DIGITAL's: the stores name engines by
  * index and the table is append-only. ENG_GONE below has no presets and is never offered (eng_ok); a sound of theirs
  * that arrives anyway -- a project, a user preset, the editor's PRESET / SET G_ENGSEL, a backup -- plays as ANALOG's
@@ -133,7 +132,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_WSEQ,                   /* 26 (ENGI_WSEQ, chord-harp fork) */
     &ENG_TERRAIN,                /* 27 (ENGI_TERRAIN, chord-harp fork) */
     &ENG_VECTOR,                 /* 28 (ENGI_VECTOR, chord-harp fork) */
-    &ENG_HYBRID,                 /* 29 (ENGI_HYBRID, chord-harp fork) */
+    &ENG_GONE,                   /* 29: reserved (HYBRID, retired 2026-12-09: ALLOY replaces it; its sounds play as ANALOG's first) */
     &ENG_PROPHET,                /* 30 (ENGI_PROPHET, 2026-12-02) */
     &ENG_SUPER,                  /* 31 (ENGI_SUPER, 2026-12-08) */
 };
@@ -260,7 +259,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
     ENGI_ANIMAL,
 #endif
     ENGI_DIGITAL,
-    ENGI_DRIFT, ENGI_DRUM, ENGI_FM6, ENGI_GUITAR, ENGI_HYBRID, ENGI_JUNO, ENGI_KALIMBA, ENGI_LOFI, ENGI_MINI, ENGI_MODAL,
+    ENGI_DRIFT, ENGI_DRUM, ENGI_FM6, ENGI_GUITAR, ENGI_JUNO, ENGI_KALIMBA, ENGI_LOFI, ENGI_MINI, ENGI_MODAL,
 #if YEHNAH_NOISE
     ENGI_NOISE,
 #endif
@@ -280,7 +279,7 @@ static const uint8_t ENGINE_PC_ORDER[NENG_SHOWN] = {
     ENGI_ANIMAL,
 #endif
     ENGI_JUNO, ENGI_OMNI, ENGI_KALIMBA, ENGI_GUITAR, ENGI_ACID, ENGI_DRIFT,   /* (chord-harp fork: after the rest) */
-    ENGI_PLAITS, ENGI_STRINGS, ENGI_VPS, ENGI_MODAL, ENGI_WSEQ, ENGI_TERRAIN, ENGI_VECTOR, ENGI_HYBRID, ENGI_MINI, ENGI_PROPHET, ENGI_SUPER, ENGI_ALLOY,
+    ENGI_PLAITS, ENGI_STRINGS, ENGI_VPS, ENGI_MODAL, ENGI_WSEQ, ENGI_TERRAIN, ENGI_VECTOR, ENGI_MINI, ENGI_PROPHET, ENGI_SUPER, ENGI_ALLOY,
 };
 
 /* the engines one can pick, in ENGINE_ORDER: eng_ok(e), the n-th of them

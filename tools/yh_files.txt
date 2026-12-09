@@ -27,7 +27,6 @@ firmware/src/eng_fmini_filter.h
 firmware/src/eng_fmini_pack.h
 firmware/src/eng_formant.c
 firmware/src/eng_guitar.c
-firmware/src/eng_hybrid.c
 firmware/src/eng_juno.c
 firmware/src/eng_kalimba.c
 firmware/src/eng_lofi.c
@@ -42,8 +41,6 @@ firmware/src/eng_vector.c
 firmware/src/eng_vps.c
 firmware/src/eng_wheel.c
 firmware/src/eng_wseq.c
-firmware/src/hybrid_pack.h
-firmware/src/hybrid_patches.h
 firmware/src/plaits_tables.h
 firmware/src/terrain_tables.h
 firmware/src/vector_tables.h

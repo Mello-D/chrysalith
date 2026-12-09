@@ -83,7 +83,6 @@ def layout(blobs):
 # from the declarations; the blob holds the values little-endian, in C's order.
 TABLES = [
     ("preset_pack.h", None),                    # every `static const ... NAME[` in it: the presets' rows and name pools
-    ("hybrid_pack.h", ["HY_P_D"]),
     ("eng_fmini_pack.h", ["FMINI_G_D", "FMINI_XP_D"]),
     ("tables/yehnah_fm6.h", ["FM6V_PK"]),
     ("vector_tables.h", ["VEC_WAVE"]),

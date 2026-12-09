@@ -762,9 +762,9 @@ expect track 2
 expect inst 6
 expect preset 17
 expect arp 0
-turn PRESET 297
+turn PRESET 212
 wait 80
-expect inst 12
+expect inst 11
 expect preset 14
 expect arp 1
 key 7 down 100
@@ -776,7 +776,7 @@ key 7 up
 wait 300
 expect arpheld 0
 expect arpnote 0
-turn PRESET -297
+turn PRESET -212
 wait 80
 expect arp 0
 # Step 7, PRESETS (HOME's 2nd page): one list over every instrument's presets. K1 TYPE filters (LEAD's list: no kits),

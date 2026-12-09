@@ -15,9 +15,9 @@ wait 100
 expect xp323 0
 expect xp324 100
 # every engine of the batch (the table is sorted by the engine's number)
-sound 0 HYBRID NEON PAD
+sound 0 ANALOG WARM PAD
 wait 100
-expect xp37 5
+expect xp37 4
 sound 0 MINI TITAN
 wait 100
 expect xp37 3

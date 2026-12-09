@@ -6,7 +6,7 @@ kmode 1 0
 kmode 2 0
 sound 0 SUPER SUPER LEAD
 wait 300
-expect inst 26
+expect inst 25
 expect preset 3
 par 0 138 100
 par 0 139 10

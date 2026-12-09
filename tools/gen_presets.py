@@ -11,7 +11,7 @@ HYBRID (their tables lived in the app's flash) PKN_FL; ANIMAL and NOISE (not bui
 usage: gen_presets.py <dir with presets.bin> <firmware/src>"""
 import struct, sys
 
-FLASH = ("FMINI", "HY")                 # kept in the app's flash, as before
+FLASH = ("FMINI",)                     # kept in the app's flash, as before
 OWN = ()                               # (an engine that is not built by default could have its own name pool: group() / PK_POOLS handle it; ANIMAL and NOISE are built, so they share)
 ROW = 43
 

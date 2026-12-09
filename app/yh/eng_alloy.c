@@ -5,7 +5,7 @@
  *   sources  SAWS: 1 to 7 detuned saws; BASIC: one oscillator an octave down (saw, square, triangle, sine); both are rendered at 88.2 kHz and halved.
  *   stages   two slots, each OFF, FILTER, DRIVE or FOLD, run in slot order: the ORDER is which module sits in which slot.
  *            Every stage is a function of one amount; the filter's resonance is fixed (stage 2 lays the controls out properly).
- * Voice state: an entry of HYBRID's pool (al_vs_t, below). Limits so far: no run-time labels (the enum names are fixed), no packed settings, no unit cost yet.
+ * Voice state: a 12-entry pool of its own (al_vs_t, below). Limits so far: no run-time labels (the enum names are fixed), no packed settings, no unit cost yet.
 #include "fastmath.h" */
 #include "alloy_data.h"
 #include "alloy_table.h"                               /* AL_TAB[mip][frame][sample]: the wavetable (tools/alloy_tables.py) */                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
@@ -69,10 +69,9 @@ static inline float al_fold_F(float z)
     return sec ? 1.25f - P : P;
 }
 
-/* the voice's state lives in an entry of HYBRID's pool (eng_hybrid.c hy_pool: 12 entries of 220 B for all parts, the owner arrays hy_owner / hy_vslot, v->s[0] = entry + 1): ALLOY takes
- * entries from the same array, so it costs no RAM of its own. hy_busy there counts an ALLOY voice as busy; this file is included after eng_hybrid.c */
+/* the voice's state lives in a pool of 12 entries for all parts (the owner arrays, v->s[0] = entry + 1). (Until 2026-12-09 these were HYBRID's pool entries; HYBRID is retired.) */
 typedef struct {
-    uint32_t tag;                                /* AL_TAG: an entry another engine used is cleared (a part that changed engine under a sounding voice) */
+    uint32_t tag;                                /* AL_TAG: an entry another part left is cleared (a part that changed engine under a sounding voice) */
     uint32_t ph[8];                              /* the seven saws' phases, BASIC's (7) */
     int32_t st[4][4];                            /* a stage slot's state (a filter: two floats' bits; a fold: the last z) */
     int32_t hp[2];                               /* the high-pass's two integrators (floats' bits) */
@@ -81,11 +80,41 @@ typedef struct {
     uint32_t tick;                               /* the voice's blocks so far: DRIFT's clock (a note's own, not the part's) */
 } al_vs_t;
 #define AL_TAG 0xA110A110u
-_Static_assert(sizeof(al_vs_t) <= sizeof(hy_voice_t) && _Alignof(hy_voice_t) >= _Alignof(al_vs_t), "an ALLOY voice fits a pool entry");
+#define AL_POOL 12u                              /* voices sounding at once, all parts (voice.c FULL_VOICES 12) */
+static al_vs_t al_pool[AL_POOL] __attribute__((section(".pool")));   /* (zeroed at boot) */
+static uint8_t al_owner[AL_POOL] __attribute__((section(".pool")));  /* part + 1 (0 free) */
+static uint8_t al_vslot[AL_POOL] __attribute__((section(".pool")));  /* its voice */
 static al_vs_t *al_voice(const track_t *t, const voice_t *v)
 {
-    hy_voice_t *hv = hy_voice(t, v);
-    return hv && ((al_vs_t *)hv)->tag == AL_TAG ? (al_vs_t *)hv : 0;
+    uint32_t k = (uint32_t)v->s[0];
+    if (t < &trk[0] || t >= &trk[NPART] || !k || k > AL_POOL)
+        return 0;
+    k--;
+    return al_owner[k] == (uint8_t)(t - trk + 1) && al_vslot[k] == (uint8_t)(v - t->v) && al_pool[k].tag == AL_TAG ? &al_pool[k] : 0;
+}
+static int al_busy(uint32_t k)                       /* its voice still sounds (and is still its) */
+{
+    const track_t *t;
+    const voice_t *v;
+    if (!al_owner[k])
+        return 0;
+    t = &trk[(al_owner[k] - 1u) % NPART];
+    v = &t->v[al_vslot[k] % NVOICE];
+    return v->active && (uint32_t)v->s[0] == k + 1u && t->engine == ENGI_ALLOY;
+}
+static al_vs_t *al_take(track_t *t, voice_t *v)      /* a free entry, else one by the voice's age (seldom) */
+{
+    uint32_t k;
+    for (k = 0; k < AL_POOL && al_busy(k); k++)
+        ;
+    if (k == AL_POOL)
+        k = (v->age * 7u) % AL_POOL;
+    al_owner[k] = (uint8_t)(t - trk + 1);
+    al_vslot[k] = (uint8_t)(v - t->v);
+    v->s[0] = (int32_t)k + 1;
+    memset(&al_pool[k], 0, sizeof al_pool[k]);
+    al_pool[k].tag = AL_TAG;
+    return &al_pool[k];
 }
 
 static void al_note_on(track_t *t, voice_t *v)
@@ -96,8 +125,7 @@ static void al_note_on(track_t *t, voice_t *v)
         return;
     vs = al_voice(t, v);
     if (!vs) {                                   /* no entry (or another engine's): a new one, cleared */
-        vs = (al_vs_t *)hy_take(t, v);
-        vs->tag = AL_TAG;
+        vs = al_take(t, v);
     } else if (v->env || v->env_out) {
         return;                                  /* a note taken again while it sounds: the phases run on */
     }

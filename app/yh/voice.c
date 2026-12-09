@@ -693,7 +693,7 @@ static uint32_t vcost(const track_t *t)
     case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */
     case ENGI_JUNO: case ENGI_DRIFT: return 8u;
     case ENGI_FM6: case ENGI_PLAITS: return 7u;
-    case ENGI_HYBRID: case ENGI_VOICE: case ENGI_PROPHET: return 6u;
+    case ENGI_VOICE: case ENGI_PROPHET: return 6u;
     default: return VCOST_ANALOG;
     }
 }
@@ -1074,8 +1074,6 @@ static void unison_spread(track_t *t, voice_t *v, uint32_t r)
         wseq_spread(t, v, r);
     else if (e == &ENG_FM6)
         fm6_spread(t, v, r);
-    else if (e == &ENG_HYBRID)
-        hybrid_spread(t, v, r);
     else
         v->ph[0] += r;
 }
@@ -1821,7 +1819,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     /* (chord-harp fork: Clipper 0.3's) the mod wheel's destination (P_MWDST; CC1, t->mw) and velocity to the cutoff
      * (P_VELF); VIB and TREM ride a vibrato LFO of their own (~5.5 Hz sine), WAH the sound's LFO. VINTAGE (P_VINT) */
     static uint32_t vib_ph[NTRK];
-    int32_t mw = p[P_MWDST] && e != &ENG_HYBRID ? t->mw : 0,   /* (HYBRID: its matrix takes the wheel, Clipper's) */
+    int32_t mw = p[P_MWDST] ? t->mw : 0,
             vint = e == &ENG_DRUM ? 0 : clamp(p[P_VINT], 0, 127), vib = 0;
     if (vint)
         vint_clk[ti % NTRK]++;

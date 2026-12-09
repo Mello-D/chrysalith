@@ -182,7 +182,6 @@ static int ed_eng_skip(const track_t *t, uint32_t id)
     return id == 0xFFu || ed_hidden(id) ||
            (eng_idx(t->eng_req) == ENGI_FM6 && id == P_E7) ||   /* (FM6's SLOT loads a patch: PRESET does here;
                                                          * CHRYSALITH runs no fm6_poll) */
-           (eng_idx(t->eng_req) == ENGI_HYBRID && (id == P_E6 || id == P_E7)) ||   /* (HYBRID's M3, M4: no factory patch routes them) */
            (syn_is_drum(t) && id == P_E0);                /* (DRUM's MORPH: the kit is flat, syn_kit_flat) */
 }
 /* the engine's own settings, flattened: the n-th (id, its label from the row, the row's name); 0 past the last */
@@ -565,7 +564,7 @@ static const ed_epg_t ED_EPG[] = {                                   /* (an engi
     {"ANALOG", "FLT KEY", "FILTER"},
     {"PROPHET", "B MODE", "OSC B"}, {"PROPHET", "PM DEST", "POLY MOD"}, {"PROPHET", "FLT KEY", "FILTER"}, {"PROPHET", "FLT REL", "FLT ENV"},
     {"FMINI", "OSC 2", "OSC 1"}, {"FMINI", "OSC 3", "OSC 1"}, {"FMINI", "SUSTAIN", "CONTOUR"}, {"FMINI", "MOD TO", "MOD"},
-    {"HYBRID", "MACRO 4", "MACRO"}, {"JUNO", "NOISE", "DCO"}, {"JUNO", "CHORUS", "VCF"}, {"PHASE", "WAVE 2", "WAVE"}, {"DIGITAL", "DETUNE", "LEVELS"},
+    {"JUNO", "NOISE", "DCO"}, {"JUNO", "CHORUS", "VCF"}, {"PHASE", "WAVE 2", "WAVE"}, {"DIGITAL", "DETUNE", "LEVELS"},
 };
 typedef struct { const char *name; uint8_t r0, rn, rx; } ed_spg_t;   /* rows r0 .. r0 + rn - 1 (and the row rx) of the table */
 static const ed_spg_t ED_SHPG[] = {                                  /* ED_SHARED's rows */

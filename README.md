@@ -121,7 +121,7 @@ HOME is a row of five pages, walked with SELECT.
   that dirties it, and sets how much. At 0 the preset plays exactly as designed.
 - **Seeds.** Each track has a seed that fixes the dice of its generated patterns, its humanise, its echoes and the
   crystal's picture, so an idea comes out the same each time and is saved with the section.
-- **Sounds.** 1,130 presets over 28 engines, in one list. User presets can be saved from PRESETS.
+- **Sounds.** 1,045 presets over 27 engines, in one list. User presets can be saved from PRESETS.
 
 ### The sound assistant (ASSIST)
 
@@ -196,7 +196,7 @@ over the preset.
 
 ## Engines
 
-Any engine can go on any pitched track; DRUM goes on the DRUMS track. **28 engines**, with **1,130 presets** in all
+Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engines**, with **1,045 presets** in all
 (from the build; `docs/PRESET-DUMP.md` lists the sounds of an earlier build):
 
 | Engine | Presets | What it is |
@@ -209,7 +209,6 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **28 engin
 | **DRUM** | 48 | kits: SMPL samples, DRUM-X, LCD-4 and HORT machines |
 | **FM6** | 23 | six-operator FM from Dexed's core |
 | **GUITAR** | 40 | a plucked string (Karplus-Strong) with guitar and bass models |
-| **HYBRID** | 85 | three oscillators, two filters, two envelopes and two LFOs a voice |
 | **JUNO** | 123 | a Juno-106-style voice with its factory bank |
 | **KALIMBA** | 17 | a kalimba by modal synthesis |
 | **LOFI** | 12 | chip and bytebeat sounds |
@@ -266,7 +265,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | | |
 | --- | --- |
 | Tracks | 4, one of them at most DRUMS |
-| Sounds | 28 engines, 1,130 presets, user presets |
+| Sounds | 27 engines, 1,045 presets, user presets |
 | Keyboard | 27 keys; roles CHORDS, BASS, LEAD, DRUMS, GUITAR |
 | Gems | 9, each with its timing and two default effects |
 | Effects | AGE: 14, IMPURITY: 15, plate reverb |
@@ -311,7 +310,7 @@ of what comes from where, with each licence, is [LICENSING.md](LICENSING.md).
 - **[JIANT FM](https://github.com/juanjiant-bit/JIANT)** by Juan Jiant and **[Felucca](https://github.com/hugelton/Felucca)**:
   what Yehnah is built on.
 - **[Clipper](https://github.com/isod89/clipper-fm1)** by isod89: the ANALOG, DIGITAL, PHASE, LOFI, NOISE, JUNO, ACID, VPS,
-  WSEQ, TERRAIN, VECTOR, STRINGS, WHEEL and HYBRID engines. **[SLOOP](https://github.com/isod89/sloop-fm1)** by isod89: the
+  WSEQ, TERRAIN, VECTOR, STRINGS and WHEEL engines (and HYBRID, retired 2026-12-09). **[SLOOP](https://github.com/isod89/sloop-fm1)** by isod89: the
   sections and song design that the songs follow.
 - **[FoMni](https://github.com/charlesvestal/fm1-fomni)** by Charles Vestal (OMNI), **[FiMba-1](https://github.com/jadamsowers/fm1-fimba)**
   by jadamsowers (KALIMBA, MODAL), **[FMini-1](https://github.com/ruppert/fmini-1)** by Guilherme Ruppert (MINI),
