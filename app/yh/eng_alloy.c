@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 CHRYSALITH */
-/* ALLOY (2026-12-09, stage 1: the chain skeleton), engine 13 (the slot SLICE left): a voice that is a short chain, our own, written from published maths
+/* ALLOY (2026-12-09), engine 13 (the slot SLICE left): a voice that is a list of eight slots, each one module, our own, written from published maths
  * (SUPER's two-sample PolyBLEP and 2x half-band; a 12 dB TPT state-variable filter after Zavalishin). docs/ENGINE-PROPOSAL-MEGA.md has the plan.
  *   sources  SAWS: 1 to 7 detuned saws; BASIC: one oscillator an octave down (saw, square, triangle, sine); both are rendered at 88.2 kHz and halved.
  *   stages   two slots, each OFF, FILTER, DRIVE or FOLD, run in slot order: the ORDER is which module sits in which slot.
@@ -79,17 +79,17 @@ static inline float al_fold_F(float z)
     return sec ? 1.25f - P : P;
 }
 
-/* the voice's state lives in a pool of 12 entries for all parts (the owner arrays, v->s[0] = entry + 1). (Until 2026-12-09 these were HYBRID's pool entries; HYBRID is retired.) */
+
+/* the slots (docs/ENGINE-PROPOSAL-MEGA.md, "Free routing"): eight, each holding one module, run in list order on two buses (A, B) that are summed at the end. A source module renders
+ * its own oversampled signal (88.2 kHz), halves it and adds it to its bus; a processor changes its bus. A slot's settings: the packed fields (core.h FX_ALB: MODULE, ROUTE, S1..S4;
+ * the AMOUNT is the engine setting P_E0 + slot, so the matrix's E1..E8 and the knobs reach it). */
+typedef struct { int32_t w[7]; } al_ss_t;       /* a slot's state: SAWS the seven phases; a basic source its phase, the modulator's phase, its last output (bits), the table position and warp of the last block (bits);
+                                                 * FILTER / LADDER four floats' bits; FOLD the last z; HIPASS two integrators */
 typedef struct {
     uint32_t tag;                                /* AL_TAG: an entry another part left is cleared (a part that changed engine under a sounding voice) */
-    uint32_t ph[8];                              /* the seven saws' phases, BASIC's (7) */
-    int32_t st[4][4];                            /* a stage slot's state (a filter: two floats' bits; a fold: the last z) */
-    int32_t hp[2];                               /* the high-pass's two integrators (floats' bits) */
-    int32_t wp;                                  /* the warp amount of the last block (a float's bits, 0..1): it follows WARP through a slew too */
-    int32_t tp;                                  /* the table position of the last block (a float's bits; negative: none yet): POS ramps from it, no steps */
-    uint32_t mph;                                /* FM: the modulator's phase (BASIC's own clock: a ratio that is not whole drifts against the carrier) */
-    int32_t fbs;                                 /* FM: the modulator's last output (its feedback), a float's bits */
+    al_ss_t ss[8];
     uint32_t tick;                               /* the voice's blocks so far: DRIFT's clock (a note's own, not the part's) */
+    uint8_t mod[8];                              /* the module each slot's state is for */
 } al_vs_t;
 #define AL_TAG 0xA110A110u
 #define AL_POOL 12u                              /* voices sounding at once, all parts (voice.c FULL_VOICES 12) */
@@ -129,10 +129,30 @@ static al_vs_t *al_take(track_t *t, voice_t *v)      /* a free entry, else one b
     return &al_pool[k];
 }
 
+/* a slot's state for its module: a source's phases at random, a table's position "none yet", a processor's at zero (also when a module is changed under a sounding note) */
+static void al_ss_init(al_vs_t *vs, uint32_t s, uint32_t mod)
+{
+    al_ss_t *ss = &vs->ss[s];
+    uint32_t i;
+    for (i = 0; i < 7u; i++)
+        ss->w[i] = 0;
+    vs->mod[s] = (uint8_t)mod;
+    if (!AL_SRC(mod))
+        return;
+    ss->w[0] = (int32_t)al_rand();
+    if (mod == ALM_SAWS)
+        for (i = 1; i < 7u; i++)
+            ss->w[i] = (int32_t)al_rand();
+    else {
+        ss->w[1] = (int32_t)al_rand();           /* (a basic source's modulator phase) */
+        ss->w[3] = al_bits(-1.0f);               /* the table position: none yet */
+    }
+}
+
 static void al_note_on(track_t *t, voice_t *v)
 {
     al_vs_t *vs;
-    uint32_t i;
+    uint32_t i, s;
     if (t < &trk[0] || t >= &trk[NPART])
         return;
     vs = al_voice(t, v);
@@ -141,377 +161,440 @@ static void al_note_on(track_t *t, voice_t *v)
     } else if (v->env || v->env_out) {
         return;                                  /* a note taken again while it sounds: the phases run on */
     }
-    for (i = 0; i < 8u; i++)
-        vs->ph[i] = al_rand();
-    for (i = 0; i < 4u; i++)
-        vs->st[i][0] = vs->st[i][1] = vs->st[i][2] = vs->st[i][3] = 0;
-    vs->hp[0] = vs->hp[1] = 0;
-    vs->mph = al_rand();
-    vs->fbs = 0;
+    for (s = 0; s < 8u; s++)
+        al_ss_init(vs, s, (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_MOD)));
     vs->tick = 0;
-    vs->tp = al_bits(-1.0f);
-    vs->wp = 0;
 }
 
-enum { AM_OFF, AM_FILTER, AM_DRIVE, AM_FOLD, AM_LADDER };
-
-static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
+/* the 31-tap half-band: yb (2 x m2 + 30 samples at 88.2 kHz) to m2 samples, times scale, added to dst */
+static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 {
-    const int16_t *p = t->p;
-    const uint32_t ns = (uint32_t)clamp(fmx_get(p, FX_R1), 0, 7), wave = (uint32_t)fmx_get(p, FX_R2) & 7u,
-                   mod[4] = {(uint32_t)p[P_E0], (uint32_t)p[P_E1], (uint32_t)p[P_E2], (uint32_t)p[P_E3]}, amt[4] = {(uint32_t)p[P_E4], (uint32_t)p[P_E5], (uint32_t)p[P_E6], (uint32_t)p[P_E7]};
-    const float x = (float)fmx_get(p, FX_L1) * (1.0f / 127.0f), lvl = (float)fmx_get(p, FX_L2) * (1.0f / 127.0f);   /* SPREAD, BASIC: packed settings (fdesc) */
-    const uint32_t hpm = (uint32_t)fmx_get(p, FX_LN);
-    const float dr = (float)fmx_get(p, FX_MM) * (0.006f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-10 cents (as SUPER's) */
-    float a1 = 0.0f, a2 = 0.0f, a3 = 0.0f, ic1, ic2;
-    const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * ((float)fmx_get(p, FX_L3) * (1.0f / 64.0f));   /* SUPER's centre / side level curves (Szabo's analysis): the centre
-                                                                       * falls and the sides rise as SPREAD opens, so the stack stays mostly in tune */
-    const float incf = (float)m->inc, norm = 12000.0f / fm_sqrtf((ns ? cen * cen + (float)(ns - 1u) * sid * sid : 0.0f) + lvl * lvl + 1.0e-6f);   /* (SAWS 0: BASIC alone) */
-    al_vs_t *vs = al_voice(t, v);
-    uint32_t ph[8], inc[8], i, j, k, c0, sl;
-    float dt[8], gn[8], fg[4] = {0, 0, 0, 0}, fk[4], fs[4][4], dg[4], kmul[4], fc = 2.0f / (24000.0f * 24000.0f);
-    float yb[2u * AL_CH + AL_TAPS - 1u];
-    const float rr = 1.0f - 1.15f * (float)fmx_get(p, FX_P_PMB) * (1.0f / 127.0f), fk0 = 2.0f * rr * (rr < 0.0f ? -rr : rr),   /* RES: the SVF's damping, 2 (no peak) to -0.045 (it sings) */
-                kres = 3.9f * (float)fmx_get(p, FX_P_PMB) * (1.0f / 127.0f);   /* and the ladder's feedback, 0 to 3.9 (4 sings) */
-    const int32_t kf = (fmx_get(p, FX_P_AF) * 9) >> 6;                /* KEY: the cutoff's follow, 64 = 9 (SUPER's), 127 = 18 */
-    const int32_t oct = clamp(fmx_get(p, FX_A_PW), -2, 1);              /* BASIC's octave, -2 .. +1 (-1 as before) */
-    const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct), tpos = (float)clamp(fmx_get(p, FX_A_RING) * 256 + (m->shape - (64 << 8)), 0, 127 * 256) * ((float)(AL_TNF - 1) / (127.0f * 256.0f));   /* (the modulation matrix's SHP destination moves the position: an LFO or an envelope sweeps the table) */
-    const uint32_t mtri = (uint32_t)fmx_get(p, FX_P_PDF) & 1u;
-    const float fmrat = AL_RAT[clamp(fmx_get(p, FX_P_PMF), 0, 15)], fbk = (float)clamp(fmx_get(p, FX_A_PWM), 0, 63) * (0.12f / 63.0f);
-    const uint32_t wmode = (uint32_t)fmx_get(p, FX_P_PDF) & 3u;          /* BEND MIRROR SYNC WRAP */
-    const float wtgt = (float)clamp(fmx_get(p, FX_P_PMF), 0, 127) * (1.0f / 127.0f);
-    const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */                         /* BASIC's frequency: the copy whose last harmonic stays under about 21 kHz (the half-band takes the rest) */
+    uint32_t i, j;
+    for (i = 0; i < m2; i++) {
+        const float *w = yb + 2u * i + (AL_TAPS - 1u) / 2u;
+        float h = 0.499971497f * w[0];
+        for (j = 1; j < 16u; j += 2u)
+            h += AL_HB[j >> 1] * (w[j] + w[-(int32_t)j]);
+        dst[i] += h * scale;
+    }
+}
+
+/* SAWS: up to seven detuned saws (SUPER's oscillator) */
+static void al_src_saws(al_ss_t *ss, const int16_t *p, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g)
+{
+    const uint32_t ns = (uint32_t)clamp(fmx_get(p, AL_FLD(s, ALF_S1)), 0, 7), cnt = 2u * m2 + AL_TAPS - 1u;
+    const float x = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S2)), 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S3)), 0, 127) * (1.0f / 64.0f);
+    const float dr = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S4)), 0, 127) * (0.006f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-10 cents (as SUPER's) */
+    const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;   /* SUPER's centre / side level curves (Szabo's analysis) */
+    uint32_t k, j;
+    for (k = 0; k < ns; k++) {
+        float f = incf * (1.0f + AL_OFF[k] * x * 0.5f + (dr != 0.0f ? (float)drift_noise((uint32_t)(uint16_t)v->mrnd * 7919u + k * 1013u + s * 77u, vs->tick, 10u) * dr : 0.0f));
+        const uint32_t inc = (uint32_t)(f * 0.5f);
+        const float d = f * 0.5f * 2.3283064e-10f, gg = g * (k ? sid : cen);
+        uint32_t q = (uint32_t)ss->w[k] - (AL_TAPS - 1u) * inc;
+        for (j = 0; j < cnt; j++) {
+            yb[j] += al_saw((float)q * 2.3283064e-10f, d) * gg;
+            q += inc;
+        }
+        ss->w[k] = (int32_t)((uint32_t)ss->w[k] + m2 * 2u * inc);
+    }
+}
+
+/* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
+static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *p, uint32_t s, const vmod_t *m, float incf, uint32_t m2, float *yb, float g)
+{
+    const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
+    const int32_t s1 = fmx_get(p, AL_FLD(s, ALF_S1)), s2 = fmx_get(p, AL_FLD(s, ALF_S2)), s3 = fmx_get(p, AL_FLD(s, ALF_S3)), s4 = fmx_get(p, AL_FLD(s, ALF_S4));
+    const int32_t oct = clamp(mod == ALM_TABLE || mod == ALM_FM ? s4 : s1, -2, 1);   /* the octave, -2 .. +1 */
+    const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct);
+    const float pos = (float)clamp(mod == ALM_TABLE || mod == ALM_FM ? s1 : 0, 0, 127);   /* POS (TABLE) or INDEX (FM) */
+    const float tpos = (float)clamp((int32_t)pos * 256 + (m->shape - (64 << 8)), 0, 127 * 256) * ((float)(AL_TNF - 1) / (127.0f * 256.0f));   /* (the matrix's SHP moves it: an LFO or an envelope sweeps the table) */
+    const uint32_t wmode = (uint32_t)clamp(s2, 0, 3);                 /* TABLE: BEND MIRROR SYNC WRAP */
+    const float wtgt = (float)clamp(s3, 0, 127) * (1.0f / 127.0f);
+    const float fmrat = AL_RAT[clamp(s2, 0, 15)], fbk = (float)clamp(s3, 0, 63) * (0.12f / 63.0f);   /* FM: RATIO, FEEDBACK */
+    const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u, tl = 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
-    const int16_t *tab = mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);   /* (the resource region: the build moves them there, app/res/mkres.py) */
+    const int16_t *tab = mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);
     static const int16_t al_none[256];
-    float wprev, wcur = 0.0f, tprev = 0.0f, dwf = 0.0f, dtf = 0.0f, fbq, ilim;
-    uint32_t mph, minc;
     const int16_t *ta = al_none, *tb = al_none;
-    float fp = 0.0f;
-    if (!vs)
-        return;                                                       /* (its entry was taken by another voice) */
-    ic1 = al_f(vs->hp[0]);
-    ic2 = al_f(vs->hp[1]);
-    if (hpm) {                                                        /* the 12 dB high-pass at (HPF / 64) x the note's frequency (SUPER's, TPT after Zavalishin) */
-        float fc0 = incf * 2.3283064e-10f * (float)hpm * (1.0f / 64.0f), w = fc0 * 3.14159265f, gg;
+    const uint32_t inc = (uint32_t)(incf * 0.5f * octf), minc = (uint32_t)((float)inc * fmrat);
+    const float d = incf * 0.5f * octf * 2.3283064e-10f;
+    float ilim = (14000.0f - incf * octf * 1.0268e-5f) / (incf * octf * 1.0268e-5f * fmrat + 1.0f) - 1.0f;   /* FM: the sidebands stay under 14 kHz, so the sine approximation's third harmonic of them stays under the 44.1 kHz fold */
+    float tprev = al_f(ss->w[3]), wprev = al_f(ss->w[4]), dtf = 0.0f, dwf = 0.0f, fp = 0.0f, wcur = 0.0f, fbcur = al_f(ss->w[2]), fbs1;
+    uint32_t q, mq, j;
+    ilim = ilim < 0.2f ? 0.2f : ilim > 10.0f ? 10.0f : ilim;
+    if (tprev < 0.0f) {
+        tprev = tpos;
+        wprev = wtgt;
+    }
+    fbs1 = fbcur;
+    if (mod == ALM_TABLE || mod == ALM_FM) {                          /* the position follows its setting with a slew (about 30 ms), a step of it every 64 samples */
+        float tc;
+        uint32_t fa;
+        dtf = (tpos - tprev) * 0.05f;
+        dwf = (wtgt - wprev) * 0.05f;
+        tc = tprev += dtf;
+        wprev += dwf;
+        wcur = wprev;
+        fa = (uint32_t)tc < AL_TNF - 1u ? (uint32_t)tc : AL_TNF - 2u;
+        fp = tc - (float)fa;
+        ta = tab ? tab + fa * tl : al_none;
+        tb = tab ? tab + (fa + 1u) * tl : al_none;
+    }
+    {
+        float wstep = 0.0f;                                           /* SYNC and MIRROR leave the phase at a different place of the table at the cycle's end than at its start: a step, once a cycle */
+        if (mod == ALM_TABLE && wcur > 0.001f && wmode != 0u) {
+            float xe = wmode == 1u ? 1.0f - wcur : (1.0f + 7.0f * wcur) - (float)(int32_t)(1.0f + 7.0f * wcur);
+            float x0 = xe * (float)tl, x1 = (float)(uint32_t)x0, e;
+            uint32_t e0 = (uint32_t)x1 & (tl - 1u), e1 = (e0 + 1u) & (tl - 1u);
+            e = x0 - x1;
+            wstep = (((float)ta[0] * (1.0f - fp) + (float)tb[0] * fp)
+                     - (((float)ta[e0] + e * (float)(ta[e1] - ta[e0])) * (1.0f - fp) + ((float)tb[e0] + e * (float)(tb[e1] - tb[e0])) * fp)) * ((wmode == 3u ? 1.0f - wcur : 1.0f) * (0.5f / 32768.0f));
+        }
+        q = (uint32_t)ss->w[0] - (AL_TAPS - 1u) * inc;
+        mq = (uint32_t)ss->w[1] - (AL_TAPS - 1u) * minc;
+        for (j = 0; j < cnt; j++) {
+            float u = (float)q * 2.3283064e-10f, sm, s0u = u;
+            const float tau1 = 1.0f - ((float)j - (float)(AL_TAPS - 1u)) * (1.0f / (float)(2u * m2)), wj = wcur - dwf * tau1, fpj = fp - dtf * tau1;   /* (the warp and the position run along a line through the block, not a step each) */
+            if (mod == ALM_SAW) {
+                sm = al_saw(u, d);
+            } else if (mod == ALM_FM) {                               /* a sine carrier phase-modulated by the modulator (a sine, with feedback) */
+                float mu = (float)mq * 2.3283064e-10f + fbk * fbcur, md, ix;
+                mu -= (float)(int32_t)mu;
+                mu += mu < 0.0f ? 1.0f : 0.0f;
+                md = al_sinu(mu);
+                fbcur = md;
+                if (j + 1u == 2u * m2)
+                    fbs1 = md;
+                ix = (tprev - dtf * tau1) * (10.0f / (float)(AL_TNF - 1u));     /* INDEX 0..127 -> 0..10 rad, held under what the note's band allows */
+                ix = ix < 0.0f ? 0.0f : ix > ilim ? ilim : ix;
+                sm = 0.5f * al_sinu(u + ix * 0.15915494f * md);
+                mq += minc;
+            } else if (mod == ALM_TABLE) {                            /* the position's two frames, each read with a cubic step between samples */
+                float wn = 1.0f, xx, fr, ya, yb2, c1, c2;
+                uint32_t i0, im, i1, i2;
+                if (wj > 0.001f) {                                    /* the read phase bent before the table is read: a warp of the oscillator's phase, not of the waves */
+                    if (wmode == 0u) {                                /* BEND: the phase squeezed toward the start of the cycle (u -> u^3 blended in) */
+                        u += wj * (u * u * u - u);
+                    } else if (wmode == 1u) {                         /* MIRROR: blended toward the cycle read forwards then backwards */
+                        float tri = u < 0.5f ? u + u : 2.0f - u - u;
+                        u += wj * (tri - u);
+                    } else {                                          /* SYNC: the table read faster, restarted every cycle (ratio 1 .. 8); WRAP: the same, faded in and out by the cycle */
+                        float r = 1.0f + 7.0f * wj;
+                        u *= r;
+                        u -= (float)(int32_t)u;
+                        if (wmode == 3u) {                            /* WRAP: the cycle's own window, flat at its ends, mixed in by the amount */
+                            float wq = s0u * (1.0f - s0u);
+                            wn = 1.0f - wj * (1.0f - 16.0f * wq * wq);
+                        }
+                    }
+                }
+                xx = u * (float)tl;
+                i0 = (uint32_t)xx;
+                fr = xx - (float)i0;
+                i0 &= tl - 1u;
+                im = (i0 - 1u) & (tl - 1u);
+                i1 = (i0 + 1u) & (tl - 1u);
+                i2 = (i0 + 2u) & (tl - 1u);
+                c1 = 0.5f * (float)(ta[i1] - ta[im]);
+                c2 = 0.5f * (float)(ta[i2] - ta[i0]);
+                ya = (float)ta[i0] + fr * (c1 + fr * ((float)(ta[i1] - ta[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(ta[i1] - ta[i0]) * 2.0f)));
+                c1 = 0.5f * (float)(tb[i1] - tb[im]);
+                c2 = 0.5f * (float)(tb[i2] - tb[i0]);
+                yb2 = (float)tb[i0] + fr * (c1 + fr * ((float)(tb[i1] - tb[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(tb[i1] - tb[i0]) * 2.0f)));
+                sm = (ya * (1.0f - fpj) + yb2 * fpj) * (wn * (1.0f / 32768.0f));
+                if (wstep != 0.0f)
+                    sm += wstep * al_blep(s0u, d);
+            } else if (mod == ALM_SQUARE) {                           /* a saw less the same saw half a cycle on */
+                float u2 = u + 0.5f;
+                if (u2 >= 1.0f)
+                    u2 -= 1.0f;
+                sm = al_saw(u, d) - al_saw(u2, d);
+            } else if (mod == ALM_TRI) {                              /* triangle (not band-limited: its harmonics fall as 1 / n^2) */
+                sm = u < 0.5f ? 4.0f * u - 1.0f : 3.0f - 4.0f * u;
+            } else {                                                  /* sine: the parabola, corrected */
+                sm = al_sinu(u);
+            }
+            yb[j] += sm * g;
+            q += inc;
+        }
+    }
+    ss->w[0] = (int32_t)((uint32_t)ss->w[0] + m2 * 2u * inc);
+    ss->w[1] = (int32_t)((uint32_t)ss->w[1] + m2 * 2u * minc);
+    ss->w[2] = al_bits(fbs1);
+    ss->w[3] = al_bits(tprev);
+    ss->w[4] = al_bits(wprev);
+}
+
+/* the processors, on a bus's block x[0..m2) */
+static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
+{
+    const uint32_t amt = (uint32_t)clamp(p[P_E0 + s], 0, 127);
+    const int32_t s1 = fmx_get(p, AL_FLD(s, ALF_S1)), s2 = fmx_get(p, AL_FLD(s, ALF_S2));
+    uint32_t i;
+    if (mod == ALM_FILTER || mod == ALM_LADDER) {
+        const float rr = 1.0f - 1.15f * (float)clamp(s1, 0, 127) * (1.0f / 127.0f), fk0 = 2.0f * rr * (rr < 0.0f ? -rr : rr),   /* RES: the SVF's damping, 2 (no peak) to -0.045 (it sings) */
+                    kres = 3.9f * (float)clamp(s1, 0, 127) * (1.0f / 127.0f);   /* and the ladder's feedback, 0 to 3.9 (4 sings) */
+        const float fg = (float)fmod_g((int32_t)(amt << 8) + m->cutoff + (v->pitch16 - 60 * 16) * ((clamp(s2, 0, 127) * 9) >> 6)) * (1.0f / 4096.0f);   /* KEY: the cutoff's follow, 64 = 9 (SUPER's), 127 = 18 */
+        const float fc = 2.0f / (24000.0f * 24000.0f);
+        float st0 = al_f(ss->w[0]), st1 = al_f(ss->w[1]), st2 = al_f(ss->w[2]), st3 = al_f(ss->w[3]);
+        for (i = 0; i < m2; i++) {
+            float h = x[i];
+            if (mod == ALM_FILTER) {
+                float kk = fk0 + fc * st0 * st0, hpf, bp, lp;
+                hpf = (h - (kk + fg) * st0 - st1) / (1.0f + fg * (fg + kk));
+                bp = fg * hpf + st0;
+                lp = fg * bp + st1;
+                st0 = fg * hpf + bp;
+                st1 = fg * bp + lp;
+                h = lp;
+            } else {                                                  /* a 24 dB ladder (four TPT one-poles, the feedback solved without a delay; Zavalishin), the input softly limited */
+                const float G = fg / (1.0f + fg), a = 1.0f - G, G2 = G * G, G4 = G2 * G2;
+                float Sx = G2 * G * a * st0 + G2 * a * st1 + G * a * st2 + a * st3, u, y1, y2, y3, y4;
+                u = (h - kres * Sx) / (1.0f + kres * G4);
+                u = u > 60000.0f ? 60000.0f : u < -60000.0f ? -60000.0f : u;           /* a cubic limiter, flat to the 12000 of a full signal */
+                u -= u * u * u * (1.0f / (3.0f * 60000.0f * 60000.0f));
+                y1 = G * u + a * st0;
+                y2 = G * y1 + a * st1;
+                y3 = G * y2 + a * st2;
+                y4 = G * y3 + a * st3;
+                st0 = 2.0f * y1 - st0;
+                st1 = 2.0f * y2 - st1;
+                st2 = 2.0f * y3 - st2;
+                st3 = 2.0f * y4 - st3;
+                h = y4 * (1.0f + 0.5f * kres);                        /* half of the loss the feedback makes below the cutoff (1 / (1 + k)) put back */
+            }
+            x[i] = h;
+        }
+        ss->w[0] = al_bits(st0);
+        ss->w[1] = al_bits(st1);
+        ss->w[2] = al_bits(st2);
+        ss->w[3] = al_bits(st3);
+    } else if (mod == ALM_DRIVE) {                                    /* a soft clip faded in over the dry signal: amount 0 is a bypass, amount 127 the full clip at 8.9 x */
+        const float da = (float)amt * (1.0f / 127.0f);
+        for (i = 0; i < m2; i++) {
+            float h = x[i], y = h * (1.0f + 7.9f * da);
+            y = y / (1.0f + (y < 0.0f ? -y : y) * (1.0f / 14000.0f));
+            x[i] = h + da * (y - h);
+        }
+    } else if (mod == ALM_FOLD) {                                     /* a triangle fold, its corners rounded; 12000 = 1. First-order antiderivative antialiasing: the average of the fold between the last sample and this one */
+        const float dg = 1.0f + (float)amt * (1.0f / 16.0f);
+        float z1 = al_f(ss->w[0]);
+        for (i = 0; i < m2; i++) {
+            float z = x[i] * (dg * (1.0f / 12000.0f)), d = z - z1;
+            x[i] = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) / d : al_fold_f(0.5f * (z + z1)));
+            z1 = z;
+        }
+        ss->w[0] = al_bits(z1);
+    } else if (mod == ALM_HIPASS) {                                   /* the 12 dB high-pass at (AMOUNT / 64) x the note's frequency (SUPER's, TPT after Zavalishin) */
+        float fc0 = incf * 2.3283064e-10f * (float)amt * (1.0f / 64.0f), w = fc0 * 3.14159265f, gg, a1, a2, a3, ic1 = al_f(ss->w[0]), ic2 = al_f(ss->w[1]);
         if (w > 1.2f)
             w = 1.2f;
         gg = w * (1.0f + w * w * (0.33333334f + w * w * 0.13333334f));   /* tan(w) */
         a1 = 1.0f / (1.0f + gg * (gg + 1.41421356f));
         a2 = gg * a1;
         a3 = gg * a2;
+        for (i = 0; i < m2; i++) {
+            float h = x[i], v3 = h - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
+            ic1 = v1 + v1 - ic1;
+            ic2 = v2 + v2 - ic2;
+            x[i] = h - 1.41421356f * v1 - v2;
+        }
+        ss->w[0] = al_bits(ic1);
+        ss->w[1] = al_bits(ic2);
     }
-    tprev = al_f(vs->tp) < 0.0f ? tpos : al_f(vs->tp);
-    wprev = al_f(vs->tp) < 0.0f ? wtgt : al_f(vs->wp);
-    mph = vs->mph;
-    fbq = al_f(vs->fbs);
-    for (k = 0; k < 8u; k++)
-        ph[k] = vs->ph[k];                                            /* [7] BASIC's */
-    for (k = 0; k < 7u; k++) {
-        float f = incf * (1.0f + AL_OFF[k] * x * 0.5f + (dr ? (float)drift_noise((uint32_t)(uint16_t)v->mrnd * 7919u + k * 1013u, vs->tick, 10u) * dr : 0.0f));
-        inc[k] = (uint32_t)(f * 0.5f);
-        dt[k] = f * 0.5f * 2.3283064e-10f;
-        gn[k] = k >= ns ? 0.0f : k ? sid : cen;
+}
+
+static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
+{
+    const int16_t *p = t->p;
+    al_vs_t *vs = al_voice(t, v);
+    const float incf = (float)m->inc;
+    uint32_t mo[8], bu[8], s, c0, i;
+    float g[8], gsq = 0.0f, norm;
+    float yb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH];
+    if (!vs)
+        return;                                                       /* (its entry was taken by another voice) */
+    for (s = 0; s < 8u; s++) {
+        const int32_t md = fmx_get(p, AL_FLD(s, ALF_MOD));
+        mo[s] = md > 0 && md < (int32_t)ALM_N ? (uint32_t)md : 0u;
+        if (vs->mod[s] != mo[s])
+            al_ss_init(vs, s, mo[s]);                                 /* (the slot's module changed under the note) */
+        bu[s] = (uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) & 1u;
+        g[s] = (float)clamp(p[P_E0 + s], 0, 127) * (1.0f / 127.0f);
+        if (mo[s] == ALM_SAWS) {                                      /* the level of the stack the normalisation counts: the centre and the sides' powers */
+            const uint32_t ns = (uint32_t)clamp(fmx_get(p, AL_FLD(s, ALF_S1)), 0, 7);
+            const float x = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S2)), 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S3)), 0, 127) * (1.0f / 64.0f);
+            const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;
+            gsq += g[s] * g[s] * (ns ? cen * cen + (float)(ns - 1u) * sid * sid : 0.0f);
+        } else if (AL_SRC(mo[s])) {
+            gsq += g[s] * g[s];
+        }
     }
-    inc[7] = (uint32_t)(incf * 0.5f * octf);                          /* BASIC, at twice the rate */
-    dt[7] = incf * 0.5f * octf * 2.3283064e-10f;
-    gn[7] = lvl;
-    minc = (uint32_t)((float)inc[7] * fmrat);
-    ilim = (14000.0f - incf * octf * 1.0268e-5f) / (incf * octf * 1.0268e-5f * fmrat + 1.0f) - 1.0f;   /* the sidebands stay under 14 kHz, so the sine approximation's third harmonic of them (x3) stays under the 44.1 kHz fold */
-    ilim = ilim < 0.2f ? 0.2f : ilim > 10.0f ? 10.0f : ilim;
-    for (sl = 0; sl < 4u; sl++) {
-        fs[sl][0] = al_f(vs->st[sl][0]);
-        fs[sl][1] = al_f(vs->st[sl][1]);
-        fs[sl][2] = al_f(vs->st[sl][2]);
-        fs[sl][3] = al_f(vs->st[sl][3]);
-        fk[sl] = fk0;
-        kmul[sl] = kres;
-        dg[sl] = 1.0f + (float)amt[sl] * (1.0f / 16.0f);
-        if (mod[sl] == AM_FILTER || mod[sl] == AM_LADDER)
-            fg[sl] = (float)fmod_g((int32_t)(amt[sl] << 8) + m->cutoff + (v->pitch16 - 60 * 16) * kf) * (1.0f / 4096.0f);
-    }
+    norm = 12000.0f / fm_sqrtf(gsq + 1.0e-6f);                        /* the sources' level whatever their number: their balance is the amounts */
     for (c0 = 0; c0 < n; c0 += AL_CH) {
         const uint32_t m2 = n - c0 < AL_CH ? n - c0 : AL_CH, cnt = 2u * m2 + AL_TAPS - 1u;
-        for (j = 0; j < cnt; j++)
-            yb[j] = 0.0f;
-        if ((wave == 4u || wave == 5u) && lvl > 0.0f) {                   /* the position follows POS with a slew, a step of it every 64 samples */
-            float tc;
-            dtf = (tpos - tprev) * 0.05f;
-            dwf = (wtgt - wprev) * 0.05f;
-            tc = tprev += dtf;
-            wprev += dwf;
-            wcur = wprev;                   /* (a slew of about 30 ms: the sweep made by 40 steps a second still clicked at each step when it only ramped over a block) */
-            const uint32_t fa = (uint32_t)tc < AL_TNF - 1u ? (uint32_t)tc : AL_TNF - 2u;
-            fp = tc - (float)fa;
-            ta = tab ? tab + fa * tl : al_none;
-            tb = tab ? tab + (fa + 1u) * tl : al_none;
-        }
-        for (k = 0; k < 8u; k++) {
-            uint32_t q = ph[k] - (AL_TAPS - 1u) * inc[k];
-            const float d = dt[k], g = gn[k];
-            if (g == 0.0f) {
-                ph[k] += m2 * 2u * inc[k];
+        for (i = 0; i < m2; i++)
+            bus[0][i] = bus[1][i] = 0.0f;
+        for (s = 0; s < 8u; s++) {
+            if (!mo[s])
                 continue;
-            }
-            uint32_t mq = mph - (AL_TAPS - 1u) * minc;
-            float fbs1 = fbq, fbcur = fbq;
-            float wstep = 0.0f;                                   /* SYNC and MIRROR leave the phase at a different place of the table at the cycle's end than at its start: a step, once a cycle */
-            if (k == 7u && wave == 4u && wcur > 0.001f && wmode != 0u) {
-                float xe = wmode == 1u ? 1.0f - wcur : (1.0f + 7.0f * wcur) - (float)(int32_t)(1.0f + 7.0f * wcur);
-                float x0 = xe * (float)tl, x1 = (float)(uint32_t)x0, e;
-                uint32_t e0 = (uint32_t)x1 & (tl - 1u), e1 = (e0 + 1u) & (tl - 1u);
-                e = x0 - x1;
-                wstep = (((float)ta[0] * (1.0f - fp) + (float)tb[0] * fp)
-                         - (((float)ta[e0] + e * (float)(ta[e1] - ta[e0])) * (1.0f - fp) + ((float)tb[e0] + e * (float)(tb[e1] - tb[e0])) * fp)) * ((wmode == 3u ? 1.0f - wcur : 1.0f) * (0.5f / 32768.0f));
-            }
-            for (j = 0; j < cnt; j++) {
-                float u = (float)q * 2.3283064e-10f, s, s0u = u;
-                const float tau1 = 1.0f - ((float)j - (float)(AL_TAPS - 1u)) * (1.0f / (float)(2u * m2)), wj = wcur - dwf * tau1, fpj = fp - dtf * tau1;   /* (the warp and the position run along a line through the block, not a step each: a swept WARP gritted at the block rate) */
-                if (k < 7u || wave == 0u) {
-                    s = al_saw(u, d);
-                } else if (wave == 5u) {                              /* FM: a sine carrier phase-modulated by the modulator (sine or triangle, with feedback) */
-                    float mu = (float)mq * 2.3283064e-10f + fbk * fbcur, md;
-                    mu -= (float)(int32_t)mu;
-                    mu += mu < 0.0f ? 1.0f : 0.0f;
-                    md = mtri ? (mu < 0.5f ? 4.0f * mu - 1.0f : 3.0f - 4.0f * mu) : al_sinu(mu);
-                    fbcur = md;
-                    if (j + 1u == 2u * m2)
-                        fbs1 = md;
-                    {
-                        float ix = (tprev - dtf * tau1) * (10.0f / (float)(AL_TNF - 1u));     /* INDEX (POS) 0..127 -> 0..10 rad, held under what the note's band allows */
-                        ix = ix < 0.0f ? 0.0f : ix > ilim ? ilim : ix;
-                        s = 0.5f * al_sinu(u + ix * 0.15915494f * md);
-                    }
-                    mq += minc;
-                } else if (wave == 4u) {                              /* the table: the position's two frames, each read with a linear step between samples */
-                    float wn = 1.0f, xx, fr, ya, yb2, c1, c2;     /* (Catmull-Rom between samples: a linear step put images 26 dB under the harmonics at 880 Hz) */
-                    if (wj > 0.001f) {                                  /* the read phase bent before the table is read: a warp of BASIC's phase, not of the waves */
-                        if (wmode == 0u) {                                /* BEND: the phase squeezed toward the start of the cycle (u -> u^3 blended in) */
-                            u += wj * (u * u * u - u);
-                        } else if (wmode == 1u) {                         /* MIRROR: blended toward the cycle read forwards then backwards */
-                            float tri = u < 0.5f ? u + u : 2.0f - u - u;
-                            u += wj * (tri - u);
-                        } else {                                          /* SYNC: the table read faster, restarted every cycle (ratio 1 .. 8); WRAP: the same, faded in and out by the cycle */
-                            float r = 1.0f + 7.0f * wj;
-                            u *= r;
-                            u -= (float)(int32_t)u;
-                            if (wmode == 3u) {                            /* WRAP: the cycle's own window, flat at its ends, mixed in by the amount */
-                                float wq = s0u * (1.0f - s0u);
-                                wn = 1.0f - wj * (1.0f - 16.0f * wq * wq);
-                            }
-                        }
-                    }
-                    xx = u * (float)tl;
-                    uint32_t i0 = (uint32_t)xx, im, i1, i2;
-                    fr = xx - (float)i0;
-                    i0 &= tl - 1u;
-                    im = (i0 - 1u) & (tl - 1u);
-                    i1 = (i0 + 1u) & (tl - 1u);
-                    i2 = (i0 + 2u) & (tl - 1u);
-                    c1 = 0.5f * (float)(ta[i1] - ta[im]);
-                    c2 = 0.5f * (float)(ta[i2] - ta[i0]);
-                    ya = (float)ta[i0] + fr * (c1 + fr * ((float)(ta[i1] - ta[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(ta[i1] - ta[i0]) * 2.0f)));
-                    c1 = 0.5f * (float)(tb[i1] - tb[im]);
-                    c2 = 0.5f * (float)(tb[i2] - tb[i0]);
-                    yb2 = (float)tb[i0] + fr * (c1 + fr * ((float)(tb[i1] - tb[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(tb[i1] - tb[i0]) * 2.0f)));
-                    s = (ya * (1.0f - fpj) + yb2 * fpj) * (wn * (1.0f / 32768.0f));
-                    if (wstep != 0.0f)
-                        s += wstep * al_blep(s0u, d);
-                } else if (wave == 1u) {                              /* square: a saw less the same saw half a cycle on */
-                    float u2 = u + 0.5f;
-                    if (u2 >= 1.0f)
-                        u2 -= 1.0f;
-                    s = al_saw(u, d) - al_saw(u2, d);
-                } else if (wave == 2u) {                              /* triangle (not band-limited: its harmonics fall as 1 / n^2) */
-                    s = u < 0.5f ? 4.0f * u - 1.0f : 3.0f - 4.0f * u;
-                } else {                                              /* sine: the parabola, corrected */
-                    float z = u + u - 1.0f, a;                        /* -1 .. 1 */
-                    a = 4.0f * z * (1.0f - (z < 0.0f ? -z : z));
-                    s = 0.225f * (a * (a < 0.0f ? -a : a) - a) + a;
-                    s = -s;                                           /* (the parabola of z runs from -pi to pi: negate for a rising start) */
-                }
-                yb[j] += s * g;
-                q += inc[k];
-            }
-            ph[k] += m2 * 2u * inc[k];
-            if (k == 7u && wave == 5u) {
-                mph += m2 * 2u * minc;
-                fbq = fbs1;
+            if (AL_SRC(mo[s])) {
+                if (g[s] == 0.0f)
+                    continue;
+                for (i = 0; i < cnt; i++)
+                    yb[i] = 0.0f;
+                if (mo[s] == ALM_SAWS)
+                    al_src_saws(&vs->ss[s], p, s, vs, v, incf, m2, yb, g[s]);
+                else
+                    al_src_basic(&vs->ss[s], mo[s], p, s, m, incf, m2, yb, g[s]);
+                al_dec(yb, m2, bus[bu[s]], norm);
+            } else {
+                al_proc(mo[s], &vs->ss[s], p, s, m, v, incf, m2, bus[bu[s]]);
             }
         }
         for (i = 0; i < m2; i++) {
-            const float *w = yb + 2u * i + (AL_TAPS - 1u) / 2u;
-            float h = 0.499971497f * w[0];
-            int32_t o;
-            for (j = 1; j < 16u; j += 2u)
-                h += AL_HB[j >> 1] * (w[j] + w[-(int32_t)j]);
-            h *= norm;
-            if (hpm) {
-                float v3 = h - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
-                ic1 = v1 + v1 - ic1;
-                ic2 = v2 + v2 - ic2;
-                h = h - 1.41421356f * v1 - v2;
-            }
-            for (sl = 0; sl < 4u; sl++) {
-                if (mod[sl] == AM_FILTER) {
-                    float kk = fk[sl] + fc * fs[sl][0] * fs[sl][0], hpf, bp, lp;
-                    hpf = (h - (kk + fg[sl]) * fs[sl][0] - fs[sl][1]) / (1.0f + fg[sl] * (fg[sl] + kk));
-                    bp = fg[sl] * hpf + fs[sl][0];
-                    lp = fg[sl] * bp + fs[sl][1];
-                    fs[sl][0] = fg[sl] * hpf + bp;
-                    fs[sl][1] = fg[sl] * bp + lp;
-                    h = lp;
-                } else if (mod[sl] == AM_LADDER) {                    /* a 24 dB ladder (four TPT one-poles, the feedback solved without a delay; Zavalishin), the input softly limited */
-                    const float G = fg[sl] / (1.0f + fg[sl]), a = 1.0f - G, G2 = G * G, G4 = G2 * G2;
-                    float Sx = G2 * G * a * fs[sl][0] + G2 * a * fs[sl][1] + G * a * fs[sl][2] + a * fs[sl][3], u, y1, y2, y3, y4;
-                    u = (h - kmul[sl] * Sx) / (1.0f + kmul[sl] * G4);
-                    u = u > 60000.0f ? 60000.0f : u < -60000.0f ? -60000.0f : u;           /* a cubic limiter, flat to the 12000 of a full signal (a 1 / (1 + |u|) clip bent it: its harmonics were a floor under the cutoff) */
-                    u -= u * u * u * (1.0f / (3.0f * 60000.0f * 60000.0f));
-                    y1 = G * u + a * fs[sl][0];
-                    y2 = G * y1 + a * fs[sl][1];
-                    y3 = G * y2 + a * fs[sl][2];
-                    y4 = G * y3 + a * fs[sl][3];
-                    fs[sl][0] = 2.0f * y1 - fs[sl][0];
-                    fs[sl][1] = 2.0f * y2 - fs[sl][1];
-                    fs[sl][2] = 2.0f * y3 - fs[sl][2];
-                    fs[sl][3] = 2.0f * y4 - fs[sl][3];
-                    h = y4 * (1.0f + 0.5f * kmul[sl]);                   /* half of the loss the feedback makes below the cutoff (1 / (1 + k)) put back */
-                } else if (mod[sl] == AM_DRIVE) {                     /* a soft clip faded in over the dry signal: amount 0 is a bypass (it was not: the clip bends
-                                                                       * a signal at 12000 even at gain 1), amount 127 the full clip at 8.9 x */
-                    float da = (float)amt[sl] * (1.0f / 127.0f), y = h * (1.0f + 7.9f * da);
-                    y = y / (1.0f + (y < 0.0f ? -y : y) * (1.0f / 14000.0f));
-                    h += da * (y - h);
-                } else if (mod[sl] == AM_FOLD) {                      /* a triangle fold, its corners rounded; the part is 12000 = 1. First-order antiderivative
-                                                                       * antialiasing: the average of the fold between the last sample and this one, so the
-                                                                       * harmonics it makes beyond the half rate are not folded back (fs[sl][0] is the last z) */
-                    float z = h * (dg[sl] * (1.0f / 12000.0f)), z1 = fs[sl][0], d = z - z1;
-                    h = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) / d : al_fold_f(0.5f * (z + z1)));
-                    fs[sl][0] = z;
-                }
-            }
-            o = (int32_t)h;
+            int32_t o = (int32_t)(bus[0][i] + bus[1][i]);
             if (o > 16000 || o < -16000)
                 o = soft_knee(o, 16000);
             out[c0 + i] += mulq15(mulq15(o << 1, amp_at(m, c0 + i)), VOICE_FS) << 1;
         }
     }
-    for (k = 0; k < 8u; k++)
-        vs->ph[k] = ph[k];
-    vs->mph = mph;
-    vs->fbs = al_bits(fbq);
-    vs->tp = al_bits(tprev);
-    vs->wp = al_bits(wprev);
     vs->tick++;
-    vs->hp[0] = al_bits(ic1);
-    vs->hp[1] = al_bits(ic2);
-    for (sl = 0; sl < 4u; sl++) {
-        vs->st[sl][0] = al_bits(fs[sl][0]);
-        vs->st[sl][1] = al_bits(fs[sl][1]);
-        vs->st[sl][2] = al_bits(fs[sl][2]);
-        vs->st[sl][3] = al_bits(fs[sl][3]);
-    }
 }
 
-static const char *const N_ALLOY_MOD[] = {"OFF", "FILTER", "DRIVE", "FOLD", "LADDER"};
-/* a stage's amount is named for the module in its slot (the engine's desc hook, params.c track_desc_ix) */
-static const param_desc_t AL_AMT[5] = {
-    {"-", F_PCT, 0, 0, 127, 64, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0},
-};
-static const param_desc_t *al_desc(const track_t *t, uint32_t k)
-{
-    if (k >= 4u) {
-        uint32_t m = (uint32_t)t->p[P_E0 + k - 4u];
-        return &AL_AMT[m < 5u ? m : 0u];
-    }
-    return 0;
-}
-/* the packed settings (core.h FX_*; the slots ANALOG, MINI and PROPHET use for theirs: one engine's are live in a track) and how ALLOY shows them (engine_t.fdesc) */
-static const char *const N_ALLOY_WAVE[] = {"SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM"};
+/* the module names, and what a slot's AMOUNT and four settings are for each (the engine's desc and fdesc hooks) */
+static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS"};
+static const char *const N_ALLOY_BUS[] = {"A", "B"};
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
-static const char *const N_ALLOY_MW[] = {"SINE", "TRI"};
 static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
-static const param_desc_t AL_X[17] = {
-    {"SAWS", F_INT, 0, 0, 7, 5, 0}, {"WAVE", F_ENUM, 0, 0, 5, 0, N_ALLOY_WAVE}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"BASIC", F_PCT, 0, 0, 127, 0, 0},
-    {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"HPF", F_PCT, 0, 0, 127, 0, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},
-    {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0},
-    {"OCT", F_INT, 0, -2, 1, -1, 0}, {"POS", F_PCT, 0, 0, 127, 0, 0},
-    {"WARP", F_ENUM, 0, 0, 3, 0, N_ALLOY_WARP}, {"AMT", F_PCT, 0, 0, 127, 0, 0},
-    {"INDEX", F_PCT, 0, 0, 127, 0, 0}, {"MOD", F_ENUM, 0, 0, 1, 0, N_ALLOY_MW}, {"RATIO", F_ENUM, 0, 0, 15, 2, N_ALLOY_RATIO}, {"FEEDBACK", F_INT, 0, 0, 63, 0, 0},
+static const param_desc_t AL_AMT[ALM_N] = {
+    {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0},
+    {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0},
+    {"FOLD", F_PCT, 0, 0, 127, 36, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"FREQ", F_PCT, 0, 0, 127, 40, 0},
 };
+static uint32_t al_mod_of(const track_t *t, uint32_t s)
+{
+    const uint32_t m = (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_MOD));
+    return m < ALM_N ? m : 0u;
+}
+static const param_desc_t *al_desc(const track_t *t, uint32_t k)       /* k: P_E0 + k, the slot's amount */
+{
+    return k < 8u ? &AL_AMT[al_mod_of(t, k)] : 0;
+}
+static const param_desc_t AL_F[] = {
+    {"MODULE", F_ENUM, 0, 0, ALM_N - 1, 0, N_ALLOY_MOD}, {"BUS", F_ENUM, 0, 0, 1, 0, N_ALLOY_BUS},
+    {"SAWS", F_INT, 0, 0, 7, 5, 0}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},    /* 2 .. 5 */
+    {"OCT", F_INT, 0, -2, 1, -1, 0}, {"POS", F_PCT, 0, 0, 127, 0, 0}, {"WARP", F_ENUM, 0, 0, 3, 0, N_ALLOY_WARP}, {"WARP AMT", F_PCT, 0, 0, 127, 0, 0},   /* 6 .. 9 */
+    {"INDEX", F_PCT, 0, 0, 127, 0, 0}, {"RATIO", F_ENUM, 0, 0, 15, 2, N_ALLOY_RATIO}, {"FEEDBACK", F_INT, 0, 0, 63, 0, 0},                          /* 10 .. 12 */
+    {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0}, {"-", F_INT, 0, 0, 0, 0, 0},                                                  /* 13 .. 15 */
+};
+/* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
 {
-    const int isfm = fmx_get(t->p, FX_R2) == 5;                       /* WAVE = FM: the table's three settings are FM's */
-    if (isfm && k == FX_A_RING)
-        return &AL_X[13];
-    if (isfm && k == FX_P_PDF)
-        return &AL_X[14];
-    if (isfm && k == FX_P_PMF)
-        return &AL_X[15];
-    if (k == FX_A_PWM)
-        return &AL_X[16];
-    return k == FX_R1 ? &AL_X[0] : k == FX_R2 ? &AL_X[1] : k == FX_L1 ? &AL_X[2] : k == FX_L2 ? &AL_X[3] : k == FX_L3 ? &AL_X[4] : k == FX_LN ? &AL_X[5] : k == FX_MM ? &AL_X[6] : k == FX_P_PMB ? &AL_X[7] : k == FX_P_AF ? &AL_X[8] : k == FX_A_PW ? &AL_X[9] : k == FX_A_RING ? &AL_X[10] : k == FX_P_PDF ? &AL_X[11] : k == FX_P_PMF ? &AL_X[12] : 0;
+    uint32_t s, f, m;
+    if (k < FX_ALB || k > FX_ALEND)
+        return 0;
+    s = (k - FX_ALB) / 7u;
+    f = (k - FX_ALB) % 7u;
+    if (f == ALF_MOD || f == ALF_ROUTE)
+        return &AL_F[f];
+    m = al_mod_of(t, s);
+    f -= ALF_S1;                                                      /* 0..3 */
+    if (m == ALM_SAWS)
+        return &AL_F[2u + f];                                         /* SAWS SPREAD SIDES DRIFT */
+    if (m >= ALM_SAW && m <= ALM_SINE)
+        return f == 0u ? &AL_F[6] : &AL_F[15];
+    if (m == ALM_TABLE)
+        return f < 3u ? &AL_F[7u + f] : &AL_F[6];
+    if (m == ALM_FM)
+        return f < 3u ? &AL_F[10u + f] : &AL_F[6];
+    if (m == ALM_FILTER || m == ALM_LADDER)
+        return f < 2u ? &AL_F[13u + f] : &AL_F[15];
+    return &AL_F[15];
 }
-/* a preset's packed settings (alloy_data.h ALLOY_X); the slots start at 0 */
+/* a legacy preset (and its edits) names the fixed layout: P_E0..3 the four stages' modules, P_E4..7 their amounts; the settings in the old packed ids (alloy_data.h ALLOY_X).
+ * They are converted to slots: 0 SAWS, 1 the basic source, 2 the high-pass, 4..7 the stages (so the matrix's AMT 1..4 destinations still reach the stage amounts) */
 static uint32_t al_pset(int16_t *p, uint32_t pi)
 {
-    uint32_t i;
+    static const uint8_t old_mod[5] = {ALM_OFF, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_LADDER};
+    static const uint8_t old_wave[6] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_FM};
+    int16_t sm[4], sa[4];
+    alloy_x_t x = {5, 0, 64, 0, 64, 0, 0, 64, 64, -1, 0, 0, 0, 0};
+    uint32_t i, s;
+    for (i = 0; i < 4u; i++) {
+        sm[i] = p[P_E0 + i];
+        sa[i] = p[P_E4 + i];
+    }
     for (i = P_LN0; i <= P_LN6; i++)
         p[i] = 0;
-    fmx_set(p, FX_R1, 5);
-    fmx_set(p, FX_L1, 64);
-    fmx_set(p, FX_L3, 64);
-    fmx_set(p, FX_P_PMB, 64);
-    fmx_set(p, FX_P_AF, 64);
-    fmx_set(p, FX_A_PW, -1);
-    fmx_set(p, FX_P_PMF, 0);
-    fmx_set(p, FX_A_PWM, 0);
-    if (pi < ALLOY_NP) {
-        const alloy_x_t *x = &ALLOY_X[pi];
-        fmx_set(p, FX_R1, x->saws);
-        fmx_set(p, FX_R2, x->wave);
-        fmx_set(p, FX_L1, x->spread);
-        fmx_set(p, FX_L2, x->basic);
-        fmx_set(p, FX_L3, x->sides);
-        fmx_set(p, FX_LN, x->hpf);
-        fmx_set(p, FX_MM, x->drift);
-        fmx_set(p, FX_P_PMB, x->res);
-        fmx_set(p, FX_P_AF, x->key);
-        fmx_set(p, FX_A_PW, x->oct);
-        fmx_set(p, FX_A_RING, x->pos);
-        fmx_set(p, FX_P_PDF, x->warp);
-        fmx_set(p, FX_P_PMF, x->wamt);
-        fmx_set(p, FX_A_PWM, x->fb);
+    for (i = 0; i < 8u; i++)
+        p[P_E0 + i] = 0;
+    if (pi < ALLOY_NP)
+        x = ALLOY_X[pi];
+    fmx_set(p, AL_FLD(0, ALF_MOD), x.saws ? ALM_SAWS : ALM_OFF);
+    p[P_E0] = x.saws ? 127 : 0;
+    fmx_set(p, AL_FLD(0, ALF_S1), x.saws);
+    fmx_set(p, AL_FLD(0, ALF_S2), x.spread);
+    fmx_set(p, AL_FLD(0, ALF_S3), x.sides);
+    fmx_set(p, AL_FLD(0, ALF_S4), x.drift);
+    fmx_set(p, AL_FLD(1, ALF_MOD), x.basic ? old_wave[x.wave < 6u ? x.wave : 0u] : ALM_OFF);
+    p[P_E1] = x.basic;
+    if (x.wave == 4u || x.wave == 5u) {                               /* TABLE: POS, WARP, WARP AMT, OCT; FM: INDEX, RATIO, FEEDBACK, OCT */
+        fmx_set(p, AL_FLD(1, ALF_S1), x.pos);
+        fmx_set(p, AL_FLD(1, ALF_S2), x.wave == 4u ? x.warp : x.wamt);
+        fmx_set(p, AL_FLD(1, ALF_S3), x.wave == 4u ? x.wamt : x.fb);
+        fmx_set(p, AL_FLD(1, ALF_S4), x.oct);
+    } else {
+        fmx_set(p, AL_FLD(1, ALF_S1), x.oct);
+    }
+    fmx_set(p, AL_FLD(2, ALF_MOD), x.hpf ? ALM_HIPASS : ALM_OFF);
+    p[P_E2] = x.hpf;
+    for (s = 0; s < 4u; s++) {
+        const uint32_t sl = 4u + s, o = (uint32_t)clamp(sm[s], 0, 4);
+        fmx_set(p, AL_FLD(sl, ALF_MOD), old_mod[o]);
+        p[P_E0 + sl] = sa[s];
+        fmx_set(p, AL_FLD(sl, ALF_S1), x.res);
+        fmx_set(p, AL_FLD(sl, ALF_S2), x.key);
     }
     return 0;
 }
 
 static const sound_row_t ALLOY_ROWS[] = {
-    {"SAWS", {VF(FX_R1), VF(FX_L1), 0xFF}, {0, 0, 0}},
-    {"SHAPE", {VF(FX_L3), VF(FX_LN), VF(FX_MM)}, {0, 0, 0}},
-    {"FILTER", {VF(FX_P_PMB), VF(FX_P_AF), 0xFF}, {0, 0, 0}},
-    {"BASIC", {VF(FX_L2), VF(FX_R2), VF(FX_A_PW)}, {0, 0, 0}},
-    {"TABLE", {VF(FX_A_RING), VF(FX_P_PDF), VF(FX_P_PMF)}, {0, 0, 0}},
-    {"FM", {VF(FX_A_PWM), 0xFF, 0xFF}, {0, 0, 0}},
-    {"STAGE 1", {P_E0, P_E4, 0xFF}, {0, 0, 0}},
-    {"STAGE 2", {P_E1, P_E5, 0xFF}, {0, 0, 0}},
-    {"STAGE 3", {P_E2, P_E6, 0xFF}, {0, 0, 0}},
-    {"STAGE 4", {P_E3, P_E7, 0xFF}, {0, 0, 0}},
+    {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {0, 0, 0}},
+    {"SLOT 1 SET", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
+    {"SLOT 1 SET B", {VF(FX_ALB + 0 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 2", {VF(FX_ALB + 7), VF(FX_ALB + 7 + 1), P_E1}, {0, 0, 0}},
+    {"SLOT 2 SET", {VF(FX_ALB + 7 + 3), VF(FX_ALB + 7 + 4), VF(FX_ALB + 7 + 5)}, {0, 0, 0}},
+    {"SLOT 2 SET B", {VF(FX_ALB + 7 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 3", {VF(FX_ALB + 14), VF(FX_ALB + 14 + 1), P_E2}, {0, 0, 0}},
+    {"SLOT 3 SET", {VF(FX_ALB + 14 + 3), VF(FX_ALB + 14 + 4), VF(FX_ALB + 14 + 5)}, {0, 0, 0}},
+    {"SLOT 3 SET B", {VF(FX_ALB + 14 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 4", {VF(FX_ALB + 21), VF(FX_ALB + 21 + 1), P_E3}, {0, 0, 0}},
+    {"SLOT 4 SET", {VF(FX_ALB + 21 + 3), VF(FX_ALB + 21 + 4), VF(FX_ALB + 21 + 5)}, {0, 0, 0}},
+    {"SLOT 4 SET B", {VF(FX_ALB + 21 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 5", {VF(FX_ALB + 28), VF(FX_ALB + 28 + 1), P_E4}, {0, 0, 0}},
+    {"SLOT 5 SET", {VF(FX_ALB + 28 + 3), VF(FX_ALB + 28 + 4), VF(FX_ALB + 28 + 5)}, {0, 0, 0}},
+    {"SLOT 5 SET B", {VF(FX_ALB + 28 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 6", {VF(FX_ALB + 35), VF(FX_ALB + 35 + 1), P_E5}, {0, 0, 0}},
+    {"SLOT 6 SET", {VF(FX_ALB + 35 + 3), VF(FX_ALB + 35 + 4), VF(FX_ALB + 35 + 5)}, {0, 0, 0}},
+    {"SLOT 6 SET B", {VF(FX_ALB + 35 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 7", {VF(FX_ALB + 42), VF(FX_ALB + 42 + 1), P_E6}, {0, 0, 0}},
+    {"SLOT 7 SET", {VF(FX_ALB + 42 + 3), VF(FX_ALB + 42 + 4), VF(FX_ALB + 42 + 5)}, {0, 0, 0}},
+    {"SLOT 7 SET B", {VF(FX_ALB + 42 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 8", {VF(FX_ALB + 49), VF(FX_ALB + 49 + 1), P_E7}, {0, 0, 0}},
+    {"SLOT 8 SET", {VF(FX_ALB + 49 + 3), VF(FX_ALB + 49 + 4), VF(FX_ALB + 49 + 5)}, {0, 0, 0}},
+    {"SLOT 8 SET B", {VF(FX_ALB + 49 + 6), 0xFF, 0xFF}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {
     .rows = ALLOY_ROWS,
     .nrows = (uint8_t)(sizeof ALLOY_ROWS / sizeof ALLOY_ROWS[0]),
     .name = "ALLOY",
-    .page_title = {"MODULES", "AMOUNTS"},
+    .page_title = {"SLOTS", "AMOUNTS"},
     .edit = {
-        {"STAGE 1", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
-        {"STAGE 2", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
-        {"STAGE 3", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
-        {"STAGE 4", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
-        {"AMT 1", F_PCT, 0, 0, 127, 64, 0},
-        {"AMT 2", F_PCT, 0, 0, 127, 64, 0},
-        {"AMT 3", F_PCT, 0, 0, 127, 64, 0},
-        {"AMT 4", F_PCT, 0, 0, 127, 64, 0},
+        {"AMT 1", F_PCT, 0, 0, 127, 127, 0}, {"AMT 2", F_PCT, 0, 0, 127, 0, 0}, {"AMT 3", F_PCT, 0, 0, 127, 0, 0}, {"AMT 4", F_PCT, 0, 0, 127, 0, 0},
+        {"AMT 5", F_PCT, 0, 0, 127, 64, 0}, {"AMT 6", F_PCT, 0, 0, 127, 64, 0}, {"AMT 7", F_PCT, 0, 0, 127, 64, 0}, {"AMT 8", F_PCT, 0, 0, 127, 64, 0},
     },
     .desc = al_desc,
     .fdesc = al_fdesc,

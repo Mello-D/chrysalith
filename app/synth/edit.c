@@ -56,9 +56,19 @@ static uint32_t ed_id(uint32_t ix) { return ix; }
 /* (MOD-PLAN Phase 2) a page row's id is 16 bits: X(id) names a P_NEW0.. id (>= 0xA0, where VF lives) in a row; ed_ix gives its index */
 #define X(id) (0x100u + (id))
 static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >= 0x100u ? id - 0x100u : id; }
+/* (2026-12-09) ALLOY's slot fields: seven to a slot, but they are packed in three words (P_AL0 + 3 slot + w) and the amount is P_E0 + slot. An edit of any one of a word's fields is ONE
+ * entry of the list (the word, its value whole): the index of a bank field in the editor is the word's, so eight slots fit the list of SYN_EDIT_MAX */
+static uint32_t ed_cx(uint32_t ix)
+{
+    if (ix >= P_COUNT + FX_ALB && ix <= P_COUNT + FX_ALEND) {
+        const uint32_t n = ix - P_COUNT - FX_ALB, s = n / 7u, f = n % 7u;
+        return f == ALF_AMT ? P_E0 + s : P_AL0 + 3u * s + (f < 2u ? 0u : f < 5u ? 1u : 2u);
+    }
+    return ix;
+}
 static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
 {
-    return ix >= P_COUNT || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
+    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 24u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
 }
 static uint32_t ed_opb(uint32_t ix)                           /* an operator edit's byte in the 155-byte voice */
 {
@@ -1360,7 +1370,7 @@ void synth_host_epar(uint32_t part, uint32_t id, int32_t v)
 {
     uint32_t ix = id >= 0x1000u ? id - 0x1000u : IS_VF(id) ? ed_ix(id) : id;
     ed_put(part % NTRK, ix, v);
-    ed_mark(part % NTRK, ix, 1);
+    ed_mark(part % NTRK, ed_cx(ix), 1);
 }
 
 /* the host's expect "modparams": MOD-PLAN Phase 0's check of the ids past P_E7 (P_NEW0..P_COUNT - 1) on part 0: a default is the
@@ -1537,7 +1547,7 @@ void synth_edit_text(uint32_t part, uint32_t ix, char *buf)
         str_cpy(buf + ed_len(buf), unit, 8);
 }
 
-int synth_edit_touched(uint32_t part, uint32_t ix) { return ed_is(part % NTRK, ix); }
+int synth_edit_touched(uint32_t part, uint32_t ix) { return ed_is(part % NTRK, ed_cx(ix)); }
 uint32_t synth_edit_count(uint32_t part)
 {
     uint32_t i, n = 0, k = part % NTRK;
@@ -1590,7 +1600,7 @@ int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast)
     d = track_desc_ix(&trk[k], id);
     if (d->max <= d->min)
         return 0;
-    if (!ed_is(k, ix) && synth_edit_count(k) >= SYN_EDIT_MAX)
+    if (!ed_is(k, ed_cx(ix)) && synth_edit_count(k) >= SYN_EDIT_MAX)
         return -1;
     was = ed_get(k, id);
     if (fast && !param_pick(d) && d->max - d->min > 40)           /* (turned fast: a wide range in bigger steps) */
@@ -1601,7 +1611,7 @@ int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast)
     if (v == was)
         return 0;
     ed_put(k, id, v);
-    ed_mark(k, ix, 1);
+    ed_mark(k, ed_cx(ix), 1);
     return 1;
 }
 
@@ -1612,7 +1622,7 @@ void synth_edit_forget(uint32_t part, uint32_t ix)
         memset(ed_touch[k], 0, sizeof ed_touch[k]);
         synth_assist_forget(k);
     } else if (ix < ED_NID)
-        ed_mark(k, ix, 0);
+        ed_mark(k, ed_cx(ix), 0);
 }
 
 /* (synth_sound) the edits taken before a preset goes in, then put back over it; a new engine: its own ones dropped */

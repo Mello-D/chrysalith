@@ -24,9 +24,9 @@ key 0 up
 wait 200
 # stage 2 (2026-12-09): the voices' state is in its own pool (12 entries, all parts; until 2026-12-09 HYBRID's). Seven saws, a six-note chord on part 0 keeps all six voices; with six HYBRID
 # (two engines on different parts at once is not scripted: the host's MIDI reaches part 0 only here)
-par 0 350 7
+par 0 400 7
 sound 0 ALLOY ALLOY INIT
-par 0 350 7
+par 0 400 7
 wait 300
 midi 90 2d 64
 midi 90 34 64
@@ -46,10 +46,10 @@ wait 2500
 # the voice cost follows the patch (voice.c vcost): seven saws, BASIC, a filter and a fold cost 8 a voice, so a six-note chord loses one under the 40 budget;
 # one saw costs ANALOG's 4, and six sound
 sound 0 ALLOY ALLOY INIT
-par 0 350 7
-par 0 357 60
-par 0 138 1
-par 0 139 3
+par 0 400 7
+par 0 406 60
+par 0 425 8
+par 0 432 10
 wait 200
 midi 90 2d 64
 midi 90 34 64
@@ -60,7 +60,7 @@ midi 90 47 64
 wait 400
 expect busy0 5
 sound 0 ALLOY ALLOY INIT
-par 0 350 1
+par 0 400 1
 wait 200
 midi 90 2d 64
 midi 90 34 64
@@ -70,33 +70,34 @@ midi 90 40 64
 midi 90 47 64
 wait 400
 expect busy0 6
-# the packed settings (SAWS 326, WAVE 327, SPREAD 332, BASIC 333: stage 2 part 4) are the engine's own to name and range: a preset sets them, a turn takes
+# the slot bank (ix 397 + 7 slot + field: MODULE ROUTE AMOUNT S1..S4; slot 0 SAWS, 1 the basic source, 2 the high-pass, 4..7 the old stages): a preset sets it, a turn takes
 # the new range (SAWS 1..7), and a held note still sounds
 sound 0 ALLOY ALLOY SINE SUB
 wait 300
-par 0 350 7
-par 0 356 100
-par 0 357 90
-par 0 351 2
+par 0 400 7
+par 0 401 100
+par 0 406 90
+par 0 404 4
 key 0 down 100
 wait 400
 expect busy0 1
 key 0 up
 wait 200
 # SIDES (334), HPF (335) and DRIFT (339) are packed settings too: all up, a held note still sounds
-par 0 358 100
-par 0 359 64
-par 0 363 80
+par 0 402 100
+par 0 411 12
+par 0 413 64
+par 0 403 80
 key 0 down 100
 wait 600
 expect busy0 1
 key 0 up
 wait 200
 # the 24 dB LADDER (module 4), its RES (366) and the filters' KEY follow (371): resonance at its top, a held note still sounds (and does not run away: the render's peak is measured by hand)
-par 0 138 4
+par 0 425 11
 par 0 142 60
-par 0 390 127
-par 0 395 127
+par 0 428 127
+par 0 429 127
 key 0 down 100
 wait 600
 expect busy0 1
@@ -105,16 +106,16 @@ wait 200
 wait 1500
 # stage 3 (2026-12-09): the wavetable. BASIC's WAVE 4 (TABLE, from the resource region), OCT (347) and POS (357); SAWS may be 0 (the table alone); a held key (INIT is a chord: three voices) sounds across the position
 sound 0 ALLOY ALLOY INIT
-par 0 350 0
-par 0 357 127
-par 0 351 4
-par 0 371 0
-par 0 381 0
+par 0 400 0
+par 0 406 127
+par 0 404 6
+par 0 410 0
+par 0 407 0
 key 0 down 100
 wait 300
-par 0 381 64
+par 0 407 64
 wait 300
-par 0 381 127
+par 0 407 127
 wait 300
 expect busy0 3
 key 0 up
@@ -122,19 +123,19 @@ wait 200
 # stage 3: WARP (367 mode BEND MIRROR SYNC WRAP, 365 amount) bends the table's read phase; every mode holds a key
 wait 1500
 sound 0 ALLOY ALLOY INIT
-par 0 350 0
-par 0 357 127
-par 0 351 4
-par 0 381 50
-par 0 389 100
-par 0 391 0
+par 0 400 0
+par 0 406 127
+par 0 404 6
+par 0 407 50
+par 0 409 100
+par 0 408 0
 key 0 down 100
 wait 300
-par 0 391 1
+par 0 408 1
 wait 300
-par 0 391 2
+par 0 408 2
 wait 300
-par 0 391 3
+par 0 408 3
 wait 300
 expect busy0 3
 key 0 up
@@ -168,10 +169,57 @@ key 0 up
 wait 800
 sound 0 ALLOY FM BASS
 wait 100
-par 0 382 63
-par 0 381 127
+par 0 409 63
+par 0 407 127
 key 0 down 100
 wait 400
 expect busy0 1
 key 0 up
 wait 300
+# the slot bank's edits (2026-12-09): a slot's fields are packed in three words (P_AL0 + 3 slot + 0..2); an edit of any field of a word is ONE entry of the list (the word whole), the
+# amount (P_E0 + slot) its own; so eight slots fit the 36 of a section. (epar's id: 4096 + the index; slot 2's fields are indexes 411 MODULE, 412 BUS, 413 AMOUNT, 414 S1, 415 S2)
+wait 500
+sound 0 ALLOY ALLOY INIT
+wait 300
+expect edits 0
+epar 0 4507 12
+epar 0 4508 1
+expect edits 1
+expect xp332 28
+epar 0 4510 40
+epar 0 4511 -3
+expect edits 2
+expect xp333 32168
+# the list goes into a user preset slot and comes back on another load of the sound
+up save 0 0
+sound 0 ANALOG ANALOG INIT
+wait 300
+expect edits 0
+up load 0 1
+wait 300
+expect edits 2
+expect xp332 28
+expect xp333 32168
+# the EDIT page: slot 1's row is MODULE, BUS, AMOUNT on K2..K4 (a module turn names the next settings)
+wait 600
+turn SELECT 2
+wait 30
+turn K1 -1
+wait 30
+sound 0 ALLOY ALLOY INIT
+wait 200
+tap EDIT
+wait 30
+epage 0 0
+wait 30
+expect edk2 1
+expect edk3 0
+expect edk4 127
+turn K2 3
+wait 30
+expect edk2 4
+expect edits 3
+turn K4 -7
+wait 30
+expect edk4 120
+expect edits 4         # (the two of the user preset above are still on the part: word 0 and 1 of slot 2)

@@ -340,12 +340,17 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
 /* a patch setting's id on a page (real parameter ids are < P_COUNT, the menu rows 0xD0..): the first 48 are 0xA0.. , the rest (ALLOY's bank, 2026-12-09) 0x800.. ; VFK is the setting's number back */
+/* ALLOY's slot modules, a slot's seven fields (FX_ALB + 7 slot + field) */
+enum { ALM_OFF, ALM_SAWS, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_FM, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_LADDER, ALM_HIPASS, ALM_N };
+enum { ALF_MOD, ALF_ROUTE, ALF_AMT, ALF_S1, ALF_S2, ALF_S3, ALF_S4 };
+#define AL_FLD(s, f) (FX_ALB + 7u * (s) + (f))
+#define AL_SRC(m) ((m) >= ALM_SAWS && (m) <= ALM_FM)
 #define VF_LO 48u
 #define VF(k) ((k) < VF_LO ? 0xA0u + (k) : 0x800u + (k) - VF_LO)
 #define IS_VF(id) (((id) >= 0xA0u && (id) < 0xA0u + VF_LO) || ((id) >= 0x800u && (id) < 0x800u + NFMX - VF_LO))
 #define VFK(id) ((id) < 0x800u ? (id) - 0xA0u : (id) - 0x800u + VF_LO)
-/* ALLOY's slot s: word 0 = MODULE (4 bits) | ROUTE (3) | AMOUNT (7); words 1, 2 = S1 S2 / S3 S4, eight bits each, biased by 128 */
-#define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 4, 0}, {P_AL0 + 3 * (s), 4, 3, 0}, {P_AL0 + 3 * (s), 7, 7, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
+/* ALLOY's slot s: word 0 = MODULE (4 bits) | ROUTE (3); AMOUNT is the engine setting P_E0 + s (so the matrix's E1..E8 and the knobs reach it); words 1, 2 = S1 S2 / S3 S4, eight bits each, biased by 128 */
+#define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 4, 0}, {P_AL0 + 3 * (s), 4, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
 static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
     {P_LN0, 0, 3, 0}, {P_LN0, 3, 3, 0}, {P_LN0, 6, 3, 0}, {P_LN0, 9, 3, 0}, {P_LN0, 12, 3, 0}, {P_LN1, 0, 3, 0},
