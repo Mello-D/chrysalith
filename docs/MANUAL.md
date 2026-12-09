@@ -379,6 +379,33 @@ FM6 adds its operator rows (OPERATOR, OPERATOR 2, OP ENV, with OP and STAGE as c
 The part effects, the arpeggiator, the level trim and the mod wheel's target are left out of EDIT: CHRYSALITH's own
 layers and the ARP page do those jobs.
 
+### ALLOY, the build-your-own engine
+
+ALLOY is a list of **eight slots**, run in order, with two buses (A and B) added together at the end. Each slot is one
+module. Nothing is a preset: you build the sound, or let RANDOM build one.
+
+**A slot holds** a MODULE, a ROUTE, an AMOUNT (a level for a source, the main control for a processor) and up to four
+settings for that module. ROUTE puts the slot on bus A or B, and for a source says how it joins what is already there:
+**ADD** (mix), **MULT** (ring: it multiplies the bus) or **> FM** (it bends the phase of the next basic source).
+
+| Kind | Modules |
+| --- | --- |
+| Sources | SAWS (up to seven, SPREAD, SIDES, DRIFT), SAW, SQUARE, TRI, SINE, TABLE (POS, WARP mode and amount), FM (INDEX, RATIO, FEEDBACK), PULSE (WIDTH), SYNC (hard sync, RATIO), NOISE (COLOR) |
+| Processors | FILTER (RES, KEY, MODE LP/BP/HP/NOTCH), LADDER (24 dB, RES, KEY), HIPASS, DRIVE, FOLD, TUBE (BIAS, SOFT/HARD), CRUSH (bits, RATE), FORMANT (VOWEL A E I O U, RES, SHIFT) |
+
+A processor changes only its own bus, and only what the slots **before it** put there. The sources are level-matched by
+RMS, so changing one for another does not change the loudness much. A heavier patch costs more voices (the unit's voice
+budget is shared): a filter or fold counts one, a ladder or formant two, a stack of saws half a voice per saw.
+
+**MOD TO 1 to 4** rows pick a target setting (any slot's setting) for the matrix destinations X1 to X4. With a
+per-note source (ENV, VELOCITY, KEY, RANDOM, ENV 2, 3) on X1 to X4, each note moves its own setting; track sources
+(LFOs, the wheels) move them together. **FORMANT** is the vowel filter: the peaks are at fixed frequencies, so a note's
+loudness depends on where it falls (SHIFT moves them).
+
+**RANDOM** has two settings, SEED (0 is off, 1 to 127) and SIZE (2 to 8 slots). Turning either fills the slots with a
+chain that sounds: sources first (sometimes ring or FM into each other, sometimes one on the other bus), then a filter
+and other processors, inside the cost budget. The same seed and size give the same chain. Edits made afterwards go over it.
+
 ---
 
 ## 8. Drums
