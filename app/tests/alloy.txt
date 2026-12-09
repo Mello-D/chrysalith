@@ -340,3 +340,24 @@ wait 600
 expect busy0 1
 midi 80 2d 0
 wait 2500
+# a voice's own sources on the X destinations (2026-12-09, mod.c mod_voice): VELOCITY (source 3) -> X1 (20) on slot 0's pulse width: two notes of different velocity at once hold different widths
+# (measured by hand: the spectra differ); here both sound
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4497 14
+par 0 4499 127
+par 0 4500 64
+par 0 4501 0
+par 0 4553 1
+par 0 4315 3
+par 0 4316 20
+par 0 4317 64
+midi 90 30 14
+midi 90 3c 7f
+wait 600
+expect busy0 2
+midi 80 30 0
+midi 80 3c 0
+wait 2500
+par 0 4317 0

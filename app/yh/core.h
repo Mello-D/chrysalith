@@ -522,6 +522,7 @@ typedef struct {                 /* per-voice control-rate modulation, computed 
     int32_t shape;               /* 0..127 << 8 */
     int32_t envq15;              /* env value (for engines that use it as a mod source) */
     int32_t fine;                /* the residual below 1/16 semitone in inc: unison detune, TUNE, bend (1/4096) */
+    int16_t x[4];                /* (2026-12-09) the matrix's X1..X4 from the voice's own sources (ENV, VEL, KEY, RAND, ENV 2, 3): a fraction of the target's range, Q15 (mod.c mod_voice) */
 } vmod_t;
 
 /* (2026-11-20) the plain preset tables, the source of the packed ones (YEHNAH_PACK_SRC 1: tools/gen_presets.py via

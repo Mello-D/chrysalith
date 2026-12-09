@@ -492,11 +492,12 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         const int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
         for (i = 0; i < 4u; i++) {
             const int32_t tg = fmx_get(p, FX_ALX + i);
-            if (tg > 0 && tg <= 32 && xo[i]) {
+            const int32_t xv = (int32_t)xo[i] + m->x[i];                 /* (the track's sources + this voice's own) */
+            if (tg > 0 && tg <= 32 && xv) {
                 const uint32_t ts = (uint32_t)(tg - 1) >> 2, tf = (uint32_t)(tg - 1) & 3u;
                 const param_desc_t *d = al_fdesc(t, AL_FLD(ts, ALF_S1 + tf));
                 if (d && d->max > d->min)
-                    sve[ts][tf] = (int16_t)clamp(sve[ts][tf] + (((int32_t)xo[i] * (d->max - d->min) + 16384) >> 15), d->min, d->max);
+                    sve[ts][tf] = (int16_t)clamp(sve[ts][tf] + ((xv * (d->max - d->min) + 16384) >> 15), d->min, d->max);
             }
         }
     }

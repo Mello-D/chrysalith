@@ -1910,6 +1910,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
             fsum += (q * 3792) >> 16;
         }
         m.fine = fsum;
+        m.x[0] = m.x[1] = m.x[2] = m.x[3] = 0;
         if (fsum)                                       /* residual below 1/16 semitone */
             m.inc += (uint32_t)((int32_t)(m.inc >> 12) * fsum);
         m.cutoff = ((lfo * p[P_LD_FLT]) >> 7) + ((m.envq15 * p[P_ED_FLT]) >> 7) + dcut;

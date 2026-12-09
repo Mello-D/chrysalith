@@ -226,7 +226,7 @@ YH_RAM static __attribute__((noinline)) int mod_begin(track_t *t)
         int32_t a = p[msl(k) + 2u], x;
         if (!s || !d || !a || s >= MS_N || d >= MD_CLIP)   /* (the master's: macro_master) */
             continue;
-        if (d <= MD_AMP) {                              /* per voice */
+        if (d <= MD_AMP || (d >= MD_X1 && d < MD_X1 + 4u && MS_VOICE(s) && ENGINES[t->engine]->modx)) {   /* per voice (the engine's X1..X4 too, from a voice's own source: the envelope on a setting) */
             mp->amp |= d == MD_AMP;
             if (MS_VOICE(s)) {
                 mp->vsrc[mp->nv] = (uint8_t)s;
@@ -332,7 +332,10 @@ YH_RAM static __attribute__((noinline)) void mod_voice(track_t *t, voice_t *v, v
         uint32_t s = mp->vsrc[k];
         int32_t x = s == MS_ENV ? env : s == MS_VEL ? v->mvel * 258 : s == MS_KEY ? mod_key(v->note) :
                     s == MS_ENV2 || s == MS_ENV3 ? ex[s - MS_ENV2] : v->mrnd;
-        mod_voice_add(s, mp->vdst[k], x, mp->vamt[k], &pit, &cut, &shp, &gain);
+        if (mp->vdst[k] >= MD_X1)
+            m->x[mp->vdst[k] - MD_X1] = (int16_t)clamp(m->x[mp->vdst[k] - MD_X1] + ((x * mp->vamt[k]) >> 6), -32767, 32767);
+        else
+            mod_voice_add(s, mp->vdst[k], x, mp->vamt[k], &pit, &cut, &shp, &gain);
     }
     if (pit) {
         m->pitch16 = clamp(m->pitch16 + pit, 0, 2047);
