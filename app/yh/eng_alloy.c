@@ -172,7 +172,7 @@ __attribute__((minsize)) static void al_note_on(track_t *t, voice_t *v)
 }
 
 /* the 31-tap half-band: yb (2 x m2 + 30 samples at 88.2 kHz) to m2 samples, times scale, added to dst */
-__attribute__((minsize)) static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
+static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 {
     uint32_t i, j;
     for (i = 0; i < m2; i++) {
@@ -185,7 +185,7 @@ __attribute__((minsize)) static void al_dec(const float *yb, uint32_t m2, float 
 }
 
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
-__attribute__((minsize)) static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
+static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
 {
     const uint32_t ns = (uint32_t)clamp(sv[0], 0, 7), cnt = 2u * m2 + AL_TAPS - 1u;
     const float x = (float)clamp(sv[1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sv[2], 0, 127) * (1.0f / 64.0f);
