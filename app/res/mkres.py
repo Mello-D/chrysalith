@@ -89,6 +89,7 @@ TABLES = [
     ("vector_tables.h", ["VEC_WAVE"]),
     ("terrain_tables.h", ["TERRAIN"]),
     ("plaits_tables.h", ["PL_WS"]),
+    ("alloy_table.h", ["AL_TAB0", "AL_TAB1", "AL_TAB2"]),   # (2026-12-09) ALLOY's wavetable: 7 KB, tools/alloy_tables.py
 ]
 CTYPES = {"char": "<b", "int8_t": "<b", "uint8_t": "<B", "int16_t": "<h", "uint16_t": "<H"}
 

@@ -102,3 +102,19 @@ wait 600
 expect busy0 1
 key 0 up
 wait 200
+# stage 3 (2026-12-09): the wavetable. BASIC's WAVE 4 (TABLE, from the resource region), OCT (347) and POS (357); SAWS may be 0 (the table alone); a held note sounds across the position
+sound 0 ALLOY ALLOY INIT
+par 0 326 0
+par 0 333 127
+par 0 327 4
+par 0 347 0
+par 0 357 0
+key 0 down 100
+wait 300
+par 0 357 64
+wait 300
+par 0 357 127
+wait 300
+expect busy0 1
+key 0 up
+wait 200

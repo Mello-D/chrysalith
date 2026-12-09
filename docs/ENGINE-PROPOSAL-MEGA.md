@@ -218,3 +218,12 @@ Measured (host, one saw at 110 Hz, cutoff 50): partials against the 550 Hz one: 
 resonance up. Free RAM unchanged (8,196 B); both builds and the basic, super, alloy and edpages scripts pass. Not heard.
 **LADDER gain compensation (2026-12-09, after the user heard RES 110 as "a little muffled in the first few notes"):** the feedback takes the low end down by 1 / (1 + k) (13 dB at RES 110); the output is now scaled by 1 + k/2, half of it put back (a full 1 + k would
 remove the classic thinning). Host level of the same note and cutoff steps, before any RMS matching: RES 0 / 64 / 110 = 0.035 / 0.035 / 0.038 (before: 0.032 / 0.020 / 0.017 at RES 0 / 64 / 110). For the user's ear.
+
+## Stage 3, the wavetable source (2026-12-09; the user approved the design)
+BASIC's WAVE gains **TABLE** (4); new packed settings **OCT** (FX_A_PW, id 347, -2..+1, default -1 as before) and **POS** (FX_A_RING, id 357, 0..127 across the frames); **SAWS may be 0** (BASIC alone). The table (tools/alloy_tables.py ->
+app/yh/alloy_table.h; the build moves it to the resource region, app/res/mkres.py, read with YH_TAB): 8 frames, one a key spectrum of the numpy sketch, linear between them (= linear between the spectra), int16, three band-limited copies
+(24 harmonics of 256 samples up to 875 Hz, 12 of 128 up to 1.75 kHz, 6 of 64 above), read with a Catmull-Rom step. **Budgets found on the way:** (1) the app slot is 581,564 B and the image is 580,516 B: **1,048 B left**;
+the first design (16 KB of tables as code) broke it, so the tables live in the resource region; (2) the region is 41 sectors (167,904 B of payload) and holds 162,744 B: **about 5 KB left**; a third table of this size will not fit
+(APP_RES_SECTORS is the storage layout's: not changed). **What the numbers say (host, TABLE alone, off-harmonic energy, POS 0 / 40 / 80 / 127):** typical -70 dB or better at POS 0 and -65..-70 mid-table; the worst cases are the bright,
+pulse-like frames at E5 and E6 (-42 dB at POS 127, -52 dB at E6 POS 40). **Causes found and fixed:** a linear read (images at -26 dB: now Catmull-Rom) and 1.9 x the table's peak clipping the soft knee (now 1.0, the table is 5 dB under a saw
+at equal level; the BASIC level makes it up). **Cost of the cubic read:** not measured. Not heard yet. Read modes (BEND, MIRROR, SYNC, WRAP) are the next step, not built.
