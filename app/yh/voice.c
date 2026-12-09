@@ -692,13 +692,35 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
         }
     return c < VCOST_ANALOG ? VCOST_ANALOG : c;
 }
+/* ALLOY's voice weight from the modules' measured cost (2026-12-09, the host bench, ticks a sample for a 4-note chord; ~50 ticks a unit, ANALOG's 213 being 4 units):
+ * the voice's own setup and mix 100; a source: SAWS 87 + 23 each saw after the first (45 when its WAVE is not the saw: every saw at the doubled rate), SAW 68, SQUARE 115, TRI 54,
+ * SINE 63, NOISE 91, PULSE 174, SYNC 204, TABLE 364 (+110 with a warp amount), FM 719; a processor: FILTER 144, DRIVE 10, FOLD 94, LADDER 235, HIPASS 74, CRUSH 20, TUBE 30,
+ * FORMANT 184, PHASER 132. (alloy_cost above is RANDOM's budget and stays: the same seeds make the same sounds.) */
+__attribute__((minsize)) static uint32_t alloy_vcost(const int16_t *p)
+{
+    static const uint16_t TK[ALM_N] = {0, 0, 68, 115, 54, 63, 364, 719, 144, 10, 94, 235, 74, 91, 174, 204, 20, 30, 184, 132};   /* (SAWS: below) */
+    uint32_t k, c = 100u;
+    for (k = 0; k < 8u; k++) {
+        const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));
+        if (m == ALM_SAWS) {
+            const uint32_t n = (uint32_t)clamp(fmx_get(p, AL_FLD(k, ALF_S1)), 0, 5);
+            c += n ? 87u + (n - 1u) * (fmx_get(p, AL_TUN(k, ALT_WAVE)) ? 45u : 23u) : 0u;
+        } else if (m < ALM_N) {
+            c += TK[m];
+            if (m == ALM_TABLE && fmx_get(p, AL_FLD(k, ALF_S3)) > 0)
+                c += 110u;
+        }
+    }
+    c = (c + 49u) / 50u;
+    return c < VCOST_ANALOG ? VCOST_ANALOG : c;
+}
 static uint32_t vcost(const track_t *t)
 {
     if (harp_on(t))                                     /* (2026-11-20) a part playing chords and the plate counts as ANALOG whatever
                                                          * its engine: the player wants all of them (the load guard still sheds) */
         return VCOST_ANALOG;
     switch (t->engine) {
-    case ENGI_ALLOY: return alloy_cost(t->p);
+    case ENGI_ALLOY: return alloy_vcost(t->p);
     case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */
     case ENGI_JUNO: case ENGI_DRIFT: return 8u;
     case ENGI_FM6: case ENGI_PLAITS: return 7u;

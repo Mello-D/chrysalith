@@ -43,7 +43,7 @@ midi 80 3c 0
 midi 80 40 0
 midi 80 47 0
 wait 2500
-# the voice cost follows the patch (voice.c vcost): seven saws, BASIC, a filter and a fold cost 8 a voice, so a six-note chord loses one under the 40 budget;
+# the voice cost follows the patch's measured cost (voice.c alloy_vcost, 2026-12-09: ~50 host ticks a unit): five saws, a basic source, a filter and a fold cost 12 a voice, so a six-note chord keeps three under the 40 budget;
 # one saw costs ANALOG's 4, and six sound
 sound 0 ALLOY ALLOY INIT
 par 0 412 7
@@ -58,7 +58,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 5
+expect busy0 3
 sound 0 ALLOY ALLOY INIT
 par 0 412 1
 wait 200
@@ -146,7 +146,7 @@ sound 0 ALLOY TABLE PAD
 wait 100
 key 0 down 100
 wait 400
-expect busy0 3
+expect busy0 2   # (TABLE PAD and the like: a table with warp and a filter cost 11 to 14 units a voice, 2 to 3 under the 40 budget)
 key 0 up
 wait 800
 sound 0 ALLOY SYNC SWEEP
@@ -164,7 +164,7 @@ wait 100
 expect preset 12
 key 0 down 100
 wait 400
-expect busy0 3
+expect busy0 2
 key 0 up
 wait 800
 sound 0 ALLOY FM BASS
