@@ -422,6 +422,8 @@ static uint32_t al_pset(int16_t *p, uint32_t pi)
         fmx_set(p, FX_P_AF, x->key);
         fmx_set(p, FX_A_PW, x->oct);
         fmx_set(p, FX_A_RING, x->pos);
+        fmx_set(p, FX_P_PDF, x->warp);
+        fmx_set(p, FX_P_PMF, x->wamt);
     }
     return 0;
 }

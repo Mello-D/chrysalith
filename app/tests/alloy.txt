@@ -139,3 +139,20 @@ wait 300
 expect busy0 3
 key 0 up
 wait 200
+# the table presets (2026-12-09): each loads and holds a note
+wait 3000
+sound 0 ALLOY TABLE PAD
+wait 100
+key 0 down 100
+wait 400
+expect busy0 3
+key 0 up
+wait 800
+sound 0 ALLOY SYNC SWEEP
+wait 100
+expect preset 6
+key 0 down 100
+wait 400
+expect busy0 1
+key 0 up
+wait 300

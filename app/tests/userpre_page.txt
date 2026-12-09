@@ -102,7 +102,7 @@ expect prslot 1
 up fill 0 70
 wait 300
 expect upn 64
-expect prn 1109
+expect prn 1116
 turn K4 1 200
 wait 100
 expect pract 1
