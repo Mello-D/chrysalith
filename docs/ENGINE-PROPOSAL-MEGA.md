@@ -135,3 +135,13 @@ Measured on the order pair (same eight notes, same settings, host renders): FILT
 Measured (a plain saw, 220 Hz, straight into FOLD; energy off the harmonics): amount 70 was -25.6 dB. First-order antiderivative antialiasing on the fold (eng_alloy.c al_fold_F) brings it to -29.7 dB at 70 and
 -29.1 dB at 36: **only about 4 dB better, not clean.** The fold's amount in the two order presets went 70 -> 36. Left for the user's ear and a decision: a 2x oversampled fold (a real cost: a second half-band and
 state the voice does not have), or accept a fold that is a little gritty. The drive stage (a soft clip) is not antialiased and not measured.
+
+### Stage 1 follow-up 2: the aliasing of the saws and DRIVE (2026-12-09, host renders; energy off the harmonic grid, SPREAD 0 so five saws share a grid; no filter)
+| note | 1 saw | 5 saws | DRIVE 0 / 64 / 127 on 1 saw |
+| --- | --- | --- | --- |
+| A4 440 Hz | -40.7 dB | -40.5 dB | -32.6 / -27.4 / -26.4 |
+| A5 880 Hz | -75.1 | -70.9 | -49.2 / -36.3 / -33.2 |
+| A6 1760 Hz | -76.0 | -71.0 | -57.0 / -40.6 / -36.2 |
+**Corrects the earlier "-78 dB, clean" figure:** that run had a dark filter in front, which hid the saw's aliasing. The saw stack itself is about -40 dB off-grid at A4 (the same order as SUPER's measured oscillator) and
+much cleaner an octave or more up. **DRIVE is not transparent at 0:** the signal is at 12000 of a 14000 soft-clip knee, so it bends even at amount 0 (-32.6 against -40.7 undriven at A4) and gets worse with amount.
+The BASIC triangle was not isolated (the test controls could not mute the saws): not measured.
