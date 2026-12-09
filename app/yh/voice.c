@@ -685,8 +685,9 @@ static uint32_t vcost(const track_t *t)
     case ENGI_ALLOY: {                                    /* the patch's cost (2026-12-09), from the host's render time for six voices (ANALOG 0.2 %, SUPER 1.0 %, ALLOY with 1 saw
                                                            * 0.4 %, 7 saws 1.0 %, + a filter 1.1 %, + a filter and a fold 1.3 %): 2 + a half a saw (BASIC counts as one), +1 for each
                                                            * FILTER or FOLD stage in use. An estimate on the host's ratios: NOT benched on the unit */
-        uint32_t c = 2u + ((uint32_t)t->p[P_E0] + (t->p[P_E2] > 0) + 1u) / 2u;
-        c += (t->p[P_E4] == 1 || t->p[P_E4] == 3) + (t->p[P_E5] == 1 || t->p[P_E5] == 3);
+        uint32_t c = 2u + ((uint32_t)clamp(fmx_get(t->p, FX_R1), 1, 7) + (fmx_get(t->p, FX_L2) > 0) + 1u) / 2u, k;
+        for (k = P_E0; k <= P_E3; k++)
+            c += t->p[k] == 1 || t->p[k] == 3;
         return c < VCOST_ANALOG ? VCOST_ANALOG : c;
     }
     case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */

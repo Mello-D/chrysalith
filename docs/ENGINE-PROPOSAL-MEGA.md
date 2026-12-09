@@ -191,3 +191,13 @@ voice.c vcost, ENGI_ALLOY only (no new hook): cost = 2 + (SAWS + 1 if BASIC is u
 voices (coarse, 0.1 % steps): ANALOG 0.2 %, SUPER 1.0 %, ALLOY 1 saw 0.4 %, 7 saws 1.0 %, + filter 1.1 %, + filter and fold 1.3 %. So 7 saws is 6 (as SUPER), 7 saws + BASIC + filter + fold 8, 1 saw 4.
 **These are the host's ratios, not the unit's: the unit's FPU, memory and the ASM paths differ, so the costs stay estimates until benched on the unit.** alloy.txt checks that a heavy patch holds five voices of a six-note chord under the
 40 budget and a light one all six. Both builds and the basic, super and alloy scripts pass; free RAM unchanged.
+
+## Stage 2, part 4: four stage slots, and the engine describes its packed settings (2026-12-09; the user approved)
+**Shared-code change (the one):** engine_t gets an optional `fdesc(track, k)` (core.h); params.c `vf_desc` asks it before FMX_DESC's fixed table (track_desc, track_desc_ix, page_desc). No other engine sets it, so
+nothing else changes; the stored values are the same raw packed bits. (Widening the row id was set aside: it would not have added storage, only touched every engine's pages.)
+**ALLOY's layout now:** EDIT 1 MODULES = STAGE 1..4 (names OFF, FILTER, DRIVE, FOLD), EDIT 2 AMOUNTS = AMT 1..4 (named for the module in the slot: CUT, DRIVE, FOLD). Packed: SAWS 1..7 (FX_R1, id 326), WAVE with names (FX_R2, 327),
+SPREAD (FX_L1, 332), BASIC (FX_L2, 333): their ranges and names come from al_fdesc, the preset's values from ALLOY_X (alloy_presets.py -> alloy_data.h) through al_pset. Four slots run in order; the pool state already had four.
+The cost counts FILTER and FOLD in any of the four. Checked: pdump shows SAWS 1..7 (default 5), WAVE 0..3, the stage names and amounts named for their module; both builds and the basic, super, alloy and edpages scripts pass; free RAM
+unchanged. **Not exercised:** a user-preset save and reload and a project round trip (the values are raw bits in the same slots PROPHET's extras use, which are kept), and the SOUND page on a screen.
+Order pair, re-rendered after the move: filter then fold centroid 1,341 Hz, fold then filter 743 Hz (different from the first pair's numbers because of the SUPER curves and the narrower spread).
+Open for stage 2: the part's resonance, key follow and a second filter type; SIDES, HPF, DRIFT as packed settings (slots: FX_L3, FX_LN, FX_MM, free).

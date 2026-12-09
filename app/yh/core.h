@@ -582,6 +582,7 @@ typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c 
     uint8_t ownenv;
     int (*done)(struct track *t, voice_t *v);
     /* optional: after a preset's values are in p (engines.c preset_values), the engine's own: FMINI's patch into its parameters */
+    const param_desc_t *(*fdesc)(const struct track *t, uint32_t k);   /* optional (2026-12-09): the engine's own name / range / names for its packed setting k (FX_*), else FMX_DESC's */
     uint32_t (*pset)(int16_t *p, uint32_t pi);   /* returns 1 when the patch set the arp (P_AMODE..P_APROB) */
     /* optional: the SOUND page's rows (0 = four generic rows over edit[]) */
     const sound_row_t *rows;

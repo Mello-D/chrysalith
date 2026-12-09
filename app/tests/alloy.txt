@@ -24,9 +24,9 @@ key 0 up
 wait 200
 # stage 2 (2026-12-09): the voices' state is in HYBRID's pool (12 entries, all parts). Seven saws, a six-note chord on part 0 keeps all six voices; with six HYBRID
 # (ALLOY and HYBRID on different parts at once is not scripted: the host's MIDI reaches part 0 only here)
-par 0 138 7
+par 0 326 7
 sound 0 ALLOY ALLOY INIT
-par 0 138 7
+par 0 326 7
 wait 300
 midi 90 2d 64
 midi 90 34 64
@@ -46,10 +46,10 @@ wait 2500
 # the voice cost follows the patch (voice.c vcost): seven saws, BASIC, a filter and a fold cost 8 a voice, so a six-note chord loses one under the 40 budget;
 # one saw costs ANALOG's 4, and six sound
 sound 0 ALLOY ALLOY INIT
-par 0 138 7
-par 0 140 60
-par 0 142 1
-par 0 143 3
+par 0 326 7
+par 0 333 60
+par 0 138 1
+par 0 139 3
 wait 200
 midi 90 2d 64
 midi 90 34 64
@@ -60,7 +60,7 @@ midi 90 47 64
 wait 400
 expect busy0 5
 sound 0 ALLOY ALLOY INIT
-par 0 138 1
+par 0 326 1
 wait 200
 midi 90 2d 64
 midi 90 34 64
@@ -70,3 +70,16 @@ midi 90 40 64
 midi 90 47 64
 wait 400
 expect busy0 6
+# the packed settings (SAWS 326, WAVE 327, SPREAD 332, BASIC 333: stage 2 part 4) are the engine's own to name and range: a preset sets them, a turn takes
+# the new range (SAWS 1..7), and a held note still sounds
+sound 0 ALLOY ALLOY SINE SUB
+wait 300
+par 0 326 7
+par 0 332 100
+par 0 333 90
+par 0 327 2
+key 0 down 100
+wait 400
+expect busy0 1
+key 0 up
+wait 200

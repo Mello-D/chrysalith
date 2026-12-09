@@ -406,18 +406,25 @@ static const param_desc_t FMX_DESC[NFMX] = {
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;
 static const param_desc_t *track_desc_ix(const track_t *t, uint32_t id);
+/* a packed setting k's descriptor: the engine's own (engine_t.fdesc: ALLOY's SAWS 1..7, its names), else FMX_DESC's */
+static const param_desc_t *vf_desc(const track_t *t, uint32_t k)
+{
+    const engine_t *e = ENGINES[eng_idx(t->eng_req)];
+    const param_desc_t *d = e->fdesc ? e->fdesc(t, k) : 0;
+    return d ? d : &FMX_DESC[k];
+}
 /* a page row's id (uint8: a patch setting is VF(k)); the ids past P_E7 are never in a row (track_desc_ix) */
 static const param_desc_t *track_desc(const track_t *t, uint32_t id)
 {
     if (IS_VF(id))                                    /* (2026-11-11) FMINI's patch settings (core.h VF) */
-        return &FMX_DESC[id - 0xA0u];
+        return vf_desc(t, id - 0xA0u);
     return track_desc_ix(t, id);
 }
 /* an editor index's (a P_* id, P_COUNT + k a patch setting: the motion id) */
 static const param_desc_t *track_desc_ix(const track_t *t, uint32_t id)
 {
     if (id >= P_COUNT && id < MOT_NID)                /* .. and as a motion id (lock_turn) */
-        return &FMX_DESC[id - P_COUNT];
+        return vf_desc(t, id - P_COUNT);
     if (id == MOT_DJF)                                /* (0.9.1) a DJ FILTER record (motion.c): the global's */
         return &GP[G_DJF];
     if (id >= P_E0 && id <= P_E7) {                   /* the engine asked for (t->engine follows after a fade) */
@@ -1185,7 +1192,7 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         fmx_ui_k = (uint8_t)(id - 0xA0u);
         fmx_ui = (int16_t)fmx_get(TSEL->p, fmx_ui_k);
         *valp = &fmx_ui;
-        return &FMX_DESC[fmx_ui_k];
+        return vf_desc(TSEL, fmx_ui_k);
     }
     if (id == ID_ALLTR) {                             /* (0.7.6) SCL's KNOB 4: the global ALL TR on the track page */
         *valp = &song.g[G_STRN];

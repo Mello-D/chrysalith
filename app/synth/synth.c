@@ -88,7 +88,7 @@ static const uint8_t SYN_CHP[NENGINES][4] = {   /* (DRUM: DECAY for MORPH, the k
     {E_(3), E_(7), E_(2), E_(4)}, {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(0), E_(1), E_(2), E_(4)},
     {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(1), E_(2), E_(3), E_(5)}, {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE},
     {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(3), E_(2), E_(4), E_(5)}, {E_(1), E_(5), E_(6), E_(7)},
-    {E_(1), E_(2), E_(4), E_(5)}, {E_(1), E_(6), E_(7), E_(2)}, {E_(1), E_(2), E_(3), E_(4)},
+    {E_(1), E_(2), E_(4), E_(5)}, {E_(4), E_(5), E_(6), E_(7)}, {E_(1), E_(2), E_(3), E_(4)},
     {E_(1), E_(2), E_(3), P_DETUNE}, {E_(1), E_(2), E_(4), E_(6)}, {E_(1), E_(3), E_(5), E_(4)},
     {E_(2), E_(6), E_(3), E_(4)}, {E_(1), E_(2), E_(4), E_(5)}, {E_(3), E_(4), E_(5), E_(6)},
     {E_(1), E_(2), E_(3), E_(4)}, {E_(1), E_(2), E_(3), E_(4)}, {E_(0), E_(1), E_(2), E_(3)},
