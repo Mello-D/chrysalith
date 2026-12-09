@@ -92,3 +92,13 @@ wait 600
 expect busy0 1
 key 0 up
 wait 200
+# the 24 dB LADDER (module 4), its RES (366) and the filters' KEY follow (371): resonance at its top, a held note still sounds (and does not run away: the render's peak is measured by hand)
+par 0 138 4
+par 0 142 60
+par 0 366 127
+par 0 371 127
+key 0 down 100
+wait 600
+expect busy0 1
+key 0 up
+wait 200

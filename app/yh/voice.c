@@ -687,7 +687,7 @@ static uint32_t vcost(const track_t *t)
                                                            * FILTER or FOLD stage in use. An estimate on the host's ratios: NOT benched on the unit */
         uint32_t c = 2u + ((uint32_t)clamp(fmx_get(t->p, FX_R1), 1, 7) + (fmx_get(t->p, FX_L2) > 0) + 1u) / 2u, k;
         for (k = P_E0; k <= P_E3; k++)
-            c += t->p[k] == 1 || t->p[k] == 3;
+            c += (0x21010u >> (4u * ((uint32_t)t->p[k] & 7u))) & 15u;   /* FILTER 1, FOLD 1, LADDER 2 */
         return c < VCOST_ANALOG ? VCOST_ANALOG : c;
     }
     case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */

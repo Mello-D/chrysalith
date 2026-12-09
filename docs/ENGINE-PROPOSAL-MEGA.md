@@ -208,3 +208,11 @@ DRIFT (FX_MM, 339: each saw's pitch wanders up to about +-10 cents; the clock is
 RAM under the kept 8,192 B, so it was dropped). Free RAM back at 8,196 B. Host checks (7 saws): HPF 0 / 32 / 64 / 127 puts the f0 band at +6.2 / +5.9 / +3.3 / -3.2 dB against the 2f0 band; SIDES 0 / 64 / 127 moves the energy
 within 1 % of f0 from 63 % to 26 % to 22 %; DRIFT 100 widens the f0 region from 12.8 Hz to 14.0 Hz (a weak check). A render of SUPER LEAD against ALLOY at the same numbers: spectral centroids 974 and 986 Hz; ALLOY is about 5 dB
 louder at equal settings (SUPER LEAD also has its effect sends and trim), so the levels are not matched by anything but the render's RMS.
+
+## Stage 2, part 6: the 24 dB LADDER, RES and KEY (2026-12-09)
+Module 4, LADDER: four TPT one-poles with the feedback solved without a delay (after Zavalishin), cutoff from the same fmod_g map as FILTER, the input held by a cubic limiter (a 1 / (1 + |u|) clip bent the
+full-level signal and put a floor of harmonics under the cutoff: replaced). Two new packed settings: **RES** (FX_P_PMB, id 366, default 64 = the old fixed damping) now sets the FILTER's damping and the LADDER's feedback
+(0 to 3.9; 4 sings), **KEY** (FX_P_AF, id 371, default 64 = the old follow of 9, 127 = 18) the filters' key follow. Pool state grew to four words a slot. Cost: LADDER counts 2 (voice.c, a nibble table; no RAM-code growth).
+Measured (host, one saw at 110 Hz, cutoff 50): partials against the 550 Hz one: FILTER (12 dB) -18 dB at 1.1 kHz, -37 at 2.2, -57 at 4.4, -73 at 8.8; LADDER (RES 20) -26, -40.5, -57.6, -57.2: a steeper first octave
+(+8 dB) and then **a floor near -57 dB that the FILTER does not show past 4.4 kHz: its cause is not found** (the cubic limiter is not it; open). RES 20 / 100 / 127: stable, peaks 0.05 / 0.06 / 0.09, the ladder rings with the
+resonance up. Free RAM unchanged (8,196 B); both builds and the basic, super, alloy and edpages scripts pass. Not heard.

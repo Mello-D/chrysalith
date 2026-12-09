@@ -73,7 +73,7 @@ static inline float al_fold_F(float z)
 typedef struct {
     uint32_t tag;                                /* AL_TAG: an entry another engine used is cleared (a part that changed engine under a sounding voice) */
     uint32_t ph[8];                              /* the seven saws' phases, BASIC's (7) */
-    int32_t st[4][2];                            /* a stage slot's state (a filter: two floats' bits; a fold: the last z) */
+    int32_t st[4][4];                            /* a stage slot's state (a filter: two floats' bits; a fold: the last z) */
     int32_t hp[2];                               /* the high-pass's two integrators (floats' bits) */
     uint32_t tick;                               /* the voice's blocks so far: DRIFT's clock (a note's own, not the part's) */
 } al_vs_t;
@@ -101,12 +101,12 @@ static void al_note_on(track_t *t, voice_t *v)
     for (i = 0; i < 8u; i++)
         vs->ph[i] = al_rand();
     for (i = 0; i < 4u; i++)
-        vs->st[i][0] = vs->st[i][1] = 0;
+        vs->st[i][0] = vs->st[i][1] = vs->st[i][2] = vs->st[i][3] = 0;
     vs->hp[0] = vs->hp[1] = 0;
     vs->tick = 0;
 }
 
-enum { AM_OFF, AM_FILTER, AM_DRIVE, AM_FOLD };
+enum { AM_OFF, AM_FILTER, AM_DRIVE, AM_FOLD, AM_LADDER };
 
 static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
@@ -122,8 +122,11 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const float incf = (float)m->inc, norm = 12000.0f / fm_sqrtf(cen * cen + (float)(ns - 1u) * sid * sid + lvl * lvl);
     al_vs_t *vs = al_voice(t, v);
     uint32_t ph[8], inc[8], i, j, k, c0, sl;
-    float dt[8], gn[8], fg[4] = {0, 0, 0, 0}, fk[4], fs[4][2], dg[4], fc = 2.0f / (24000.0f * 24000.0f);
+    float dt[8], gn[8], fg[4] = {0, 0, 0, 0}, fk[4], fs[4][4], dg[4], kmul[4], fc = 2.0f / (24000.0f * 24000.0f);
     float yb[2u * AL_CH + AL_TAPS - 1u];
+    const float rr = 1.0f - 1.15f * (float)fmx_get(p, FX_P_PMB) * (1.0f / 127.0f), fk0 = 2.0f * rr * (rr < 0.0f ? -rr : rr),   /* RES: the SVF's damping, 2 (no peak) to -0.045 (it sings) */
+                kres = 3.9f * (float)fmx_get(p, FX_P_PMB) * (1.0f / 127.0f);   /* and the ladder's feedback, 0 to 3.9 (4 sings) */
+    const int32_t kf = (fmx_get(p, FX_P_AF) * 9) >> 6;                /* KEY: the cutoff's follow, 64 = 9 (SUPER's), 127 = 18 */
     if (!vs)
         return;                                                       /* (its entry was taken by another voice) */
     ic1 = al_f(vs->hp[0]);
@@ -151,10 +154,13 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     for (sl = 0; sl < 4u; sl++) {
         fs[sl][0] = al_f(vs->st[sl][0]);
         fs[sl][1] = al_f(vs->st[sl][1]);
-        fk[sl] = 0.36f;                                               /* the damping: a clear peak, not singing */
+        fs[sl][2] = al_f(vs->st[sl][2]);
+        fs[sl][3] = al_f(vs->st[sl][3]);
+        fk[sl] = fk0;
+        kmul[sl] = kres;
         dg[sl] = 1.0f + (float)amt[sl] * (1.0f / 16.0f);
-        if (mod[sl] == AM_FILTER)
-            fg[sl] = (float)fmod_g((int32_t)(amt[sl] << 8) + m->cutoff + (v->pitch16 - 60 * 16) * 9) * (1.0f / 4096.0f);
+        if (mod[sl] == AM_FILTER || mod[sl] == AM_LADDER)
+            fg[sl] = (float)fmod_g((int32_t)(amt[sl] << 8) + m->cutoff + (v->pitch16 - 60 * 16) * kf) * (1.0f / 4096.0f);
     }
     for (c0 = 0; c0 < n; c0 += AL_CH) {
         const uint32_t m2 = n - c0 < AL_CH ? n - c0 : AL_CH, cnt = 2u * m2 + AL_TAPS - 1u;
@@ -211,6 +217,21 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     fs[sl][0] = fg[sl] * hpf + bp;
                     fs[sl][1] = fg[sl] * bp + lp;
                     h = lp;
+                } else if (mod[sl] == AM_LADDER) {                    /* a 24 dB ladder (four TPT one-poles, the feedback solved without a delay; Zavalishin), the input softly limited */
+                    const float G = fg[sl] / (1.0f + fg[sl]), a = 1.0f - G, G2 = G * G, G4 = G2 * G2;
+                    float Sx = G2 * G * a * fs[sl][0] + G2 * a * fs[sl][1] + G * a * fs[sl][2] + a * fs[sl][3], u, y1, y2, y3, y4;
+                    u = (h - kmul[sl] * Sx) / (1.0f + kmul[sl] * G4);
+                    u = u > 60000.0f ? 60000.0f : u < -60000.0f ? -60000.0f : u;           /* a cubic limiter, flat to the 12000 of a full signal (a 1 / (1 + |u|) clip bent it: its harmonics were a floor under the cutoff) */
+                    u -= u * u * u * (1.0f / (3.0f * 60000.0f * 60000.0f));
+                    y1 = G * u + a * fs[sl][0];
+                    y2 = G * y1 + a * fs[sl][1];
+                    y3 = G * y2 + a * fs[sl][2];
+                    y4 = G * y3 + a * fs[sl][3];
+                    fs[sl][0] = 2.0f * y1 - fs[sl][0];
+                    fs[sl][1] = 2.0f * y2 - fs[sl][1];
+                    fs[sl][2] = 2.0f * y3 - fs[sl][2];
+                    fs[sl][3] = 2.0f * y4 - fs[sl][3];
+                    h = y4;
                 } else if (mod[sl] == AM_DRIVE) {                     /* a soft clip faded in over the dry signal: amount 0 is a bypass (it was not: the clip bends
                                                                        * a signal at 12000 even at gain 1), amount 127 the full clip at 8.9 x */
                     float da = (float)amt[sl] * (1.0f / 127.0f), y = h * (1.0f + 7.9f * da);
@@ -238,32 +259,35 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     for (sl = 0; sl < 4u; sl++) {
         vs->st[sl][0] = al_bits(fs[sl][0]);
         vs->st[sl][1] = al_bits(fs[sl][1]);
+        vs->st[sl][2] = al_bits(fs[sl][2]);
+        vs->st[sl][3] = al_bits(fs[sl][3]);
     }
 }
 
-static const char *const N_ALLOY_MOD[] = {"OFF", "FILTER", "DRIVE", "FOLD"};
+static const char *const N_ALLOY_MOD[] = {"OFF", "FILTER", "DRIVE", "FOLD", "LADDER"};
 /* a stage's amount is named for the module in its slot (the engine's desc hook, params.c track_desc_ix) */
-static const param_desc_t AL_AMT[4] = {
-    {"-", F_PCT, 0, 0, 127, 64, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0},
+static const param_desc_t AL_AMT[5] = {
+    {"-", F_PCT, 0, 0, 127, 64, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0},
 };
 static const param_desc_t *al_desc(const track_t *t, uint32_t k)
 {
     if (k >= 4u) {
         uint32_t m = (uint32_t)t->p[P_E0 + k - 4u];
-        return &AL_AMT[m < 4u ? m : 0u];
+        return &AL_AMT[m < 5u ? m : 0u];
     }
     return 0;
 }
 /* the packed settings (core.h FX_*; the slots ANALOG, MINI and PROPHET use for theirs: one engine's are live in a track) and how ALLOY shows them (engine_t.fdesc) */
 static const char *const N_ALLOY_WAVE[] = {"SAW", "SQUARE", "TRI", "SINE"};
-static const param_desc_t AL_X[7] = {
+static const param_desc_t AL_X[9] = {
     {"SAWS", F_INT, 0, 1, 7, 5, 0}, {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_WAVE}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"BASIC", F_PCT, 0, 0, 127, 0, 0},
     {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"HPF", F_PCT, 0, 0, 127, 0, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},
+    {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0},
 };
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
 {
     (void)t;
-    return k == FX_R1 ? &AL_X[0] : k == FX_R2 ? &AL_X[1] : k == FX_L1 ? &AL_X[2] : k == FX_L2 ? &AL_X[3] : k == FX_L3 ? &AL_X[4] : k == FX_LN ? &AL_X[5] : k == FX_MM ? &AL_X[6] : 0;
+    return k == FX_R1 ? &AL_X[0] : k == FX_R2 ? &AL_X[1] : k == FX_L1 ? &AL_X[2] : k == FX_L2 ? &AL_X[3] : k == FX_L3 ? &AL_X[4] : k == FX_LN ? &AL_X[5] : k == FX_MM ? &AL_X[6] : k == FX_P_PMB ? &AL_X[7] : k == FX_P_AF ? &AL_X[8] : 0;
 }
 /* a preset's packed settings (alloy_data.h ALLOY_X); the slots start at 0 */
 static uint32_t al_pset(int16_t *p, uint32_t pi)
@@ -274,6 +298,8 @@ static uint32_t al_pset(int16_t *p, uint32_t pi)
     fmx_set(p, FX_R1, 5);
     fmx_set(p, FX_L1, 64);
     fmx_set(p, FX_L3, 64);
+    fmx_set(p, FX_P_PMB, 64);
+    fmx_set(p, FX_P_AF, 64);
     if (pi < ALLOY_NP) {
         const alloy_x_t *x = &ALLOY_X[pi];
         fmx_set(p, FX_R1, x->saws);
@@ -283,6 +309,8 @@ static uint32_t al_pset(int16_t *p, uint32_t pi)
         fmx_set(p, FX_L3, x->sides);
         fmx_set(p, FX_LN, x->hpf);
         fmx_set(p, FX_MM, x->drift);
+        fmx_set(p, FX_P_PMB, x->res);
+        fmx_set(p, FX_P_AF, x->key);
     }
     return 0;
 }
@@ -290,6 +318,7 @@ static uint32_t al_pset(int16_t *p, uint32_t pi)
 static const sound_row_t ALLOY_ROWS[] = {
     {"SAWS", {VF(FX_R1), VF(FX_L1), 0xFF}, {0, 0, 0}},
     {"SHAPE", {VF(FX_L3), VF(FX_LN), VF(FX_MM)}, {0, 0, 0}},
+    {"FILTER", {VF(FX_P_PMB), VF(FX_P_AF), 0xFF}, {0, 0, 0}},
     {"BASIC", {VF(FX_L2), VF(FX_R2), 0xFF}, {0, 0, 0}},
     {"STAGE 1", {P_E0, P_E4, 0xFF}, {0, 0, 0}},
     {"STAGE 2", {P_E1, P_E5, 0xFF}, {0, 0, 0}},
@@ -303,10 +332,10 @@ static const engine_t ENG_ALLOY = {
     .name = "ALLOY",
     .page_title = {"MODULES", "AMOUNTS"},
     .edit = {
-        {"STAGE 1", F_ENUM, 0, 0, 3, 0, N_ALLOY_MOD},
-        {"STAGE 2", F_ENUM, 0, 0, 3, 0, N_ALLOY_MOD},
-        {"STAGE 3", F_ENUM, 0, 0, 3, 0, N_ALLOY_MOD},
-        {"STAGE 4", F_ENUM, 0, 0, 3, 0, N_ALLOY_MOD},
+        {"STAGE 1", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
+        {"STAGE 2", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
+        {"STAGE 3", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
+        {"STAGE 4", F_ENUM, 0, 0, 4, 0, N_ALLOY_MOD},
         {"AMT 1", F_PCT, 0, 0, 127, 64, 0},
         {"AMT 2", F_PCT, 0, 0, 127, 64, 0},
         {"AMT 3", F_PCT, 0, 0, 127, 64, 0},
