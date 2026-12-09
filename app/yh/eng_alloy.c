@@ -561,11 +561,30 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
 static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 #define AL_OUTG 0.5476f
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k);
+typedef struct { int8_t s[8][4], semi[8], fine[8]; uint8_t mod[8], route[8], wave[8], sync[8], ok; } al_pc_t;   /* a part's slot settings, decoded once a block (al_modx k 4): every voice of the part reads them */
+static al_pc_t al_pc[NPART];
+static void al_decode(const int16_t *p, al_pc_t *c)
+{
+    uint32_t s, i;
+    for (s = 0; s < 8u; s++) {
+        for (i = 0; i < 4u; i++)
+            c->s[s][i] = (int8_t)fmx_get(p, AL_FLD(s, ALF_S1 + i));
+        c->mod[s] = (uint8_t)fmx_get(p, AL_FLD(s, ALF_MOD));
+        c->route[s] = (uint8_t)fmx_get(p, AL_FLD(s, ALF_ROUTE));
+        c->semi[s] = (int8_t)fmx_geta(p, AL_TUN(s, ALT_SEMI));
+        c->fine[s] = (int8_t)fmx_geta(p, AL_TUN(s, ALT_FINE));
+        c->wave[s] = (uint8_t)fmx_get(p, AL_TUN(s, ALT_WAVE));
+        c->sync[s] = (uint8_t)fmx_get(p, AL_TUN(s, ALT_SYNC));
+    }
+    c->ok = 1;
+}
 static int16_t al_xo[NPART][4];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
 static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
     al_vs_t *vs = al_voice(t, v);
+    const al_pc_t *pc = &al_pc[(uint32_t)(t - trk) % NPART];
+    al_pc_t pcl;
     const float incf = (float)m->inc;
     uint32_t mo[8], bu[8], jn[8], s, c0, i, wv = 0;
     int16_t sve[8][4];
@@ -575,9 +594,13 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     int pmon = 0;
     if (!vs)
         return;                                                       /* (its entry was taken by another voice) */
+    if (!pc->ok) {                                                    /* (no block start seen for this part: decode here) */
+        al_decode(p, &pcl);
+        pc = &pcl;
+    }
     for (s = 0; s < 8u; s++)                                          /* each slot's four settings, as set */
         for (i = 0; i < 4u; i++)
-            sve[s][i] = (int16_t)fmx_get(p, AL_FLD(s, ALF_S1 + i));
+            sve[s][i] = pc->s[s][i];
     {                                                                 /* the matrix's X1..X4 move the settings they are aimed at, by a fraction of the setting's range */
         const int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
         for (i = 0; i < 4u; i++) {
@@ -592,12 +615,12 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         }
     }
     for (s = 0; s < 8u; s++) {
-        const int32_t md = fmx_get(p, AL_FLD(s, ALF_MOD));
+        const int32_t md = pc->mod[s];
         mo[s] = md > 0 && md < (int32_t)ALM_N ? (uint32_t)md : 0u;
         if (vs->mod[s] != mo[s])
-            al_ss_init(vs, s, mo[s], (uint32_t)fmx_get(p, AL_TUN(s, ALT_SYNC)));   /* (the slot's module changed under the note) */
-        bu[s] = (uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) & 1u;
-        jn[s] = AL_SRC(mo[s]) ? ((uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) >> 1) & 3u : 0u;   /* ADD, MULT (ring), FM (into the next source) */
+            al_ss_init(vs, s, mo[s], (uint32_t)pc->sync[s]);   /* (the slot's module changed under the note) */
+        bu[s] = (uint32_t)pc->route[s] & 1u;
+        jn[s] = AL_SRC(mo[s]) ? ((uint32_t)pc->route[s] >> 1) & 3u : 0u;   /* ADD, MULT (ring), FM (into the next source) */
         if (jn[s] > 2u)
             jn[s] = 0u;
         g[s] = (float)clamp(p[P_E0 + s], 0, 127) * (1.0f / 127.0f);
@@ -639,12 +662,12 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                         continue;
                 }
                 {
-                    const int32_t semi = fmx_geta(p, AL_TUN(s, ALT_SEMI)), fine = fmx_geta(p, AL_TUN(s, ALT_FINE));   /* the source's own tuning: semitones and cents off the note */
+                    const int32_t semi = pc->semi[s], fine = pc->fine[s];   /* the source's own tuning: semitones and cents off the note */
                     incs = semi || fine ? incf * al_pow2((float)(semi * 100 + fine) * (1.0f / 1200.0f)) : incf;
                 }
                 for (i = 0; i < cnt; i++)
                     yb[i] = i < m2 ? lo1[i] = 0.0f : 0.0f;                  /* (and the side saws' buffer) */
-                wv = (uint32_t)fmx_get(p, AL_TUN(s, ALT_WAVE));
+                wv = pc->wave[s];
                 if (mo[s] == ALM_SAWS)
                     al_src_saws(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], wv, jn[s] || wv ? 0 : lo1);
                 else if (mo[s] == ALM_NOISE)
@@ -855,6 +878,7 @@ __attribute__((minsize)) static void al_modx(track_t *t, uint32_t k, int32_t q15
     int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
     if (k >= 4u) {
         xo[0] = xo[1] = xo[2] = xo[3] = 0;
+        al_decode(t->p, &al_pc[(uint32_t)(t - trk) % NPART]);
         return;
     }
     xo[k] = (int16_t)clamp(xo[k] + q15, -32767, 32767);
