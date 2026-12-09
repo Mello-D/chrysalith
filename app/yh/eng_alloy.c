@@ -11,8 +11,8 @@
 #include "alloy_table.h"                               /* AL_TAB[mip][frame][sample]: the wavetable (tools/alloy_tables.py) */                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
 _Static_assert(sizeof ALLOY_PT == ALLOY_NP + 1u, "a type a preset");
 #define AL_CH 64u
-#define AL_TAPS 31u
-static const float AL_HB[8] = {0.313737466f, -0.0930905437f, 0.0439889791f, -0.0215919023f, 0.00980408201f, -0.00377247227f, 0.00106450368f, -0.000125861305f};
+#define AL_TAPS 15u                    /* (2026-12-09: 15 taps, was 31: about 22 % less for the saws; a bare saw gains 2 to 3 dB of aliasing, the top loses 0.8 dB at 15 kHz; the user listened to renders, tools/renders/taps) */
+static const float AL_HB[4] = {0.297828278f, -0.056935395f, 0.00939858692f, -0.00026969468f};
 static const float AL_OFF[7] = {0.0f, -0.01952356f, 0.01991221f, -0.06288439f, 0.06216538f, -0.11002313f, 0.10745242f};   /* (Szabo's offsets, centre first: SAWS n uses the first n) */
 static uint32_t al_rng = 0x2545F491u;
 static inline uint32_t al_rand(void)
@@ -177,8 +177,8 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
     uint32_t i, j;
     for (i = 0; i < m2; i++) {
         const float *w = yb + 2u * i + (AL_TAPS - 1u) / 2u;
-        float h = 0.499971497f * w[0];
-        for (j = 1; j < 16u; j += 2u)
+        float h = 0.499956451f * w[0];
+        for (j = 1; j < 8u; j += 2u)
             h += AL_HB[j >> 1] * (w[j] + w[-(int32_t)j]);
         dst[i] += h * scale;
     }
