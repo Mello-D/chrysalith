@@ -231,7 +231,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     fs[sl][1] = 2.0f * y2 - fs[sl][1];
                     fs[sl][2] = 2.0f * y3 - fs[sl][2];
                     fs[sl][3] = 2.0f * y4 - fs[sl][3];
-                    h = y4;
+                    h = y4 * (1.0f + 0.5f * kmul[sl]);                   /* half of the loss the feedback makes below the cutoff (1 / (1 + k)) put back */
                 } else if (mod[sl] == AM_DRIVE) {                     /* a soft clip faded in over the dry signal: amount 0 is a bypass (it was not: the clip bends
                                                                        * a signal at 12000 even at gain 1), amount 127 the full clip at 8.9 x */
                     float da = (float)amt[sl] * (1.0f / 127.0f), y = h * (1.0f + 7.9f * da);

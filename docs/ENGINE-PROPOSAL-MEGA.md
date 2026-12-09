@@ -216,3 +216,5 @@ full-level signal and put a floor of harmonics under the cutoff: replaced). Two 
 Measured (host, one saw at 110 Hz, cutoff 50): partials against the 550 Hz one: FILTER (12 dB) -18 dB at 1.1 kHz, -37 at 2.2, -57 at 4.4, -73 at 8.8; LADDER (RES 20) -26, -40.5, -57.6, -57.2: a steeper first octave
 (+8 dB) and then **a floor near -57 dB that the FILTER does not show past 4.4 kHz: its cause is not found** (the cubic limiter is not it; open). RES 20 / 100 / 127: stable, peaks 0.05 / 0.06 / 0.09, the ladder rings with the
 resonance up. Free RAM unchanged (8,196 B); both builds and the basic, super, alloy and edpages scripts pass. Not heard.
+**LADDER gain compensation (2026-12-09, after the user heard RES 110 as "a little muffled in the first few notes"):** the feedback takes the low end down by 1 / (1 + k) (13 dB at RES 110); the output is now scaled by 1 + k/2, half of it put back (a full 1 + k would
+remove the classic thinning). Host level of the same note and cutoff steps, before any RMS matching: RES 0 / 64 / 110 = 0.035 / 0.035 / 0.038 (before: 0.032 / 0.020 / 0.017 at RES 0 / 64 / 110). For the user's ear.
