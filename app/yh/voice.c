@@ -678,7 +678,7 @@ static uint32_t voices_busy(void)                       /* sounding voices of al
 static int harp_on(const track_t *t);                   /* (seq.c) */
 /* ALLOY's patch cost (2026-12-09), from the host's render time for six voices (ANALOG 0.2 %, SUPER 1.0 %, ALLOY with 1 saw 0.4 %, 7 saws 1.0 %, + a filter 1.1 %, + a filter and a fold 1.3 %): 2 + a half a saw
  * (a basic source counts as one), +1 for each FILTER or FOLD, +2 a LADDER. An estimate on the host's ratios: NOT benched on the unit */
-uint32_t alloy_cost(const int16_t *p)
+__attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
 {
     uint32_t c, h = 1u, k;                            /* (the slots, 2026-12-09: SAWS count a half each, a basic source a half, a FILTER or FOLD 1, a LADDER 2) */
         for (k = 0; k < 8u; k++) {

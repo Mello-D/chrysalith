@@ -186,7 +186,7 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 }
 
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
-static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
+static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave, float *lo)
 {
     const uint32_t ns = (uint32_t)clamp(sv[0], 0, AL_MAXSAWS), cnt = 2u * m2 + AL_TAPS - 1u;
     const float x = (float)clamp(sv[1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sv[2], 0, 127) * (1.0f / 64.0f);
@@ -198,12 +198,17 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
         const uint32_t inc = (uint32_t)(f * 0.5f);
         const float d = f * 0.5f * 2.3283064e-10f, gg = g * (k ? sid : cen);
         uint32_t q = (uint32_t)ss->w[k] - (AL_TAPS - 1u) * inc;
-        if (wave == 0u) {                                               /* (the saw, as SUPER's loop: nothing else to decide a sample) */
-            for (j = 0; j < cnt; j++) {
-                yb[j] += al_saw((float)q * 2.3283064e-10f, d) * gg;
-                q += inc;
+        if (lo && k) {                                                  /* the side saws at the note rate: half the work, the top end a little softer (the centre keeps the doubled rate) */
+            const uint32_t inc1 = inc + inc;
+            const float d1 = d + d;
+            uint32_t q1 = (uint32_t)ss->w[k];
+            for (j = 0; j < m2; j++) {
+                lo[j] += al_saw((float)q1 * 2.3283064e-10f, d1) * gg;
+                q1 += inc1;
             }
-        } else
+            ss->w[k] = (int32_t)((uint32_t)ss->w[k] + m2 * 2u * inc);
+            continue;
+        }
         for (j = 0; j < cnt; j++) {
             const float u = (float)q * 2.3283064e-10f;                  /* (WAVE: a saw, a square (a saw less its half-cycle copy), a triangle, a sine: all at the saw's RMS) */
             float u2 = u + 0.5f;
@@ -562,11 +567,11 @@ __attribute__((minsize)) static void al_render(track_t *t, voice_t *v, int32_t *
     const int16_t *p = t->p;
     al_vs_t *vs = al_voice(t, v);
     const float incf = (float)m->inc;
-    uint32_t mo[8], bu[8], jn[8], s, c0, i;
+    uint32_t mo[8], bu[8], jn[8], s, c0, i, wv = 0;
     int16_t sve[8][4];
     float incs = incf;
     float g[8], gsq = 0.0f, norm, pmd = 0.0f;
-    float yb[2u * AL_CH + AL_TAPS - 1u], pmb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH], tmp[AL_CH];
+    float yb[2u * AL_CH + AL_TAPS - 1u], pmb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH], tmp[AL_CH], lo1[AL_CH];
     int pmon = 0;
     if (!vs)
         return;                                                       /* (its entry was taken by another voice) */
@@ -638,9 +643,10 @@ __attribute__((minsize)) static void al_render(track_t *t, voice_t *v, int32_t *
                     incs = semi || fine ? incf * al_pow2((float)(semi * 100 + fine) * (1.0f / 1200.0f)) : incf;
                 }
                 for (i = 0; i < cnt; i++)
-                    yb[i] = 0.0f;
+                    yb[i] = i < m2 ? lo1[i] = 0.0f : 0.0f;                  /* (and the side saws' buffer) */
+                wv = (uint32_t)fmx_get(p, AL_TUN(s, ALT_WAVE));
                 if (mo[s] == ALM_SAWS)
-                    al_src_saws(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], (uint32_t)fmx_get(p, AL_TUN(s, ALT_WAVE)));
+                    al_src_saws(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], wv, jn[s] || wv ? 0 : lo1);
                 else if (mo[s] == ALM_NOISE)
                     al_src_noise(&vs->ss[s], sve[s], m2, yb, jn[s] ? 1.0f : g[s]);
                 else
@@ -658,6 +664,9 @@ __attribute__((minsize)) static void al_render(track_t *t, voice_t *v, int32_t *
                         bus[bu[s]][i] *= 1.0f - g[s] + g[s] * tmp[i];
                 } else {
                     al_dec(yb, m2, bus[bu[s]], norm);
+                    if (mo[s] == ALM_SAWS && !wv)
+                        for (i = 0; i < m2; i++)
+                            bus[bu[s]][i] += lo1[i] * norm;
                 }
             } else {
                 al_proc(mo[s], &vs->ss[s], p, s, sve[s], m, v, incf, m2, bus[bu[s]]);

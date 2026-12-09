@@ -70,6 +70,7 @@ def compare(label, eng_sound, eng_pars, alloy_slots, alloy_pars=()):
     return np.mean([x[1] for x in r])
 
 if __name__ == '__main__':
+    # (2026-12-09: ALLOY's stack is at most five saws, SUPER's seven: only sides 0 (the centre saw alone) matches exactly; the others differ by the two saws)
     # SUPER (EDIT: 138 SPREAD, 139 SIDES, 140 HPF) against ALLOY's SAWS (+ HIPASS): slot fields (module, route, amount, S1 SAWS, S2 SPREAD, S3 SIDES, S4 DRIFT)
     SAWS, HIPASS = 1, 12
     for sp, si, hp in [(64, 64, 0), (0, 64, 0), (127, 64, 0), (64, 0, 0), (64, 127, 0), (64, 64, 64), (100, 90, 40)]:
