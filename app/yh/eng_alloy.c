@@ -140,7 +140,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u, tl = 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
     const int16_t *tab = mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);   /* (the resource region: the build moves them there, app/res/mkres.py) */
     static const int16_t al_none[256];
-    float wprev, wcur = 0.0f, tprev = 0.0f;
+    float wprev, wcur = 0.0f, tprev = 0.0f, dwf = 0.0f, dtf = 0.0f;
     const int16_t *ta = al_none, *tb = al_none;
     float fp = 0.0f;
     if (!vs)
@@ -185,8 +185,11 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         for (j = 0; j < cnt; j++)
             yb[j] = 0.0f;
         if (wave == 4u && lvl > 0.0f) {                                   /* the position follows POS with a slew, a step of it every 64 samples */
-            float tc = tprev += (tpos - tprev) * 0.05f;
-            wprev += (wtgt - wprev) * 0.05f;
+            float tc;
+            dtf = (tpos - tprev) * 0.05f;
+            dwf = (wtgt - wprev) * 0.05f;
+            tc = tprev += dtf;
+            wprev += dwf;
             wcur = wprev;                   /* (a slew of about 30 ms: the sweep made by 40 steps a second still clicked at each step when it only ramped over a block) */
             const uint32_t fa = (uint32_t)tc < AL_TNF - 1u ? (uint32_t)tc : AL_TNF - 2u;
             fp = tc - (float)fa;
@@ -211,23 +214,24 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             }
             for (j = 0; j < cnt; j++) {
                 float u = (float)q * 2.3283064e-10f, s, s0u = u;
+                const float tau1 = 1.0f - ((float)j - (float)(AL_TAPS - 1u)) * (1.0f / (float)(2u * m2)), wj = wcur - dwf * tau1, fpj = fp - dtf * tau1;   /* (the warp and the position run along a line through the block, not a step each: a swept WARP gritted at the block rate) */
                 if (k < 7u || wave == 0u) {
                     s = al_saw(u, d);
                 } else if (wave == 4u) {                              /* the table: the position's two frames, each read with a linear step between samples */
                     float wn = 1.0f, xx, fr, ya, yb2, c1, c2;     /* (Catmull-Rom between samples: a linear step put images 26 dB under the harmonics at 880 Hz) */
-                    if (wcur > 0.001f) {                                  /* the read phase bent before the table is read: a warp of BASIC's phase, not of the waves */
+                    if (wj > 0.001f) {                                  /* the read phase bent before the table is read: a warp of BASIC's phase, not of the waves */
                         if (wmode == 0u) {                                /* BEND: the phase squeezed toward the start of the cycle (u -> u^3 blended in) */
-                            u += wcur * (u * u * u - u);
+                            u += wj * (u * u * u - u);
                         } else if (wmode == 1u) {                         /* MIRROR: blended toward the cycle read forwards then backwards */
                             float tri = u < 0.5f ? u + u : 2.0f - u - u;
-                            u += wcur * (tri - u);
+                            u += wj * (tri - u);
                         } else {                                          /* SYNC: the table read faster, restarted every cycle (ratio 1 .. 8); WRAP: the same, faded in and out by the cycle */
-                            float r = 1.0f + 7.0f * wcur;
+                            float r = 1.0f + 7.0f * wj;
                             u *= r;
                             u -= (float)(int32_t)u;
                             if (wmode == 3u) {                            /* WRAP: the cycle's own window, flat at its ends, mixed in by the amount */
                                 float wq = s0u * (1.0f - s0u);
-                                wn = 1.0f - wcur * (1.0f - 16.0f * wq * wq);
+                                wn = 1.0f - wj * (1.0f - 16.0f * wq * wq);
                             }
                         }
                     }
@@ -244,7 +248,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     c1 = 0.5f * (float)(tb[i1] - tb[im]);
                     c2 = 0.5f * (float)(tb[i2] - tb[i0]);
                     yb2 = (float)tb[i0] + fr * (c1 + fr * ((float)(tb[i1] - tb[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(tb[i1] - tb[i0]) * 2.0f)));
-                    s = (ya * (1.0f - fp) + yb2 * fp) * (wn * (1.0f / 32768.0f));
+                    s = (ya * (1.0f - fpj) + yb2 * fpj) * (wn * (1.0f / 32768.0f));
                     if (wstep != 0.0f)
                         s += wstep * al_blep(s0u, d);
                 } else if (wave == 1u) {                              /* square: a saw less the same saw half a cycle on */
