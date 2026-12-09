@@ -39,3 +39,12 @@ key 0 down 100
 wait 600
 key 0 up
 wait 200
+# the sound assistant's SUPER moves (2026-12-09, words.json engines.SUPER): WIDE +10 raises SIDES (E1, id 139) to its top, BRIGHT -10 closes the filter's CUT (E4, id 142) to its limit 40
+wait 3000
+sound 0 SUPER SUPER LEAD
+wait 300
+assist 0 WIDE 10 apply
+expect xp139 127
+assist 0 UNDO
+assist 0 BRIGHT -10 apply
+expect xp142 40
