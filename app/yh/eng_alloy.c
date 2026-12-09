@@ -907,6 +907,25 @@ uint32_t alloy_hidden(const track_t *t, uint32_t id)
     }
     return al_mod_of(t, s) == ALM_OFF || (f >= ALF_S1 && al_fdesc(t, FX_ALB + 7u * s + f) == &AL_F[15]);
 }
+/* the sound assistant's slot-aware moves (tools/assistant/words.json, "AL_*"; edit.c as_run): code 0 the first filter's cutoff (a FILTER or LADDER; with none the part's filter), 1 its RES (else the
+ * part's), 2 the first DRIVE, FOLD or TUBE amount (else the part's drive), 3 the first SAWS' SPREAD, 4 its SIDES, 5 its DRIFT, 6 the first FM's INDEX, 7 the first HIPASS's frequency, 8 the first CRUSH's bits */
+uint32_t alloy_target(const track_t *t, uint32_t code)
+{
+    uint32_t s;
+    for (s = 0; s < 8u; s++) {
+        const uint32_t m = al_mod_of(t, s), b = P_COUNT + FX_ALB + 7u * s;
+        switch (code) {
+        case 0: case 1: if (m == ALM_FILTER || m == ALM_LADDER) return code ? b + ALF_S1 : P_E0 + s; break;
+        case 2: if (m == ALM_DRIVE || m == ALM_FOLD || m == ALM_TUBE) return P_E0 + s; break;
+        case 3: case 4: case 5: if (m == ALM_SAWS) return b + ALF_S2 + (code - 3u); break;
+        case 6: if (m == ALM_FM) return b + ALF_S1; break;
+        case 7: if (m == ALM_HIPASS) return P_E0 + s; break;
+        case 8: if (m == ALM_CRUSH) return P_E0 + s; break;
+        default: return 0xFFFFu;
+        }
+    }
+    return code == 0u ? P_FCUT : code == 1u ? P_FRES : code == 2u ? P_FDRV : 0xFFFFu;
+}
 /* a number that changes when the slots' modules do (edit.c's count of the rows is kept until it changes) */
 uint32_t alloy_sig(const track_t *t)
 {

@@ -452,6 +452,75 @@
       "negonly": true,
       "k": 0.8
      }
+    ],
+    "ALLOY": [
+     {
+      "p": "AL_CUT",
+      "d": 25,
+      "lo": 50,
+      "hi": 127,
+      "k": 0.9,
+      "nosafe": true,
+      "posonly": true,
+      "primary": true
+     },
+     {
+      "p": "AL_CUT",
+      "d": 25,
+      "lo": 50,
+      "hi": 127,
+      "k": 1.0,
+      "nosafe": true,
+      "negonly": true,
+      "primary": true
+     },
+     {
+      "p": "AL_FMIDX",
+      "d": 15,
+      "lo": 0,
+      "hi": 100,
+      "k": 0.4,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.8,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_MF",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.9,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.7,
+      "posonly": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.8
+     }
     ]
    },
    "desc": "How bright or dark it sounds"
@@ -682,6 +751,67 @@
       "k": 0.5,
       "lo": -12,
       "hi": 12
+     }
+    ],
+    "ALLOY": [
+     {
+      "p": "AL_DRV",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.7,
+      "primary": true,
+      "nosafe": true
+     },
+     {
+      "layer": "DRIVE",
+      "d": 50,
+      "k": 1.4,
+      "primary": true
+     },
+     {
+      "p": "P_FCUT",
+      "d": -3,
+      "lo": 0,
+      "hi": 127,
+      "engage": 124
+     },
+     {
+      "layer": "CRUSH",
+      "d": 20,
+      "k": 0.5
+     },
+     {
+      "p": "P_FCUT",
+      "d": 15,
+      "lo": 60,
+      "hi": 127,
+      "k": 0.3,
+      "negonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 15,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.5,
+      "negonly": true
+     },
+     {
+      "p": "P_ATK",
+      "d": -20,
+      "lo": 0,
+      "hi": 50,
+      "k": 0.4,
+      "negonly": true,
+      "nosafe": true
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.6
      }
     ]
    },
@@ -953,6 +1083,78 @@
       "d": 16,
       "negonly": true,
       "k": 0.5
+     }
+    ],
+    "ALLOY": [
+     {
+      "kind": "filt",
+      "cut": 28,
+      "down": 1,
+      "up": 2,
+      "negonly": true,
+      "engage": 30
+     },
+     {
+      "p": "P_OX_LVL",
+      "d": 40,
+      "lo": 0,
+      "hi": 90,
+      "k": 0.8,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 5,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.33
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": -6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.6,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.2
+     },
+     {
+      "p": "AL_SPREAD",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.6,
+      "nosafe": true
+     },
+     {
+      "p": "P_DETUNE",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.5
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.2
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.6
      }
     ]
    },
@@ -1758,6 +1960,50 @@
       "tozero": true,
       "primary": true
      }
+    ],
+    "ALLOY": [
+     {
+      "layer": "CHORUS",
+      "d": 40,
+      "primary": true
+     },
+     {
+      "layer": "PHASER",
+      "d": 25,
+      "primary": true
+     },
+     {
+      "p": "AL_DRIFT",
+      "d": 30,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.6,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_LRATE",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "posonly": true
+     },
+     {
+      "p": "P_LD_FLT",
+      "d": 18,
+      "lo": -64,
+      "hi": 63,
+      "tozero": true,
+      "primary": true
+     },
+     {
+      "p": "P_LD_PIT",
+      "d": 2,
+      "lo": -64,
+      "hi": 63,
+      "tozero": true,
+      "primary": true
+     }
     ]
    },
    "desc": "How much it moves: chorus and LFO"
@@ -1784,6 +2030,36 @@
       "kind": "enum",
       "up": 2,
       "down": 0
+     },
+     {
+      "layer": "PAN",
+      "d": 40
+     },
+     {
+      "layer": "REV",
+      "d": 15
+     }
+    ],
+    "ALLOY": [
+     {
+      "p": "AL_SIDES",
+      "d": 40,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.8,
+      "nosafe": true
+     },
+     {
+      "p": "AL_SPREAD",
+      "d": 20,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.4,
+      "nosafe": true
+     },
+     {
+      "layer": "CHORUS",
+      "d": 50
      },
      {
       "layer": "PAN",
@@ -2066,6 +2342,81 @@
       "negonly": true,
       "k": 0.15
      }
+    ],
+    "ALLOY": [
+     {
+      "p": "P_OX_LVL",
+      "d": 40,
+      "lo": 0,
+      "hi": 40,
+      "k": 0.5,
+      "posonly": true
+     },
+     {
+      "p": "AL_HPF",
+      "d": -30,
+      "lo": 0,
+      "hi": 48,
+      "k": 0.6,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.33,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_LO",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.3,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": -6,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.6,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.2,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 2,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.2,
+      "negonly": true
+     },
+     {
+      "layer": "CHORUS",
+      "d": 30,
+      "k": 0.5
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.2
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "negonly": true,
+      "k": 0.15
+     }
     ]
    },
    "desc": "How full the low mids are"
@@ -2180,6 +2531,44 @@
       "posonly": true,
       "k": 0.6
      }
+    ],
+    "ALLOY": [
+     {
+      "p": "AL_RES",
+      "d": 12,
+      "lo": 0,
+      "hi": 100,
+      "k": 0.5,
+      "posonly": true,
+      "nosafe": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 3,
+      "lo": -12,
+      "hi": 10,
+      "posonly": true
+     },
+     {
+      "p": "P_EQ_MID",
+      "d": 3,
+      "lo": -12,
+      "hi": 12,
+      "k": 0.25,
+      "negonly": true
+     },
+     {
+      "p": "P_EQ_HI",
+      "d": 1,
+      "lo": -12,
+      "hi": 12
+     },
+     {
+      "layer": "GAIN",
+      "d": -16,
+      "posonly": true,
+      "k": 0.6
+     }
     ]
    },
    "desc": "How much edge the mids have"
@@ -2204,7 +2593,34 @@
      "d": 15
     }
    ],
-   "engines": {}
+   "engines": {
+    "ALLOY": [
+     {
+      "p": "AL_CRUSH",
+      "d": 15,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.5,
+      "nosafe": true
+     },
+     {
+      "layer": "WEAR",
+      "d": 40
+     },
+     {
+      "layer": "WOBBLE",
+      "d": 25
+     },
+     {
+      "layer": "CRACKLE",
+      "d": 15
+     },
+     {
+      "layer": "CRUSH",
+      "d": 15
+     }
+    ]
+   }
   },
   "echo": {
    "desc": "How much it echoes",
@@ -2327,6 +2743,41 @@
      {
       "p": "P_FM3_SUS",
       "d": -25,
+      "lo": 0,
+      "hi": 127
+     }
+    ],
+    "ALLOY": [
+     {
+      "p": "AL_SPREAD",
+      "d": 25,
+      "lo": 0,
+      "hi": 127,
+      "k": 0.6,
+      "nosafe": true
+     },
+     {
+      "p": "P_OX_LVL",
+      "d": 20,
+      "lo": 0,
+      "hi": 80
+     },
+     {
+      "p": "P_OX_FINE",
+      "d": 8,
+      "lo": -50,
+      "hi": 50,
+      "tozero": true
+     },
+     {
+      "p": "P_DETUNE",
+      "d": 20,
+      "lo": 0,
+      "hi": 127
+     },
+     {
+      "p": "P_VINT",
+      "d": 25,
       "lo": 0,
       "hi": 127
      }

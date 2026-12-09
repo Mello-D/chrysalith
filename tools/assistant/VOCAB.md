@@ -35,3 +35,8 @@ Tuned by listening on KALIMBA, FM6 and DIGITAL (and JUNO, PROPHET earlier). The 
 - `words_per_engine_old.json` keeps every per-engine list from before the generic vocabulary (to mine for the engines still weak)
 - the filter move (`kind: filt`): the part filter to HP / BP when it is unused, cutoff `cut`, rising with the amount, `ramp` per step; skipped on ANALOG, PROPHET, ACID, GUITAR (own filters)
 - OSC+ on an engine with its own envelope follows the engine's level (voice.c, voice_t.oxlv)
+
+## ALLOY (2026-12-09)
+ALLOY has its own lists on TONE, GRIT, WEIGHT, WIDTH, MOTION, PITCH, BODY, BITE and AGE (words.json engines.ALLOY, `AL_*` moves, resolved on the device by `alloy_target` in eng_alloy.c to the FIRST slot of the patch that has the module, the part's own control when there is none):
+TONE the first FILTER / LADDER cutoff (not below 50; the part filter if there is none) and, up, the first FM's INDEX; GRIT the first DRIVE / FOLD / TUBE; WEIGHT, PITCH the first SAWS' SPREAD; WIDTH its SIDES (and some SPREAD); MOTION its DRIFT; BODY the first HIPASS (down for more body, up to 48 at most); BITE the first filter's RES; AGE the first CRUSH.
+satcheck over four ALLOY patches: BRIGHT / SMOOTH / CRISP / DUSTY / LOFI / BOXY / DETUNE improved (the dark side moved nothing before); TINNY on a sub bass still falls 10-26 dB at +5 / +10 (thin plus dark plus the part's high-pass leaves little), THICK / FAT's thin side 10-30 dB down (the part's high-pass: unchanged from before).

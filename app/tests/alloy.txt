@@ -376,3 +376,21 @@ wait 600
 expect busy0 1
 midi 80 3c 0
 wait 2500
+# the sound assistant's slot-aware moves (2026-12-09, words.json "AL_*", edit.c as_run): BRIGHT -10 closes the FIRST filter slot (here slot 1) down to its limit 50, wherever it is in the chain;
+# GRITTY +10 raises a DRIVE slot's amount (slot 2), WIDE +10 the saw stack's SIDES (slot 0)
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4497 1
+par 0 4499 127
+par 0 4504 8
+par 0 4506 100
+par 0 4511 9
+par 0 4513 20
+expect xp139 100
+expect xp140 20
+assist 0 BRIGHT -10 apply
+expect xp139 50
+assist 0 UNDO
+assist 0 GRITTY 10 apply
+expect xp140 127

@@ -955,7 +955,7 @@ static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, ch
             }
         for (j = 0; j < nm; j++, m++) {
             int32_t was, now;
-            uint32_t lim = 0;                         /* this move wanted to go further and its limit stopped it */
+            uint32_t lim = 0, mid = m->id;            /* this move wanted to go further and its limit stopped it; mid: the parameter (a slot-aware move's found one) */
             const char *label;
             if (((m->fl & ASF_POSONLY) && sgn < 0.0f) || ((m->fl & ASF_NEGONLY) && sgn > 0.0f))
                 continue;
@@ -963,6 +963,8 @@ static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, ch
                 as_gated = 1;
                 break;
             }
+            if ((m->fl & ASF_SLOT) && ((mid = alloy_target(&trk[k], m->id)) == 0xFFFFu))
+                continue;                             /* (ALLOY: what the move names is not in the patch) */
             np += (m->fl & ASF_PRIMARY) != 0;
             if (m->fl & ASF_LAYER) {
                 const float d = (float)m->d * (1.0f / 1600.0f) * sgn;     /* a step: a tenth of the floor's range, times the weight and the move's scale (d = 16 k) */
@@ -1004,9 +1006,9 @@ static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, ch
                 }
                 label = AS_LN[m->id % ASL_N];
             } else {
-                const param_desc_t *d = track_desc_ix(&trk[k], m->id);
+                const param_desc_t *d = track_desc_ix(&trk[k], mid);
                 float v;
-                was = ed_get(k, m->id);
+                was = ed_get(k, mid);
                 if (m->fl & ASF_FILT) {                  /* the part's filter turned to HP / BP (lo: the type for a negative direction, hi: positive) */
                     const float an = sgn < 0.0f ? -sgn : sgn;      /* only a filter not in use: LP and open (a preset's own filter stays as it is) */
                     const int32_t cut0 = ed_get(k, P_FCUT), ty8 = (int32_t)(sgn > 0.0f ? m->hi : m->lo), ty = ty8 & 3;   /* (the type in the low 2 bits, the cutoff's ramp in the rest: 0.05 a step, 0 = 0.4) */
@@ -1055,10 +1057,10 @@ static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, ch
                 now = (int32_t)(v < 0.0f ? v - 0.5f : v + 0.5f);
                 label = d->label;
                 if (apply && now != was && as_log.n < AS_MAXLOG) {
-                    as_log.id[as_log.n] = (uint16_t)(m->id | ((ed_touch[k][m->id >> 5] >> (m->id & 31u) & 1u) ? ASLOG_WAS : 0u));
+                    as_log.id[as_log.n] = (uint16_t)(mid | ((ed_touch[k][mid >> 5] >> (mid & 31u) & 1u) ? ASLOG_WAS : 0u));
                     as_log.old[as_log.n++] = (int16_t)was;
-                    ed_put(k, m->id, now);
-                    ed_mark(k, m->id, 1);
+                    ed_put(k, mid, now);
+                    ed_mark(k, mid, 1);
                 }
             }
             if (lim && (m->fl & ASF_PRIMARY) && now == was)
@@ -1134,14 +1136,17 @@ static float as_room(uint32_t k, uint32_t w, float dir)
             }
         for (j = 0; j < nm; j++, m++) {
             float per, rem, steps;
+            uint32_t mid = m->id;
             if (!(m->fl & ASF_PRIMARY) || ((m->fl & ASF_POSONLY) && sg < 0.0f) || ((m->fl & ASF_NEGONLY) && sg > 0.0f))
+                continue;
+            if ((m->fl & ASF_SLOT) && (mid = alloy_target(&trk[k], m->id)) == 0xFFFFu)
                 continue;
             if (m->fl & ASF_LAYER) {
                 const float f = ly_floor[k][AS_LY[m->id % ASL_N]];
                 per = (float)m->d * (1.0f / 1600.0f) * sg;
                 rem = per > 0.0f ? 1.0f - f : f;
             } else {
-                const float was = (float)ed_get(k, m->id), lo = (float)m->lo < was ? (float)m->lo : was, hi = (float)m->hi > was ? (float)m->hi : was;
+                const float was = (float)ed_get(k, mid), lo = (float)m->lo < was ? (float)m->lo : was, hi = (float)m->hi > was ? (float)m->hi : was;
                 per = (float)m->d * (1.0f / 1600.0f) * (float)(m->hi - m->lo) * sg;
                 rem = per > 0.0f ? hi - was : was - lo;
             }
