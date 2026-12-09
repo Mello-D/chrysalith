@@ -178,3 +178,10 @@ coarse, unbenched on the unit). Off-harmonic energy (SPREAD 0, no stages): A4 -4
 part changes engine under it plays silent until its next note (the tag mismatch).
 **Centre / side curves (2026-12-09, the user agreed):** the saw stack now weights its centre and side saws with SUPER's curves (cen = -0.55366x + 0.99785, side = -0.73764x^2 + 1.2841x + 0.044372, x = SPREAD / 127; no SIDES control yet), the level normalised
 for the saws in use. The user's note: HYBRID is expected to be retired, so the two-part pool test is dropped.
+
+## Stage 2, part 2: run-time labels need NO shared-code change (2026-12-09)
+The two shared-code changes listed above are now **one**. engine_t already has `desc(track, k)` (core.h; params.c track_desc_ix asks it for a mode-dependent label), as LOFI, ANIMAL, NOISE and DRUM use. ALLOY's
+al_desc names the two amount knobs for the module in their slot (OFF "-", FILTER "CUT", DRIVE "DRIVE", FOLD "FOLD"). Built; both builds and the basic, super, alloy and edpages scripts pass. **Not checked on a screen:** the
+host script can read a setting's index but not its label, so that the knob really shows the new name is from the code, not seen. Still shared-code: the per-patch voice cost (voice.c vcost).
+The user (2026-12-09) accepted that ALLOY's stack still sounds different from SUPER (no per-note high-pass, no DRIFT, no SIDES control, no per-saw width) and wants to move on; those four are open items for the source module
+(stage 3), not promised to match SUPER.

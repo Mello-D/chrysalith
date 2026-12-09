@@ -215,6 +215,19 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 
 static const char *const N_ALLOY_WAVE[] = {"SAW", "SQUARE", "TRI", "SINE"};
 static const char *const N_ALLOY_MOD[] = {"OFF", "FILTER", "DRIVE", "FOLD"};
+/* a stage's amount is named for the module in its slot (the engine's desc hook, params.c track_desc_ix: no shared-code change) */
+static const param_desc_t AL_AMT[4] = {
+    {"-", F_PCT, 0, 0, 127, 64, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0},
+};
+static const param_desc_t *al_desc(const track_t *t, uint32_t k)
+{
+    if (k == 6u || k == 7u) {
+        uint32_t m = (uint32_t)t->p[k == 6u ? P_E4 : P_E5];
+        return &AL_AMT[m < 4u ? m : 0u];
+    }
+    return 0;
+}
+
 static const sound_row_t ALLOY_ROWS[] = {
     {"SOURCE", {P_E0, P_E1, P_E2}, {0, 0, 0}},
     {"BASIC", {P_E3, 0xFF, 0xFF}, {0, 0, 0}},
@@ -237,6 +250,7 @@ static const engine_t ENG_ALLOY = {
         {"AMT 1", F_PCT, 0, 0, 127, 64, 0},
         {"AMT 2", F_PCT, 0, 0, 127, 64, 0},
     },
+    .desc = al_desc,
     .pk = ALLOY_PK,
     .pool = PKP_RES,
     .npresets = ALLOY_NP,
