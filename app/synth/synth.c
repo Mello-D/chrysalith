@@ -1142,6 +1142,10 @@ void synth_load(uint32_t ticks, uint32_t frames)
     } else if (load_tight && pc < SYN_TIGHT_OFF && ++syn_tight_calm >= 16u) {
         load_tight = 0;
     }
+    {                                                        /* (2026-12-10) the cost budget is what the load leaves: this half's voices plus the room under 70 % (a unit is ~1.6 %, 0.55 a % to be safe), at least 16 */
+        uint32_t c = voices_cost() + (pc < 70u ? (70u - pc) * 11u / 20u : 0u);
+        cap_dyn = c < 16u ? 16u : c;
+    }
     syn_shed_over = (uint8_t)(syn_shed_over << 1 | (pc > SYN_SHED));
     if ((syn_shed_over & 3u) == 3u)
         syn_shed_req = 1;

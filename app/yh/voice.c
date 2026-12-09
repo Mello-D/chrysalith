@@ -738,9 +738,11 @@ static uint32_t voices_cost(void)                       /* the sounding voices' 
     }
     return n;
 }
+static uint32_t cap_dyn = ~0u;                           /* (2026-12-10) the cost budget the measured load allows now (synth_load lowers it, ~0u = none) */
 static uint32_t ucap(void)
 {
-    return sys_load == LOAD_ECO ? ~0u : sys_load == LOAD_FULL && voice_headroom ? UCAP_FULL : UCAP_BASE;
+    const uint32_t c = sys_load == LOAD_FULL && voice_headroom ? UCAP_FULL : UCAP_BASE;
+    return sys_load == LOAD_ECO ? ~0u : c < cap_dyn ? c : cap_dyn;
 }
 /* no room for a new voice of part t: the count budget or the cost budget is full */
 static int voice_full(const track_t *t)
