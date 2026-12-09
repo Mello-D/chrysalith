@@ -15,7 +15,7 @@
 /* CHRYSALITH's engines: every one of Yehnah's, A to Z as its PRESETS page shows them (MINI: FMINI, VOICE: formants) */
 enum { SYN_ACID, SYN_ANALOG, SYN_ANIMAL, SYN_DIGITAL, SYN_DRIFT, SYN_DRUM, SYN_FM6, SYN_GUITAR, SYN_HYBRID, SYN_JUNO,
        SYN_KALIMBA, SYN_LOFI, SYN_MINI, SYN_MODAL, SYN_NOISE, SYN_OMNI, SYN_PHASE, SYN_PLAITS, SYN_PROPHET, SYN_STRINGS, SYN_TERRAIN,
-       SYN_VECTOR, SYN_VOICE, SYN_VPS, SYN_WHEEL, SYN_WSEQ, SYN_SUPER, SYN_NENGINES };
+       SYN_VECTOR, SYN_VOICE, SYN_VPS, SYN_WHEEL, SYN_WSEQ, SYN_SUPER, SYN_ALLOY, SYN_NENGINES };
 /* DRUM (at most one part): its presets are kits (DRUM-X, LCD-4's, the SMPL kits). A hit is a note on its part:
  * the lane (BD SD CP CH OH TM RS CB), + 8 its B side, + 16 x its TOUCH (0 as played, 1 SHORT, 2 GHOST, 3 FLAM) */
 enum { SYN_BD, SYN_SD, SYN_CP, SYN_CH, SYN_OH, SYN_TM, SYN_RS, SYN_CB, SYN_NLANES };

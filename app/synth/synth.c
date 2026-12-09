@@ -33,7 +33,7 @@ _Static_assert(SYN_PARTS == NTRK, "synth.h's parts are yh_compat.h's tracks");
 static const uint8_t SYN_ENGI[SYN_NENGINES] = {
     ENGI_ACID, ENGI_ANALOG, ENGI_ANIMAL, ENGI_DIGITAL, ENGI_DRIFT, ENGI_DRUM, ENGI_FM6, ENGI_GUITAR, ENGI_HYBRID,
     ENGI_JUNO, ENGI_KALIMBA, ENGI_LOFI, ENGI_MINI, ENGI_MODAL, ENGI_NOISE, ENGI_OMNI, ENGI_PHASE, ENGI_PLAITS,
-    ENGI_PROPHET, ENGI_STRINGS, ENGI_TERRAIN, ENGI_VECTOR, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_SUPER};
+    ENGI_PROPHET, ENGI_STRINGS, ENGI_TERRAIN, ENGI_VECTOR, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_SUPER, ENGI_ALLOY};
 #define SYN_E(engine) (ENGINES[SYN_ENGI[(engine) % SYN_NENGINES]])
 
 static volatile uint8_t syn_send[NTRK];                     /* each part's reverb send, 0..127 (its preset's + the track's) */
@@ -88,7 +88,7 @@ static const uint8_t SYN_CHP[NENGINES][4] = {   /* (DRUM: DECAY for MORPH, the k
     {E_(3), E_(7), E_(2), E_(4)}, {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(0), E_(1), E_(2), E_(4)},
     {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(1), E_(2), E_(3), E_(5)}, {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE},
     {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(3), E_(2), E_(4), E_(5)}, {E_(1), E_(5), E_(6), E_(7)},
-    {E_(1), E_(2), E_(4), E_(5)}, {P_DETUNE, P_VINT, P_DRIFT, P_DETUNE}, {E_(1), E_(2), E_(3), E_(4)},
+    {E_(1), E_(2), E_(4), E_(5)}, {E_(1), E_(6), E_(7), E_(2)}, {E_(1), E_(2), E_(3), E_(4)},
     {E_(1), E_(2), E_(3), P_DETUNE}, {E_(1), E_(2), E_(4), E_(6)}, {E_(1), E_(3), E_(5), E_(4)},
     {E_(2), E_(6), E_(3), E_(4)}, {E_(1), E_(2), E_(4), E_(5)}, {E_(3), E_(4), E_(5), E_(6)},
     {E_(1), E_(2), E_(3), E_(4)}, {E_(1), E_(2), E_(3), E_(4)}, {E_(0), E_(1), E_(2), E_(3)},

@@ -63,6 +63,7 @@ static uint32_t hy_inc(int32_t pitch16, int32_t fine, int32_t off)
 #include "eng_wseq.c"           /* (chord-harp fork) WSEQ: Clipper's wave sequencing (GPL-3.0, via Optimist) */
 #include "eng_terrain.c"        /* (chord-harp fork) TERRAIN: Clipper's wave terrain (GPL-3.0, fbd8434) */
 #include "eng_vector.c"         /* (chord-harp fork) VECTOR: Clipper's vector synthesis (GPL-3.0, fbd8434) */
+#include "eng_alloy.c"         /* (2026-12-09) ALLOY: a chained voice (our own) */
 #include "eng_super.c"         /* (2026-12-08) SUPER: a seven-saw supersaw voice (our own) */
 #include "eng_prophet.c"       /* (2026-12-02) PROPHET: a Prophet-5 on ANALOG's oscillators and ladder (our own) */
 #include "eng_hybrid.c"         /* (chord-harp fork) HYBRID: Clipper's 3 oscillators, 2 filters, the matrix (GPL-3.0, 7bc15a9) */
@@ -112,7 +113,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_GONE,                   /* 11: reserved (NOISE, not built in the chord-harp fork: YEHNAH_NOISE=1 builds it) */
 #endif
     &ENG_FM6,                    /* 12 (ENGI_FM6) */
-    &ENG_GONE,                   /* 13: reserved (SLICE, retired in Yehnah) */
+    &ENG_ALLOY,                  /* 13 (ENGI_ALLOY, 2026-12-09: the slot SLICE, retired in Yehnah, left) */
 #if YEHNAH_ANIMAL
     &ENG_ANIMAL,                 /* 14 (ENGI_ANIMAL, 0.8.3) */
 #else
@@ -263,7 +264,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #if YEHNAH_NOISE
     ENGI_NOISE,
 #endif
-    ENGI_OMNI, ENGI_PHASE, ENGI_PLAITS, ENGI_PROPHET, ENGI_STRINGS, ENGI_TERRAIN, ENGI_VECTOR, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_SUPER,
+    ENGI_OMNI, ENGI_PHASE, ENGI_PLAITS, ENGI_PROPHET, ENGI_STRINGS, ENGI_TERRAIN, ENGI_VECTOR, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_SUPER, ENGI_ALLOY,
 };
 /* (0.9.9) PROGRAM CHANGE n loads the n + 1-th sound of the PRESETS list in the order of 0.9.8 (ANIMAL last: 0.8.3's
  * numbers kept), so a MIDI rig's program numbers name the sounds they named before the display order changed; the
@@ -279,7 +280,7 @@ static const uint8_t ENGINE_PC_ORDER[NENG_SHOWN] = {
     ENGI_ANIMAL,
 #endif
     ENGI_JUNO, ENGI_OMNI, ENGI_KALIMBA, ENGI_GUITAR, ENGI_ACID, ENGI_DRIFT,   /* (chord-harp fork: after the rest) */
-    ENGI_PLAITS, ENGI_STRINGS, ENGI_VPS, ENGI_MODAL, ENGI_WSEQ, ENGI_TERRAIN, ENGI_VECTOR, ENGI_HYBRID, ENGI_MINI, ENGI_PROPHET, ENGI_SUPER,
+    ENGI_PLAITS, ENGI_STRINGS, ENGI_VPS, ENGI_MODAL, ENGI_WSEQ, ENGI_TERRAIN, ENGI_VECTOR, ENGI_HYBRID, ENGI_MINI, ENGI_PROPHET, ENGI_SUPER, ENGI_ALLOY,
 };
 
 /* the engines one can pick, in ENGINE_ORDER: eng_ok(e), the n-th of them

@@ -121,7 +121,7 @@ HOME is a row of five pages, walked with SELECT.
   that dirties it, and sets how much. At 0 the preset plays exactly as designed.
 - **Seeds.** Each track has a seed that fixes the dice of its generated patterns, its humanise, its echoes and the
   crystal's picture, so an idea comes out the same each time and is saved with the section.
-- **Sounds.** 1,125 presets over 27 engines, in one list. User presets can be saved from PRESETS.
+- **Sounds.** 1,130 presets over 28 engines, in one list. User presets can be saved from PRESETS.
 
 ### The sound assistant (ASSIST)
 
@@ -196,7 +196,7 @@ over the preset.
 
 ## Engines
 
-Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engines**, with **1,125 presets** in all
+Any engine can go on any pitched track; DRUM goes on the DRUMS track. **28 engines**, with **1,130 presets** in all
 (from the build; `docs/PRESET-DUMP.md` lists the sounds of an earlier build):
 
 | Engine | Presets | What it is |
@@ -222,6 +222,7 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engin
 | **PROPHET** | 210 | a Prophet-5-style voice on ANALOG's oscillators and ladder filter |
 | **STRINGS** | 15 | a 1970s string machine with divide-down registers |
 | **SUPER** | 21 | a seven-saw supersaw voice, this project's own, in development (SPREAD, SIDES, HPF, DRIFT and an optional filter; the presets are a first French house / synthwave set) |
+| **ALLOY** | 5 | a chained voice, this project's own, in development (saws and a basic oscillator through two stages: filter, drive or fold, in either order; stage 1 of docs/ENGINE-PROPOSAL-MEGA.md) |
 | **TERRAIN** | 11 | wavetable surfaces you scan over |
 | **VECTOR** | 19 | vector synthesis, after the Prophet VS and the Wavestation |
 | **VOICE** | 15 | sung vowels: formant synthesis after Klatt |
@@ -229,7 +230,7 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engin
 | **WHEEL** | 15 | a tonewheel organ with drawbars and a rotary speaker |
 | **WSEQ** | 17 | a sequence of up to 16 steps, each with its own wave, pitch and level |
 
-The engines come from Yehnah, with the exception of PROPHET and SUPER, which are this project's own. The [manual](docs/MANUAL.md)
+The engines come from Yehnah, with the exception of PROPHET, SUPER and ALLOY, which are this project's own. The [manual](docs/MANUAL.md)
 lists the engines' pages. Nothing here says a preset sounds good: it has not all been listened to.
 
 ## The layers
@@ -265,7 +266,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | | |
 | --- | --- |
 | Tracks | 4, one of them at most DRUMS |
-| Sounds | 27 engines, 1,125 presets, user presets |
+| Sounds | 28 engines, 1,130 presets, user presets |
 | Keyboard | 27 keys; roles CHORDS, BASS, LEAD, DRUMS, GUITAR |
 | Gems | 9, each with its timing and two default effects |
 | Effects | AGE: 14, IMPURITY: 15, plate reverb |

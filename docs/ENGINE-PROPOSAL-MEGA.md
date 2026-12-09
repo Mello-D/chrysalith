@@ -121,3 +121,12 @@ flash: **flash is not the reason to do this**, the free engine slots and the few
 HYBRID's hy_pool is only 2.6 KB (12 voices), so a pooled ALLOY voice array of similar size is plausible, but **ALLOY's voice size is not yet designed**: 12 voices x (3 sources + 4 stage states) could be
 3 to 5 KB. Retiring an engine frees its statics (for example hy_pool 2.6 KB, FMINI's tables, ANALOG's), which would pay for it; the exact amount needs the map file for each.
 **Conclusion.** Stage 1 can start in the host (no RAM or flash limit applies there). Two numbers still need the unit or the loader: the flash ceiling and the real voice cost. Neither blocks stage 1.
+
+## Stage 1 result (2026-12-09; the chain in the host; the user has not heard it yet)
+Built: app/yh/eng_alloy.c, engine 13 (ENGI_ALLOY; core.h eng_gone no longer lists 13, NENG_SHOWN 28, engines.c, params.c, synth.c, inst.c registered like SUPER), 5 presets (tools/alloy_presets.py:
+INIT, FLT-FOLD, FOLD-FLT, SOFT BASS, SINE SUB), app/tests/alloy.txt. Both builds pass; basic, super and alloy scripts pass; free RAM is unchanged (8,196 B).
+Sources: SAWS 1 to 5 (Szabo's inner offsets), BASIC one octave down (saw, square, triangle, sine). Stages: two slots, each OFF / FILTER / DRIVE / FOLD, each one amount. The order is which slot holds which module.
+Limits knowingly left for stage 2: no run-time labels (the amount knobs say AMT 1 / AMT 2), five saws not seven (the voice's 11 state words; seven saws plus two filters needs the pool), the filter's resonance is fixed,
+no oversampling around DRIVE or FOLD (their aliasing is **not measured yet**), no unit cost (vcost 8 is an estimate), the voice not benched.
+Measured on the order pair (same eight notes, same settings, host renders): FILTER then FOLD has a spectral centroid of 2266 Hz and 3.6 % of its energy above 8 kHz (0.14 % above 15 kHz); FOLD then FILTER
+880 Hz and none above 8 kHz. So the order changes the sound a lot where a nonlinear stage is involved; whether it is a *good* difference is for the user's ear.

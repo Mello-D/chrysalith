@@ -1,0 +1,24 @@
+# ALLOY (2026-12-09, stage 1, docs/ENGINE-PROPOSAL-MEGA.md): engine 13, the slot SLICE left. It is an instrument of its own, its presets load by name,
+# and its controls take values. The sound is judged by renders and tools/measure, not here.
+#   app/build/host/chrysalith_host app/tests/alloy.txt app/build/host
+wait 600
+kmode 1 0
+kmode 2 0
+sound 0 ALLOY ALLOY FLT-FOLD
+wait 300
+expect inst 27
+expect preset 1
+key 0 down 100
+wait 200
+key 0 up
+wait 200
+sound 0 ALLOY ALLOY FOLD-FLT
+wait 300
+expect preset 2
+sound 0 ALLOY ALLOY SINE SUB
+wait 300
+expect preset 4
+key 0 down 100
+wait 200
+key 0 up
+wait 200

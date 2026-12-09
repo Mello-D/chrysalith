@@ -53,7 +53,7 @@
                                   * editor's FAV_GET / FAV_SET name NENGINES (was 15); favorites.c favorite_byte: engines
                                   * 16..30 in rows 0..14's upper half) */
 #define ENGI_DIGITAL 1u          /* (chord-harp fork, 2026-10-30: Clipper's DIGITAL, a plain engine again) */
-#define NENG_SHOWN (NENGINES - 5 - !YEHNAH_ANIMAL - !YEHNAH_NOISE)   /* the engines one can pick: PRESETS,
+#define NENG_SHOWN (NENGINES - 4 - !YEHNAH_ANIMAL - !YEHNAH_NOISE)   /* the engines one can pick: PRESETS,
                                                 * the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
                                                 * Yehnah SAMPLE 4, GRAIN 8, SLICE 13, the fork's
@@ -303,7 +303,7 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 #define ENGI_PHYS 9u
 #define ENGI_DRUM 10u
 #define ENGI_GRAIN 8u
-#define ENGI_SLICE 13u
+#define ENGI_ALLOY 13u           /* (2026-12-09) eng_alloy.c: a chained voice, our own (docs/ENGINE-PROPOSAL-MEGA.md); the slot SLICE left */
 #define ENGI_SAMPLE 4u
 #define ENGI_ANIMAL 14u          /* (0.8.3) eng_animal.c */
 #define ENGI_PHASE 2u            /* (0.9.9: named for the power-on parts and the display order, engines.c) */
@@ -379,7 +379,7 @@ static inline void fmx_set(int16_t *p, uint32_t k, int32_t v)
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_SLICE || e == ENGI_TRIO ||
+    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_TRIO ||
            (!YEHNAH_ANIMAL && e == ENGI_ANIMAL) || (!YEHNAH_NOISE && e == ENGI_NOISE) ||   /* (chord-harp fork: not built) */
            0;
 }
