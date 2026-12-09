@@ -76,6 +76,7 @@ typedef struct {
     uint32_t ph[8];                              /* the seven saws' phases, BASIC's (7) */
     int32_t st[4][4];                            /* a stage slot's state (a filter: two floats' bits; a fold: the last z) */
     int32_t hp[2];                               /* the high-pass's two integrators (floats' bits) */
+    int32_t tp;                                  /* the table position of the last block (a float's bits; negative: none yet): POS ramps from it, no steps */
     uint32_t tick;                               /* the voice's blocks so far: DRIFT's clock (a note's own, not the part's) */
 } al_vs_t;
 #define AL_TAG 0xA110A110u
@@ -105,6 +106,7 @@ static void al_note_on(track_t *t, voice_t *v)
         vs->st[i][0] = vs->st[i][1] = vs->st[i][2] = vs->st[i][3] = 0;
     vs->hp[0] = vs->hp[1] = 0;
     vs->tick = 0;
+    vs->tp = al_bits(-1.0f);
 }
 
 enum { AM_OFF, AM_FILTER, AM_DRIVE, AM_FOLD, AM_LADDER };
@@ -132,11 +134,11 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct), tpos = (float)fmx_get(p, FX_A_RING) * ((float)(AL_TNF - 1) / 127.0f);
     const float fhz = incf * octf * 1.0268e-5f;                         /* BASIC's frequency: the copy whose last harmonic stays under about 21 kHz (the half-band takes the rest) */
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u, tl = 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
-    const uint32_t fa = (uint32_t)tpos < AL_TNF - 1u ? (uint32_t)tpos : AL_TNF - 2u;
-    const float fp = tpos - (float)fa;
     const int16_t *tab = mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);   /* (the resource region: the build moves them there, app/res/mkres.py) */
     static const int16_t al_none[256];
-    const int16_t *ta = tab ? tab + fa * tl : al_none, *tb = tab ? tab + (fa + 1u) * tl : al_none;
+    float tprev = 0.0f;
+    const int16_t *ta = al_none, *tb = al_none;
+    float fp = 0.0f;
     if (!vs)
         return;                                                       /* (its entry was taken by another voice) */
     ic1 = al_f(vs->hp[0]);
@@ -150,6 +152,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         a2 = gg * a1;
         a3 = gg * a2;
     }
+    tprev = al_f(vs->tp) < 0.0f ? tpos : al_f(vs->tp);
     for (k = 0; k < 8u; k++)
         ph[k] = vs->ph[k];                                            /* [7] BASIC's */
     for (k = 0; k < 7u; k++) {
@@ -176,6 +179,13 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         const uint32_t m2 = n - c0 < AL_CH ? n - c0 : AL_CH, cnt = 2u * m2 + AL_TAPS - 1u;
         for (j = 0; j < cnt; j++)
             yb[j] = 0.0f;
+        if (wave == 4u && lvl > 0.0f) {                                   /* the position follows POS with a slew, a step of it every 64 samples */
+            float tc = tprev += (tpos - tprev) * 0.05f;                   /* (a slew of about 30 ms: the sweep made by 40 steps a second still clicked at each step when it only ramped over a block) */
+            const uint32_t fa = (uint32_t)tc < AL_TNF - 1u ? (uint32_t)tc : AL_TNF - 2u;
+            fp = tc - (float)fa;
+            ta = tab ? tab + fa * tl : al_none;
+            tb = tab ? tab + (fa + 1u) * tl : al_none;
+        }
         for (k = 0; k < 8u; k++) {
             uint32_t q = ph[k] - (AL_TAPS - 1u) * inc[k];
             const float d = dt[k], g = gn[k];
@@ -278,6 +288,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     }
     for (k = 0; k < 8u; k++)
         vs->ph[k] = ph[k];
+    vs->tp = al_bits(tprev);
     vs->tick++;
     vs->hp[0] = al_bits(ic1);
     vs->hp[1] = al_bits(ic2);
