@@ -197,6 +197,12 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
         const uint32_t inc = (uint32_t)(f * 0.5f);
         const float d = f * 0.5f * 2.3283064e-10f, gg = g * (k ? sid : cen);
         uint32_t q = (uint32_t)ss->w[k] - (AL_TAPS - 1u) * inc;
+        if (wave == 0u) {                                               /* (the saw, as SUPER's loop: nothing else to decide a sample) */
+            for (j = 0; j < cnt; j++) {
+                yb[j] += al_saw((float)q * 2.3283064e-10f, d) * gg;
+                q += inc;
+            }
+        } else
         for (j = 0; j < cnt; j++) {
             const float u = (float)q * 2.3283064e-10f;                  /* (WAVE: a saw, a square (a saw less its half-cycle copy), a triangle, a sine: all at the saw's RMS) */
             float u2 = u + 0.5f;
