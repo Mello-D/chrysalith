@@ -192,6 +192,7 @@ static int ed_fm6_env1_dead(uint32_t id)
 static int ed_eng_skip(const track_t *t, uint32_t id)
 {
     return id == 0xFFu || ed_hidden(id) ||
+           (eng_idx(t->eng_req) == ENGI_ALLOY && alloy_hidden(t, id)) ||
            (eng_idx(t->eng_req) == ENGI_FM6 && id == P_E7) ||   /* (FM6's SLOT loads a patch: PRESET does here;
                                                          * CHRYSALITH runs no fm6_poll) */
            (syn_is_drum(t) && id == P_E0);                /* (DRUM's MORPH: the kit is flat, syn_kit_flat) */
@@ -220,9 +221,11 @@ static int ed_eng_nth(const track_t *t, uint32_t n, uint32_t *id, const char **l
  * pass for each, and asked for by every cell drawn); the count changes only with the engine, or a kit */
 static uint32_t ed_eng_n(const track_t *t)
 {
-    static uint16_t key[NTRK];
+    static uint32_t key[NTRK];
     static uint8_t cnt[NTRK];
     uint32_t pt = (uint32_t)(t - trk) % NTRK, kk = (uint32_t)eng_idx(t->eng_req) * 2u + (uint32_t)(syn_is_drum(t) != 0) + 1u;
+    if (eng_idx(t->eng_req) == ENGI_ALLOY)
+        kk += alloy_sig(t) << 8;                                 /* (the empty slots' rows are left out: the count follows the modules) */
     if (key[pt] != kk) {
         const engine_t *e = ENGINES[eng_idx(t->eng_req)];
         uint32_t en = e->rows ? e->nrows : SR_GEN, i, k, n = 0;
@@ -232,7 +235,7 @@ static uint32_t ed_eng_n(const track_t *t)
                 n += !ed_eng_skip(t, r->id[k]);
         }
         cnt[pt] = (uint8_t)n;
-        key[pt] = (uint16_t)kk;
+        key[pt] = kk;
     }
     return cnt[pt];
 }

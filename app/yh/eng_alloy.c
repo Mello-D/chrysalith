@@ -889,29 +889,55 @@ static uint32_t al_pset(int16_t *p, uint32_t pi)
     return 0;
 }
 
+/* the EDIT page leaves out what an empty slot (and a module's unused fourth setting) holds: its ROUTE, AMOUNT and settings (id: a VF id or a plain one). The edits stay. (edit.c ed_eng_skip) */
+uint32_t alloy_hidden(const track_t *t, uint32_t id)
+{
+    uint32_t s, f;
+    if (IS_VF(id)) {
+        const uint32_t k = VFK(id);
+        if (k < FX_ALB || k >= FX_ALB + 56u)
+            return 0;
+        s = (k - FX_ALB) / 7u, f = (k - FX_ALB) % 7u;
+        if (f == ALF_MOD)
+            return 0;
+    } else if (id >= P_E0 && id < P_E0 + 8u) {
+        s = id - P_E0, f = ALF_AMT;
+    } else {
+        return 0;
+    }
+    return al_mod_of(t, s) == ALM_OFF || (f >= ALF_S1 && al_fdesc(t, FX_ALB + 7u * s + f) == &AL_F[15]);
+}
+/* a number that changes when the slots' modules do (edit.c's count of the rows is kept until it changes) */
+uint32_t alloy_sig(const track_t *t)
+{
+    uint32_t s, h = 0;
+    for (s = 0; s < 8u; s++)
+        h = h * 31u + al_mod_of(t, s);
+    return h;
+}
 static const sound_row_t ALLOY_ROWS[] = {
-    {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {0, 0, 0}},
+    {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
     {"SLOT 1 SET", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
     {"SLOT 1 SET B", {VF(FX_ALB + 0 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 2", {VF(FX_ALB + 7), VF(FX_ALB + 7 + 1), P_E1}, {0, 0, 0}},
+    {"SLOT 2", {VF(FX_ALB + 7), VF(FX_ALB + 7 + 1), P_E1}, {"SLOT 2", 0, 0}},
     {"SLOT 2 SET", {VF(FX_ALB + 7 + 3), VF(FX_ALB + 7 + 4), VF(FX_ALB + 7 + 5)}, {0, 0, 0}},
     {"SLOT 2 SET B", {VF(FX_ALB + 7 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 3", {VF(FX_ALB + 14), VF(FX_ALB + 14 + 1), P_E2}, {0, 0, 0}},
+    {"SLOT 3", {VF(FX_ALB + 14), VF(FX_ALB + 14 + 1), P_E2}, {"SLOT 3", 0, 0}},
     {"SLOT 3 SET", {VF(FX_ALB + 14 + 3), VF(FX_ALB + 14 + 4), VF(FX_ALB + 14 + 5)}, {0, 0, 0}},
     {"SLOT 3 SET B", {VF(FX_ALB + 14 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 4", {VF(FX_ALB + 21), VF(FX_ALB + 21 + 1), P_E3}, {0, 0, 0}},
+    {"SLOT 4", {VF(FX_ALB + 21), VF(FX_ALB + 21 + 1), P_E3}, {"SLOT 4", 0, 0}},
     {"SLOT 4 SET", {VF(FX_ALB + 21 + 3), VF(FX_ALB + 21 + 4), VF(FX_ALB + 21 + 5)}, {0, 0, 0}},
     {"SLOT 4 SET B", {VF(FX_ALB + 21 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 5", {VF(FX_ALB + 28), VF(FX_ALB + 28 + 1), P_E4}, {0, 0, 0}},
+    {"SLOT 5", {VF(FX_ALB + 28), VF(FX_ALB + 28 + 1), P_E4}, {"SLOT 5", 0, 0}},
     {"SLOT 5 SET", {VF(FX_ALB + 28 + 3), VF(FX_ALB + 28 + 4), VF(FX_ALB + 28 + 5)}, {0, 0, 0}},
     {"SLOT 5 SET B", {VF(FX_ALB + 28 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 6", {VF(FX_ALB + 35), VF(FX_ALB + 35 + 1), P_E5}, {0, 0, 0}},
+    {"SLOT 6", {VF(FX_ALB + 35), VF(FX_ALB + 35 + 1), P_E5}, {"SLOT 6", 0, 0}},
     {"SLOT 6 SET", {VF(FX_ALB + 35 + 3), VF(FX_ALB + 35 + 4), VF(FX_ALB + 35 + 5)}, {0, 0, 0}},
     {"SLOT 6 SET B", {VF(FX_ALB + 35 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 7", {VF(FX_ALB + 42), VF(FX_ALB + 42 + 1), P_E6}, {0, 0, 0}},
+    {"SLOT 7", {VF(FX_ALB + 42), VF(FX_ALB + 42 + 1), P_E6}, {"SLOT 7", 0, 0}},
     {"SLOT 7 SET", {VF(FX_ALB + 42 + 3), VF(FX_ALB + 42 + 4), VF(FX_ALB + 42 + 5)}, {0, 0, 0}},
     {"SLOT 7 SET B", {VF(FX_ALB + 42 + 6), 0xFF, 0xFF}, {0, 0, 0}},
-    {"SLOT 8", {VF(FX_ALB + 49), VF(FX_ALB + 49 + 1), P_E7}, {0, 0, 0}},
+    {"SLOT 8", {VF(FX_ALB + 49), VF(FX_ALB + 49 + 1), P_E7}, {"SLOT 8", 0, 0}},
     {"SLOT 8 SET", {VF(FX_ALB + 49 + 3), VF(FX_ALB + 49 + 4), VF(FX_ALB + 49 + 5)}, {0, 0, 0}},
     {"SLOT 8 SET B", {VF(FX_ALB + 49 + 6), 0xFF, 0xFF}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX), VF(FX_ALX + 1), VF(FX_ALX + 2)}, {0, 0, 0}},

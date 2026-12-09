@@ -354,6 +354,8 @@ enum { ALF_MOD, ALF_ROUTE, ALF_AMT, ALF_S1, ALF_S2, ALF_S3, ALF_S4 };
 #define IS_VF(id) (((id) >= 0xA0u && (id) < 0xA0u + VF_LO) || ((id) >= 0x800u && (id) < 0x800u + NFMX - VF_LO))
 #define VFK(id) ((id) < 0x800u ? (id) - 0xA0u : (id) - 0x800u + VF_LO)
 /* ALLOY's slot s: word 0 = MODULE (6 bits) | ROUTE (3); AMOUNT is the engine setting P_E0 + s (so the matrix's E1..E8 and the knobs reach it); words 1, 2 = S1 S2 / S3 S4, eight bits each, biased by 128 */
+uint32_t alloy_hidden(const struct track *t, uint32_t id);   /* eng_alloy.c: the EDIT page leaves this id out (an empty slot's settings) */
+uint32_t alloy_sig(const struct track *t);
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
