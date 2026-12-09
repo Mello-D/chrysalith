@@ -48,6 +48,27 @@ static inline float al_blep(float u, float d)
 }
 static inline float al_saw(float u, float d) { return u + u - 1.0f - al_blep(u, d); }
 
+/* the fold's shape: z -> w(s) with s a triangle wave of z (period 4, slope 1 round 0) and w(s) = s (1.5 - 0.5 s^2); and its antiderivative (periodic: w has no mean) */
+static inline float al_fold_s(float z, int32_t *second)
+{
+    float u = z * 0.25f + 0.25f;
+    u -= (float)(int32_t)(u + 64.0f) - 64.0f;                         /* the fraction, 0 .. 1 */
+    *second = u >= 0.5f;
+    return u < 0.5f ? 4.0f * u - 1.0f : 3.0f - 4.0f * u;
+}
+static inline float al_fold_f(float z)
+{
+    int32_t sec;
+    float s = al_fold_s(z, &sec);
+    return s * (1.5f - 0.5f * s * s);
+}
+static inline float al_fold_F(float z)
+{
+    int32_t sec;
+    float s = al_fold_s(z, &sec), s2 = s * s, P = s2 * (0.75f - 0.125f * s2);
+    return sec ? 1.25f - P : P;
+}
+
 static void al_note_on(track_t *t, voice_t *v)
 {
     uint32_t i;
@@ -147,12 +168,12 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 } else if (mod[sl] == AM_DRIVE) {
                     h *= dg[sl];
                     h = h / (1.0f + (h < 0.0f ? -h : h) * (1.0f / 14000.0f));
-                } else if (mod[sl] == AM_FOLD) {                      /* a triangle fold, its corners rounded; the part is 12000 = 1 */
-                    float z = h * (dg[sl] * (1.0f / 12000.0f)) * 0.25f + 0.25f, f;
-                    z -= (float)(int32_t)(z + 8.0f) - 8.0f;           /* the fraction, 0 .. 1 */
-                    f = 4.0f * (z < 0.5f ? 0.5f - z : z - 0.5f) - 1.0f;   /* a triangle, -1 .. 1, the slope 1 round 0 */
-                    f = -f;
-                    h = f * (1.5f - 0.5f * f * f) * 12000.0f;
+                } else if (mod[sl] == AM_FOLD) {                      /* a triangle fold, its corners rounded; the part is 12000 = 1. First-order antiderivative
+                                                                       * antialiasing: the average of the fold between the last sample and this one, so the
+                                                                       * harmonics it makes beyond the half rate are not folded back (fs[sl][0] is the last z) */
+                    float z = h * (dg[sl] * (1.0f / 12000.0f)), z1 = fs[sl][0], d = z - z1;
+                    h = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) / d : al_fold_f(0.5f * (z + z1)));
+                    fs[sl][0] = z;
                 }
             }
             o = (int32_t)h;

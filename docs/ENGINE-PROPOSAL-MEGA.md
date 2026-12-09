@@ -130,3 +130,8 @@ Limits knowingly left for stage 2: no run-time labels (the amount knobs say AMT 
 no oversampling around DRIVE or FOLD (their aliasing is **not measured yet**), no unit cost (vcost 8 is an estimate), the voice not benched.
 Measured on the order pair (same eight notes, same settings, host renders): FILTER then FOLD has a spectral centroid of 2266 Hz and 3.6 % of its energy above 8 kHz (0.14 % above 15 kHz); FOLD then FILTER
 880 Hz and none above 8 kHz. So the order changes the sound a lot where a nonlinear stage is involved; whether it is a *good* difference is for the user's ear.
+
+### Stage 1 follow-up: the fold's aliasing (2026-12-09, after the user heard the order pair: "the first part sounds quite harsh / distorted")
+Measured (a plain saw, 220 Hz, straight into FOLD; energy off the harmonics): amount 70 was -25.6 dB. First-order antiderivative antialiasing on the fold (eng_alloy.c al_fold_F) brings it to -29.7 dB at 70 and
+-29.1 dB at 36: **only about 4 dB better, not clean.** The fold's amount in the two order presets went 70 -> 36. Left for the user's ear and a decision: a 2x oversampled fold (a real cost: a second half-band and
+state the voice does not have), or accept a fold that is a little gritty. The drive stage (a soft clip) is not antialiased and not measured.
