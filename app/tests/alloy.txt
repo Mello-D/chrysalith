@@ -185,7 +185,7 @@ expect edits 0
 epar 0 4507 12
 epar 0 4508 1
 expect edits 1
-expect xp332 28
+expect xp332 76
 epar 0 4510 40
 epar 0 4511 -3
 expect edits 2
@@ -198,7 +198,7 @@ expect edits 0
 up load 0 1
 wait 300
 expect edits 2
-expect xp332 28
+expect xp332 76
 expect xp333 32168
 # the EDIT page: slot 1's row is MODULE, BUS, AMOUNT on K2..K4 (a module turn names the next settings)
 wait 600
@@ -248,3 +248,59 @@ wait 400
 expect busy0 1
 midi 80 2d 0
 wait 200
+# the components added 2026-12-09 (NOISE 13, PULSE 14, SYNC 15 sources; CRUSH 16, TUBE 17 processors; the FILTER's MODE in S3): each holds a note in slot 0 (a source) or after a sine (a processor)
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4496 -1
+par 0 4497 0
+par 0 4493 13
+par 0 4495 127
+par 0 4500 0
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4493 14
+par 0 4495 127
+par 0 4500 0
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4493 15
+par 0 4495 127
+par 0 4500 0
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4493 5
+par 0 4495 127
+par 0 4500 16
+par 0 4502 80
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4493 5
+par 0 4495 127
+par 0 4500 17
+par 0 4502 80
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4500 8
+par 0 4502 64
+par 0 4505 1
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
