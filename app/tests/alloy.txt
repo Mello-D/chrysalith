@@ -119,3 +119,23 @@ wait 300
 expect busy0 3
 key 0 up
 wait 200
+# stage 3: WARP (367 mode BEND MIRROR SYNC WRAP, 365 amount) bends the table's read phase; every mode holds a key
+wait 1500
+sound 0 ALLOY ALLOY INIT
+par 0 326 0
+par 0 333 127
+par 0 327 4
+par 0 357 50
+par 0 365 100
+par 0 367 0
+key 0 down 100
+wait 300
+par 0 367 1
+wait 300
+par 0 367 2
+wait 300
+par 0 367 3
+wait 300
+expect busy0 3
+key 0 up
+wait 200
