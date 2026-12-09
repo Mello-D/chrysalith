@@ -201,3 +201,10 @@ The cost counts FILTER and FOLD in any of the four. Checked: pdump shows SAWS 1.
 unchanged. **Not exercised:** a user-preset save and reload and a project round trip (the values are raw bits in the same slots PROPHET's extras use, which are kept), and the SOUND page on a screen.
 Order pair, re-rendered after the move: filter then fold centroid 1,341 Hz, fold then filter 743 Hz (different from the first pair's numbers because of the SUPER curves and the narrower spread).
 Open for stage 2: the part's resonance, key follow and a second filter type; SIDES, HPF, DRIFT as packed settings (slots: FX_L3, FX_LN, FX_MM, free).
+
+## Stage 2, part 5: SIDES, HPF and DRIFT (2026-12-09)
+Three more packed settings, closing the gap to SUPER the user heard: SIDES (FX_L3, id 334, default 64, scales the side saws' level curve), HPF (FX_LN, 335: SUPER's 12 dB per-note high-pass at HPF/64 x the note, default 0 = off),
+DRIFT (FX_MM, 339: each saw's pitch wanders up to about +-10 cents; the clock is the voice's own block count in its pool entry, not voice.c's part clock: a first version added a test to voice.c that cost 92 B of RAM code and took free
+RAM under the kept 8,192 B, so it was dropped). Free RAM back at 8,196 B. Host checks (7 saws): HPF 0 / 32 / 64 / 127 puts the f0 band at +6.2 / +5.9 / +3.3 / -3.2 dB against the 2f0 band; SIDES 0 / 64 / 127 moves the energy
+within 1 % of f0 from 63 % to 26 % to 22 %; DRIFT 100 widens the f0 region from 12.8 Hz to 14.0 Hz (a weak check). A render of SUPER LEAD against ALLOY at the same numbers: spectral centroids 974 and 986 Hz; ALLOY is about 5 dB
+louder at equal settings (SUPER LEAD also has its effect sends and trim), so the levels are not matched by anything but the render's RMS.

@@ -83,3 +83,12 @@ wait 400
 expect busy0 1
 key 0 up
 wait 200
+# SIDES (334), HPF (335) and DRIFT (339) are packed settings too: all up, a held note still sounds
+par 0 334 100
+par 0 335 64
+par 0 339 80
+key 0 down 100
+wait 600
+expect busy0 1
+key 0 up
+wait 200
