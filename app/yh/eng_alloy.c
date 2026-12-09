@@ -200,6 +200,15 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 ph[k] += m2 * 2u * inc[k];
                 continue;
             }
+            float wstep = 0.0f;                                   /* SYNC and MIRROR leave the phase at a different place of the table at the cycle's end than at its start: a step, once a cycle */
+            if (k == 7u && wave == 4u && wcur > 0.001f && wmode != 0u) {
+                float xe = wmode == 1u ? 1.0f - wcur : (1.0f + 7.0f * wcur) - (float)(int32_t)(1.0f + 7.0f * wcur);
+                float x0 = xe * (float)tl, x1 = (float)(uint32_t)x0, e;
+                uint32_t e0 = (uint32_t)x1 & (tl - 1u), e1 = (e0 + 1u) & (tl - 1u);
+                e = x0 - x1;
+                wstep = (((float)ta[0] * (1.0f - fp) + (float)tb[0] * fp)
+                         - (((float)ta[e0] + e * (float)(ta[e1] - ta[e0])) * (1.0f - fp) + ((float)tb[e0] + e * (float)(tb[e1] - tb[e0])) * fp)) * ((wmode == 3u ? 1.0f - wcur : 1.0f) * (0.5f / 32768.0f));
+            }
             for (j = 0; j < cnt; j++) {
                 float u = (float)q * 2.3283064e-10f, s, s0u = u;
                 if (k < 7u || wave == 0u) {
@@ -216,8 +225,10 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                             float r = 1.0f + 7.0f * wcur;
                             u *= r;
                             u -= (float)(int32_t)u;
-                            if (wmode == 3u)
-                                wn = 4.0f * (s0u * (1.0f - s0u));
+                            if (wmode == 3u) {                            /* WRAP: the cycle's own window, flat at its ends, mixed in by the amount */
+                                float wq = s0u * (1.0f - s0u);
+                                wn = 1.0f - wcur * (1.0f - 16.0f * wq * wq);
+                            }
                         }
                     }
                     xx = u * (float)tl;
@@ -234,6 +245,8 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     c2 = 0.5f * (float)(tb[i2] - tb[i0]);
                     yb2 = (float)tb[i0] + fr * (c1 + fr * ((float)(tb[i1] - tb[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(tb[i1] - tb[i0]) * 2.0f)));
                     s = (ya * (1.0f - fp) + yb2 * fp) * (wn * (1.0f / 32768.0f));
+                    if (wstep != 0.0f)
+                        s += wstep * al_blep(s0u, d);
                 } else if (wave == 1u) {                              /* square: a saw less the same saw half a cycle on */
                     float u2 = u + 0.5f;
                     if (u2 >= 1.0f)
