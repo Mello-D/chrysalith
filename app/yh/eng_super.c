@@ -52,6 +52,18 @@ static void sp_note_on(track_t *t, voice_t *v)
     }
 }
 
+static inline float sp_saw(float u, float d)                         /* a saw, the step smoothed by a cubic B-spline two samples wide (the 2x loop below has the same maths inline) */
+{
+    float b = 0.0f;
+    if (u < d + d) {
+        float r = u / d;
+        b = r < 1.0f ? -1.0f + r * (1.3333334f + r * r * (-0.6666667f + r * 0.25f)) : -(2.0f - r) * (2.0f - r) * (2.0f - r) * (2.0f - r) * 0.083333336f;
+    } else if (u > 1.0f - d - d) {
+        float r = (1.0f - u) / d;
+        b = r < 1.0f ? 1.0f - r * (1.3333334f + r * r * (-0.6666667f + r * 0.25f)) : (2.0f - r) * (2.0f - r) * (2.0f - r) * (2.0f - r) * 0.083333336f;
+    }
+    return u + u - 1.0f - b;
+}
 static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
@@ -62,7 +74,7 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const float incf = (float)m->inc;
     float dt[SP_N], g8[SP_N], a1 = 0.0f, a2 = 0.0f, a3 = 0.0f, ic1 = sp_f(v->s[4]), ic2 = sp_f(v->s[5]);
     uint32_t ph[SP_N], inc[SP_N], i, j, k, c0;
-    float yb[2u * SP_CH + SP_TAPS - 1u];
+    float yb[2u * SP_CH + SP_TAPS - 1u], lo[SP_CH];
     const uint32_t hp = (uint32_t)p[P_E2], ti = (uint32_t)(t - trk) % NTRK;
     const float dr = (float)p[P_E3] * (0.006f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-10 cents: still in tune (a new point every 1.5 s) */
     const uint32_t form = (uint32_t)p[P_E6];                          /* 0 no filter of its own, 1 the filter, 2 the filter after a soft drive */
@@ -100,7 +112,19 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         const uint32_t cnt = 2u * m2 + SP_TAPS - 1u;                   /* the phase: a saw is a pure function of it, so no state is kept) */
         for (j = 0; j < cnt; j++)
             yb[j] = 0.0f;
+        for (j = 0; j < m2; j++)
+            lo[j] = 0.0f;
         for (k = 0; k < SP_N; k++) {
+            if (k != 3u) {                                            /* the six side saws at the note rate (the centre one keeps the doubled rate): half the work, the top end a little softer */
+                uint32_t q1 = ph[k];
+                const float d1 = dt[k] + dt[k], g1 = g8[k];
+                for (j = 0; j < m2; j++) {
+                    lo[j] += sp_saw((float)q1 * 2.3283064e-10f, d1) * g1;
+                    q1 += inc[k] + inc[k];
+                }
+                ph[k] += m2 * 2u * inc[k];
+                continue;
+            }
             uint32_t q = ph[k] - (SP_TAPS - 1u) * inc[k];
             const float d = dt[k], g = g8[k];
             for (j = 0; j < cnt; j++) {
@@ -121,7 +145,7 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         }
         for (i = 0; i < m2; i++) {                                    /* the 15-tap half-band: 2 to 1, the centre sample at 2i + 7 */
             const float *w = yb + 2u * i + (SP_TAPS - 1u) / 2u;
-            float y = 0.49995645f * w[0], h;
+            float y = 0.49995645f * w[0] + lo[i], h;
             int32_t o;
             for (j = 1; j < 8u; j += 2u)
                 y += SP_HB[j >> 1] * (w[j] + w[-(int32_t)j]);
