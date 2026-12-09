@@ -1,0 +1,82 @@
+# Proposal: a mega synth engine (working name MEGA; plan only, nothing built)
+2026-12-09. For the user's decisions. Every number marked (est.) is an estimate, not measured on the unit.
+
+## What it is for
+The user's aim: one versatile engine that gives the player a synth to design sounds with, built from chained modules, with the part's modulation and the
+gem effects on top, so the result is more unique than a bank of fixed sounds. **Not** a re-creation of the existing engines' presets: it starts from scratch.
+Recreation is a later question (see "Recreation, later"). The drum engines and GUITAR stay as they are.
+It is ours: our own code (written from published maths, as SUPER was), GPL-3.0-only.
+
+## What a listening test already showed (2026-12-09)
+- Putting a resonant low-pass before or after a wavefolder sounded different (Python sketch); the same swap of the low-pass and the sympathetic-string bank
+  sounded the same. The reason is the maths: two linear stages (a filter, a resonator bank, a chorus) give nearly the same result in either order; a
+  nonlinear stage (folder, drive, ring mod, phase shaper, compressor) does not. So **order is a control that matters around nonlinear modules only**, and the
+  design puts the adjustable order there.
+- Chain of a supersaw into a chord-tuned string bank: heard as "the lead with resonant harmonics underneath it" (the user: "which is okay").
+- A wavetable sweep (own table, numpy) sounded clearly different to PHASE and TERRAIN (the user).
+
+## What is already in the firmware to lean on (so MEGA does not copy it)
+- **The part's modulation** (docs/MOD-PLAN.md): envelopes, LFOs and a matrix a part, shared by every engine; the amplitude ADSR with curves; the part FILTER
+  (12 / 24 dB, models). MEGA reads these; it does not carry a matrix of its own (HYBRID does, 16 slots: a reason not to be HYBRID again).
+- **The gems and layers** (chorus, delay, reverb, shimmer, grains, RESONATOR: four combs tuned to the chord's notes, ring 0.6 to 6 s): part-level, after the voices.
+- **SUPER's oscillator** (our seven-saw, 2x oversampled, measured) and **its per-voice filter** (12 dB, sings, off by default): reusable as MEGA's first source and filter.
+- **The voice budget** (voice.c: a cost a voice, UCAP 40 / 56, the load guard) and **the shared state pool** (HYBRID's hy_pool: 12 voices, all parts).
+- **The engine interface** (engine_t: render, note_on, edit[8], rows, knob, pk presets, ptype, trim) and the packed settings (docs/PLAN-SUPER-SETTINGS.md).
+
+## The design
+**A voice is a short chain over a block of samples** (all float, per voice, mono; width comes from the part's chorus, or per-saw panning if that proposal is approved):
+
+    SOURCES (1 to 3)  ->  MIX  ->  STAGE 1  ->  STAGE 2  ->  STAGE 3  ->  STAGE 4  ->  AMP (the part's ADSR)   ...voices summed...   PART STAGE  ->  gems / layers
+
+- **Sources** (first set): SAW STACK (SUPER's), WAVETABLE (own table, position morph, read modes later), BASIC (sine, triangle, pulse, saw), FM PAIR (two
+  operators), NOISE. Two or three slots, each its module and two settings.
+- **Stages** (first set): FILTER (state-variable low-pass, band-pass, high-pass, notch, 12 dB, self-oscillating; a 24 dB ladder), FOLDER, DRIVE, RING MOD,
+  PHASE SHAPER (bend, mirror, wrap, sync as in the sketch), COMB (a per-voice tuned comb: cheap). Four slots, each its module and two settings. **The order
+  of the four slots is the player's choice.** The player is told which modules are nonlinear (the order changes the sound) and which are linear (it hardly does).
+- **Part stage** (once a part, after the voices, so it costs a fixed amount, not a voice): SYMPATHETIC, the chord-tuned string bank (an upgrade of the
+  RESONATOR layer: the sketch has nine strings of eight partials where the layer has four combs, and the low octave strings the user liked); not per voice (about 70
+  resonators a voice is too costly). This stage cannot be reordered with the voice stages.
+- **Pay for what you use.** An empty slot is not run. A patch's voice cost is the sum of its modules' costs (unbenched), so a simple patch keeps many voices.
+
+## Controls and storage (the hard part; shared-code changes are marked)
+- The engine has 8 EDIT values and about 21 more through the packed settings (VF ids; only reuse of existing ids, one free id: docs/PLAN-SUPER-SETTINGS.md).
+  A patch needs: 3 source slots (module + 2 settings), 4 stage slots (module + 2 settings), a mix: about 14 module choices (4 bits) and 14 settings (7 bits): about
+  150 bits. Module choices go in the packed bits (the seven slots hold 112 bits), settings in the EDIT values and spare packed ones. **Layout is stage 2's job.**
+- **A knob's label depends on the module chosen.** Today an engine's labels are fixed. **Shared-code change (UI):** a label supplied by the engine at run time.
+  Needs the user's approval before it is built.
+- **A patch-based voice cost.** Today a cost is fixed per engine. **Shared-code change (voice.c vcost):** ask the engine for the patch's cost. Needs approval.
+- **The engine table is full** (indices 0 to 31, SUPER is 31; retired TRIO, GRAIN, PHYS, SLICE may be reusable: to check). MEGA needs a slot: a retired index, or
+  it replaces an engine the user chooses to retire. **Decision for the user.**
+- **State and RAM.** SRAM spare is 4 B over the kept 8192 B, so MEGA's voice state comes from the shared pool (as HYBRID's); the pool's size and who gives up room is
+  planned from the memory map in stage 2. The wavetable data lives in flash; a compact table (for example 32 frames of 256 samples at 16 bits is 16 KB) and the
+  flash left are checked first.
+
+## What it is not
+Not HYBRID (a fixed three-oscillator layout with its own matrix), not a Massive X copy (its tables, filters and code are NI's; ours are our own), not a modular
+with free cables (four stage slots and a fixed source, mix and amp). Not the on-device engine builder (choosing how many oscillators exist, which filter types are
+available): that is what the slots are a first step to; whether the player can also save a **named setup** as their own engine is a later question.
+
+## Recreation, later
+Not now. As a check that the engine is general, three existing presets could be re-made in MEGA (for example a JUNO pad, a MINI bass, a SUPER lead) and compared by
+the user's ear: this shows whether retiring an engine is ever possible. No engine is removed without the user's approval of the replacements.
+
+## Stages (each ends with renders next to the references, and waits for the user)
+0. **Decisions below; the engine slot; the flash and pool numbers** (read from the build, a short report).
+1. **The chain skeleton in the host**: SAW STACK and BASIC, FILTER and DRIVE, two stage slots, the order swappable; renders of the order at the same patch.
+2. **Controls, labels and storage**: the layout, the dynamic labels, the packed bits, the patch cost (the two shared-code proposals, approved first).
+3. **More modules, one at a time, each measured** (aliasing, host CPU, the sound next to the Python sketch): WAVETABLE (with its table), FOLDER, PHASE SHAPER, RING MOD, COMB, FM PAIR.
+4. **The part stage**: SYMPATHETIC, measured against the current RESONATOR (the host render of the layer must first be made to ring: the first attempt did not).
+5. **Presets from scratch** (named targets from the user; the sound assistant's words checked).
+6. **Cost and the device check**: the real per-module cost on the unit; the voice caps set from it.
+7. **The recreation check**: three presets re-made, compared.
+
+## Risks
+Voices (2 to 4 for a heavy patch, est.); a bigger voice than the fixed engines; the UI work in shared code; the pool; "jack of all trades": it will only be special if the
+chain and the order are, so every stage is judged by the user's ear against the existing engines. Nothing in this plan is claimed to sound good.
+
+## Decisions for the user
+1. The name (MEGA is a working name).
+2. Which engine slot it takes (a retired index, or an engine to retire).
+3. Approval, in principle, of the two shared-code changes (run-time labels, a patch's voice cost), to be proposed in detail in stage 2.
+4. The first module set above: add, remove or reorder.
+5. Whether SYMPATHETIC is part of MEGA or an upgrade of RESONATOR first.
