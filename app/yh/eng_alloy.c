@@ -109,7 +109,9 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const int16_t *p = t->p;
     const uint32_t ns = (uint32_t)p[P_E0], wave = (uint32_t)p[P_E3], mod[2] = {(uint32_t)p[P_E4], (uint32_t)p[P_E5]}, amt[2] = {(uint32_t)p[P_E6], (uint32_t)p[P_E7]};
     const float x = (float)p[P_E1] * (1.0f / 127.0f), lvl = (float)p[P_E2] * (1.0f / 127.0f);
-    const float incf = (float)m->inc, norm = 12000.0f / fm_sqrtf((float)ns + lvl * lvl);
+    const float cen = -0.55366f * x + 0.99785f, sid = -0.73764f * x * x + 1.2841f * x + 0.044372f;   /* SUPER's centre / side level curves (Szabo's analysis): the centre
+                                                                       * falls and the sides rise as SPREAD opens, so the stack stays mostly in tune */
+    const float incf = (float)m->inc, norm = 12000.0f / fm_sqrtf(cen * cen + (float)(ns - 1u) * sid * sid + lvl * lvl);
     al_vs_t *vs = al_voice(t, v);
     uint32_t ph[8], inc[8], i, j, k, c0, sl;
     float dt[8], gn[8], fg[2] = {0, 0}, fk[2], fs[2][2], dg[2], fc = 2.0f / (24000.0f * 24000.0f);
@@ -122,7 +124,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         float f = incf * (1.0f + AL_OFF[k] * x * 0.5f);
         inc[k] = (uint32_t)(f * 0.5f);
         dt[k] = f * 0.5f * 2.3283064e-10f;
-        gn[k] = k < ns ? 1.0f : 0.0f;
+        gn[k] = k >= ns ? 0.0f : k ? sid : cen;
     }
     inc[7] = (uint32_t)(incf * 0.25f);                                /* an octave down, at twice the rate */
     dt[7] = incf * 0.25f * 2.3283064e-10f;

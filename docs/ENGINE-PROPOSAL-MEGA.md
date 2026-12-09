@@ -176,3 +176,5 @@ builds and the basic, super and alloy scripts pass (alloy.txt: seven saws, a six
 coarse, unbenched on the unit). Off-harmonic energy (SPREAD 0, no stages): A4 -40.7 dB (1 saw), -40.5 (5), -42.8 (7); A5 -75.1, -70.9, -73.6: seven saws alias no worse than one.
 **Not tested:** ALLOY and HYBRID sounding on two parts at once (the host's scripted MIDI reaches part 0 only), so the sharing of the 12 entries between the two engines is read from the code, not exercised. A voice whose
 part changes engine under it plays silent until its next note (the tag mismatch).
+**Centre / side curves (2026-12-09, the user agreed):** the saw stack now weights its centre and side saws with SUPER's curves (cen = -0.55366x + 0.99785, side = -0.73764x^2 + 1.2841x + 0.044372, x = SPREAD / 127; no SIDES control yet), the level normalised
+for the saws in use. The user's note: HYBRID is expected to be retired, so the two-part pool test is dropped.
