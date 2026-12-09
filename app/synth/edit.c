@@ -58,7 +58,7 @@ static uint32_t ed_id(uint32_t ix) { return ix; }
 static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >= 0x100u ? id - 0x100u : id; }
 /* (2026-12-09) ALLOY's slot fields: seven to a slot, but they are packed in three words (P_AL0 + 3 slot + w) and the amount is P_E0 + slot. An edit of any one of a word's fields is ONE
  * entry of the list (the word, its value whole): the index of a bank field in the editor is the word's, so eight slots fit the list of SYN_EDIT_MAX */
-static uint32_t ed_cx(uint32_t ix)
+__attribute__((minsize)) static uint32_t ed_cx(uint32_t ix)
 {
     if (ix >= P_COUNT + FX_ALX && ix <= P_COUNT + FX_ALXEND)
         return P_AL24 + (ix - P_COUNT - FX_ALX) / 2u;
@@ -70,17 +70,17 @@ static uint32_t ed_cx(uint32_t ix)
     }
     return ix;
 }
-static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
+__attribute__((minsize)) static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
 {
     return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 36u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
 }
-static uint32_t ed_opb(uint32_t ix)                           /* an operator edit's byte in the 155-byte voice */
+__attribute__((minsize)) static uint32_t ed_opb(uint32_t ix)                           /* an operator edit's byte in the 155-byte voice */
 {
     uint32_t n = ix - ED_OP0, f = n % ED_NOPF;
     return (5u - n / ED_NOPF) * FP_OP + (f < 8u ? f : f + 7u);   /* (the patch holds OP 6 first) */
 }
 static int ed_is(uint32_t k, uint32_t ix) { return ix < ED_NID && (ed_touch[k][ix >> 5] >> (ix & 31u) & 1u); }
-static void ed_mark(uint32_t k, uint32_t ix, int on)
+__attribute__((minsize)) static void ed_mark(uint32_t k, uint32_t ix, int on)
 {
     if (on)
         ed_touch[k][ix >> 5] |= 1u << (ix & 31u);
@@ -89,7 +89,7 @@ static void ed_mark(uint32_t k, uint32_t ix, int on)
 }
 
 /* not on these pages: CHRYSALITH's own (the header) */
-static int ed_hidden(uint32_t id)
+__attribute__((minsize)) static int ed_hidden(uint32_t id)
 {
     if (IS_VF(id))
         return 0;
@@ -103,7 +103,7 @@ static int ed_hidden(uint32_t id)
 }
 /* MOD's targets and sources that do something here (mod.c MS_*, params.c N_MDST): PITCH CUT SHP AMP, RATE VIB, E1..E8
  * (a kit: not SHP nor E1, its MORPH: the kit is flat) */
-static int ed_skip(const track_t *t, uint32_t id, int32_t v)
+__attribute__((minsize)) static int ed_skip(const track_t *t, uint32_t id, int32_t v)
 {
     uint32_t k = 0;
     for (; k < 8u; k++)                                           /* (the slots' ids: 1..4 below P_E0, 5..8 past P_E7) */
@@ -184,14 +184,14 @@ static const char *const ED_STEP_N[16] = {"1", "2", "3", "4", "5", "6", "7", "8"
 
 /* FM6's ENV page: ENV 1's controls the engine ignores (its operators have their own envelopes: ATK DEC REL still reach it; the part-level
  * audit, tools/assistant/audit_part.py, 2026-12-08). id is an ED_ENV cell's: below 0x100 a plain id, else X(id) */
-static int ed_fm6_env1_dead(uint32_t id)
+__attribute__((minsize)) static int ed_fm6_env1_dead(uint32_t id)
 {
     uint32_t i = ed_ix(id);
     return i == P_SUS || i == P_ED_FLT || i == P_ED_PIT || i == P_ED_SHP || i == P_ELOOP ||
            (i >= P_EN1_DLY && i <= P_EN1_VEL) || (i >= P_CV(4, 0) && i <= P_CV(4, 8)) || i == P_EN1_CRV;
 }
 /* is this id left out of the engine's flat list? (nothing on these pages, FM6's SLOT, a kit's MORPH) */
-static int ed_eng_skip(const track_t *t, uint32_t id)
+__attribute__((minsize)) static int ed_eng_skip(const track_t *t, uint32_t id)
 {
     return id == 0xFFu || ed_hidden(id) ||
            (eng_idx(t->eng_req) == ENGI_ALLOY && alloy_hidden(t, id)) ||
@@ -200,7 +200,7 @@ static int ed_eng_skip(const track_t *t, uint32_t id)
            (syn_is_drum(t) && id == P_E0);                /* (DRUM's MORPH: the kit is flat, syn_kit_flat) */
 }
 /* the engine's own settings, flattened: the n-th (id, its label from the row, the row's name); 0 past the last */
-static int ed_eng_nth(const track_t *t, uint32_t n, uint32_t *id, const char **lab, const char **grp)
+__attribute__((minsize)) static int ed_eng_nth(const track_t *t, uint32_t n, uint32_t *id, const char **lab, const char **grp)
 {
     const engine_t *e = ENGINES[eng_idx(t->eng_req)];
     uint32_t en = e->rows ? e->nrows : SR_GEN, i, k;
@@ -221,7 +221,7 @@ static int ed_eng_nth(const track_t *t, uint32_t n, uint32_t *id, const char **l
 }
 /* how many: counted once for each part and kept (it was counted by ed_eng_nth from the top for every one of them, a
  * pass for each, and asked for by every cell drawn); the count changes only with the engine, or a kit */
-static uint32_t ed_eng_n(const track_t *t)
+__attribute__((minsize)) static uint32_t ed_eng_n(const track_t *t)
 {
     static uint32_t key[NTRK];
     static uint8_t cnt[NTRK];
@@ -241,7 +241,7 @@ static uint32_t ed_eng_n(const track_t *t)
     }
     return cnt[pt];
 }
-static int ed_in_eng(const track_t *t, uint32_t id)            /* (the shared rows leave out what the engine shows) */
+__attribute__((minsize)) static int ed_in_eng(const track_t *t, uint32_t id)            /* (the shared rows leave out what the engine shows) */
 {
     const engine_t *e = ENGINES[eng_idx(t->eng_req)];
     uint32_t en = e->rows ? e->nrows : SR_GEN, i, k;
@@ -253,7 +253,7 @@ static int ed_in_eng(const track_t *t, uint32_t id)            /* (the shared ro
     }
     return 0;
 }
-static uint32_t ed_shared_n(const track_t *t)
+__attribute__((minsize)) static uint32_t ed_shared_n(const track_t *t)
 {
     uint32_t e = eng_idx(t->eng_req);
     return syn_is_drum(t) ? 1u : ED_NROWS(ED_SHARED) - (e == ENGI_ANALOG || e == ENGI_PROPHET);   /* (their own filter: no FILTER +) */
@@ -272,7 +272,7 @@ static uint8_t ed_op, ed_stg;                                 /* OP 1..6 as 0..5
 static int ed_fm6(const track_t *t) { return eng_idx(t->eng_req) == ENGI_FM6; }
 /* what an index is on part k: a parameter (or MINI's setting), FM6's operator byte, the kit's byte, nothing */
 enum { EK_PAR, EK_OP, EK_KIT, EK_NONE };
-static uint32_t ed_kind(uint32_t k, uint32_t ix)
+__attribute__((minsize)) static uint32_t ed_kind(uint32_t k, uint32_t ix)
 {
     const track_t *t = &trk[k];
     if (ix >= ED_NID)
@@ -285,12 +285,12 @@ static uint32_t ed_kind(uint32_t k, uint32_t ix)
         return ed_fm6(t) ? EK_OP : EK_NONE;
     return EK_PAR;
 }
-static int32_t ed_oprow(const track_t *t, uint32_t page, uint32_t row)   /* 0..2, else -1 */
+__attribute__((minsize)) static int32_t ed_oprow(const track_t *t, uint32_t page, uint32_t row)   /* 0..2, else -1 */
 {
     uint32_t er = (ed_eng_n(t) + 3u) / 4u;
     return page == SYN_EP_SOUND && ed_fm6(t) && row >= er && row < er + 3u ? (int32_t)(row - er) : -1;
 }
-static uint32_t ed_opcell(uint32_t r, uint32_t k, const char **lab)
+__attribute__((minsize)) static uint32_t ed_opcell(uint32_t r, uint32_t k, const char **lab)
 {
     static const char *const LAB[ED_NOPF] = {"RATE", "RATE", "RATE", "RATE", "LEVEL", "LEVEL", "LEVEL", "LEVEL",
                                              "VEL", "LEVEL", "MODE", "RATIO", "FINE", "DETUNE"};
@@ -317,19 +317,19 @@ static const char *const ED_KITROW_N[10] = {"SOUND 1", "SOUND 2", "SOUND 3", "SO
 static uint8_t ed_lane;
 static uint32_t ed_mode_ix(uint32_t m) { return (m & 3u) * 6u + ((m >> 2) & 3u) * 2u + ((m >> 4) & 1u); }   /* (ui_dx.c) */
 static uint32_t ed_mode_of(uint32_t ix) { return ix / 6u | (ix % 6u / 2u) << 2 | (ix & 1u) << 4; }
-static int32_t ed_send_ix(uint32_t sn)                        /* 0 OFF, then CHORUS DELAY REVERB 16 amounts each */
+__attribute__((minsize)) static int32_t ed_send_ix(uint32_t sn)                        /* 0 OFF, then CHORUS DELAY REVERB 16 amounts each */
 {
     int32_t a = (DXS_AMT(sn) + 1) / 4;
     return DXS_BUS(sn) ? (int32_t)(DXS_BUS(sn) - 1u) * 16 + (a < 1 ? 1 : a > 16 ? 16 : a) : 0;
 }
-static uint32_t ed_send_of(int32_t ix)
+__attribute__((minsize)) static uint32_t ed_send_of(int32_t ix)
 {
     return ix <= 0 ? 0u : (uint32_t)((ix - 1) / 16 + 1) << 6 | (uint32_t)(((ix - 1) % 16 + 1) * 4 - 1);
 }
 static uint32_t ed_kit_first(void) { return dx_mach_req ? 3u : 0u; }   /* the first kit row shown */
 /* LEVELS 3 and 4 (the slots past the lanes) only where the kit has such slots: the SMPL machines (the others play the lanes' sounds on those keys) */
 static uint32_t ed_kit_n(const track_t *t) { return syn_is_drum(t) ? (dx_mach_req >= DXK_HORT ? 8u : 8u) - ed_kit_first() : 0u; }   /* (a DRUM-X / LCD-4 kit: .. and SOURCE, row 8) */
-static int32_t ed_kitrow(const track_t *t, uint32_t page, uint32_t row)   /* 0..7 (SOUND 1 .. LEVELS 4), else -1 */
+__attribute__((minsize)) static int32_t ed_kitrow(const track_t *t, uint32_t page, uint32_t row)   /* 0..7 (SOUND 1 .. LEVELS 4), else -1 */
 {
     uint32_t er = (ed_eng_n(t) + 3u) / 4u;
     if (page == SYN_EP_SOUND && row >= er && row < er + ed_kit_n(t)) {
@@ -338,7 +338,7 @@ static int32_t ed_kitrow(const track_t *t, uint32_t page, uint32_t row)   /* 0..
     }
     return -1;
 }
-static uint32_t ed_kitcell(uint32_t r, uint32_t k, const char **lab, const track_t *t)
+__attribute__((minsize)) static uint32_t ed_kitcell(uint32_t r, uint32_t k, const char **lab, const track_t *t)
 {
     static const uint8_t F[4][3] = {{KF_PITCH, KF_PMOD, KF_PMT}, {KF_DECAY, KF_NOISE, KF_COLOR}, {KF_WAVE, KF_DRV, 0xFF},
                                     {KF_LAY, KF_LFB, KF_SEND}};
@@ -374,7 +374,7 @@ static uint32_t ed_kitcell(uint32_t r, uint32_t k, const char **lab, const track
         return ED_KITX0 + (ed_lane > ed_maxlane() ? ed_maxlane() : ed_lane) - DV_NLANE;
     return ED_KIT0 + (ed_lane > 7u ? 7u : ed_lane) * ED_NKF + f;
 }
-static int32_t ed_kf_max(uint32_t ix)
+__attribute__((minsize)) static int32_t ed_kf_max(uint32_t ix)
 {
     static const uint8_t M[ED_NKF] = {127, 127, 127, 127, 127, 23, 3, 1, 15, 15, 48};
     return ix >= ED_KITSH ? 1 : ix >= ED_KITX0 ? M[KF_SEND] : M[(ix - ED_KIT0) % ED_NKF];
@@ -382,7 +382,7 @@ static int32_t ed_kf_max(uint32_t ix)
 /* a kit index's slot and field: lane * 11 + field for the 8 lanes, then each slot past them's SEND */
 static uint32_t ed_kf_slot(uint32_t ix) { return ix >= ED_KITX0 ? DV_NLANE + (ix - ED_KITX0) : (ix - ED_KIT0) / ED_NKF % DV_NLANE; }
 static uint32_t ed_kf_field(uint32_t ix) { return ix >= ED_KITX0 ? (uint32_t)KF_SEND : (ix - ED_KIT0) % ED_NKF; }
-static int32_t ed_kf_get(uint32_t ix)                         /* a kit setting's value */
+__attribute__((minsize)) static int32_t ed_kf_get(uint32_t ix)                         /* a kit setting's value */
 {
     if (ix >= ED_KITSH)
         return (dx_smp & DXS_GROUP[ix - ED_KITSH]) != 0u;
@@ -397,7 +397,7 @@ static int32_t ed_kf_get(uint32_t ix)                         /* a kit setting's
     default: return dx_kit[l].a[f];
     }
 }
-static void ed_kf_put1(uint32_t ix, int32_t v)
+__attribute__((minsize)) static void ed_kf_put1(uint32_t ix, int32_t v)
 {
     if (ix >= ED_KITSH) {
         dx_smp = v > 0 ? dx_smp | DXS_GROUP[ix - ED_KITSH] : dx_smp & ~DXS_GROUP[ix - ED_KITSH];
@@ -416,14 +416,14 @@ static void ed_kf_put1(uint32_t ix, int32_t v)
     }
     dx_kit[l].mode = (uint8_t)m;
 }
-static void ed_kf_put(uint32_t ix, int32_t v)
+__attribute__((minsize)) static void ed_kf_put(uint32_t ix, int32_t v)
 {
     ed_kf_put1(ix, v);
     if (ix >= ED_KITX0 && ix < ED_KITSH)
         dx_own |= 1u << ed_kf_slot(ix);                       /* (that slot's SEND is its own from then on) */
     dx_slots_fill();
 }   /* (the slots past the lanes follow them) */
-static void ed_kf_text(uint32_t ix, char *buf)
+__attribute__((minsize)) static void ed_kf_text(uint32_t ix, char *buf)
 {
     if (ix >= ED_KITSH) {
         str_cpy(buf, (dx_smp & DXS_GROUP[ix - ED_KITSH]) ? "SAMPLE" : "SYNTH", 16);
@@ -461,7 +461,7 @@ static void ed_kf_text(uint32_t ix, char *buf)
     }
 }
 
-uint32_t synth_edit_rows(uint32_t part, uint32_t page)
+__attribute__((minsize)) uint32_t synth_edit_rows(uint32_t part, uint32_t page)
 {
     const track_t *t = &trk[part % NTRK];
     if (page == SYN_EP_ENV)
@@ -472,7 +472,7 @@ uint32_t synth_edit_rows(uint32_t part, uint32_t page)
 }
 
 /* cell k of a row: its parameter id (0xFF none), label and row name */
-static uint32_t ed_cell(const track_t *t, uint32_t page, uint32_t row, uint32_t k, const char **lab, const char **grp)
+__attribute__((minsize)) static uint32_t ed_cell(const track_t *t, uint32_t page, uint32_t row, uint32_t k, const char **lab, const char **grp)
 {
     const ed_row_t *r;
     uint32_t id, er;
@@ -516,7 +516,7 @@ static uint32_t ed_cell(const track_t *t, uint32_t page, uint32_t row, uint32_t 
     return id;
 }
 
-uint32_t synth_edit_cell(uint32_t part, uint32_t page, uint32_t row, uint32_t k, const char **label)
+__attribute__((minsize)) uint32_t synth_edit_cell(uint32_t part, uint32_t page, uint32_t row, uint32_t k, const char **label)
 {
     const track_t *t = &trk[part % NTRK];
     const char *g;
@@ -534,7 +534,7 @@ uint32_t synth_edit_cell(uint32_t part, uint32_t page, uint32_t row, uint32_t k,
     return ed_ix(id);
 }
 
-void synth_edit_row_name(uint32_t part, uint32_t page, uint32_t row, char *buf)
+__attribute__((minsize)) void synth_edit_row_name(uint32_t part, uint32_t page, uint32_t row, char *buf)
 {
     const track_t *t = &trk[part % NTRK];
     const char *l, *g;
@@ -598,7 +598,7 @@ static const ed_spg_t ED_LFOPG[] = {                                 /* ED_LFO's
     {"MOD 1-2", 29, 2, 0xFF}, {"MOD 3-4", 31, 2, 0xFF}, {"MOD 5-6", 33, 2, 0xFF}, {"MOD 7-8", 35, 2, 0xFF},
     {"MSEQ", 37, 1, 0xFF}, {"STEPS 1-8", 38, 2, 0xFF}, {"STEPS 9-16", 40, 2, 0xFF},
 };
-static const char *ed_epname(const char *eng, const char *row)
+__attribute__((minsize)) static const char *ed_epname(const char *eng, const char *row)
 {
     uint32_t i;
     for (i = 0; i < sizeof ED_EPG / sizeof ED_EPG[0]; i++)
@@ -608,7 +608,7 @@ static const char *ed_epname(const char *eng, const char *row)
 }
 /* the columns first .. first + cnt - 1 of a page (cnt at most 16): their indices (SYN_EDIT_NONE past the last) and labels, in one
  * pass over the page; *total the columns it has */
-static void ed_pg_walk(uint32_t part, uint32_t sec, const ed_pg_t *p, uint32_t first, uint32_t cnt, uint16_t *ixo, const char **labo, uint32_t *total)
+__attribute__((minsize)) static void ed_pg_walk(uint32_t part, uint32_t sec, const ed_pg_t *p, uint32_t first, uint32_t cnt, uint16_t *ixo, const char **labo, uint32_t *total)
 {
     const track_t *t = &trk[part % NTRK];
     uint32_t n = 0, r, k, seen = 0, ix, j;
@@ -647,7 +647,7 @@ static void ed_pg_walk(uint32_t part, uint32_t sec, const ed_pg_t *p, uint32_t f
     }
     *total = n;
 }
-static void ed_pg_add(uint32_t part, uint32_t sec, const char *name, uint32_t a, uint32_t b, uint32_t r0, uint32_t rn, uint32_t rx)
+__attribute__((minsize)) static void ed_pg_add(uint32_t part, uint32_t sec, const char *name, uint32_t a, uint32_t b, uint32_t r0, uint32_t rn, uint32_t rx)
 {
     ed_pg_t *p, q;
     const char *l;
@@ -676,7 +676,7 @@ static void ed_pg_add(uint32_t part, uint32_t sec, const char *name, uint32_t a,
     q.n = (uint8_t)tot;
     ed_pg[ed_pg_n++] = q;
 }
-static void ed_pg_build(uint32_t part, uint32_t sec)
+__attribute__((minsize)) static void ed_pg_build(uint32_t part, uint32_t sec)
 {
     const track_t *t = &trk[part % NTRK];
     uint32_t i;
@@ -747,7 +747,7 @@ static void ed_pg_build(uint32_t part, uint32_t sec)
             ed_pg_add(part, sec, tab[i].name, 0, 0, tab[i].r0, tab[i].rn, tab[i].rx);
     }
 }
-static void ed_pg_need(uint32_t part, uint32_t sec)
+__attribute__((minsize)) static void ed_pg_need(uint32_t part, uint32_t sec)
 {
     const track_t *t = &trk[part % NTRK];
     uint32_t key = 1u << 31 | (part % NTRK) | sec << 4 | (uint32_t)eng_idx(t->eng_req) << 8 | (uint32_t)(syn_is_drum(t) != 0) << 16 |
@@ -757,22 +757,22 @@ static void ed_pg_need(uint32_t part, uint32_t sec)
         ed_pg_build(part, sec);
     }
 }
-uint32_t synth_edit_pages(uint32_t part, uint32_t sec)
+__attribute__((minsize)) uint32_t synth_edit_pages(uint32_t part, uint32_t sec)
 {
     ed_pg_need(part, sec % SYN_NEP);
     return ed_pg_n;
 }
-const char *synth_edit_page_name(uint32_t part, uint32_t sec, uint32_t pg)
+__attribute__((minsize)) const char *synth_edit_page_name(uint32_t part, uint32_t sec, uint32_t pg)
 {
     ed_pg_need(part, sec % SYN_NEP);
     return ed_pg_n ? ed_pg[pg < ed_pg_n ? pg : ed_pg_n - 1u].name : "";
 }
-uint32_t synth_edit_page_cols(uint32_t part, uint32_t sec, uint32_t pg)
+__attribute__((minsize)) uint32_t synth_edit_page_cols(uint32_t part, uint32_t sec, uint32_t pg)
 {
     ed_pg_need(part, sec % SYN_NEP);
     return pg < ed_pg_n ? ed_pg[pg].n : 0u;
 }
-uint32_t synth_edit_col(uint32_t part, uint32_t sec, uint32_t pg, uint32_t col, const char **label)
+__attribute__((minsize)) uint32_t synth_edit_col(uint32_t part, uint32_t sec, uint32_t pg, uint32_t col, const char **label)
 {
     uint16_t ix;
     uint32_t tot;
@@ -783,7 +783,7 @@ uint32_t synth_edit_col(uint32_t part, uint32_t sec, uint32_t pg, uint32_t col, 
     ed_pg_walk(part, sec % SYN_NEP, &ed_pg[pg], col, 1, &ix, label, &tot);
     return ix;
 }
-void synth_edit_cols(uint32_t part, uint32_t sec, uint32_t pg, uint32_t first, uint32_t cnt, uint16_t *ix, const char **label)   /* cnt <= 16 */
+__attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint32_t pg, uint32_t first, uint32_t cnt, uint16_t *ix, const char **label)   /* cnt <= 16 */
 {
     uint32_t tot, j;
     ed_pg_need(part, sec % SYN_NEP);
@@ -796,7 +796,7 @@ void synth_edit_cols(uint32_t part, uint32_t sec, uint32_t pg, uint32_t first, u
 }
 
 /* a parameter's value: MINI's packed settings; ENGINE CHAOS wandering: the value it wanders round */
-static int32_t ed_get(uint32_t k, uint32_t id)
+__attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
 {
     const track_t *t = &trk[k];
     uint32_t i;
@@ -808,7 +808,7 @@ static int32_t ed_get(uint32_t k, uint32_t id)
                 return syn_ch_base[k][i];
     return t->p[id];
 }
-static void ed_put(uint32_t k, uint32_t id, int32_t v)
+__attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
 {
     track_t *t = &trk[k];
     uint32_t i;
@@ -833,14 +833,14 @@ static void ed_put(uint32_t k, uint32_t id, int32_t v)
 void synth_host_edit(uint32_t part, uint32_t k, int32_t v) { ed_put(part % NTRK, P_E0 + (k & 7u), v); }
 /* the host's script "par T ID V": any parameter id (an FX id is 0xA0 + its number) of part T set to V (preset-review renders) */
 /* (id: a P_* id below P_NEW0, an engine's patch setting as 0xA0 + k; 0x1000 + an id for the ones past P_E7) */
-void synth_host_par(uint32_t part, uint32_t id, int32_t v)
+__attribute__((minsize)) void synth_host_par(uint32_t part, uint32_t id, int32_t v)
 {
     ed_put(part % NTRK, id >= 0x1000u ? id - 0x1000u : IS_VF(id) ? ed_ix(id) : id, v);
 }
 
 /* the host's script "floor T NAME D": the part effect NAME (DRIVE CHORUS DELAY PHASER PAN: a layer's floor; REV: the reverb send) of part T moved by D
  * (0..127 units, either sign, kept in range): what the sound assistant would do on the device (tools/assistant) */
-void synth_host_floor(uint32_t part, const char *name, int32_t d)
+__attribute__((minsize)) void synth_host_floor(uint32_t part, const char *name, int32_t d)
 {
     uint32_t k = part % NTRK, i;
     float f[SYN_NLAYERS];
@@ -881,7 +881,7 @@ static const uint8_t AS_LY[ASL_N] = {SYN_LY_DRIVE, SYN_LY_CHORUS, SYN_LY_DELAY, 
                                       SYN_LY_CRACKLE, SYN_LY_WOBBLE, SYN_LY_DOWNS, 0};
 static const char *const AS_LN[ASL_N] = {"DRIVE", "CHORUS", "DELAY", "PHASER", "PAN", "REVERB", "WEAR", "CRUSH", "CRACKLE", "WOBBLE", "DOWNSMPL", "VOLUME"};
 
-uint32_t synth_assist_nwords(uint32_t ax)
+__attribute__((minsize)) uint32_t synth_assist_nwords(uint32_t ax)
 {
     uint32_t i, n = 0;
     for (i = 0; i < AS_NWORD; i++)
@@ -891,7 +891,7 @@ uint32_t synth_assist_nwords(uint32_t ax)
 const char *synth_assist_axis(uint32_t ax) { return AS_AXN[ax % AS_NAX]; }
 const char *synth_assist_adesc(uint32_t ax) { return AS_AXD[ax % AS_NAX]; }
 uint32_t synth_assist_naxes(void) { return AS_NAX; }
-uint32_t synth_assist_word(uint32_t ax, uint32_t i)       /* the i-th word of axis ax: its index */
+__attribute__((minsize)) uint32_t synth_assist_word(uint32_t ax, uint32_t i)       /* the i-th word of axis ax: its index */
 {
     uint32_t j, n = 0;
     for (j = 0; j < AS_NWORD; j++)
@@ -904,7 +904,7 @@ const char *synth_assist_wdesc(uint32_t w) { return AS_WORDS[w % AS_NWORD].desc;
 const char *synth_assist_wodesc(uint32_t w) { return AS_WORDS[w % AS_NWORD].odesc; }   /* what LESS of it does */
 const char *synth_assist_wcomp(uint32_t w) { return AS_WORDS[w % AS_NWORD].comp; }   /* "FATTER", "MORE OPEN" */
 
-static void as_num(char *t, int32_t v)                    /* append " +12" */
+__attribute__((minsize)) static void as_num(char *t, int32_t v)                    /* append " +12" */
 {
     char d[8];
     uint32_t n = 0, u = (uint32_t)(v < 0 ? -v : v);
@@ -919,7 +919,7 @@ static void as_num(char *t, int32_t v)                    /* append " +12" */
         *t++ = d[--n];
     *t = 0;
 }
-static void as_cat(char *t, const char *s, uint32_t max)
+__attribute__((minsize)) static void as_cat(char *t, const char *s, uint32_t max)
 {
     uint32_t n = 0;
     while (t[n])
@@ -930,13 +930,13 @@ static void as_cat(char *t, const char *s, uint32_t max)
 }
 
 /* a position as steps: curved (x^1.25), so +5 is under half of +10's effect (the user, 2026-12-06: 5 and 10 sounded alike) */
-static float as_curve(int32_t q)
+__attribute__((minsize)) static float as_curve(int32_t q)
 {
     const float x = (float)(q < 0 ? -q : q) * 0.1f, v = 10.0f * x * fm_sqrtf(fm_sqrtf(x));
     return q < 0 ? -v : v;
 }
 /* word w on track k moved n steps (signed): apply (1) or a dry run (0: lines, up to maxn of 16 characters). Returns the number of changes */
-static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, char (*lines)[16], uint32_t maxn)
+__attribute__((minsize)) static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, char (*lines)[16], uint32_t maxn)
 {
     const as_word_t *wd = &AS_WORDS[w % AS_NWORD];
     const uint32_t ei = eng_idx(trk[k].eng_req);          /* (eng_req is the engine's own number, ENGI_*) */
@@ -1081,7 +1081,7 @@ static uint32_t as_run(uint32_t k, uint32_t w, float n_steps, uint32_t apply, ch
         lay_floor(k, f);
     return n;
 }
-static void as_unlog(void)                                /* the logged values put back (the preview gone) */
+__attribute__((minsize)) static void as_unlog(void)                                /* the logged values put back (the preview gone) */
 {
     const uint32_t k = as_log.part % NTRK;
     float f[SYN_NLAYERS];
@@ -1112,7 +1112,7 @@ static void as_unlog(void)                                /* the logged values p
         lay_floor(k, f);
 }
 uint32_t synth_assist_pending(void) { return as_log.on; }
-void synth_assist_revert(void)                            /* OCT-, another word, part or page: the committed sound back */
+__attribute__((minsize)) void synth_assist_revert(void)                            /* OCT-, another word, part or page: the committed sound back */
 {
     if (as_log.on)
         as_unlog();
@@ -1120,7 +1120,7 @@ void synth_assist_revert(void)                            /* OCT-, another word,
 /* how many curve steps word w can still move on part k in direction dir (+1 / -1) before every primary of every axis is at its limit
  * (the steps as_run counts: the knob's scale is 10 steps at +10). An axis with no primary that way has no end (AS_FAR) */
 #define AS_FAR 1000.0f
-static float as_room(uint32_t k, uint32_t w, float dir)
+__attribute__((minsize)) static float as_room(uint32_t k, uint32_t w, float dir)
 {
     const as_word_t *wd = &AS_WORDS[w % AS_NWORD];
     const uint32_t ei = eng_idx(trk[k].eng_req);
@@ -1164,7 +1164,7 @@ static float as_room(uint32_t k, uint32_t w, float dir)
 /* each word rests where the preset really is on its scale: the knob's top is as many steps above the rest as the primaries can still
  * move up (and the bottom as many below), so a drive at 70 % of its range rests near +8, not at 0 with +10 to go; a word with room for
  * a full knob both ways rests at 0. Read once per sound, from the preset's own values (no preview pending on the part) */
-static void as_standing(uint32_t k)
+__attribute__((minsize)) static void as_standing(uint32_t k)
 {
     uint32_t w;
     if ((as_log.rdy >> k & 1u) || (as_log.on && as_log.part == k))
@@ -1186,7 +1186,7 @@ static void as_standing(uint32_t k)
         as_pos[k][w] = (int8_t)r;
     }
 }
-int32_t synth_assist_q(uint32_t part, uint32_t w)         /* the position K3 shows: the pending one, else the committed */
+__attribute__((minsize)) int32_t synth_assist_q(uint32_t part, uint32_t w)         /* the position K3 shows: the pending one, else the committed */
 {
     part %= NTRK;
     w %= AS_NWORD;
@@ -1195,7 +1195,7 @@ int32_t synth_assist_q(uint32_t part, uint32_t w)         /* the position K3 sho
 }
 /* word w on part to position q (-10..+10), live: the committed positions are the base and every pending word is applied on it again
  * (each from its committed step), so turning again never piles up and several words can be pending at once. Returns the changes */
-uint32_t synth_assist_set(uint32_t part, uint32_t w, int32_t q)
+__attribute__((minsize)) uint32_t synth_assist_set(uint32_t part, uint32_t w, int32_t q)
 {
     uint32_t i, n = 0, any = 0;
     part %= NTRK;
@@ -1218,7 +1218,7 @@ uint32_t synth_assist_set(uint32_t part, uint32_t w, int32_t q)
     as_log.on = (uint8_t)any;
     return n;
 }
-void synth_assist_commit(uint32_t part)                   /* OCT+: every pending word's position is kept */
+__attribute__((minsize)) void synth_assist_commit(uint32_t part)                   /* OCT+: every pending word's position is kept */
 {
     part %= NTRK;
     if (as_log.on && as_log.part == part) {
@@ -1227,13 +1227,13 @@ void synth_assist_commit(uint32_t part)                   /* OCT+: every pending
         as_log.on = 0;
     }
 }
-void synth_assist_settle(uint32_t part, uint32_t on_page)   /* each frame: a preview not of this part on this page goes */
+__attribute__((minsize)) void synth_assist_settle(uint32_t part, uint32_t on_page)   /* each frame: a preview not of this part on this page goes */
 {
     if (as_log.on && (!on_page || as_log.part != part % NTRK))
         as_unlog();
 }
 /* the pending preview's changes as "CONTROL +N" (what the preview did, from the log; up to maxn lines of 16 characters) */
-uint32_t synth_assist_changes(char (*lines)[16], uint32_t maxn)
+__attribute__((minsize)) uint32_t synth_assist_changes(char (*lines)[16], uint32_t maxn)
 {
     const uint32_t k = as_log.part % NTRK;
     uint32_t i, n = 0;
@@ -1279,7 +1279,7 @@ _Static_assert(ASL_N == SYN_NLM, "SYN_NLM is the assist's layer words");
 static float lm_fl0[NTRK][SYN_NLAYERS];                   /* the sound as it loaded: the floors, */
 static uint32_t lm_trim0[NTRK];                           /* .. the volume trim, */
 static int16_t lm_send0[NTRK];                            /* .. the reverb send (the preset's) */
-static void lm_base(uint32_t k)                           /* (synth_sound, after the preset's own are in) */
+__attribute__((minsize)) static void lm_base(uint32_t k)                           /* (synth_sound, after the preset's own are in) */
 {
     uint32_t i;
     for (i = 0; i < SYN_NLAYERS; i++)
@@ -1287,7 +1287,7 @@ static void lm_base(uint32_t k)                           /* (synth_sound, after
     lm_trim0[k] = syn_trim[k];
     lm_send0[k] = syn_send_pre[k];
 }
-static float lm_log2(float x)                             /* x > 0, to about 1e-4 */
+__attribute__((minsize)) static float lm_log2(float x)                             /* x > 0, to about 1e-4 */
 {
     union { float f; uint32_t u; } v;
     float m;
@@ -1299,7 +1299,7 @@ static float lm_log2(float x)                             /* x > 0, to about 1e-
     return (float)e + (-1.7417939f + (2.8212026f + (-1.4699568f + (0.44717955f - 0.056570851f * m) * m) * m) * m);
 }
 static int8_t lm_i8(float x) { return (int8_t)clamp((int32_t)(x < 0.0f ? x - 0.5f : x + 0.5f), -127, 127); }
-void synth_lmoves_get(uint32_t part, int8_t *d)
+__attribute__((minsize)) void synth_lmoves_get(uint32_t part, int8_t *d)
 {
     const uint32_t k = part % NTRK;
     uint32_t i;
@@ -1312,7 +1312,7 @@ void synth_lmoves_get(uint32_t part, int8_t *d)
             d[i] = lm_i8((ly_floor[k][AS_LY[i]] - lm_fl0[k][AS_LY[i]]) * 127.0f);
     }
 }
-void synth_lmoves_set(uint32_t part, const int8_t *d)
+__attribute__((minsize)) void synth_lmoves_set(uint32_t part, const int8_t *d)
 {
     const uint32_t k = part % NTRK;
     float f[SYN_NLAYERS];
@@ -1334,13 +1334,13 @@ void synth_lmoves_set(uint32_t part, const int8_t *d)
 }
 
 _Static_assert(AS_NWORD == SYN_NAW, "synth.h's SYN_NAW is the assist's word count");
-void synth_apos_get(uint32_t part, int8_t *p)
+__attribute__((minsize)) void synth_apos_get(uint32_t part, int8_t *p)
 {
     part %= NTRK;
     as_standing(part);
     memcpy(p, as_pos[part], SYN_NAW);
 }
-void synth_apos_set(uint32_t part, const int8_t *p)
+__attribute__((minsize)) void synth_apos_set(uint32_t part, const int8_t *p)
 {
     uint32_t i;
     part %= NTRK;
@@ -1350,7 +1350,7 @@ void synth_apos_set(uint32_t part, const int8_t *p)
     for (i = 0; i < SYN_NAW; i++)
         as_pos[part][i] = (int8_t)clamp(p[i], -10, 10);
 }
-void synth_assist_forget(uint32_t part)                   /* a new sound on the part: its positions are zero, a preview of it is moot */
+__attribute__((minsize)) void synth_assist_forget(uint32_t part)                   /* a new sound on the part: its positions are zero, a preview of it is moot */
 {
     part %= NTRK;
     memset(as_pos[part], 0, sizeof as_pos[part]);
@@ -1362,7 +1362,7 @@ void synth_assist_forget(uint32_t part)                   /* a new sound on the 
 }
 
 /* the host's script "pdump T": every settable parameter of part T (its index, label, min, max, value, and 1 for an enum): the sensitivity scan's list */
-uint32_t synth_host_pinfo(uint32_t part, uint32_t ix, const char **label, int32_t *mn, int32_t *mx, int32_t *cur, uint32_t *fmt)
+__attribute__((minsize)) uint32_t synth_host_pinfo(uint32_t part, uint32_t ix, const char **label, int32_t *mn, int32_t *mx, int32_t *cur, uint32_t *fmt)
 {
     const uint32_t k = part % NTRK;
     const param_desc_t *d;
@@ -1380,7 +1380,7 @@ uint32_t synth_host_pinfo(uint32_t part, uint32_t ix, const char **label, int32_
 }
 
 /* the host's script "epar T ID V": as "par", and the value is an edit too, so a section saved from the script keeps it (the test projects) */
-void synth_host_epar(uint32_t part, uint32_t id, int32_t v)
+__attribute__((minsize)) void synth_host_epar(uint32_t part, uint32_t id, int32_t v)
 {
     uint32_t ix = id >= 0x1000u ? id - 0x1000u : IS_VF(id) ? ed_ix(id) : id;
     ed_put(part % NTRK, ix, v);
@@ -1391,7 +1391,7 @@ void synth_host_epar(uint32_t part, uint32_t id, int32_t v)
  * descriptor's (and the new settings reach a track by synth_init), each is an edit (a section list: pack, clear, unpack, SYN_EDIT_MAX
  * a go) that comes back as set, and the label is there. Returns the number of failures (0 = pass) */
 int32_t synth_host_getp(uint32_t id) { return id < P_COUNT ? trk[0].p[id] : -1; }
-uint32_t synth_host_modparams(void)
+__attribute__((minsize)) uint32_t synth_host_modparams(void)
 {
     uint8_t buf[SYN_EDIT_BYTES];
     uint32_t bad = 0, ix, j, n;
@@ -1427,7 +1427,7 @@ uint32_t synth_host_modparams(void)
 
 /* the host's expect "modsrc": MOD-PLAN Phase 2: what part 0's sources did since a script set slots 5 / 6 / 8 on LFO 2, ENV 2 and LFO 4
  * (bit 0 LFO 2 ran, 1 ENV 2 ran on a voice, 2 LFO 4 ran, 3 LFO 3 did not (no slot reads it), 4 ENV 3 did not) */
-uint32_t synth_host_modsrc(void)
+__attribute__((minsize)) uint32_t synth_host_modsrc(void)
 {
     const track_t *t = &trk[0];
     uint32_t i, r = 0, e2 = 0, e3 = 0;
@@ -1447,7 +1447,7 @@ uint32_t synth_host_curve(uint32_t n) { return (uint32_t)cv_at(&trk[0].p[P_CV((n
 
 /* the host's script "kit LANE FIELD V": the kit's lane LANE, field FIELD (PITCH PMOD DECAY NOISE COLOR WAVE PM.TYPE DRIVE LAYER FEEDBK SEND = 0..10) set to V
  * (the same edit the SOUND page makes; cymbal studies) */
-void synth_host_kit(uint32_t lane, uint32_t field, int32_t v)   /* (LANE 8..12: a slot past the lanes, its SEND (field 10) only) */
+__attribute__((minsize)) void synth_host_kit(uint32_t lane, uint32_t field, int32_t v)   /* (LANE 8..12: a slot past the lanes, its SEND (field 10) only) */
 {
     if (lane == DV_NLANE + ED_NXS)                            /* (LANE 13: FIELD 0..4 the SOURCE of KICKS SNARES TOMS HATS PERC, 0 SYNTH 1 SAMPLE) */
         ed_kf_put(ED_KITSH + field % DXS_NG, v);
@@ -1458,7 +1458,7 @@ void synth_host_kit(uint32_t lane, uint32_t field, int32_t v)   /* (LANE 8..12: 
 }
 
 /* by an edit's index (an operator's byte: the track's patch) */
-static int32_t ed_vget(uint32_t k, uint32_t ix)
+__attribute__((minsize)) static int32_t ed_vget(uint32_t k, uint32_t ix)
 {
     switch (ed_kind(k, ix)) {
     case EK_OP: return fm6_patch[k][ed_opb(ix)];
@@ -1467,7 +1467,7 @@ static int32_t ed_vget(uint32_t k, uint32_t ix)
     default: return 0;
     }
 }
-static void ed_vput(uint32_t k, uint32_t ix, int32_t v)
+__attribute__((minsize)) static void ed_vput(uint32_t k, uint32_t ix, int32_t v)
 {
     uint8_t p[FP_SIZE + 1u];
     uint32_t b, kd = ed_kind(k, ix);
@@ -1489,12 +1489,12 @@ static void ed_vput(uint32_t k, uint32_t ix, int32_t v)
     fm6_set_patch(k, p);
 }
 static int ed_live(uint32_t k, uint32_t ix) { return ed_kind(k, ix) != EK_NONE; }
-static uint32_t ed_sel(uint32_t ix)                           /* a choice's value */
+__attribute__((minsize)) static uint32_t ed_sel(uint32_t ix)                           /* a choice's value */
 {
     return ix == ED_SELOP ? ed_op : ix == ED_SELSTG ? ed_stg : ed_lane;
 }
 
-int32_t synth_edit_value(uint32_t part, uint32_t ix)
+__attribute__((minsize)) int32_t synth_edit_value(uint32_t part, uint32_t ix)
 {
     if (ED_SEL(ix))
         return (int32_t)ed_sel(ix);
@@ -1502,7 +1502,7 @@ int32_t synth_edit_value(uint32_t part, uint32_t ix)
         return ed_kf_get(ix);
     return ed_live(part % NTRK, ix) ? ed_vget(part % NTRK, ix) : 0;
 }
-float synth_edit_norm(uint32_t part, uint32_t ix)
+__attribute__((minsize)) float synth_edit_norm(uint32_t part, uint32_t ix)
 {
     const param_desc_t *d;
     if (ED_SEL(ix))
@@ -1517,7 +1517,7 @@ float synth_edit_norm(uint32_t part, uint32_t ix)
     return d->max > d->min ? (float)(ed_get(part % NTRK, ed_id(ix)) - d->min) / (float)(d->max - d->min) : 0.0f;
 }
 
-void synth_edit_text(uint32_t part, uint32_t ix, char *buf)
+__attribute__((minsize)) void synth_edit_text(uint32_t part, uint32_t ix, char *buf)
 {
     static const char *const STG[4] = {"ATK", "DEC", "SUS", "REL"};
     const char *unit;
@@ -1562,7 +1562,7 @@ void synth_edit_text(uint32_t part, uint32_t ix, char *buf)
 }
 
 int synth_edit_touched(uint32_t part, uint32_t ix) { return ed_is(part % NTRK, ed_cx(ix)); }
-uint32_t synth_edit_count(uint32_t part)
+__attribute__((minsize)) uint32_t synth_edit_count(uint32_t part)
 {
     uint32_t i, n = 0, k = part % NTRK;
     for (i = 0; i < ED_W; i++)
@@ -1570,7 +1570,7 @@ uint32_t synth_edit_count(uint32_t part)
     return n;
 }
 
-int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast)
+__attribute__((minsize)) int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast)
 {
     const uint32_t k = part % NTRK;
     const param_desc_t *d;
@@ -1629,7 +1629,7 @@ int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast)
     return 1;
 }
 
-void synth_edit_forget(uint32_t part, uint32_t ix)
+__attribute__((minsize)) void synth_edit_forget(uint32_t part, uint32_t ix)
 {
     const uint32_t k = part % NTRK;
     if (ix == SYN_EDIT_NONE) {
@@ -1640,7 +1640,7 @@ void synth_edit_forget(uint32_t part, uint32_t ix)
 }
 
 /* (synth_sound) the edits taken before a preset goes in, then put back over it; a new engine: its own ones dropped */
-static uint32_t ed_keep(uint32_t k, uint16_t *ix, int16_t *v, int new_engine)
+__attribute__((minsize)) static uint32_t ed_keep(uint32_t k, uint16_t *ix, int16_t *v, int new_engine)
 {
     uint32_t i, n = 0;
     for (i = 0; i < ED_NID && n < SYN_EDIT_MAX; i++) {
@@ -1657,7 +1657,7 @@ static uint32_t ed_keep(uint32_t k, uint16_t *ix, int16_t *v, int new_engine)
 }
 /* ops 0: the parameters (before the preset's patch goes in), 1: the operators' and the kit's bytes (after the patch
  * and the kit went in: fm6_track_loaded, dx_kit_load) */
-static void ed_restore(uint32_t k, const uint16_t *ix, const int16_t *v, uint32_t n, int ops)
+__attribute__((minsize)) static void ed_restore(uint32_t k, const uint16_t *ix, const int16_t *v, uint32_t n, int ops)
 {
     uint32_t i;
     for (i = 0; i < n && !ops; i++)                               /* (ALLOY's RANDOM first: it fills the slots, the edits made after it go over them) */
@@ -1677,7 +1677,7 @@ static void ed_restore(uint32_t k, const uint16_t *ix, const int16_t *v, uint32_
 }
 
 /* a section's list: [n] then n x (index low, index high, value low, value high) (2026-12-02: the index 16 bits) */
-void synth_edit_pack(uint32_t part, uint8_t *buf)
+__attribute__((minsize)) void synth_edit_pack(uint32_t part, uint8_t *buf)
 {
     const uint32_t k = part % NTRK;
     uint32_t i, n = 0;
@@ -1710,7 +1710,7 @@ void synth_edit_pack(uint32_t part, uint8_t *buf)
     for (i = 1u + 4u * n; i < SYN_EDIT_BYTES; i++)
         buf[i] = 0;
 }
-void synth_edit_unpack(uint32_t part, const uint8_t *buf)
+__attribute__((minsize)) void synth_edit_unpack(uint32_t part, const uint8_t *buf)
 {
     const uint32_t k = part % NTRK;
     uint32_t i, n = buf[0] < SYN_EDIT_LIST ? buf[0] : SYN_EDIT_LIST;
@@ -1749,7 +1749,7 @@ void synth_edit_unpack(uint32_t part, const uint8_t *buf)
     }
     synth_lmoves_set(k, lm);
 }
-uint32_t synth_edit_sig(void)
+__attribute__((minsize)) uint32_t synth_edit_sig(void)
 {
     uint32_t h = 2166136261u, k, i;
     for (k = 0; k < NTRK; k++)

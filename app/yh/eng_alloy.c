@@ -222,7 +222,7 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
 }
 
 /* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
-__attribute__((minsize)) static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd)
+static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const int32_t s1 = sv[0], s2 = sv[1], s3 = sv[2], s4 = sv[3];
@@ -364,7 +364,7 @@ __attribute__((minsize)) static void al_src_basic(al_ss_t *ss, uint32_t mod, con
 
 static const float AL_NZ[10] = {1.414f, 1.4f, 1.361f, 1.304f, 1.235f, 1.166f, 1.101f, 1.046f, 1.001f, 1.001f};   /* the noise's power below half of 88.2 kHz, as a gain to put the rest back, by COLOR in eighths */
 /* NOISE: white (a uniform, RMS 0.577 of the peak) run through a one-pole low-pass for COLOR (0 white .. 127 dark: -6 dB / octave above a cutoff that falls), the level kept by the filter's noise gain */
-__attribute__((minsize)) static void al_src_noise(al_ss_t *ss, const int16_t *sv, uint32_t m2, float *yb, float g)
+static void al_src_noise(al_ss_t *ss, const int16_t *sv, uint32_t m2, float *yb, float g)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const float c = (float)clamp(sv[0], 0, 127) * (1.0f / 127.0f), a = 1.0f - 0.995f * c * c, ci = c * 8.0f, cf = ci - (float)(int32_t)ci, gn = fm_sqrtf((2.0f - a) / a) * g * (AL_NZ[(int32_t)ci] + cf * (AL_NZ[(int32_t)ci + 1] - AL_NZ[(int32_t)ci]));   /* (AL_NZ: what the half-band takes off) */
@@ -390,7 +390,7 @@ static float al_pow2(float x)
 }
 
 /* the processors, on a bus's block x[0..m2) */
-__attribute__((minsize)) static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const int16_t *sv, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
+static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const int16_t *sv, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
 {
     const uint32_t amt = (uint32_t)clamp(p[P_E0 + s], 0, 127);
     const int32_t s1 = sv[0], s2 = sv[1], fmode = clamp(sv[2], 0, 3);   /* the filter's mode: LP BP HP NOTCH */
@@ -562,7 +562,7 @@ static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f 
 #define AL_OUTG 0.5476f
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k);
 static int16_t al_xo[NPART][4];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
-__attribute__((minsize)) static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
+static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
     al_vs_t *vs = al_voice(t, v);
