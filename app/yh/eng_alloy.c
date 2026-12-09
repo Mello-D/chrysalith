@@ -274,7 +274,7 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *p, uint32_t s
                     fbs1 = md;
                 ix = (tprev - dtf * tau1) * (10.0f / (float)(AL_TNF - 1u));     /* INDEX 0..127 -> 0..10 rad, held under what the note's band allows */
                 ix = ix < 0.0f ? 0.0f : ix > ilim ? ilim : ix;
-                sm = 0.5f * al_sinu(u + ix * 0.15915494f * md);
+                sm = al_sinu(u + ix * 0.15915494f * md);
                 mq += minc;
             } else if (mod == ALM_TABLE) {                            /* the position's two frames, each read with a cubic step between samples */
                 float wn = 1.0f, xx, fr, ya, yb2, c1, c2;
@@ -411,6 +411,10 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
     }
 }
 
+/* each source's RMS squared per unit of peak (a saw 1/3, a square 1, a triangle 1/3, a sine 1/2, the table's frames 0.3^2), so the sources are matched by RMS; AL_OUTG brings the
+ * whole voice down 5.2 dB (the wave with the most crest, the table's brightest frame, then stays under the knee; ANALOG and SUPER INIT are 6 dB under ALLOY's old level) */
+static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+#define AL_OUTG 0.5476f
 static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
@@ -438,12 +442,12 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             const uint32_t ns = (uint32_t)clamp(fmx_get(p, AL_FLD(s, ALF_S1)), 0, 7);
             const float x = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S2)), 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S3)), 0, 127) * (1.0f / 64.0f);
             const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;
-            gsq += g[s] * g[s] * (ns ? cen * cen + (float)(ns - 1u) * sid * sid : 0.0f);
+            gsq += g[s] * g[s] * (ns ? cen * cen + (float)(ns - 1u) * sid * sid : 0.0f) * AL_RMS2[ALM_SAWS];
         } else if (AL_SRC(mo[s])) {
-            gsq += g[s] * g[s];
+            gsq += g[s] * g[s] * AL_RMS2[mo[s]];
         }
     }
-    norm = 12000.0f / fm_sqrtf(gsq + 1.0e-6f);                        /* the sources' level whatever their number: their balance is the amounts */
+    norm = 12000.0f * 0.57735027f / fm_sqrtf(gsq + 1.0e-6f);          /* the sources' level whatever their number or kind: matched by RMS (a saw's, 12000 peak), their balance is the amounts */
     for (c0 = 0; c0 < n; c0 += AL_CH) {
         const uint32_t m2 = n - c0 < AL_CH ? n - c0 : AL_CH, cnt = 2u * m2 + AL_TAPS - 1u;
         for (i = 0; i < m2; i++)
@@ -491,7 +495,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             }
         }
         for (i = 0; i < m2; i++) {
-            int32_t o = (int32_t)(bus[0][i] + bus[1][i]);
+            int32_t o = (int32_t)((bus[0][i] + bus[1][i]) * AL_OUTG);
             if (o > 16000 || o < -16000)
                 o = soft_knee(o, 16000);
             out[c0 + i] += mulq15(mulq15(o << 1, amp_at(m, c0 + i)), VOICE_FS) << 1;
