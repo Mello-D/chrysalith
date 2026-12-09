@@ -183,6 +183,8 @@ enum {                          /* per-track parameters */
     P_UPHASE, P_UBLEND,
     /* (the microtuning gap, 2026-12-04) the part's TEMPERAMENT (0 12-TET as before: no offset), the tonic its ROOT (SCL) */
     P_TEMPER,
+    /* (2026-12-09) ALLOY's slot bank: 8 slots x 3 words (eng_alloy.c; the packed fields FX_AL.. below) */
+    P_AL0, P_AL23 = P_AL0 + 23,
     P_COUNT
 };
 #define P_CV(s, j) (P_CV0 + 9u * (s) + (j))   /* shape s: 0..3 LFO 1..4, 4..6 ENV 1..3 */
@@ -331,13 +333,21 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        FX_A_RING, FX_A_PWM,
        /* (2026-12-02) PROPHET's packed extras (eng_prophet.c): OSC B's mode (KEY FIX LOW) and wave, the filter envelope's A D S R, the poly
         * mod's FILT ENV and OSC B amounts and its destinations (FREQ, PW, FILTER) */
-       FX_P_BM, FX_P_BW, FX_P_FA, FX_P_FD, FX_P_FS, FX_P_FR, FX_P_PMF, FX_P_PMB, FX_P_PDF, FX_P_PDP, FX_P_PDC, FX_P_PWA, FX_P_AF, FX_P_BF, NFMX };
+       FX_P_BM, FX_P_BW, FX_P_FA, FX_P_FD, FX_P_FS, FX_P_FR, FX_P_PMF, FX_P_PMB, FX_P_PDF, FX_P_PDP, FX_P_PDC, FX_P_PWA, FX_P_AF, FX_P_BF,
+       /* (2026-12-09) ALLOY's slot bank: slot s (0..7), field f: FX_ALB + 7 * s + f (AL_F_MODULE, ROUTE, AMOUNT, S1..S4) */
+       FX_ALB, FX_ALEND = FX_ALB + 8 * 7 - 1, NFMX };
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
-#define VF(k) (0xA0u + (k))              /* a patch setting's id on a page (real parameter ids are < P_COUNT, the menu rows 0xD0..) */
-#define IS_VF(id) ((id) >= 0xA0u && (id) < 0xA0u + NFMX)
-static const struct { uint8_t slot, shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
+/* a patch setting's id on a page (real parameter ids are < P_COUNT, the menu rows 0xD0..): the first 48 are 0xA0.. , the rest (ALLOY's bank, 2026-12-09) 0x800.. ; VFK is the setting's number back */
+#define VF_LO 48u
+#define VF(k) ((k) < VF_LO ? 0xA0u + (k) : 0x800u + (k) - VF_LO)
+#define IS_VF(id) (((id) >= 0xA0u && (id) < 0xA0u + VF_LO) || ((id) >= 0x800u && (id) < 0x800u + NFMX - VF_LO))
+#define VFK(id) ((id) < 0x800u ? (id) - 0xA0u : (id) - 0x800u + VF_LO)
+/* ALLOY's slot s: word 0 = MODULE (4 bits) | ROUTE (3) | AMOUNT (7); words 1, 2 = S1 S2 / S3 S4, eight bits each, biased by 128 */
+#define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 4, 0}, {P_AL0 + 3 * (s), 4, 3, 0}, {P_AL0 + 3 * (s), 7, 7, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
+    {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
+static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
     {P_LN0, 0, 3, 0}, {P_LN0, 3, 3, 0}, {P_LN0, 6, 3, 0}, {P_LN0, 9, 3, 0}, {P_LN0, 12, 3, 0}, {P_LN1, 0, 3, 0},
     {P_LN2, 0, 7, 0}, {P_LN2, 7, 7, 0}, {P_LN3, 0, 7, 0}, {P_LN3, 7, 7, 0}, {P_LN4, 0, 11, 700}, {P_LN5, 0, 11, 700},
     {P_LN1, 8, 7, 64}, {P_LN6, 0, 7, 0}, {P_LN1, 3, 1, 0}, {P_LN1, 4, 1, 0}, {P_LN1, 5, 1, 0}, {P_LN1, 6, 1, 0}, {P_LN1, 7, 1, 0},
@@ -348,7 +358,8 @@ static const struct { uint8_t slot, shift, bits; int16_t bias; } FMX_BITS[NFMX] 
     {P_LN5, 0, 7, 0}, {P_LN5, 8, 7, 64},
     {P_LN0, 7, 2, 0}, {P_LN5, 0, 3, 0}, {P_LN2, 0, 7, 0}, {P_LN2, 7, 7, 0}, {P_LN3, 0, 7, 0}, {P_LN3, 7, 7, 0},   /* (PROPHET's: BM, BW, F A D S R) */
     {P_LN4, 0, 8, 128}, {P_LN4, 8, 7, 0}, {P_LN0, 9, 2, 0}, {P_LN0, 11, 2, 0}, {P_LN0, 13, 1, 0}, {P_LN6, 0, 7, 64},
-    {P_LN1, 8, 7, 0}, {P_LN5, 3, 7, 0}};   /* (PW A; A FRQ, B FRQ: semitones, 24 = the note) */
+    {P_LN1, 8, 7, 0}, {P_LN5, 3, 7, 0},   /* (PW A; A FRQ, B FRQ: semitones, 24 = the note) */
+    ALB_SLOT(0), ALB_SLOT(1), ALB_SLOT(2), ALB_SLOT(3), ALB_SLOT(4), ALB_SLOT(5), ALB_SLOT(6), ALB_SLOT(7)};
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
     return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;
@@ -542,7 +553,7 @@ typedef struct {
 /* (2026-11-11) a row of the SOUND page (params.c sound_rows, ui_lzlist.c): KNOB 1 picks the row, KNOB 2..4 its (up to) three settings
  * (a parameter id, or VF(k) for a patch setting); name: shown in KNOB 1's card only; s[k]: the
  * setting's 3-letter label, 0 = the parameter's own name */
-typedef struct { const char *name; uint8_t id[3]; const char *s[3]; } sound_row_t;
+typedef struct { const char *name; uint16_t id[3]; const char *s[3]; } sound_row_t;   /* (id: 16 bits since 2026-12-09: ALLOY's bank has more patch settings than VF's 0xA0..0xCF) */
 
 struct track;
 typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c files) */

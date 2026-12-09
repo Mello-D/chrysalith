@@ -179,6 +179,10 @@ static const param_desc_t TP[P_COUNT] = {
     LANE(0, "KICK"), LANE(1, "SNARE"), LANE(2, "CLAP"), LANE(3, "HATCL"),
     LANE(4, "HATOP"), LANE(5, "TOM"), LANE(6, "RIM"), LANE(7, "BELL"),
 #undef LANE
+#define ALW(k) [P_AL0 + (k)] = PD("SLOTS", F_INT, -32768, 32767, 0)   /* (2026-12-09) ALLOY's slot bank: packed words (core.h FX_ALB), never shown whole */
+    ALW(0), ALW(1), ALW(2), ALW(3), ALW(4), ALW(5), ALW(6), ALW(7), ALW(8), ALW(9), ALW(10), ALW(11), ALW(12), ALW(13), ALW(14), ALW(15), ALW(16),
+    ALW(17), ALW(18), ALW(19), ALW(20), ALW(21), ALW(22), ALW(23),
+#undef ALW
 #define LANEX(k, l) [P_LN8 + (k)] = PD(l, F_PCT, 0, 127, 127)   /* (past the 8: P_LN8 is not P_LN0 + 8) */
     LANEX(0, "CRASH"), LANEX(1, "RIDE"), LANEX(2, "KICK2"), LANEX(3, "SNR2"), LANEX(4, "HAT2"),
 #undef LANEX
@@ -402,6 +406,22 @@ static const param_desc_t FMX_DESC[NFMX] = {
     PD("SUS", F_PCT, 0, 127, 0), PD("REL", F_PCT, 0, 127, 30), {"FE AMT", F_INT, 0, -128, 127, 0, 0}, PD("B AMT", F_PCT, 0, 127, 0),
     PE("PM>FREQ", N_PDST, 0), PE("PM>PW", N_PDST, 0), PE("PM>FLT", N_ONOFF, 0), {"PW A", F_BIPCT, 0, -64, 63, 0, 0},
     {"A FRQ", F_INT, 0, 0, 63, 24, 0}, {"B FRQ", F_INT, 0, 0, 63, 24, 0},
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
 };
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;
@@ -417,7 +437,7 @@ static const param_desc_t *vf_desc(const track_t *t, uint32_t k)
 static const param_desc_t *track_desc(const track_t *t, uint32_t id)
 {
     if (IS_VF(id))                                    /* (2026-11-11) FMINI's patch settings (core.h VF) */
-        return vf_desc(t, id - 0xA0u);
+        return vf_desc(t, VFK(id));
     return track_desc_ix(t, id);
 }
 /* an editor index's (a P_* id, P_COUNT + k a patch setting: the motion id) */
@@ -1026,7 +1046,7 @@ static const sound_row_t *sound_row(const track_t *t, uint32_t i)
     return &sr_gen[i];
 }
 static uint32_t plist_n(void) { return sound_n(&trk[song.sel]); }
-static int32_t plist_val(const track_t *t, uint32_t id) { return IS_VF(id) ? fmx_get(t->p, id - 0xA0u) : t->p[id]; }
+static int32_t plist_val(const track_t *t, uint32_t id) { return IS_VF(id) ? fmx_get(t->p, VFK(id)) : t->p[id]; }
 /* (2026-11-12) the row-list pages (GR_RLIST): ENV, LFO and, in FX and ARP, the buses' and the arpeggiator's settings as a short list of rows,
  * the picture strip on top where the picture carries information (ENV, LFO, DELAY, REVERB). The same row machinery as SOUND: a fixed
  * table per page (LST_TAB, found by the page's title), a cursor each. FX's are global (song.g, GP), ARP's the track's (t->p) */
@@ -1189,7 +1209,7 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
         return 0;
     }
     if (IS_VF(id)) {                                  /* (2026-11-11) FMINI's patch setting: a copy, written back on a turn */
-        fmx_ui_k = (uint8_t)(id - 0xA0u);
+        fmx_ui_k = (uint8_t)VFK(id);
         fmx_ui = (int16_t)fmx_get(TSEL->p, fmx_ui_k);
         *valp = &fmx_ui;
         return vf_desc(TSEL, fmx_ui_k);

@@ -55,7 +55,7 @@ static int ed_same(const char *a, const char *b) { while (*a && *a == *b) a++, b
 static uint32_t ed_id(uint32_t ix) { return ix; }
 /* (MOD-PLAN Phase 2) a page row's id is 16 bits: X(id) names a P_NEW0.. id (>= 0xA0, where VF lives) in a row; ed_ix gives its index */
 #define X(id) (0x100u + (id))
-static uint32_t ed_ix(uint32_t id) { return id >= 0x100u ? id - 0x100u : IS_VF(id) ? P_COUNT + id - 0xA0u : id; }
+static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >= 0x100u ? id - 0x100u : id; }
 static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
 {
     return ix >= P_COUNT || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
