@@ -360,6 +360,16 @@ static void al_src_noise(al_ss_t *ss, const int16_t *sv, uint32_t m2, float *yb,
     ss->w[1] = al_bits(y);
 }
 
+/* 2^x (|x| < 20): the integer part into the exponent, a cubic for the fraction (error under 1e-4) */
+static float al_pow2(float x)
+{
+    const int32_t n = (int32_t)(x < 0.0f ? x - 1.0f : x);
+    const float f = x - (float)n, y = 1.0f + f * (0.6931472f + f * (0.2402265f + f * (0.0555041f + f * 0.0096181f)));
+    union { uint32_t u; float f; } c;
+    c.u = (uint32_t)(127 + n) << 23;
+    return y * c.f;
+}
+
 /* the processors, on a bus's block x[0..m2) */
 static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const int16_t *sv, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
 {
@@ -448,6 +458,36 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         }
         ss->w[0] = al_bits(dx);
         ss->w[1] = al_bits(dy);
+    } else if (mod == ALM_FORMANT) {                                  /* three band-passes in parallel at a vowel's formants (a male voice's, after the usual tables), AMOUNT = VOWEL (A E I O U, morphed), RES the peaks' width, SHIFT moves all three (64: none, an octave each way) */
+        static const float FV[5][6] = {{800.0f, 1150.0f, 2900.0f, 80.0f, 90.0f, 120.0f}, {400.0f, 1600.0f, 2700.0f, 60.0f, 80.0f, 120.0f}, {350.0f, 1700.0f, 2700.0f, 50.0f, 100.0f, 120.0f},
+                                       {450.0f, 800.0f, 2830.0f, 70.0f, 80.0f, 100.0f}, {325.0f, 700.0f, 2530.0f, 50.0f, 60.0f, 170.0f}};
+        static const float FA[3] = {1.0f, 0.5f, 0.25f};               /* the peaks' levels (0, -6, -12 dB) */
+        const float vp = (float)amt * (4.0f / 127.0f), vf = vp - (float)((uint32_t)vp > 3u ? 3 : (int32_t)vp), sh = al_pow2((float)(clamp(s2, 0, 127) - 64) * (1.0f / 64.0f)),
+                    bw = 2.0f * al_pow2(-2.47f * (float)clamp(s1, 0, 127) * (1.0f / 127.0f)), mk = 4.0f;   /* (the width's scale, 2 .. 0.36; mk: the make-up for the narrow bands) */
+        const uint32_t v0 = (uint32_t)vp > 3u ? 3u : (uint32_t)vp;
+        float gg[3], kk[3], st[6];
+        uint32_t b;
+        for (b = 0; b < 3u; b++) {
+            const float f = (FV[v0][b] + vf * (FV[v0 + 1u][b] - FV[v0][b])) * sh, w0 = f * (1.0f / 44100.0f) * 3.14159265f, w = w0 > 1.2f ? 1.2f : w0,
+                        b0 = (FV[v0][3u + b] + vf * (FV[v0 + 1u][3u + b] - FV[v0][3u + b])) * bw;
+            gg[b] = w * (1.0f + w * w * (0.33333334f + w * w * 0.13333334f));
+            kk[b] = b0 / (f > 50.0f ? f : 50.0f);
+            st[2u * b] = al_f(ss->w[2u * b]);
+            st[2u * b + 1u] = al_f(ss->w[2u * b + 1u]);
+        }
+        for (i = 0; i < m2; i++) {
+            const float h = x[i];
+            float o = 0.0f;
+            for (b = 0; b < 3u; b++) {
+                const float g = gg[b], k = kk[b], hp = (h - (k + g) * st[2u * b] - st[2u * b + 1u]) / (1.0f + g * (g + k)), bp = g * hp + st[2u * b], lp = g * bp + st[2u * b + 1u];
+                st[2u * b] = g * hp + bp;
+                st[2u * b + 1u] = g * bp + lp;
+                o += FA[b] * k * bp;
+            }
+            x[i] = o * mk;
+        }
+        for (b = 0; b < 6u; b++)
+            ss->w[b] = al_bits(st[b]);
     } else if (mod == ALM_HIPASS) {                                   /* the 12 dB high-pass at (AMOUNT / 64) x the note's frequency (SUPER's, TPT after Zavalishin) */
         float fc0 = incf * 2.3283064e-10f * (float)amt * (1.0f / 64.0f), w = fc0 * 3.14159265f, gg, a1, a2, a3, ic1 = al_f(ss->w[0]), ic2 = al_f(ss->w[1]);
         if (w > 1.2f)
@@ -469,7 +509,7 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
 
 /* each source's RMS squared per unit of peak (a saw 1/3, a square 1, a triangle 1/3, a sine 1/2, the table's frames 0.3^2), so the sources are matched by RMS; AL_OUTG brings the
  * whole voice down 5.2 dB (the wave with the most crest, the table's brightest frame, then stays under the knee; ANALOG and SUPER INIT are 6 dB under ALLOY's old level) */
-static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f};
+static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f, 0.0f};
 #define AL_OUTG 0.5476f
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k);
 static int16_t al_xo[NPART][4];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
@@ -585,7 +625,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 }
 
 /* the module names, and what a slot's AMOUNT and four settings are for each (the engine's desc and fdesc hooks) */
-static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE"};
+static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE", "FORMANT"};
 static const char *const N_ALLOY_BUS[] = {"A", "B", "A MULT", "B MULT", "A > FM", "B > FM"};
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
 static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
@@ -595,7 +635,7 @@ static const param_desc_t AL_AMT[ALM_N] = {
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0},
     {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0},
     {"FOLD", F_PCT, 0, 0, 127, 36, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"FREQ", F_PCT, 0, 0, 127, 40, 0},
-    {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0},
+    {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0},
 };
 static uint32_t al_mod_of(const track_t *t, uint32_t s)
 {
@@ -614,6 +654,7 @@ static const param_desc_t AL_F[] = {
     {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0}, {"-", F_INT, 0, 0, 0, 0, 0},                                                  /* 13 .. 15 */
     {"COLOR", F_PCT, 0, 0, 127, 0, 0}, {"WIDTH", F_PCT, 0, 0, 127, 64, 0}, {"RATIO", F_PCT, 0, 0, 127, 40, 0}, {"RATE", F_PCT, 0, 0, 127, 0, 0},        /* 16 .. 19 */
     {"BIAS", F_PCT, 0, 0, 127, 0, 0}, {"CLIP", F_ENUM, 0, 0, 1, 0, N_ALLOY_CLIP}, {"MODE", F_ENUM, 0, 0, 3, 0, N_ALLOY_FMODE},                       /* 20 .. 22 */
+    {"SHIFT", F_PCT, 0, 0, 127, 64, 0},                                                                                                              /* 23 */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -649,6 +690,7 @@ static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a modul
     case ALM_TUBE: a = 25 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(128); s2 = (int32_t)al_g_r(2); break;
     case ALM_CRUSH: a = 15 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(50); break;
     case ALM_HIPASS: a = 10 + (int32_t)al_g_r(50); break;
+    case ALM_FORMANT: a = (int32_t)al_g_r(128); s1 = 40 + (int32_t)al_g_r(60); s2 = 64; break;
     default: break;
     }
     if (AL_SRC(m) && s != 0u)
@@ -664,7 +706,7 @@ static void al_gen(track_t *t)
 {
     static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE};
     static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM};
-    static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS};
+    static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT};
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 127), size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
@@ -704,7 +746,7 @@ static void al_gen(track_t *t)
         }
     }
     for (s = ns, i = 0; s < ns + np; s++)                            /* no more than two filters in a row: three low cutoffs leave nothing */
-        if ((m[s] == ALM_FILTER || m[s] == ALM_LADDER) && ++i > 2u)
+        if ((m[s] == ALM_FILTER || m[s] == ALM_LADDER || m[s] == ALM_FORMANT) && ++i > 2u)
             m[s] = al_g_r(2) ? ALM_DRIVE : ALM_FOLD;
     for (s = 0; s < ns + np; s++) {
         al_g_set(p, s, m[s]);
@@ -794,6 +836,8 @@ static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
         return f == 0u ? &AL_F[m == ALM_NOISE ? 16 : 19] : &AL_F[15];
     if (m == ALM_PULSE || m == ALM_SYNC)
         return f == 0u ? &AL_F[m == ALM_PULSE ? 17 : 18] : f == 3u ? &AL_F[6] : &AL_F[15];
+    if (m == ALM_FORMANT)
+        return f == 0u ? &AL_F[13] : f == 1u ? &AL_F[23] : &AL_F[15];
     if (m == ALM_TUBE)
         return f == 0u ? &AL_F[20] : f == 1u ? &AL_F[21] : &AL_F[15];
     return &AL_F[15];

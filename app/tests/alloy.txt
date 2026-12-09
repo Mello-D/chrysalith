@@ -361,3 +361,18 @@ midi 80 30 0
 midi 80 3c 0
 wait 2500
 par 0 4317 0
+# FORMANT (module 18, 2026-12-09): three band-passes at a vowel's formants; a saw through VOWEL 64 (I) sounds, the note holds
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4497 2
+par 0 4499 127
+par 0 4504 18
+par 0 4506 64
+par 0 4507 64
+par 0 4508 64
+midi 90 3c 64
+wait 600
+expect busy0 1
+midi 80 3c 0
+wait 2500
