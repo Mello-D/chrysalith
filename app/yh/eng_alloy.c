@@ -11,6 +11,7 @@
 #include "alloy_table.h"                               /* AL_TAB[mip][frame][sample]: the wavetable (tools/alloy_tables.py) */                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
 _Static_assert(sizeof ALLOY_PT == ALLOY_NP + 1u, "a type a preset");
 #define AL_CH 64u
+#define AL_MAXSAWS 5                   /* (2026-12-09, the user: seven cost too much on the unit, 12 to 15 % of the processor a voice; the stack is the centre and up to two pairs) */
 #define AL_TAPS 15u                    /* (2026-12-09: 15 taps, was 31: about 22 % less for the saws; a bare saw gains 2 to 3 dB of aliasing, the top loses 0.8 dB at 15 kHz; the user listened to renders, tools/renders/taps) */
 static const float AL_HB[4] = {0.297828278f, -0.056935395f, 0.00939858692f, -0.00026969468f};
 static const float AL_OFF[7] = {0.0f, -0.01952356f, 0.01991221f, -0.06288439f, 0.06216538f, -0.11002313f, 0.10745242f};   /* (Szabo's offsets, centre first: SAWS n uses the first n) */
@@ -187,7 +188,7 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
 static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
 {
-    const uint32_t ns = (uint32_t)clamp(sv[0], 0, 7), cnt = 2u * m2 + AL_TAPS - 1u;
+    const uint32_t ns = (uint32_t)clamp(sv[0], 0, AL_MAXSAWS), cnt = 2u * m2 + AL_TAPS - 1u;
     const float x = (float)clamp(sv[1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sv[2], 0, 127) * (1.0f / 64.0f);
     const float dr = (float)clamp(sv[3], 0, 127) * (0.006f / (127.0f * 32768.0f));   /* DRIFT: each saw's pitch wanders slowly, up to about +-10 cents (as SUPER's) */
     const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;   /* SUPER's centre / side level curves (Szabo's analysis) */
@@ -598,7 +599,7 @@ __attribute__((minsize)) static void al_render(track_t *t, voice_t *v, int32_t *
         if (jn[s])
             ;                                                         /* (a source that is not added: not in the level) */
         else if (mo[s] == ALM_SAWS) {                                 /* the level of the stack the normalisation counts: the centre and the sides' powers */
-            const uint32_t ns = (uint32_t)clamp(sve[s][0], 0, 7);
+            const uint32_t ns = (uint32_t)clamp(sve[s][0], 0, AL_MAXSAWS);
             const float x = (float)clamp(sve[s][1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sve[s][2], 0, 127) * (1.0f / 64.0f);
             const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;
             gsq += g[s] * g[s] * (ns ? cen * cen + (float)(ns - 1u) * sid * sid : 0.0f) * AL_RMS2[ALM_SAWS];
@@ -698,7 +699,7 @@ static const param_desc_t *al_desc(const track_t *t, uint32_t k)       /* k: P_E
 }
 static const param_desc_t AL_F[] = {
     {"MODULE", F_ENUM, 0, 0, ALM_N - 1, 0, N_ALLOY_MOD}, {"ROUTE", F_ENUM, 0, 0, 5, 0, N_ALLOY_BUS},
-    {"SAWS", F_INT, 0, 0, 7, 5, 0}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},    /* 2 .. 5 */
+    {"SAWS", F_INT, 0, 0, AL_MAXSAWS, 5, 0}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},    /* 2 .. 5 */
     {"OCT", F_INT, 0, -2, 1, -1, 0}, {"POS", F_PCT, 0, 0, 127, 0, 0}, {"WARP", F_ENUM, 0, 0, 3, 0, N_ALLOY_WARP}, {"WARP AMT", F_PCT, 0, 0, 127, 0, 0},   /* 6 .. 9 */
     {"INDEX", F_PCT, 0, 0, 127, 0, 0}, {"RATIO", F_ENUM, 0, 0, 15, 2, N_ALLOY_RATIO}, {"FEEDBACK", F_INT, 0, 0, 63, 0, 0},                          /* 10 .. 12 */
     {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0}, {"-", F_INT, 0, 0, 0, 0, 0},                                                  /* 13 .. 15 */
@@ -727,7 +728,7 @@ __attribute__((minsize)) static uint32_t al_g_pick(const uint8_t *tab, uint32_t 
 __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a module's settings and amount in ranges that sound: per module (base, random range) for AMOUNT, S1 .. S4 */
 {
     static const int8_t GT[ALM_N][5][2] = {
-        [ALM_SAWS] = {{127, 0}, {2, 6}, {20, 90}, {64, 0}, {0, 40}}, [ALM_SAW] = {{127, 0}, {-1, 3}}, [ALM_SQUARE] = {{127, 0}, {-1, 3}}, [ALM_TRI] = {{127, 0}, {-1, 3}}, [ALM_SINE] = {{127, 0}, {-1, 3}},
+        [ALM_SAWS] = {{127, 0}, {2, 4}, {20, 90}, {64, 0}, {0, 40}}, [ALM_SAW] = {{127, 0}, {-1, 3}}, [ALM_SQUARE] = {{127, 0}, {-1, 3}}, [ALM_TRI] = {{127, 0}, {-1, 3}}, [ALM_SINE] = {{127, 0}, {-1, 3}},
         [ALM_TABLE] = {{127, 0}, {0, 127}, {0, 4}, {0, 70}, {-1, 2}}, [ALM_FM] = {{127, 0}, {10, 80}, {0, 16}, {0, 20}, {-1, 2}}, [ALM_NOISE] = {{127, 0}, {0, 127}},
         [ALM_PULSE] = {{127, 0}, {15, 100}, {0, 0}, {0, 0}, {-1, 2}}, [ALM_SYNC] = {{127, 0}, {10, 110}, {0, 0}, {0, 0}, {-1, 2}},
         [ALM_FILTER] = {{55, 60}, {20, 70}, {64, 0}}, [ALM_LADDER] = {{55, 55}, {20, 80}, {64, 0}}, [ALM_DRIVE] = {{20, 70}}, [ALM_FOLD] = {{30, 70}},

@@ -683,7 +683,7 @@ uint32_t alloy_cost(const int16_t *p)
     uint32_t c, h = 1u, k;                            /* (the slots, 2026-12-09: SAWS count a half each, a basic source a half, a FILTER or FOLD 1, a LADDER 2) */
         for (k = 0; k < 8u; k++) {
             const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));
-            h += m == ALM_SAWS ? (uint32_t)clamp(fmx_get(p, AL_FLD(k, ALF_S1)), 1, 7) : AL_SRC(m) ? 1u : 0u;
+            h += m == ALM_SAWS ? (uint32_t)clamp(fmx_get(p, AL_FLD(k, ALF_S1)), 1, 5) : AL_SRC(m) ? 1u : 0u;
         }
         c = 2u + h / 2u;
         for (k = 0; k < 8u; k++) {
