@@ -145,3 +145,26 @@ state the voice does not have), or accept a fold that is a little gritty. The dr
 **Corrects the earlier "-78 dB, clean" figure:** that run had a dark filter in front, which hid the saw's aliasing. The saw stack itself is about -40 dB off-grid at A4 (the same order as SUPER's measured oscillator) and
 much cleaner an octave or more up. **DRIVE is not transparent at 0:** the signal is at 12000 of a 14000 soft-clip knee, so it bends even at amount 0 (-32.6 against -40.7 undriven at A4) and gets worse with amount.
 The BASIC triangle was not isolated (the test controls could not mute the saws): not measured.
+
+## Stage 2 plan, part 1: the voice-state pool and seven saws (2026-12-09; plan only, nothing built; read from the build)
+**Why.** voice_t gives an engine ph[3] and s[8] (11 words). ALLOY needs: up to 7 saw phases, 1 for BASIC, and for four stage slots 2 words each (a filter's two integrators; a fold's last sample; a comb's
+index later) = 16 words (64 B), with room to grow to 20 (80 B). So the state goes in a pool, as PLAITS (pl_pool, 8 voices of about 160 B, v->s[0] = slot + 1) and HYBRID (hy_pool, 12 voices of 220 B) do:
+an owner array (part + 1) and a slot array, a free entry taken at note-on, the oldest of the part's voices stolen when it is full.
+**Where the RAM comes from (the open question; free is 4 B over the kept 8,192).** The three real options:
+1. **Share HYBRID's pool.** hy_pool is 12 entries of 220 B (2,640 B); an ALLOY entry (80 B) fits inside one. Both engines draw entries from the one array. ALLOY costs 0 B of new RAM; while HYBRID is in use
+   the two compete for the 12 entries (a heavy HYBRID part would cost ALLOY voices). Needs a change inside eng_hybrid.c's allocator (shared code of another engine, to be proposed). When HYBRID is retired the pool is
+   simply ALLOY's. **Recommended.**
+2. **Take RAM from a part buffer.** The biggest pool users are ly_echo 64 KB, ly_ring, ly_pat and buf 32 KB each, gt_line 13 KB. A few hundred bytes from one of them is easy but it changes a shared
+   effect's length (a shorter echo or ring): the user's call. Not recommended unless 1 fails.
+3. **A new pool of its own** (12 x 80 B = 960 B): needs option 2 anyway.
+**Voice count and cost.** The pool has 12 entries for all parts; ALLOY's poly (6 now) is the cap per part. Cost per voice stays the estimate (8) until it is benched on the unit; a patch-based cost
+(stage 2's second shared-code change) sets it from the modules in use: 7 saws roughly SUPER's 6, plus 1 for each stage in use (est.).
+**Seven saws.** SAWS 1 to 7 as a user control (SUPER's seven offsets, centre first); the oscillator already takes a count. In the pool nothing limits it; the cost does (each saw adds about a seventh of the
+oscillator's cost).
+**Order of work in stage 2.** (a) the pool and seven saws, with the pool shared as in option 1 (needs the user's approval for the change inside HYBRID's allocator); (b) the run-time labels; (c) the packed
+settings and the patch cost; (d) four stage slots, the part's resonance and key follow, two filter types.
+**Verify.** The pool must be tested with the voice caps: play 12 notes across parts, check none is dropped or hung; free RAM printed by the build must be unchanged (8,196 B).
+
+### DRIVE rescaled (2026-12-09): amount 0 is now an exact bypass; the clip is faded in over the dry signal (host, off-harmonic energy, 1 saw)
+A4: no drive -40.7 dB; drive 0 / 32 / 64 / 127: -40.7 / -36.1 / -31.2 / -26.4. A5: -75.1; -75.1 / -50.9 / -41.0 / -33.2. A6: -76.0; -76.0 / -56.7 / -45.5 / -36.2. Level (RMS) rises 0.058 to 0.086 over the range
+(about 3.4 dB). The drive still adds aliasing as the amount rises (it is a colouring stage; no antialiasing): the user's ear decides whether that is wanted. The SOFT BASS preset's drive amount (20) now means less than it did.

@@ -165,9 +165,11 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     fs[sl][0] = fg[sl] * hpf + bp;
                     fs[sl][1] = fg[sl] * bp + lp;
                     h = lp;
-                } else if (mod[sl] == AM_DRIVE) {
-                    h *= dg[sl];
-                    h = h / (1.0f + (h < 0.0f ? -h : h) * (1.0f / 14000.0f));
+                } else if (mod[sl] == AM_DRIVE) {                     /* a soft clip faded in over the dry signal: amount 0 is a bypass (it was not: the clip bends
+                                                                       * a signal at 12000 even at gain 1), amount 127 the full clip at 8.9 x */
+                    float da = (float)amt[sl] * (1.0f / 127.0f), y = h * (1.0f + 7.9f * da);
+                    y = y / (1.0f + (y < 0.0f ? -y : y) * (1.0f / 14000.0f));
+                    h += da * (y - h);
                 } else if (mod[sl] == AM_FOLD) {                      /* a triangle fold, its corners rounded; the part is 12000 = 1. First-order antiderivative
                                                                        * antialiasing: the average of the fold between the last sample and this one, so the
                                                                        * harmonics it makes beyond the half rate are not folded back (fs[sl][0] is the last z) */
