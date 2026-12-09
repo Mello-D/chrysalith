@@ -682,7 +682,13 @@ static uint32_t vcost(const track_t *t)
                                                          * its engine: the player wants all of them (the load guard still sheds) */
         return VCOST_ANALOG;
     switch (t->engine) {
-    case ENGI_ALLOY: return 6u;                           /* (an estimate: seven saws cost the host as much as SUPER and HYBRID (both 6); the stages are extra, unbenched on the unit) */
+    case ENGI_ALLOY: {                                    /* the patch's cost (2026-12-09), from the host's render time for six voices (ANALOG 0.2 %, SUPER 1.0 %, ALLOY with 1 saw
+                                                           * 0.4 %, 7 saws 1.0 %, + a filter 1.1 %, + a filter and a fold 1.3 %): 2 + a half a saw (BASIC counts as one), +1 for each
+                                                           * FILTER or FOLD stage in use. An estimate on the host's ratios: NOT benched on the unit */
+        uint32_t c = 2u + ((uint32_t)t->p[P_E0] + (t->p[P_E2] > 0) + 1u) / 2u;
+        c += (t->p[P_E4] == 1 || t->p[P_E4] == 3) + (t->p[P_E5] == 1 || t->p[P_E5] == 3);
+        return c < VCOST_ANALOG ? VCOST_ANALOG : c;
+    }
     case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */
     case ENGI_JUNO: case ENGI_DRIFT: return 8u;
     case ENGI_FM6: case ENGI_PLAITS: return 7u;

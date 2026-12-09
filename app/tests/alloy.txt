@@ -43,3 +43,30 @@ midi 80 3c 0
 midi 80 40 0
 midi 80 47 0
 wait 2500
+# the voice cost follows the patch (voice.c vcost): seven saws, BASIC, a filter and a fold cost 8 a voice, so a six-note chord loses one under the 40 budget;
+# one saw costs ANALOG's 4, and six sound
+sound 0 ALLOY ALLOY INIT
+par 0 138 7
+par 0 140 60
+par 0 142 1
+par 0 143 3
+wait 200
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 400
+expect busy0 5
+sound 0 ALLOY ALLOY INIT
+par 0 138 1
+wait 200
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 400
+expect busy0 6

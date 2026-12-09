@@ -185,3 +185,9 @@ al_desc names the two amount knobs for the module in their slot (OFF "-", FILTER
 host script can read a setting's index but not its label, so that the knob really shows the new name is from the code, not seen. Still shared-code: the per-patch voice cost (voice.c vcost).
 The user (2026-12-09) accepted that ALLOY's stack still sounds different from SUPER (no per-note high-pass, no DRIFT, no SIDES control, no per-saw width) and wants to move on; those four are open items for the source module
 (stage 3), not promised to match SUPER.
+
+## Stage 2, part 3: the voice cost follows the patch (2026-12-09; the user approved the change)
+voice.c vcost, ENGI_ALLOY only (no new hook): cost = 2 + (SAWS + 1 if BASIC is up + 1) / 2, +1 for each of the two slots holding FILTER or FOLD, never under ANALOG's 4. Grounded in the host's render time for six
+voices (coarse, 0.1 % steps): ANALOG 0.2 %, SUPER 1.0 %, ALLOY 1 saw 0.4 %, 7 saws 1.0 %, + filter 1.1 %, + filter and fold 1.3 %. So 7 saws is 6 (as SUPER), 7 saws + BASIC + filter + fold 8, 1 saw 4.
+**These are the host's ratios, not the unit's: the unit's FPU, memory and the ASM paths differ, so the costs stay estimates until benched on the unit.** alloy.txt checks that a heavy patch holds five voices of a six-note chord under the
+40 budget and a light one all six. Both builds and the basic, super and alloy scripts pass; free RAM unchanged.
