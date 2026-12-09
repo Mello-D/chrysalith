@@ -223,3 +223,28 @@ turn K4 -7
 wait 30
 expect edk4 120
 expect edits 4         # (the two of the user preset above are still on the part: word 0 and 1 of slot 2)
+# the join modes (stage B, 2026-12-09): a slot's ROUTE is its bus (A B) and, for a source, how it joins: added, MULT (the bus times the source: a ring modulator), > FM (its signal moves the next
+# basic source's phase). Slot 0 a sine, slot 1 a sine joined by MULT (ROUTE 2) or FM (ROUTE 4): each holds a note (the sidebands are measured by hand: 165 and 275 Hz for the ring of 55 and 220)
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4493 5
+par 0 4496 -1
+par 0 4495 127
+par 0 4500 5
+par 0 4501 2
+par 0 4502 127
+par 0 4503 5
+midi 90 2d 64
+wait 400
+expect busy0 1
+midi 80 2d 0
+wait 3000
+par 0 4501 4
+par 0 4493 5
+par 0 4494 4
+midi 90 2d 64
+wait 400
+expect busy0 1
+midi 80 2d 0
+wait 200

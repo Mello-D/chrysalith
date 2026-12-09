@@ -201,7 +201,7 @@ static void al_src_saws(al_ss_t *ss, const int16_t *p, uint32_t s, const al_vs_t
 }
 
 /* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
-static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *p, uint32_t s, const vmod_t *m, float incf, uint32_t m2, float *yb, float g)
+static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *p, uint32_t s, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const int32_t s1 = fmx_get(p, AL_FLD(s, ALF_S1)), s2 = fmx_get(p, AL_FLD(s, ALF_S2)), s3 = fmx_get(p, AL_FLD(s, ALF_S3)), s4 = fmx_get(p, AL_FLD(s, ALF_S4));
@@ -256,6 +256,12 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *p, uint32_t s
         for (j = 0; j < cnt; j++) {
             float u = (float)q * 2.3283064e-10f, sm, s0u = u;
             const float tau1 = 1.0f - ((float)j - (float)(AL_TAPS - 1u)) * (1.0f / (float)(2u * m2)), wj = wcur - dwf * tau1, fpj = fp - dtf * tau1;   /* (the warp and the position run along a line through the block, not a step each) */
+            if (pm) {                                                 /* FM from the slot before (its join FM): its signal moves this one's phase, pmd turns for a full-scale wave */
+                u += pmd * pm[j];
+                u -= (float)(int32_t)u;
+                u += u < 0.0f ? 1.0f : 0.0f;
+                s0u = u;
+            }
             if (mod == ALM_SAW) {
                 sm = al_saw(u, d);
             } else if (mod == ALM_FM) {                               /* a sine carrier phase-modulated by the modulator (a sine, with feedback) */
@@ -410,9 +416,10 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const int16_t *p = t->p;
     al_vs_t *vs = al_voice(t, v);
     const float incf = (float)m->inc;
-    uint32_t mo[8], bu[8], s, c0, i;
-    float g[8], gsq = 0.0f, norm;
-    float yb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH];
+    uint32_t mo[8], bu[8], jn[8], s, c0, i;
+    float g[8], gsq = 0.0f, norm, pmd = 0.0f;
+    float yb[2u * AL_CH + AL_TAPS - 1u], pmb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH], tmp[AL_CH];
+    int pmon = 0;
     if (!vs)
         return;                                                       /* (its entry was taken by another voice) */
     for (s = 0; s < 8u; s++) {
@@ -421,8 +428,13 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         if (vs->mod[s] != mo[s])
             al_ss_init(vs, s, mo[s]);                                 /* (the slot's module changed under the note) */
         bu[s] = (uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) & 1u;
+        jn[s] = AL_SRC(mo[s]) ? ((uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) >> 1) & 3u : 0u;   /* ADD, MULT (ring), FM (into the next source) */
+        if (jn[s] > 2u)
+            jn[s] = 0u;
         g[s] = (float)clamp(p[P_E0 + s], 0, 127) * (1.0f / 127.0f);
-        if (mo[s] == ALM_SAWS) {                                      /* the level of the stack the normalisation counts: the centre and the sides' powers */
+        if (jn[s])
+            ;                                                         /* (a source that is not added: not in the level) */
+        else if (mo[s] == ALM_SAWS) {                                 /* the level of the stack the normalisation counts: the centre and the sides' powers */
             const uint32_t ns = (uint32_t)clamp(fmx_get(p, AL_FLD(s, ALF_S1)), 0, 7);
             const float x = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S2)), 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(fmx_get(p, AL_FLD(s, ALF_S3)), 0, 127) * (1.0f / 64.0f);
             const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;
@@ -440,15 +452,40 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             if (!mo[s])
                 continue;
             if (AL_SRC(mo[s])) {
+                const int basic = mo[s] != ALM_SAWS;
+                const float *pmp = pmon && basic ? pmb : 0;
+                const float pd = pmd;
+                if (basic)
+                    pmon = 0;                                         /* (the modulation is for the one source after it) */
                 if (g[s] == 0.0f)
                     continue;
+                if (jn[s] == 2u) {                                    /* FM: rendered at full scale, kept for the next basic source; depth: the amount in 0..10 rad */
+                    uint32_t t2;
+                    for (t2 = s + 1u; t2 < 8u && !(mo[t2] >= ALM_SAW && mo[t2] <= ALM_FM); t2++)
+                        ;
+                    if (t2 == 8u)
+                        continue;
+                }
                 for (i = 0; i < cnt; i++)
                     yb[i] = 0.0f;
                 if (mo[s] == ALM_SAWS)
-                    al_src_saws(&vs->ss[s], p, s, vs, v, incf, m2, yb, g[s]);
+                    al_src_saws(&vs->ss[s], p, s, vs, v, incf, m2, yb, jn[s] ? 1.0f : g[s]);
                 else
-                    al_src_basic(&vs->ss[s], mo[s], p, s, m, incf, m2, yb, g[s]);
-                al_dec(yb, m2, bus[bu[s]], norm);
+                    al_src_basic(&vs->ss[s], mo[s], p, s, m, incf, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd);
+                if (jn[s] == 2u) {
+                    for (i = 0; i < cnt; i++)
+                        pmb[i] = yb[i];
+                    pmd = g[s] * 1.5915494f;                          /* 10 rad = 1.59 turns at amount 127 */
+                    pmon = 1;
+                } else if (jn[s] == 1u) {                             /* MULT: the bus times the source (a ring modulator at amount 127, a tremolo of that depth below) */
+                    for (i = 0; i < m2; i++)
+                        tmp[i] = 0.0f;
+                    al_dec(yb, m2, tmp, 1.0f);
+                    for (i = 0; i < m2; i++)
+                        bus[bu[s]][i] *= 1.0f - g[s] + g[s] * tmp[i];
+                } else {
+                    al_dec(yb, m2, bus[bu[s]], norm);
+                }
             } else {
                 al_proc(mo[s], &vs->ss[s], p, s, m, v, incf, m2, bus[bu[s]]);
             }
@@ -465,7 +502,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 
 /* the module names, and what a slot's AMOUNT and four settings are for each (the engine's desc and fdesc hooks) */
 static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS"};
-static const char *const N_ALLOY_BUS[] = {"A", "B"};
+static const char *const N_ALLOY_BUS[] = {"A", "B", "A MULT", "B MULT", "A > FM", "B > FM"};
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
 static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
 static const param_desc_t AL_AMT[ALM_N] = {
@@ -483,7 +520,7 @@ static const param_desc_t *al_desc(const track_t *t, uint32_t k)       /* k: P_E
     return k < 8u ? &AL_AMT[al_mod_of(t, k)] : 0;
 }
 static const param_desc_t AL_F[] = {
-    {"MODULE", F_ENUM, 0, 0, ALM_N - 1, 0, N_ALLOY_MOD}, {"BUS", F_ENUM, 0, 0, 1, 0, N_ALLOY_BUS},
+    {"MODULE", F_ENUM, 0, 0, ALM_N - 1, 0, N_ALLOY_MOD}, {"ROUTE", F_ENUM, 0, 0, 5, 0, N_ALLOY_BUS},
     {"SAWS", F_INT, 0, 0, 7, 5, 0}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},    /* 2 .. 5 */
     {"OCT", F_INT, 0, -2, 1, -1, 0}, {"POS", F_PCT, 0, 0, 127, 0, 0}, {"WARP", F_ENUM, 0, 0, 3, 0, N_ALLOY_WARP}, {"WARP AMT", F_PCT, 0, 0, 127, 0, 0},   /* 6 .. 9 */
     {"INDEX", F_PCT, 0, 0, 127, 0, 0}, {"RATIO", F_ENUM, 0, 0, 15, 2, N_ALLOY_RATIO}, {"FEEDBACK", F_INT, 0, 0, 63, 0, 0},                          /* 10 .. 12 */
