@@ -262,7 +262,29 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
         ta = tab ? tab + fa * tl : al_none;
         tb = tab ? tab + (fa + 1u) * tl : al_none;
     }
-    {
+    if (!pm && (mod == ALM_SAW || mod == ALM_SQUARE || mod == ALM_TRI || mod == ALM_SINE)) {   /* the plain waves, no modulation: a loop each, nothing decided a sample */
+        q = (uint32_t)ss->w[0] - (AL_TAPS - 1u) * inc;
+        if (mod == ALM_SAW) {
+            for (j = 0; j < cnt; j++, q += inc)
+                yb[j] += al_saw((float)q * 2.3283064e-10f, d) * g;
+        } else if (mod == ALM_SQUARE) {
+            for (j = 0; j < cnt; j++, q += inc) {
+                const float u = (float)q * 2.3283064e-10f;
+                float u2 = u + 0.5f;
+                if (u2 >= 1.0f)
+                    u2 -= 1.0f;
+                yb[j] += (al_saw(u, d) - al_saw(u2, d)) * g;
+            }
+        } else if (mod == ALM_TRI) {
+            for (j = 0; j < cnt; j++, q += inc) {
+                const float u = (float)q * 2.3283064e-10f;
+                yb[j] += (u < 0.5f ? 4.0f * u - 1.0f : 3.0f - 4.0f * u) * g;
+            }
+        } else {
+            for (j = 0; j < cnt; j++, q += inc)
+                yb[j] += al_sinu((float)q * 2.3283064e-10f) * g;
+        }
+    } else {
         float wstep = 0.0f;                                           /* SYNC and MIRROR leave the phase at a different place of the table at the cycle's end than at its start: a step, once a cycle */
         if (mod == ALM_TABLE && wcur > 0.001f && wmode != 0u) {
             float xe = wmode == 1u ? 1.0f - wcur : (1.0f + 7.0f * wcur) - (float)(int32_t)(1.0f + 7.0f * wcur);
