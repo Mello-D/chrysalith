@@ -7,7 +7,7 @@
  *   EDIT 1  SPREAD  how far the six side saws sit from the centre (0 .. 127: 0 one saw's pitch, 127 about +-5 %)
  *           SIDES   the side saws' level against the centre (64 = the curve's own)
  *           HPF     the per-note high-pass on the stack, as a multiple of the note's frequency (0 off, 64 = 1 x)
- * Oscillator: the saws run at 88.2 kHz (a 31-tap half-band takes them down), in 64-sample chunks that replay their history from the phase: no state kept.
+ * Oscillator: the saws run at 88.2 kHz (a 15-tap half-band takes them down), in 64-sample chunks that replay their history from the phase: no state kept.
  * Voice state: ph[0..2] and s[0..3] the seven saws' phases (random at each fresh note), s[4], s[5] the high-pass's two integrators (floats).
  * No filter and no envelope of its own yet (stage 3): the part's ADSR is the amplitude. Mono; the width of the sketches is the part's chorus. */
 #include "fastmath.h"
@@ -17,9 +17,9 @@ _Static_assert(sizeof SUPER_PT == SUPER_NP + 1u, "a type a preset");
 static uint32_t drift_clk[NTRK];                                      /* (voice.c's: the part's blocks, ticking for SUPER while its DRIFT is up) */
 static int32_t drift_noise(uint32_t seed, uint32_t clk, uint32_t lg);   /* (mod.c: a smooth value noise, no state) */
 #define SP_CH 64u
-#define SP_TAPS 31u
+#define SP_TAPS 15u                                                  /* (2026-12-09: 15 taps, was 31, as ALLOY's: about 22 % less; a bare saw gains 2 to 3 dB of aliasing, the top is 0.8 dB down at 15 kHz) */
 /* half-band 2 to 1: Kaiser (beta 7) window on a sinc, taps at offsets 1, 3, ... 15 (the centre is 0.499971497, the evens are zero) */
-static const float SP_HB[8] = {0.313737466f, -0.0930905437f, 0.0439889791f, -0.0215919023f, 0.00980408201f, -0.00377247227f, 0.00106450368f, -0.000125861305f};
+static const float SP_HB[4] = {0.297828278f, -0.056935395f, 0.00939858692f, -0.00026969468f};
 static const float SP_OFF[SP_N] = {-0.11002313f, -0.06288439f, -0.01952356f, 0.0f, 0.01991221f, 0.06216538f, 0.10745242f};
 static uint32_t sp_rng = 0x2545F491u;
 static inline uint32_t sp_rand(void)
@@ -119,11 +119,11 @@ static void sp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             }
             ph[k] += m2 * 2u * inc[k];
         }
-        for (i = 0; i < m2; i++) {                                    /* the 31-tap half-band: 2 to 1, the centre sample at 2i + 15 */
+        for (i = 0; i < m2; i++) {                                    /* the 15-tap half-band: 2 to 1, the centre sample at 2i + 7 */
             const float *w = yb + 2u * i + (SP_TAPS - 1u) / 2u;
-            float y = 0.499971497f * w[0], h;
+            float y = 0.49995645f * w[0], h;
             int32_t o;
-            for (j = 1; j < 16u; j += 2u)
+            for (j = 1; j < 8u; j += 2u)
                 y += SP_HB[j >> 1] * (w[j] + w[-(int32_t)j]);
             if (hp) {
                 float v3 = y - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
