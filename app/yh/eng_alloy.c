@@ -130,7 +130,7 @@ static al_vs_t *al_take(track_t *t, voice_t *v)      /* a free entry, else one b
 }
 
 /* a slot's state for its module: a source's phases at random, a table's position "none yet", a processor's at zero (also when a module is changed under a sounding note) */
-static void al_ss_init(al_vs_t *vs, uint32_t s, uint32_t mod)
+static void al_ss_init(al_vs_t *vs, uint32_t s, uint32_t mod, uint32_t sync)
 {
     al_ss_t *ss = &vs->ss[s];
     uint32_t i;
@@ -149,6 +149,9 @@ static void al_ss_init(al_vs_t *vs, uint32_t s, uint32_t mod)
         ss->w[1] = (int32_t)al_rand();           /* (a basic source's modulator phase) */
         ss->w[3] = al_bits(-1.0f);               /* the table position: none yet */
     }
+    if (sync)                                    /* KEY SYNC: the phases start together at the note (a punchy start), not at random */
+        for (i = 0; i < 2u + 5u * (mod == ALM_SAWS); i++)
+            ss->w[i] = 0;
 }
 
 static void al_note_on(track_t *t, voice_t *v)
@@ -164,7 +167,7 @@ static void al_note_on(track_t *t, voice_t *v)
         return;                                  /* a note taken again while it sounds: the phases run on */
     }
     for (s = 0; s < 8u; s++)
-        al_ss_init(vs, s, (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_MOD)));
+        al_ss_init(vs, s, (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_MOD)), (uint32_t)fmx_get(t->p, AL_TUN(s, ALT_SYNC)));
     vs->tick = 0;
 }
 
@@ -182,7 +185,7 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 }
 
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
-static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g)
+static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
 {
     const uint32_t ns = (uint32_t)clamp(sv[0], 0, 7), cnt = 2u * m2 + AL_TAPS - 1u;
     const float x = (float)clamp(sv[1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sv[2], 0, 127) * (1.0f / 64.0f);
@@ -195,7 +198,11 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
         const float d = f * 0.5f * 2.3283064e-10f, gg = g * (k ? sid : cen);
         uint32_t q = (uint32_t)ss->w[k] - (AL_TAPS - 1u) * inc;
         for (j = 0; j < cnt; j++) {
-            yb[j] += al_saw((float)q * 2.3283064e-10f, d) * gg;
+            const float u = (float)q * 2.3283064e-10f;                  /* (WAVE: a saw, a square (a saw less its half-cycle copy), a triangle, a sine: all at the saw's RMS) */
+            float u2 = u + 0.5f;
+            if (u2 >= 1.0f)
+                u2 -= 1.0f;
+            yb[j] += (wave == 0u ? al_saw(u, d) : wave == 1u ? (al_saw(u, d) - al_saw(u2, d)) * 0.57735f : wave == 2u ? (u < 0.5f ? 4.0f * u - 1.0f : 3.0f - 4.0f * u) : al_sinu(u) * 0.81650f) * gg;
             q += inc;
         }
         ss->w[k] = (int32_t)((uint32_t)ss->w[k] + m2 * 2u * inc);
@@ -520,6 +527,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     const float incf = (float)m->inc;
     uint32_t mo[8], bu[8], jn[8], s, c0, i;
     int16_t sve[8][4];
+    float incs = incf;
     float g[8], gsq = 0.0f, norm, pmd = 0.0f;
     float yb[2u * AL_CH + AL_TAPS - 1u], pmb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH], tmp[AL_CH];
     int pmon = 0;
@@ -545,7 +553,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         const int32_t md = fmx_get(p, AL_FLD(s, ALF_MOD));
         mo[s] = md > 0 && md < (int32_t)ALM_N ? (uint32_t)md : 0u;
         if (vs->mod[s] != mo[s])
-            al_ss_init(vs, s, mo[s]);                                 /* (the slot's module changed under the note) */
+            al_ss_init(vs, s, mo[s], (uint32_t)fmx_get(p, AL_TUN(s, ALT_SYNC)));   /* (the slot's module changed under the note) */
         bu[s] = (uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) & 1u;
         jn[s] = AL_SRC(mo[s]) ? ((uint32_t)fmx_get(p, AL_FLD(s, ALF_ROUTE)) >> 1) & 3u : 0u;   /* ADD, MULT (ring), FM (into the next source) */
         if (jn[s] > 2u)
@@ -588,14 +596,18 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     if (t2 == 8u)
                         continue;
                 }
+                {
+                    const int32_t semi = fmx_get(p, AL_TUN(s, ALT_SEMI)), fine = fmx_get(p, AL_TUN(s, ALT_FINE));   /* the source's own tuning: semitones and cents off the note */
+                    incs = semi || fine ? incf * al_pow2((float)(semi * 100 + fine) * (1.0f / 1200.0f)) : incf;
+                }
                 for (i = 0; i < cnt; i++)
                     yb[i] = 0.0f;
                 if (mo[s] == ALM_SAWS)
-                    al_src_saws(&vs->ss[s], sve[s], s, vs, v, incf, m2, yb, jn[s] ? 1.0f : g[s]);
+                    al_src_saws(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], (uint32_t)fmx_get(p, AL_TUN(s, ALT_WAVE)));
                 else if (mo[s] == ALM_NOISE)
                     al_src_noise(&vs->ss[s], sve[s], m2, yb, jn[s] ? 1.0f : g[s]);
                 else
-                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incf, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd);
+                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd);
                 if (jn[s] == 2u) {
                     for (i = 0; i < cnt; i++)
                         pmb[i] = yb[i];
@@ -630,6 +642,8 @@ static const char *const N_ALLOY_BUS[] = {"A", "B", "A MULT", "B MULT", "A > FM"
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
 static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
 static const char *const N_ALLOY_CLIP[] = {"SOFT", "HARD"};
+static const char *const N_ALLOY_RESET[] = {"FREE", "KEY"};
+static const char *const N_ALLOY_STACKW[] = {"SAW", "SQUARE", "TRI", "SINE"};
 static const char *const N_ALLOY_FMODE[] = {"LP", "BP", "HP", "NOTCH"};
 static const param_desc_t AL_AMT[ALM_N] = {
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0},
@@ -654,7 +668,8 @@ static const param_desc_t AL_F[] = {
     {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0}, {"-", F_INT, 0, 0, 0, 0, 0},                                                  /* 13 .. 15 */
     {"COLOR", F_PCT, 0, 0, 127, 0, 0}, {"WIDTH", F_PCT, 0, 0, 127, 64, 0}, {"RATIO", F_PCT, 0, 0, 127, 40, 0}, {"RATE", F_PCT, 0, 0, 127, 0, 0},        /* 16 .. 19 */
     {"BIAS", F_PCT, 0, 0, 127, 0, 0}, {"CLIP", F_ENUM, 0, 0, 1, 0, N_ALLOY_CLIP}, {"MODE", F_ENUM, 0, 0, 3, 0, N_ALLOY_FMODE},                       /* 20 .. 22 */
-    {"SHIFT", F_PCT, 0, 0, 127, 64, 0},                                                                                                              /* 23 */
+    {"SHIFT", F_PCT, 0, 0, 127, 64, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"RESET", F_ENUM, 0, 0, 1, 0, N_ALLOY_RESET}, {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_STACKW},   /* 24 .. 27 */                                                                                                              /* 23 */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -811,6 +826,10 @@ static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
 {
     if (k >= FX_ALX && k <= FX_ALXEND)
         return &AL_X[k - FX_ALX];
+    if (k >= FX_ALT && k <= FX_ALTEND) {                              /* the source's tuning: SEMI FINE RESET and, for a stack of waves, WAVE */
+        const uint32_t f = (k - FX_ALT) % 4u;
+        return f == 3u && al_mod_of(t, (k - FX_ALT) / 4u) != ALM_SAWS ? &AL_F[15] : &AL_F[24u + f];
+    }
     uint32_t s, f, m;
     if (k < FX_ALB || k > FX_ALEND)
         return 0;
@@ -895,6 +914,10 @@ uint32_t alloy_hidden(const track_t *t, uint32_t id)
     uint32_t s, f;
     if (IS_VF(id)) {
         const uint32_t k = VFK(id);
+        if (k >= FX_ALT && k <= FX_ALTEND) {                          /* tuning: for the sources that take it, WAVE for a stack */
+            const uint32_t m = al_mod_of(t, (k - FX_ALT) / 4u);
+            return !(AL_SRC(m) && m != ALM_NOISE) || ((k - FX_ALT) % 4u == 3u && m != ALM_SAWS);
+        }
         if (k < FX_ALB || k >= FX_ALB + 56u)
             return 0;
         s = (k - FX_ALB) / 7u, f = (k - FX_ALB) % 7u;
@@ -937,28 +960,36 @@ uint32_t alloy_sig(const track_t *t)
 static const sound_row_t ALLOY_ROWS[] = {
     {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
     {"SLOT 1 SET", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
-    {"SLOT 1 SET B", {VF(FX_ALB + 0 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 1 SET B", {VF(FX_ALB + 0 + 6), VF(FX_ALT + 3), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 1 TUNE", {VF(FX_ALT + 0), VF(FX_ALT + 1), VF(FX_ALT + 2)}, {0, 0, 0}},
     {"SLOT 2", {VF(FX_ALB + 7), VF(FX_ALB + 7 + 1), P_E1}, {"SLOT 2", 0, 0}},
     {"SLOT 2 SET", {VF(FX_ALB + 7 + 3), VF(FX_ALB + 7 + 4), VF(FX_ALB + 7 + 5)}, {0, 0, 0}},
-    {"SLOT 2 SET B", {VF(FX_ALB + 7 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 2 SET B", {VF(FX_ALB + 7 + 6), VF(FX_ALT + 7), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 2 TUNE", {VF(FX_ALT + 4), VF(FX_ALT + 5), VF(FX_ALT + 6)}, {0, 0, 0}},
     {"SLOT 3", {VF(FX_ALB + 14), VF(FX_ALB + 14 + 1), P_E2}, {"SLOT 3", 0, 0}},
     {"SLOT 3 SET", {VF(FX_ALB + 14 + 3), VF(FX_ALB + 14 + 4), VF(FX_ALB + 14 + 5)}, {0, 0, 0}},
-    {"SLOT 3 SET B", {VF(FX_ALB + 14 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 3 SET B", {VF(FX_ALB + 14 + 6), VF(FX_ALT + 11), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 3 TUNE", {VF(FX_ALT + 8), VF(FX_ALT + 9), VF(FX_ALT + 10)}, {0, 0, 0}},
     {"SLOT 4", {VF(FX_ALB + 21), VF(FX_ALB + 21 + 1), P_E3}, {"SLOT 4", 0, 0}},
     {"SLOT 4 SET", {VF(FX_ALB + 21 + 3), VF(FX_ALB + 21 + 4), VF(FX_ALB + 21 + 5)}, {0, 0, 0}},
-    {"SLOT 4 SET B", {VF(FX_ALB + 21 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 4 SET B", {VF(FX_ALB + 21 + 6), VF(FX_ALT + 15), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 4 TUNE", {VF(FX_ALT + 12), VF(FX_ALT + 13), VF(FX_ALT + 14)}, {0, 0, 0}},
     {"SLOT 5", {VF(FX_ALB + 28), VF(FX_ALB + 28 + 1), P_E4}, {"SLOT 5", 0, 0}},
     {"SLOT 5 SET", {VF(FX_ALB + 28 + 3), VF(FX_ALB + 28 + 4), VF(FX_ALB + 28 + 5)}, {0, 0, 0}},
-    {"SLOT 5 SET B", {VF(FX_ALB + 28 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 5 SET B", {VF(FX_ALB + 28 + 6), VF(FX_ALT + 19), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 5 TUNE", {VF(FX_ALT + 16), VF(FX_ALT + 17), VF(FX_ALT + 18)}, {0, 0, 0}},
     {"SLOT 6", {VF(FX_ALB + 35), VF(FX_ALB + 35 + 1), P_E5}, {"SLOT 6", 0, 0}},
     {"SLOT 6 SET", {VF(FX_ALB + 35 + 3), VF(FX_ALB + 35 + 4), VF(FX_ALB + 35 + 5)}, {0, 0, 0}},
-    {"SLOT 6 SET B", {VF(FX_ALB + 35 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 6 SET B", {VF(FX_ALB + 35 + 6), VF(FX_ALT + 23), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 6 TUNE", {VF(FX_ALT + 20), VF(FX_ALT + 21), VF(FX_ALT + 22)}, {0, 0, 0}},
     {"SLOT 7", {VF(FX_ALB + 42), VF(FX_ALB + 42 + 1), P_E6}, {"SLOT 7", 0, 0}},
     {"SLOT 7 SET", {VF(FX_ALB + 42 + 3), VF(FX_ALB + 42 + 4), VF(FX_ALB + 42 + 5)}, {0, 0, 0}},
-    {"SLOT 7 SET B", {VF(FX_ALB + 42 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 7 SET B", {VF(FX_ALB + 42 + 6), VF(FX_ALT + 27), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 7 TUNE", {VF(FX_ALT + 24), VF(FX_ALT + 25), VF(FX_ALT + 26)}, {0, 0, 0}},
     {"SLOT 8", {VF(FX_ALB + 49), VF(FX_ALB + 49 + 1), P_E7}, {"SLOT 8", 0, 0}},
     {"SLOT 8 SET", {VF(FX_ALB + 49 + 3), VF(FX_ALB + 49 + 4), VF(FX_ALB + 49 + 5)}, {0, 0, 0}},
-    {"SLOT 8 SET B", {VF(FX_ALB + 49 + 6), 0xFF, 0xFF}, {0, 0, 0}},
+    {"SLOT 8 SET B", {VF(FX_ALB + 49 + 6), VF(FX_ALT + 31), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 8 TUNE", {VF(FX_ALT + 28), VF(FX_ALT + 29), VF(FX_ALT + 30)}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX), VF(FX_ALX + 1), VF(FX_ALX + 2)}, {0, 0, 0}},
     {"MOD TO 4", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
     {"RANDOM", {0x100u + P_ALSD, 0x100u + P_ALSZ, 0xFF}, {0, 0, 0}},

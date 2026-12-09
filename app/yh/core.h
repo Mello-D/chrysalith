@@ -186,6 +186,7 @@ enum {                          /* per-track parameters */
     /* (2026-12-09) ALLOY's slot bank: 8 slots x 3 words (eng_alloy.c; the packed fields FX_AL.. below) */
     P_AL0, P_AL23 = P_AL0 + 23, P_AL24, P_AL25,   /* (24, 25: the four modulation targets, 6 bits each) */
     P_ALSD, P_ALSZ,   /* ALLOY's RANDOM: the seed (0 off) and the number of slots a seed fills (eng_alloy.c al_gen) */
+    P_ALT0, P_ALT7 = P_ALT0 + 7,   /* ALLOY's per-source tuning: slot s's word = SEMI (5 bits) | FINE (7) | KEY SYNC (1) | WAVE (2), two's complement, zero = as before */
     P_COUNT
 };
 #define P_CV(s, j) (P_CV0 + 9u * (s) + (j))   /* shape s: 0..3 LFO 1..4, 4..6 ENV 1..3 */
@@ -338,7 +339,9 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        /* (2026-12-09) ALLOY's slot bank: slot s (0..7), field f: FX_ALB + 7 * s + f (AL_F_MODULE, ROUTE, AMOUNT, S1..S4) */
        FX_ALB, FX_ALEND = FX_ALB + 8 * 7 - 1,
        /* ALLOY's four modulation targets (the matrix's X1..X4): 0 none, else 1 + 4 slot + setting */
-       FX_ALX, FX_ALXEND = FX_ALX + 3, NFMX };
+       FX_ALX, FX_ALXEND = FX_ALX + 3,
+       /* ALLOY's per-source tuning (2026-12-09): slot s, field f: FX_ALT + 4 * s + f (ALT_SEMI, ALT_FINE, ALT_SYNC, ALT_WAVE) */
+       FX_ALT, FX_ALTEND = FX_ALT + 31, NFMX };
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
@@ -347,6 +350,8 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
 enum { ALM_OFF, ALM_SAWS, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_FM, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_LADDER, ALM_HIPASS, ALM_NOISE, ALM_PULSE, ALM_SYNC, ALM_CRUSH, ALM_TUBE, ALM_FORMANT, ALM_N };
 enum { ALF_MOD, ALF_ROUTE, ALF_AMT, ALF_S1, ALF_S2, ALF_S3, ALF_S4 };
 #define AL_FLD(s, f) (FX_ALB + 7u * (s) + (f))
+enum { ALT_SEMI, ALT_FINE, ALT_SYNC, ALT_WAVE };
+#define AL_TUN(s, f) (FX_ALT + 4u * (s) + (f))
 #define AL_SRC(m) (((m) >= ALM_SAWS && (m) <= ALM_FM) || ((m) >= ALM_NOISE && (m) <= ALM_SYNC))
 #define AL_BASIC(m) (((m) >= ALM_SAW && (m) <= ALM_FM) || (m) == ALM_PULSE || (m) == ALM_SYNC)   /* the sources with an octave and a phase to modulate */
 #define VF_LO 48u
@@ -360,6 +365,8 @@ uint32_t alloy_target(const struct track *t, uint32_t code);   /* the sound assi
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
+#define FMX_SGN 0x7FFF        /* the bias that says: two's complement (zero stays zero) */
+#define ALT_SLOT(s) {P_ALT0 + (s), 0, 5, FMX_SGN}, {P_ALT0 + (s), 5, 7, FMX_SGN}, {P_ALT0 + (s), 12, 1, 0}, {P_ALT0 + (s), 13, 2, 0}
 static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
     {P_LN0, 0, 3, 0}, {P_LN0, 3, 3, 0}, {P_LN0, 6, 3, 0}, {P_LN0, 9, 3, 0}, {P_LN0, 12, 3, 0}, {P_LN1, 0, 3, 0},
     {P_LN2, 0, 7, 0}, {P_LN2, 7, 7, 0}, {P_LN3, 0, 7, 0}, {P_LN3, 7, 7, 0}, {P_LN4, 0, 11, 700}, {P_LN5, 0, 11, 700},
@@ -373,15 +380,25 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     {P_LN4, 0, 8, 128}, {P_LN4, 8, 7, 0}, {P_LN0, 9, 2, 0}, {P_LN0, 11, 2, 0}, {P_LN0, 13, 1, 0}, {P_LN6, 0, 7, 64},
     {P_LN1, 8, 7, 0}, {P_LN5, 3, 7, 0},   /* (PW A; A FRQ, B FRQ: semitones, 24 = the note) */
     ALB_SLOT(0), ALB_SLOT(1), ALB_SLOT(2), ALB_SLOT(3), ALB_SLOT(4), ALB_SLOT(5), ALB_SLOT(6), ALB_SLOT(7),
-    {P_AL24, 0, 6, 0}, {P_AL24, 6, 6, 0}, {P_AL25, 0, 6, 0}, {P_AL25, 6, 6, 0}};
+    {P_AL24, 0, 6, 0}, {P_AL24, 6, 6, 0}, {P_AL25, 0, 6, 0}, {P_AL25, 6, 6, 0},
+    ALT_SLOT(0), ALT_SLOT(1), ALT_SLOT(2), ALT_SLOT(3), ALT_SLOT(4), ALT_SLOT(5), ALT_SLOT(6), ALT_SLOT(7)};
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
-    return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;
+    const int32_t r = ((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1);
+    if (FMX_BITS[k].bias == FMX_SGN)
+        return (r ^ (1 << (FMX_BITS[k].bits - 1))) - (1 << (FMX_BITS[k].bits - 1));
+    return r - FMX_BITS[k].bias;
 }
 static inline void fmx_set(int16_t *p, uint32_t k, int32_t v)
 {
-    int32_t m = (1 << FMX_BITS[k].bits) - 1, w = v + FMX_BITS[k].bias;
-    w = w < 0 ? 0 : w > m ? m : w;
+    int32_t m = (1 << FMX_BITS[k].bits) - 1, w;
+    if (FMX_BITS[k].bias == FMX_SGN) {
+        const int32_t h = 1 << (FMX_BITS[k].bits - 1);
+        w = (v < -h ? -h : v > h - 1 ? h - 1 : v) & m;
+    } else {
+        w = v + FMX_BITS[k].bias;
+        w = w < 0 ? 0 : w > m ? m : w;
+    }
     p[FMX_BITS[k].slot] = (int16_t)(((int32_t)p[FMX_BITS[k].slot] & ~(m << FMX_BITS[k].shift)) | (w << FMX_BITS[k].shift));
 }
 #define ENGI_GUITAR 19u          /* (chord-harp fork) eng_guitar.c: a plucked string (Karplus-Strong), our own */

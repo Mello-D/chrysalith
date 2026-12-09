@@ -182,6 +182,7 @@ static const param_desc_t TP[P_COUNT] = {
 #define ALW(k) [P_AL0 + (k)] = PD("SLOTS", F_INT, -32768, 32767, 0)   /* (2026-12-09) ALLOY's slot bank: packed words (core.h FX_ALB), never shown whole */
     ALW(0), ALW(1), ALW(2), ALW(3), ALW(4), ALW(5), ALW(6), ALW(7), ALW(8), ALW(9), ALW(10), ALW(11), ALW(12), ALW(13), ALW(14), ALW(15), ALW(16),
     ALW(17), ALW(18), ALW(19), ALW(20), ALW(21), ALW(22), ALW(23), ALW(24), ALW(25),
+    ALW(28), ALW(29), ALW(30), ALW(31), ALW(32), ALW(33), ALW(34), ALW(35),
     [P_ALSD] = PD("SEED", F_INT, 0, 127, 0), [P_ALSZ] = PD("SIZE", F_INT, 2, 8, 5),
 #undef ALW
 #define LANEX(k, l) [P_LN8 + (k)] = PD(l, F_PCT, 0, 127, 127)   /* (past the 8: P_LN8 is not P_LN0 + 8) */
@@ -424,6 +425,14 @@ static const param_desc_t FMX_DESC[NFMX] = {
     {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
     {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
     {"X1", F_INT, 0, 0, 33, 0, 0}, {"X2", F_INT, 0, 0, 33, 0, 0}, {"X3", F_INT, 0, 0, 33, 0, 0}, {"X4", F_INT, 0, 0, 33, 0, 0},   /* (ALLOY's modulation targets) */
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
 };
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;

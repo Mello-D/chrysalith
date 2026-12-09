@@ -49,71 +49,71 @@ par 0 4395 80
 par 0 4396 3
 par 0 4397 -1
 par 0 4399 30
-par 0 4400 60
+par 0 4408 60
 key 0 down 100
 wait 300
 key 0 up
 wait 200
 # the effects gap: EQ (4401.. LOW MID HIGH MID-F), COMP (RATIO THRESH ATTACK RELEASE MAKEUP), FLANGER (AMOUNT RATE DEPTH MANUAL FDBK),
 # the slot order (4415..4418): all on, the order reversed, then a repeated slot; runs without a fault
-par 0 4401 6
-par 0 4402 -6
-par 0 4403 8
-par 0 4405 3
-par 0 4406 40
-par 0 4409 30
-par 0 4410 100
-par 0 4414 60
+par 0 4409 6
+par 0 4410 -6
+par 0 4411 8
+par 0 4413 3
+par 0 4414 40
+par 0 4417 30
+par 0 4418 100
+par 0 4422 60
 key 0 down 100
 wait 300
-par 0 4415 3
-par 0 4416 2
-par 0 4417 1
-par 0 4418 0
+par 0 4423 3
+par 0 4424 2
+par 0 4425 1
+par 0 4426 0
 wait 300
-par 0 4418 3
+par 0 4426 3
 wait 200
 key 0 up
 wait 200
 # the unison gap: PHASE (4419: 0 RANDOM 1 ALIGNED 2 EVEN) and BLEND (4420) under VOICE UNI (4133 = 3), then UNI4 (5); runs without a fault
 par 0 4133 3
 par 0 4140 60
-par 0 4420 30
+par 0 4428 30
 key 0 down 100
 wait 300
-par 0 4419 1
+par 0 4427 1
 wait 200
-par 0 4419 2
+par 0 4427 2
 wait 200
 key 0 up
 wait 200
 par 0 4133 5
 key 0 down 100
 wait 300
-par 0 4419 0
-par 0 4420 0
+par 0 4427 0
+par 0 4428 0
 wait 200
 key 0 up
 wait 200
 par 0 4133 0
-par 0 4420 100
+par 0 4428 100
 # the microtuning gap: TEMPER (4421: 0 12-TET 1 JUST 2 PYTHAG 3 MEANTONE 4 WERCK 3 5 RAST), the tonic SCL ROOT (4124); every temperament, a note each, no fault
-par 0 4421 1
+par 0 4429 1
 key 0 down 100
 wait 300
 key 0 up
 wait 200
-par 0 4421 2
+par 0 4429 2
 key 0 down 100
 wait 300
 key 0 up
 wait 200
-par 0 4421 5
+par 0 4429 5
 key 0 down 100
 wait 300
 key 0 up
 wait 200
-par 0 4421 0
+par 0 4429 0
 # the CPU work: GLO > PLAY's LOAD (K3: FULL, LITE, ECO; stops at the ends) lightens the gap features while they sound (UNI4 as UNI2, no 24 dB / FLANGER;
 # ECO also no DRIVE / COMP / OSC+); every feature set, each mode, no fault, and back to FULL
 par 0 4133 5
@@ -122,8 +122,8 @@ par 0 4393 1
 par 0 4394 80
 par 0 4395 80
 par 0 4396 2
-par 0 4405 3
-par 0 4410 100
+par 0 4413 3
+par 0 4418 100
 par 0 113 60
 tap GLO
 wait 50
@@ -158,6 +158,6 @@ wait 200
 par 0 4133 0
 par 0 4394 0
 par 0 4395 0
-par 0 4405 0
-par 0 4410 0
+par 0 4413 0
+par 0 4418 0
 par 0 113 127

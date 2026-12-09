@@ -62,6 +62,8 @@ static uint32_t ed_cx(uint32_t ix)
 {
     if (ix >= P_COUNT + FX_ALX && ix <= P_COUNT + FX_ALXEND)
         return P_AL24 + (ix - P_COUNT - FX_ALX) / 2u;
+    if (ix >= P_COUNT + FX_ALT && ix <= P_COUNT + FX_ALTEND)
+        return P_ALT0 + (ix - P_COUNT - FX_ALT) / 4u;
     if (ix >= P_COUNT + FX_ALB && ix <= P_COUNT + FX_ALEND) {
         const uint32_t n = ix - P_COUNT - FX_ALB, s = n / 7u, f = n % 7u;
         return f == ALF_AMT ? P_E0 + s : P_AL0 + 3u * s + (f < 2u ? 0u : f < 5u ? 1u : 2u);
@@ -70,7 +72,7 @@ static uint32_t ed_cx(uint32_t ix)
 }
 static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
 {
-    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 28u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
+    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 36u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
 }
 static uint32_t ed_opb(uint32_t ix)                           /* an operator edit's byte in the 155-byte voice */
 {
