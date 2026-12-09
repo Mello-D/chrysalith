@@ -173,7 +173,7 @@ __attribute__((minsize)) static void al_note_on(track_t *t, voice_t *v)
 }
 
 /* the 31-tap half-band: yb (2 x m2 + 30 samples at 88.2 kHz) to m2 samples, times scale, added to dst */
-static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
+static YH_RAM __attribute__((noinline)) void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 {
     uint32_t i, j;
     for (i = 0; i < m2; i++) {
@@ -186,7 +186,7 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 }
 
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
-static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave, float *lo)
+static YH_RAM __attribute__((noinline)) void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave, float *lo)
 {
     const uint32_t ns = (uint32_t)clamp(sv[0], 0, AL_MAXSAWS), cnt = 2u * m2 + AL_TAPS - 1u;
     const float x = (float)clamp(sv[1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sv[2], 0, 127) * (1.0f / 64.0f);
@@ -194,7 +194,7 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
     const float cen = -0.55366f * x + 0.99785f, sid = (-0.73764f * x * x + 1.2841f * x + 0.044372f) * sidm;   /* SUPER's centre / side level curves (Szabo's analysis) */
     uint32_t k, j;
     for (k = 0; k < ns; k++) {
-        float f = incf * (1.0f + AL_OFF[k] * x * 0.5f + (dr != 0.0f ? (float)drift_noise((uint32_t)(uint16_t)v->mrnd * 7919u + k * 1013u + s * 77u, vs->tick, 10u) * dr : 0.0f));
+        float f = incf * (1.0f + AL_OFF[k] * x * 0.5f + (dr != 0.0f ? (float)YH_FAR(drift_noise)((uint32_t)(uint16_t)v->mrnd * 7919u + k * 1013u + s * 77u, vs->tick, 10u) * dr : 0.0f));
         const uint32_t inc = (uint32_t)(f * 0.5f);
         const float d = f * 0.5f * 2.3283064e-10f, gg = g * (k ? sid : cen);
         uint32_t q = (uint32_t)ss->w[k] - (AL_TAPS - 1u) * inc;
@@ -691,7 +691,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     yb[i] = i < m2 ? lo1[i] = 0.0f : 0.0f;                  /* (and the side saws' buffer) */
                 wv = pc->wave[s];
                 if (mo[s] == ALM_SAWS)
-                    al_src_saws(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], wv, jn[s] || wv ? 0 : lo1);
+                    YH_FAR(al_src_saws)(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], wv, jn[s] || wv ? 0 : lo1);
                 else if (mo[s] == ALM_NOISE)
                     al_src_noise(&vs->ss[s], sve[s], m2, yb, jn[s] ? 1.0f : g[s]);
                 else
@@ -704,11 +704,11 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 } else if (jn[s] == 1u) {                             /* MULT: the bus times the source (a ring modulator at amount 127, a tremolo of that depth below) */
                     for (i = 0; i < m2; i++)
                         tmp[i] = 0.0f;
-                    al_dec(yb, m2, tmp, 1.0f);
+                    YH_FAR(al_dec)(yb, m2, tmp, 1.0f);
                     for (i = 0; i < m2; i++)
                         bus[bu[s]][i] *= 1.0f - g[s] + g[s] * tmp[i];
                 } else {
-                    al_dec(yb, m2, bus[bu[s]], norm);
+                    YH_FAR(al_dec)(yb, m2, bus[bu[s]], norm);
                     if (mo[s] == ALM_SAWS && !wv)
                         for (i = 0; i < m2; i++)
                             bus[bu[s]][i] += lo1[i] * norm;
