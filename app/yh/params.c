@@ -86,7 +86,7 @@ static const char *const N_APDIV[] = {"4BAR", "2BAR", "1BAR", "1/2", "1/4", "1/8
 static const char *const N_MSRC[] = {"OFF", "LFO", "ENV", "VEL", "KEY", "RAND", "MODW", "AT", "EXPR",
                                      "M1", "M2", "M3", "M4", "STEP", "NOISE", "LFO2", "LFO3", "LFO4", "ENV2", "ENV3"};   /* (0.7.8) NOISE */   /* (Yehnah: the macros, LFO held; the modulation sequence) */
 static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN", "DIST", "CHO", "DLY", "REV", "RATE",
-                                     "VIB", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8",
+                                     "VIB", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3", "X4",
                                      "CLIP", "PNCH",   /* (Yehnah: the master, FX > MASTER) */
                                      "D.TIM", "D.FB", "D.TON", "D.MIX", "R.SIZ", "R.DMP", "C.RAT", "C.DEP"};   /* (0.7.0) the FX buses'
                                                          * globals (DELAY TIME FDBK TONE MIX, REVERB SIZE DAMP, CHORUS RATE
@@ -181,7 +181,7 @@ static const param_desc_t TP[P_COUNT] = {
 #undef LANE
 #define ALW(k) [P_AL0 + (k)] = PD("SLOTS", F_INT, -32768, 32767, 0)   /* (2026-12-09) ALLOY's slot bank: packed words (core.h FX_ALB), never shown whole */
     ALW(0), ALW(1), ALW(2), ALW(3), ALW(4), ALW(5), ALW(6), ALW(7), ALW(8), ALW(9), ALW(10), ALW(11), ALW(12), ALW(13), ALW(14), ALW(15), ALW(16),
-    ALW(17), ALW(18), ALW(19), ALW(20), ALW(21), ALW(22), ALW(23),
+    ALW(17), ALW(18), ALW(19), ALW(20), ALW(21), ALW(22), ALW(23), ALW(24), ALW(25),
 #undef ALW
 #define LANEX(k, l) [P_LN8 + (k)] = PD(l, F_PCT, 0, 127, 127)   /* (past the 8: P_LN8 is not P_LN0 + 8) */
     LANEX(0, "CRASH"), LANEX(1, "RIDE"), LANEX(2, "KICK2"), LANEX(3, "SNR2"), LANEX(4, "HAT2"),
@@ -422,6 +422,7 @@ static const param_desc_t FMX_DESC[NFMX] = {
     {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
     {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
     {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
+    {"X1", F_INT, 0, 0, 33, 0, 0}, {"X2", F_INT, 0, 0, 33, 0, 0}, {"X3", F_INT, 0, 0, 33, 0, 0}, {"X4", F_INT, 0, 0, 33, 0, 0},   /* (ALLOY's modulation targets) */
 };
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;

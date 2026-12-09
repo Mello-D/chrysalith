@@ -24,9 +24,9 @@ key 0 up
 wait 200
 # stage 2 (2026-12-09): the voices' state is in its own pool (12 entries, all parts; until 2026-12-09 HYBRID's). Seven saws, a six-note chord on part 0 keeps all six voices; with six HYBRID
 # (two engines on different parts at once is not scripted: the host's MIDI reaches part 0 only here)
-par 0 400 7
+par 0 402 7
 sound 0 ALLOY ALLOY INIT
-par 0 400 7
+par 0 402 7
 wait 300
 midi 90 2d 64
 midi 90 34 64
@@ -46,10 +46,10 @@ wait 2500
 # the voice cost follows the patch (voice.c vcost): seven saws, BASIC, a filter and a fold cost 8 a voice, so a six-note chord loses one under the 40 budget;
 # one saw costs ANALOG's 4, and six sound
 sound 0 ALLOY ALLOY INIT
-par 0 400 7
-par 0 406 60
-par 0 425 8
-par 0 432 10
+par 0 402 7
+par 0 408 60
+par 0 427 8
+par 0 434 10
 wait 200
 midi 90 2d 64
 midi 90 34 64
@@ -60,7 +60,7 @@ midi 90 47 64
 wait 400
 expect busy0 5
 sound 0 ALLOY ALLOY INIT
-par 0 400 1
+par 0 402 1
 wait 200
 midi 90 2d 64
 midi 90 34 64
@@ -74,30 +74,30 @@ expect busy0 6
 # the new range (SAWS 1..7), and a held note still sounds
 sound 0 ALLOY ALLOY SINE SUB
 wait 300
-par 0 400 7
-par 0 401 100
-par 0 406 90
-par 0 404 4
+par 0 402 7
+par 0 403 100
+par 0 408 90
+par 0 406 4
 key 0 down 100
 wait 400
 expect busy0 1
 key 0 up
 wait 200
 # SIDES (334), HPF (335) and DRIFT (339) are packed settings too: all up, a held note still sounds
-par 0 402 100
-par 0 411 12
-par 0 413 64
-par 0 403 80
+par 0 404 100
+par 0 413 12
+par 0 415 64
+par 0 405 80
 key 0 down 100
 wait 600
 expect busy0 1
 key 0 up
 wait 200
 # the 24 dB LADDER (module 4), its RES (366) and the filters' KEY follow (371): resonance at its top, a held note still sounds (and does not run away: the render's peak is measured by hand)
-par 0 425 11
+par 0 427 11
 par 0 142 60
-par 0 428 127
-par 0 429 127
+par 0 430 127
+par 0 431 127
 key 0 down 100
 wait 600
 expect busy0 1
@@ -106,16 +106,16 @@ wait 200
 wait 1500
 # stage 3 (2026-12-09): the wavetable. BASIC's WAVE 4 (TABLE, from the resource region), OCT (347) and POS (357); SAWS may be 0 (the table alone); a held key (INIT is a chord: three voices) sounds across the position
 sound 0 ALLOY ALLOY INIT
-par 0 400 0
-par 0 406 127
-par 0 404 6
-par 0 410 0
-par 0 407 0
+par 0 402 0
+par 0 408 127
+par 0 406 6
+par 0 412 0
+par 0 409 0
 key 0 down 100
 wait 300
-par 0 407 64
+par 0 409 64
 wait 300
-par 0 407 127
+par 0 409 127
 wait 300
 expect busy0 3
 key 0 up
@@ -123,19 +123,19 @@ wait 200
 # stage 3: WARP (367 mode BEND MIRROR SYNC WRAP, 365 amount) bends the table's read phase; every mode holds a key
 wait 1500
 sound 0 ALLOY ALLOY INIT
-par 0 400 0
-par 0 406 127
-par 0 404 6
-par 0 407 50
-par 0 409 100
-par 0 408 0
+par 0 402 0
+par 0 408 127
+par 0 406 6
+par 0 409 50
+par 0 411 100
+par 0 410 0
 key 0 down 100
 wait 300
-par 0 408 1
+par 0 410 1
 wait 300
-par 0 408 2
+par 0 410 2
 wait 300
-par 0 408 3
+par 0 410 3
 wait 300
 expect busy0 3
 key 0 up
@@ -169,8 +169,8 @@ key 0 up
 wait 800
 sound 0 ALLOY FM BASS
 wait 100
-par 0 409 63
-par 0 407 127
+par 0 411 63
+par 0 409 127
 key 0 down 100
 wait 400
 expect busy0 1
@@ -182,12 +182,12 @@ wait 500
 sound 0 ALLOY ALLOY INIT
 wait 300
 expect edits 0
-epar 0 4507 12
-epar 0 4508 1
+epar 0 4509 12
+epar 0 4510 1
 expect edits 1
 expect xp332 76
-epar 0 4510 40
-epar 0 4511 -3
+epar 0 4512 40
+epar 0 4513 -3
 expect edits 2
 expect xp333 32168
 # the list goes into a user preset slot and comes back on another load of the sound
@@ -228,21 +228,21 @@ expect edits 4         # (the two of the user preset above are still on the part
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4493 5
-par 0 4496 -1
-par 0 4495 127
-par 0 4500 5
-par 0 4501 2
-par 0 4502 127
-par 0 4503 5
+par 0 4495 5
+par 0 4498 -1
+par 0 4497 127
+par 0 4502 5
+par 0 4503 2
+par 0 4504 127
+par 0 4505 5
 midi 90 2d 64
 wait 400
 expect busy0 1
 midi 80 2d 0
 wait 3000
-par 0 4501 4
-par 0 4493 5
-par 0 4494 4
+par 0 4503 4
+par 0 4495 5
+par 0 4496 4
 midi 90 2d 64
 wait 400
 expect busy0 1
@@ -252,55 +252,74 @@ wait 200
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4496 -1
-par 0 4497 0
-par 0 4493 13
-par 0 4495 127
-par 0 4500 0
+par 0 4498 -1
+par 0 4499 0
+par 0 4495 13
+par 0 4497 127
+par 0 4502 0
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
+par 0 4495 14
+par 0 4497 127
+par 0 4502 0
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4495 15
+par 0 4497 127
+par 0 4502 0
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4495 5
+par 0 4497 127
+par 0 4502 16
+par 0 4504 80
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4495 5
+par 0 4497 127
+par 0 4502 17
+par 0 4504 80
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4502 8
+par 0 4504 64
+par 0 4507 1
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+# modulating the slots' settings (2026-12-09): the matrix's X1..X4 (destinations 20..23) are aimed (P_COUNT + FX_ALX + k, a value 1 + 4 slot + setting) at a slot's S setting: slot 0 a PULSE,
+# X1 at its WIDTH (1), matrix slot 5 LFO (1) -> X1 (20): a width sweep (measured by hand: the brightness moves 12 dB) and a note held
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
 par 0 4493 14
 par 0 4495 127
-par 0 4500 0
+par 0 4496 -1
+par 0 4497 0
+par 0 4551 1
+par 0 4315 1
+par 0 4316 20
+par 0 4317 64
 midi 90 2d 64
-wait 300
+wait 600
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4493 15
-par 0 4495 127
-par 0 4500 0
-midi 90 2d 64
-wait 300
-expect busy0 1
-midi 80 2d 0
-wait 2500
-par 0 4493 5
-par 0 4495 127
-par 0 4500 16
-par 0 4502 80
-midi 90 2d 64
-wait 300
-expect busy0 1
-midi 80 2d 0
-wait 2500
-par 0 4493 5
-par 0 4495 127
-par 0 4500 17
-par 0 4502 80
-midi 90 2d 64
-wait 300
-expect busy0 1
-midi 80 2d 0
-wait 2500
-par 0 4500 8
-par 0 4502 64
-par 0 4505 1
-midi 90 2d 64
-wait 300
-expect busy0 1
-midi 80 2d 0
-wait 2500
+par 0 4317 0

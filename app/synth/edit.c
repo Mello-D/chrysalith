@@ -60,6 +60,8 @@ static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >
  * entry of the list (the word, its value whole): the index of a bank field in the editor is the word's, so eight slots fit the list of SYN_EDIT_MAX */
 static uint32_t ed_cx(uint32_t ix)
 {
+    if (ix >= P_COUNT + FX_ALX && ix <= P_COUNT + FX_ALXEND)
+        return P_AL24 + (ix - P_COUNT - FX_ALX) / 2u;
     if (ix >= P_COUNT + FX_ALB && ix <= P_COUNT + FX_ALEND) {
         const uint32_t n = ix - P_COUNT - FX_ALB, s = n / 7u, f = n % 7u;
         return f == ALF_AMT ? P_E0 + s : P_AL0 + 3u * s + (f < 2u ? 0u : f < 5u ? 1u : 2u);
@@ -68,7 +70,7 @@ static uint32_t ed_cx(uint32_t ix)
 }
 static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
 {
-    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 24u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
+    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 26u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
 }
 static uint32_t ed_opb(uint32_t ix)                           /* an operator edit's byte in the 155-byte voice */
 {
@@ -109,7 +111,7 @@ static int ed_skip(const track_t *t, uint32_t id, int32_t v)
         if (id == (k < 4u ? P_M1DST + 3u * k : P_M5DST + 3u * (k - 4u)))
             break;
     if (k < 8u)
-        return v == 5 || (v >= 6 && v <= 9) || v >= 20 || (syn_is_drum(t) && (v == 3 || v == 12));
+        return v == 5 || (v >= 6 && v <= 9) || v >= 24 || (v >= 20 && !ENGINES[eng_idx(t->eng_req)]->modx) || (syn_is_drum(t) && (v == 3 || v == 12));
     return 0;
 }
 

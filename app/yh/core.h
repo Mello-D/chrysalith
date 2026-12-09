@@ -184,7 +184,7 @@ enum {                          /* per-track parameters */
     /* (the microtuning gap, 2026-12-04) the part's TEMPERAMENT (0 12-TET as before: no offset), the tonic its ROOT (SCL) */
     P_TEMPER,
     /* (2026-12-09) ALLOY's slot bank: 8 slots x 3 words (eng_alloy.c; the packed fields FX_AL.. below) */
-    P_AL0, P_AL23 = P_AL0 + 23,
+    P_AL0, P_AL23 = P_AL0 + 23, P_AL24, P_AL25,   /* (24, 25: the four modulation targets, 6 bits each) */
     P_COUNT
 };
 #define P_CV(s, j) (P_CV0 + 9u * (s) + (j))   /* shape s: 0..3 LFO 1..4, 4..6 ENV 1..3 */
@@ -335,7 +335,9 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
         * mod's FILT ENV and OSC B amounts and its destinations (FREQ, PW, FILTER) */
        FX_P_BM, FX_P_BW, FX_P_FA, FX_P_FD, FX_P_FS, FX_P_FR, FX_P_PMF, FX_P_PMB, FX_P_PDF, FX_P_PDP, FX_P_PDC, FX_P_PWA, FX_P_AF, FX_P_BF,
        /* (2026-12-09) ALLOY's slot bank: slot s (0..7), field f: FX_ALB + 7 * s + f (AL_F_MODULE, ROUTE, AMOUNT, S1..S4) */
-       FX_ALB, FX_ALEND = FX_ALB + 8 * 7 - 1, NFMX };
+       FX_ALB, FX_ALEND = FX_ALB + 8 * 7 - 1,
+       /* ALLOY's four modulation targets (the matrix's X1..X4): 0 none, else 1 + 4 slot + setting */
+       FX_ALX, FX_ALXEND = FX_ALX + 3, NFMX };
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
@@ -365,7 +367,8 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     {P_LN0, 7, 2, 0}, {P_LN5, 0, 3, 0}, {P_LN2, 0, 7, 0}, {P_LN2, 7, 7, 0}, {P_LN3, 0, 7, 0}, {P_LN3, 7, 7, 0},   /* (PROPHET's: BM, BW, F A D S R) */
     {P_LN4, 0, 8, 128}, {P_LN4, 8, 7, 0}, {P_LN0, 9, 2, 0}, {P_LN0, 11, 2, 0}, {P_LN0, 13, 1, 0}, {P_LN6, 0, 7, 64},
     {P_LN1, 8, 7, 0}, {P_LN5, 3, 7, 0},   /* (PW A; A FRQ, B FRQ: semitones, 24 = the note) */
-    ALB_SLOT(0), ALB_SLOT(1), ALB_SLOT(2), ALB_SLOT(3), ALB_SLOT(4), ALB_SLOT(5), ALB_SLOT(6), ALB_SLOT(7)};
+    ALB_SLOT(0), ALB_SLOT(1), ALB_SLOT(2), ALB_SLOT(3), ALB_SLOT(4), ALB_SLOT(5), ALB_SLOT(6), ALB_SLOT(7),
+    {P_AL24, 0, 6, 0}, {P_AL24, 6, 6, 0}, {P_AL25, 0, 6, 0}, {P_AL25, 6, 6, 0}};
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
     return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;
@@ -600,6 +603,8 @@ typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c 
     int (*done)(struct track *t, voice_t *v);
     /* optional: after a preset's values are in p (engines.c preset_values), the engine's own: FMINI's patch into its parameters */
     const param_desc_t *(*fdesc)(const struct track *t, uint32_t k);   /* optional (2026-12-09): the engine's own name / range / names for its packed setting k (FX_*), else FMX_DESC's */
+    void (*modx)(struct track *t, uint32_t k, int32_t q15);   /* optional (2026-12-09): the matrix's X1..X4 (k 0..3) moved by q15 (a fraction of the target's range, Q15) this block; k 4: a new block, offsets cleared */
+    const char *(*modx_name)(const struct track *t, uint32_t k);   /* optional: the name of X(k) for the matrix's list (<= 5 characters) */
     uint32_t (*pset)(int16_t *p, uint32_t pi);   /* returns 1 when the patch set the arp (P_AMODE..P_APROB) */
     /* optional: the SOUND page's rows (0 = four generic rows over edit[]) */
     const sound_row_t *rows;
