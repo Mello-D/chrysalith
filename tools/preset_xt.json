@@ -1634,6 +1634,42 @@
    "P_M6SRC": 15,
    "P_M6DST": 16,
    "P_M6AMT": 15
+  },
+  "FM BELL": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 80,
+   "P_EN2_SUS": 0,
+   "P_EN2_REL": 60,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 60
+  },
+  "FM EP": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 50,
+   "P_EN2_SUS": 10,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 38
+  },
+  "FM BASS": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 40,
+   "P_EN2_SUS": 15,
+   "P_EN2_REL": 20,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 45
+  },
+  "FM BRASS": {
+   "P_EN2_ATK": 40,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 70,
+   "P_EN2_REL": 30,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 50
   }
  }
 }

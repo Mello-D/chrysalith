@@ -156,3 +156,22 @@ wait 400
 expect busy0 1
 key 0 up
 wait 300
+# FM (2026-12-09): WAVE 5, INDEX (the POS slot), RATIO (the AMT slot), MOD (the WARP slot), FEEDBACK (id 358); the FM presets
+wait 3000
+sound 0 ALLOY FM BELL
+wait 100
+expect preset 12
+key 0 down 100
+wait 400
+expect busy0 3
+key 0 up
+wait 800
+sound 0 ALLOY FM BASS
+wait 100
+par 0 358 63
+par 0 357 127
+key 0 down 100
+wait 400
+expect busy0 1
+key 0 up
+wait 300
