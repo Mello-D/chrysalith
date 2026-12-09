@@ -365,8 +365,7 @@ uint32_t alloy_target(const struct track *t, uint32_t code);   /* the sound assi
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
-#define FMX_SGN 0x7FFF        /* the bias that says: two's complement (zero stays zero) */
-#define ALT_SLOT(s) {P_ALT0 + (s), 0, 5, FMX_SGN}, {P_ALT0 + (s), 5, 7, FMX_SGN}, {P_ALT0 + (s), 12, 1, 0}, {P_ALT0 + (s), 13, 2, 0}
+#define ALT_SLOT(s) {P_ALT0 + (s), 0, 5, 0}, {P_ALT0 + (s), 5, 7, 0}, {P_ALT0 + (s), 12, 1, 0}, {P_ALT0 + (s), 13, 2, 0}   /* (SEMI and FINE are two's complement: fmx_geta / fmx_seta) */
 static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
     {P_LN0, 0, 3, 0}, {P_LN0, 3, 3, 0}, {P_LN0, 6, 3, 0}, {P_LN0, 9, 3, 0}, {P_LN0, 12, 3, 0}, {P_LN1, 0, 3, 0},
     {P_LN2, 0, 7, 0}, {P_LN2, 7, 7, 0}, {P_LN3, 0, 7, 0}, {P_LN3, 7, 7, 0}, {P_LN4, 0, 11, 700}, {P_LN5, 0, 11, 700},
@@ -384,22 +383,28 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     ALT_SLOT(0), ALT_SLOT(1), ALT_SLOT(2), ALT_SLOT(3), ALT_SLOT(4), ALT_SLOT(5), ALT_SLOT(6), ALT_SLOT(7)};
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
-    const int32_t r = ((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1);
-    if (FMX_BITS[k].bias == FMX_SGN)
-        return (r ^ (1 << (FMX_BITS[k].bits - 1))) - (1 << (FMX_BITS[k].bits - 1));
-    return r - FMX_BITS[k].bias;
+    return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;
 }
 static inline void fmx_set(int16_t *p, uint32_t k, int32_t v)
 {
-    int32_t m = (1 << FMX_BITS[k].bits) - 1, w;
-    if (FMX_BITS[k].bias == FMX_SGN) {
-        const int32_t h = 1 << (FMX_BITS[k].bits - 1);
-        w = (v < -h ? -h : v > h - 1 ? h - 1 : v) & m;
-    } else {
-        w = v + FMX_BITS[k].bias;
-        w = w < 0 ? 0 : w > m ? m : w;
-    }
+    int32_t m = (1 << FMX_BITS[k].bits) - 1, w = v + FMX_BITS[k].bias;
+    w = w < 0 ? 0 : w > m ? m : w;
     p[FMX_BITS[k].slot] = (int16_t)(((int32_t)p[FMX_BITS[k].slot] & ~(m << FMX_BITS[k].shift)) | (w << FMX_BITS[k].shift));
+}
+/* ALLOY's tuning fields (FX_ALT..): SEMI (5 bits) and FINE (7) are two's complement, so a zero word means none; fmx_geta / fmx_seta are for a setting that may be one of them (the editor's and
+ * the pages' accesses by number); the others' fields are plain */
+static __attribute__((noinline)) int32_t fmx_geta(const int16_t *p, uint32_t k)
+{
+    const int32_t r = fmx_get(p, k), f = (int32_t)((k - FX_ALT) & 3u);
+    return k < FX_ALT || f > 1 ? r : f == 0 ? (r ^ 16) - 16 : (r ^ 64) - 64;
+}
+static __attribute__((noinline)) void fmx_seta(int16_t *p, uint32_t k, int32_t v)
+{
+    const uint32_t f = (k - FX_ALT) & 3u;
+    if (k >= FX_ALT && f < 2u)
+        fmx_set(p, k, (v < (f ? -64 : -16) ? (f ? -64 : -16) : v > (f ? 63 : 15) ? (f ? 63 : 15) : v) & (f ? 127 : 31));
+    else
+        fmx_set(p, k, v);
 }
 #define ENGI_GUITAR 19u          /* (chord-harp fork) eng_guitar.c: a plucked string (Karplus-Strong), our own */
 #define ENGI_ACID 20u            /* (chord-harp fork) eng_acid.c, from Clipper: a TB-303 bass line */

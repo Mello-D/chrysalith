@@ -56,7 +56,12 @@ for ai, ax in enumerate(AX):
         if sym in a.get("engines", {}): ms, res = a["engines"][sym], None
         else: ms, res = a["generic"], {k: tuple(v) for k, v in em.get(sym, {}).items()}
         if sym not in a.get("engines", {}) and not any(m.get("p") in res or (sym in OWNENV and m.get("p", "").startswith("P_OX_")) or (m.get("kind") == "filt" and sym in FILT_CUT) for m in ms): continue   # same as generic: no entry
-        s = len(moves); moves += [c for c in (cmove(m, res, sym) for m in ms) if c]; eng.append((ai, E[sym], s, len(moves) - s))
+        lst = [c for c in (cmove(m, res, sym) for m in ms) if c]
+        for s0 in range(len(moves) - len(lst) + 1):          # the same run of moves already in the table (another engine's, or the generic list's): point at it
+            if moves[s0:s0 + len(lst)] == lst: break
+        else:
+            s0 = len(moves); moves += lst
+        eng.append((ai, E[sym], s0, len(lst)))
 W = []   # (name, desc, opposite desc, comparative, axis, [(axis, weight x 10)]): the positive words only; LESS flips the sign on the device
 for name, w in T["words"].items():
     home = max(w["mix"], key=lambda k: abs(w["mix"][k]))

@@ -392,7 +392,7 @@ static const char *const N_PBM[] = {"KEY", "FIXED", "LOW"};              /* PROP
 static const char *const N_PBW[] = {"OFF", "SAW", "TRI", "SAW+T", "PLS", "SAW+P", "TRI+P", "ALL"};
 static const char *const N_PDST[] = {"OFF", "A", "B", "A+B"};            /* PROPHET's poly mod destinations (FREQ, PW) */
 static const char *const N_A2WAV[] = {"SAME", "SAW", "SQR", "TRI", "SIN", "PWM"};
-static const param_desc_t FMX_DESC[NFMX] = {
+static const param_desc_t FMX_DESC[FX_ALB + 4] = {   /* (2026-12-09: ALLOY's bank and tuning fields repeat by slot: FMX_ALB / FMX_ALT below; the X targets follow FX_ALB's place in this table) */
     PE("RANGE", N_FRNG, 3), PE("RANGE", N_FRNG, 3), PE("RANGE", N_FRNG, 3),
     PE("WAVE", N_FWAV1, 2), PE("WAVE", N_FWAV, 2), PE("WAVE", N_FWAV, 2),
     PD("LEVEL", F_PCT, 0, 127, 0), PD("LEVEL", F_PCT, 0, 127, 0), PD("LEVEL", F_PCT, 0, 127, 0), PD("NOISE", F_PCT, 0, 127, 0),
@@ -408,32 +408,17 @@ static const param_desc_t FMX_DESC[NFMX] = {
     PD("SUS", F_PCT, 0, 127, 0), PD("REL", F_PCT, 0, 127, 30), {"FE AMT", F_INT, 0, -128, 127, 0, 0}, PD("B AMT", F_PCT, 0, 127, 0),
     PE("PM>FREQ", N_PDST, 0), PE("PM>PW", N_PDST, 0), PE("PM>FLT", N_ONOFF, 0), {"PW A", F_BIPCT, 0, -64, 63, 0, 0},
     {"A FRQ", F_INT, 0, 0, 63, 24, 0}, {"B FRQ", F_INT, 0, 0, 63, 24, 0},
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
-    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
-    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},   /* (ALLOY's slot bank: eng_alloy.c fdesc names them by the module) */
     {"X1", F_INT, 0, 0, 33, 0, 0}, {"X2", F_INT, 0, 0, 33, 0, 0}, {"X3", F_INT, 0, 0, 33, 0, 0}, {"X4", F_INT, 0, 0, 33, 0, 0},   /* (ALLOY's modulation targets) */
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0},
 };
+static const param_desc_t FMX_ALB_D[7] = {                   /* ALLOY's slot fields, the same in every slot (eng_alloy.c fdesc names them by the module) */
+    {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},
+    {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},
+};
+static const param_desc_t FMX_ALT_D[4] = {{"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0}};
+static const param_desc_t *fmx_desc(uint32_t k)
+{
+    return k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
+}
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;
 static const param_desc_t *track_desc_ix(const track_t *t, uint32_t id);
@@ -442,7 +427,7 @@ static const param_desc_t *vf_desc(const track_t *t, uint32_t k)
 {
     const engine_t *e = ENGINES[eng_idx(t->eng_req)];
     const param_desc_t *d = e->fdesc ? e->fdesc(t, k) : 0;
-    return d ? d : &FMX_DESC[k];
+    return d ? d : fmx_desc(k);
 }
 /* a page row's id (uint8: a patch setting is VF(k)); the ids past P_E7 are never in a row (track_desc_ix) */
 static const param_desc_t *track_desc(const track_t *t, uint32_t id)
@@ -496,7 +481,7 @@ static const param_desc_t *track_desc_ix(const track_t *t, uint32_t id)
 static const param_desc_t *param_desc_of(uint32_t e, uint32_t id)
 {
     if (id >= P_COUNT && id < MOT_NID)                  /* (2026-11-11) FMINI's patch settings (core.h MOT_NID) */
-        return &FMX_DESC[id - P_COUNT];
+        return fmx_desc(id - P_COUNT);
     return id >= P_E0 ? &ENGINES[e]->edit[id - P_E0] : &TP[id];
 }
 
@@ -1057,7 +1042,7 @@ static const sound_row_t *sound_row(const track_t *t, uint32_t i)
     return &sr_gen[i];
 }
 static uint32_t plist_n(void) { return sound_n(&trk[song.sel]); }
-static int32_t plist_val(const track_t *t, uint32_t id) { return IS_VF(id) ? fmx_get(t->p, VFK(id)) : t->p[id]; }
+static int32_t plist_val(const track_t *t, uint32_t id) { return IS_VF(id) ? fmx_geta(t->p, VFK(id)) : t->p[id]; }
 /* (2026-11-12) the row-list pages (GR_RLIST): ENV, LFO and, in FX and ARP, the buses' and the arpeggiator's settings as a short list of rows,
  * the picture strip on top where the picture carries information (ENV, LFO, DELAY, REVERB). The same row machinery as SOUND: a fixed
  * table per page (LST_TAB, found by the page's title), a cursor each. FX's are global (song.g, GP), ARP's the track's (t->p) */
@@ -1221,7 +1206,7 @@ static const param_desc_t *page_desc(const page_t *pg, uint32_t slot, int16_t **
     }
     if (IS_VF(id)) {                                  /* (2026-11-11) FMINI's patch setting: a copy, written back on a turn */
         fmx_ui_k = (uint8_t)VFK(id);
-        fmx_ui = (int16_t)fmx_get(TSEL->p, fmx_ui_k);
+        fmx_ui = (int16_t)fmx_geta(TSEL->p, fmx_ui_k);
         *valp = &fmx_ui;
         return vf_desc(TSEL, fmx_ui_k);
     }

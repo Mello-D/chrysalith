@@ -154,7 +154,7 @@ static void al_ss_init(al_vs_t *vs, uint32_t s, uint32_t mod, uint32_t sync)
             ss->w[i] = 0;
 }
 
-static void al_note_on(track_t *t, voice_t *v)
+__attribute__((minsize)) static void al_note_on(track_t *t, voice_t *v)
 {
     al_vs_t *vs;
     uint32_t i, s;
@@ -172,7 +172,7 @@ static void al_note_on(track_t *t, voice_t *v)
 }
 
 /* the 31-tap half-band: yb (2 x m2 + 30 samples at 88.2 kHz) to m2 samples, times scale, added to dst */
-static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
+__attribute__((minsize)) static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 {
     uint32_t i, j;
     for (i = 0; i < m2; i++) {
@@ -185,7 +185,7 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
 }
 
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
-static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
+__attribute__((minsize)) static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave)
 {
     const uint32_t ns = (uint32_t)clamp(sv[0], 0, 7), cnt = 2u * m2 + AL_TAPS - 1u;
     const float x = (float)clamp(sv[1], 0, 127) * (1.0f / 127.0f), sidm = (float)clamp(sv[2], 0, 127) * (1.0f / 64.0f);
@@ -210,7 +210,7 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
 }
 
 /* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
-static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd)
+__attribute__((minsize)) static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const int32_t s1 = sv[0], s2 = sv[1], s3 = sv[2], s4 = sv[3];
@@ -352,7 +352,7 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
 
 static const float AL_NZ[10] = {1.414f, 1.4f, 1.361f, 1.304f, 1.235f, 1.166f, 1.101f, 1.046f, 1.001f, 1.001f};   /* the noise's power below half of 88.2 kHz, as a gain to put the rest back, by COLOR in eighths */
 /* NOISE: white (a uniform, RMS 0.577 of the peak) run through a one-pole low-pass for COLOR (0 white .. 127 dark: -6 dB / octave above a cutoff that falls), the level kept by the filter's noise gain */
-static void al_src_noise(al_ss_t *ss, const int16_t *sv, uint32_t m2, float *yb, float g)
+__attribute__((minsize)) static void al_src_noise(al_ss_t *ss, const int16_t *sv, uint32_t m2, float *yb, float g)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const float c = (float)clamp(sv[0], 0, 127) * (1.0f / 127.0f), a = 1.0f - 0.995f * c * c, ci = c * 8.0f, cf = ci - (float)(int32_t)ci, gn = fm_sqrtf((2.0f - a) / a) * g * (AL_NZ[(int32_t)ci] + cf * (AL_NZ[(int32_t)ci + 1] - AL_NZ[(int32_t)ci]));   /* (AL_NZ: what the half-band takes off) */
@@ -378,7 +378,7 @@ static float al_pow2(float x)
 }
 
 /* the processors, on a bus's block x[0..m2) */
-static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const int16_t *sv, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
+__attribute__((minsize)) static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const int16_t *sv, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
 {
     const uint32_t amt = (uint32_t)clamp(p[P_E0 + s], 0, 127);
     const int32_t s1 = sv[0], s2 = sv[1], fmode = clamp(sv[2], 0, 3);   /* the filter's mode: LP BP HP NOTCH */
@@ -550,7 +550,7 @@ static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f 
 #define AL_OUTG 0.5476f
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k);
 static int16_t al_xo[NPART][4];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
-static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
+__attribute__((minsize)) static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
     al_vs_t *vs = al_voice(t, v);
@@ -627,7 +627,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                         continue;
                 }
                 {
-                    const int32_t semi = fmx_get(p, AL_TUN(s, ALT_SEMI)), fine = fmx_get(p, AL_TUN(s, ALT_FINE));   /* the source's own tuning: semitones and cents off the note */
+                    const int32_t semi = fmx_geta(p, AL_TUN(s, ALT_SEMI)), fine = fmx_geta(p, AL_TUN(s, ALT_FINE));   /* the source's own tuning: semitones and cents off the note */
                     incs = semi || fine ? incf * al_pow2((float)(semi * 100 + fine) * (1.0f / 1200.0f)) : incf;
                 }
                 for (i = 0; i < cnt; i++)
@@ -681,7 +681,7 @@ static const param_desc_t AL_AMT[ALM_N] = {
     {"FOLD", F_PCT, 0, 0, 127, 36, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"FREQ", F_PCT, 0, 0, 127, 40, 0},
     {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0}, {"MIX", F_PCT, 0, 0, 127, 100, 0},
 };
-static uint32_t al_mod_of(const track_t *t, uint32_t s)
+__attribute__((minsize)) static uint32_t al_mod_of(const track_t *t, uint32_t s)
 {
     const uint32_t m = (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_MOD));
     return m < ALM_N ? m : 0u;
@@ -707,49 +707,44 @@ static const param_desc_t AL_F[] = {
  * noise, a pulse, a sync saw), sometimes joined by a ring or FM into the next, sometimes one on the second bus, then processors (a filter or a ladder first, then drive, fold, tube, crush, the high-pass),
  * settings in ranges that sound, kept under a cost of 10 (alloy_cost). The same seed and size always fill the same chain (a saved patch keeps the seed; the edits after it go over it). */
 static uint32_t al_g_rng;
-static uint32_t al_g_r(uint32_t n)                                    /* 0 .. n - 1 */
+__attribute__((minsize)) static uint32_t al_g_r(uint32_t n)                                    /* 0 .. n - 1 */
 {
     al_g_rng ^= al_g_rng << 13;
     al_g_rng ^= al_g_rng >> 17;
     al_g_rng ^= al_g_rng << 5;
     return (al_g_rng >> 8) % n;
 }
-static uint32_t al_g_pick(const uint8_t *tab, uint32_t n)             /* tab: module numbers, repeated by weight */
+__attribute__((minsize)) static uint32_t al_g_pick(const uint8_t *tab, uint32_t n)             /* tab: module numbers, repeated by weight */
 {
     return tab[al_g_r(n)];
 }
-static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a module's settings and amount in ranges that sound */
+__attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a module's settings and amount in ranges that sound: per module (base, random range) for AMOUNT, S1 .. S4 */
 {
-    int32_t a = 127, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
-    switch (m) {
-    case ALM_SAWS: s1 = 2 + (int32_t)al_g_r(6); s2 = 20 + (int32_t)al_g_r(90); s3 = 64; s4 = (int32_t)al_g_r(40); break;
-    case ALM_SAW: case ALM_SQUARE: case ALM_TRI: case ALM_SINE: s1 = (int32_t)al_g_r(3) - 1; break;
-    case ALM_TABLE: s1 = (int32_t)al_g_r(128); s2 = (int32_t)al_g_r(4); s3 = (int32_t)al_g_r(70); s4 = (int32_t)al_g_r(2) - 1; break;
-    case ALM_FM: s1 = 10 + (int32_t)al_g_r(80); s2 = (int32_t)al_g_r(16); s3 = (int32_t)al_g_r(20); s4 = (int32_t)al_g_r(2) - 1; break;
-    case ALM_NOISE: s1 = (int32_t)al_g_r(128); break;
-    case ALM_PULSE: s1 = 15 + (int32_t)al_g_r(100); s4 = (int32_t)al_g_r(2) - 1; break;
-    case ALM_SYNC: s1 = 10 + (int32_t)al_g_r(110); s4 = (int32_t)al_g_r(2) - 1; break;
-    case ALM_FILTER: a = 55 + (int32_t)al_g_r(60); s1 = 20 + (int32_t)al_g_r(70); s2 = 64; s3 = al_g_r(10) < 7 ? 0 : (int32_t)al_g_r(4); if (s3 == 1 || s3 == 2) a = 20 + (int32_t)al_g_r(55); break;   /* (a band-pass or a high-pass up high leaves nothing) */
-    case ALM_LADDER: a = 55 + (int32_t)al_g_r(55); s1 = 20 + (int32_t)al_g_r(80); s2 = 64; break;
-    case ALM_DRIVE: a = 20 + (int32_t)al_g_r(70); break;
-    case ALM_FOLD: a = 30 + (int32_t)al_g_r(70); break;
-    case ALM_TUBE: a = 25 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(128); s2 = (int32_t)al_g_r(2); break;
-    case ALM_CRUSH: a = 15 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(50); break;
-    case ALM_HIPASS: a = 10 + (int32_t)al_g_r(50); break;
-    case ALM_PHASER: a = 80 + (int32_t)al_g_r(48); s1 = 10 + (int32_t)al_g_r(70); s2 = 30 + (int32_t)al_g_r(80); s3 = 30 + (int32_t)al_g_r(70); s4 = (int32_t)al_g_r(80); break;
-    case ALM_FORMANT: a = (int32_t)al_g_r(128); s1 = 40 + (int32_t)al_g_r(60); s2 = 64; break;
-    default: break;
+    static const int8_t GT[ALM_N][5][2] = {
+        [ALM_SAWS] = {{127, 0}, {2, 6}, {20, 90}, {64, 0}, {0, 40}}, [ALM_SAW] = {{127, 0}, {-1, 3}}, [ALM_SQUARE] = {{127, 0}, {-1, 3}}, [ALM_TRI] = {{127, 0}, {-1, 3}}, [ALM_SINE] = {{127, 0}, {-1, 3}},
+        [ALM_TABLE] = {{127, 0}, {0, 127}, {0, 4}, {0, 70}, {-1, 2}}, [ALM_FM] = {{127, 0}, {10, 80}, {0, 16}, {0, 20}, {-1, 2}}, [ALM_NOISE] = {{127, 0}, {0, 127}},
+        [ALM_PULSE] = {{127, 0}, {15, 100}, {0, 0}, {0, 0}, {-1, 2}}, [ALM_SYNC] = {{127, 0}, {10, 110}, {0, 0}, {0, 0}, {-1, 2}},
+        [ALM_FILTER] = {{55, 60}, {20, 70}, {64, 0}}, [ALM_LADDER] = {{55, 55}, {20, 80}, {64, 0}}, [ALM_DRIVE] = {{20, 70}}, [ALM_FOLD] = {{30, 70}},
+        [ALM_TUBE] = {{25, 75}, {0, 127}, {0, 2}}, [ALM_CRUSH] = {{15, 75}, {0, 50}}, [ALM_HIPASS] = {{10, 50}},
+        [ALM_PHASER] = {{80, 48}, {10, 70}, {30, 80}, {30, 70}, {0, 80}}, [ALM_FORMANT] = {{0, 127}, {40, 60}, {64, 0}},
+    };
+    int32_t v[5], f;
+    for (f = 0; f < 5; f++)
+        v[f] = GT[m][f][0] + (GT[m][f][1] ? (int32_t)al_g_r((uint32_t)GT[m][f][1]) : 0);
+    if (m == ALM_FILTER) {                                            /* (a band-pass or a high-pass up high leaves nothing) */
+        v[3] = al_g_r(10) < 7 ? 0 : (int32_t)al_g_r(4);
+        if (v[3] == 1 || v[3] == 2)
+            v[0] = 20 + (int32_t)al_g_r(55);
     }
-    if (AL_SRC(m) && s != 0u)
-        a = 70 + (int32_t)al_g_r(58);
+    {
+    const int32_t a = AL_SRC(m) && s != 0u ? 70 + (int32_t)al_g_r(58) : v[0];
     fmx_set(p, AL_FLD(s, ALF_MOD), (int32_t)m);
     p[P_E0 + s] = (int16_t)a;
-    fmx_set(p, AL_FLD(s, ALF_S1), s1);
-    fmx_set(p, AL_FLD(s, ALF_S2), s2);
-    fmx_set(p, AL_FLD(s, ALF_S3), s3);
-    fmx_set(p, AL_FLD(s, ALF_S4), s4);
+    for (f = 1; f < 5; f++)
+        fmx_set(p, AL_FLD(s, ALF_S1 + f - 1), v[f]);
+    }
 }
-static void al_gen(track_t *t)
+__attribute__((minsize)) static void al_gen(track_t *t)
 {
     static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE};
     static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM};
@@ -829,7 +824,7 @@ static void al_gen(track_t *t)
             break;
     }
 }
-static void al_onput(track_t *t, uint32_t id)
+__attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 {
     if (id == P_ALSD || id == P_ALSZ)
         al_gen(t);
@@ -839,7 +834,7 @@ static const char *const N_ALLOY_XT[33] = {"OFF", "1 S1", "1 S2", "1 S3", "1 S4"
 static const param_desc_t AL_X[4] = {
     {"X1", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT}, {"X2", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT}, {"X3", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT}, {"X4", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
 };
-static void al_modx(track_t *t, uint32_t k, int32_t q15)
+__attribute__((minsize)) static void al_modx(track_t *t, uint32_t k, int32_t q15)
 {
     int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
     if (k >= 4u) {
@@ -897,7 +892,7 @@ static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
 }
 /* a legacy preset (and its edits) names the fixed layout: P_E0..3 the four stages' modules, P_E4..7 their amounts; the settings in the old packed ids (alloy_data.h ALLOY_X).
  * They are converted to slots: 0 SAWS, 1 the basic source, 2 the high-pass, 4..7 the stages (so the matrix's AMT 1..4 destinations still reach the stage amounts) */
-static uint32_t al_pset(int16_t *p, uint32_t pi)
+__attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
 {
     static const uint8_t old_mod[5] = {ALM_OFF, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_LADDER};
     static const uint8_t old_wave[6] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_FM};
@@ -943,7 +938,7 @@ static uint32_t al_pset(int16_t *p, uint32_t pi)
 }
 
 /* the EDIT page leaves out what an empty slot (and a module's unused fourth setting) holds: its ROUTE, AMOUNT and settings (id: a VF id or a plain one). The edits stay. (edit.c ed_eng_skip) */
-uint32_t alloy_hidden(const track_t *t, uint32_t id)
+__attribute__((minsize)) uint32_t alloy_hidden(const track_t *t, uint32_t id)
 {
     uint32_t s, f;
     if (IS_VF(id)) {
@@ -966,7 +961,7 @@ uint32_t alloy_hidden(const track_t *t, uint32_t id)
 }
 /* the sound assistant's slot-aware moves (tools/assistant/words.json, "AL_*"; edit.c as_run): code 0 the first filter's cutoff (a FILTER or LADDER; with none the part's filter), 1 its RES (else the
  * part's), 2 the first DRIVE, FOLD or TUBE amount (else the part's drive), 3 the first SAWS' SPREAD, 4 its SIDES, 5 its DRIFT, 6 the first FM's INDEX, 7 the first HIPASS's frequency, 8 the first CRUSH's bits */
-uint32_t alloy_target(const track_t *t, uint32_t code)
+__attribute__((minsize)) uint32_t alloy_target(const track_t *t, uint32_t code)
 {
     uint32_t s;
     for (s = 0; s < 8u; s++) {
@@ -984,7 +979,7 @@ uint32_t alloy_target(const track_t *t, uint32_t code)
     return code == 0u ? P_FCUT : code == 1u ? P_FRES : code == 2u ? P_FDRV : 0xFFFFu;
 }
 /* a number that changes when the slots' modules do (edit.c's count of the rows is kept until it changes) */
-uint32_t alloy_sig(const track_t *t)
+__attribute__((minsize)) uint32_t alloy_sig(const track_t *t)
 {
     uint32_t s, h = 0;
     for (s = 0; s < 8u; s++)

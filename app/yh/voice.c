@@ -1941,7 +1941,9 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
             if (e->ownenv) {            /* an engine with its own envelope renders at 1.0: OSC+ follows what the engine put out (a held tone, then a click, without it) */
                 int32_t pre[CTL], pk = 0, old = v->oxlv, nw;
                 uint32_t j;
-                vmod_t mo = m;
+                vmod_t mo;
+                mo.inc = m.inc, mo.pitch16 = m.pitch16, mo.amp0 = m.amp0, mo.amp1 = m.amp1, mo.cutoff = m.cutoff, mo.shape = m.shape, mo.envq15 = m.envq15, mo.fine = m.fine;   /* (field by field: the whole struct's copy became a call to memcpy in XIP, which RAM code may not make); x is for ALLOY, not read here */
+                mo.x[0] = mo.x[1] = mo.x[2] = mo.x[3] = 0;
                 memcpy(pre, out, n * sizeof pre[0]);
                 e->render(t, v, out, n, &m);
                 for (j = 0; j < n; j++) {

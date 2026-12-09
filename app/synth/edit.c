@@ -801,7 +801,7 @@ static int32_t ed_get(uint32_t k, uint32_t id)
     const track_t *t = &trk[k];
     uint32_t i;
     if (id >= P_COUNT)
-        return fmx_get(t->p, id - P_COUNT);
+        return fmx_geta(t->p, id - P_COUNT);
     if (syn_ch_on[k])
         for (i = 0; i < 4u; i++)
             if (SYN_CHP[t->eng_req % NENGINES][i] == id)
@@ -813,7 +813,7 @@ static void ed_put(uint32_t k, uint32_t id, int32_t v)
     track_t *t = &trk[k];
     uint32_t i;
     if (id >= P_COUNT) {
-        fmx_set(t->p, id - P_COUNT, v);
+        fmx_seta(t->p, id - P_COUNT, v);
         return;
     }
     if (syn_ch_on[k])
