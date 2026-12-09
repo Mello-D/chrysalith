@@ -423,20 +423,25 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         const float fg = (float)fmod_g((int32_t)(amt << 8) + m->cutoff + (v->pitch16 - 60 * 16) * ((clamp(s2, 0, 127) * 9) >> 6)) * (1.0f / 4096.0f);   /* KEY: the cutoff's follow, 64 = 9 (SUPER's), 127 = 18 */
         const float fc = 2.0f / (24000.0f * 24000.0f);
         float st0 = al_f(ss->w[0]), st1 = al_f(ss->w[1]), st2 = al_f(ss->w[2]), st3 = al_f(ss->w[3]);
+        const float lG = fg / (1.0f + fg), lG2 = lG * lG, lrc = 1.0f / (1.0f + kres * lG2 * lG2);   /* (the ladder's divisor is the chunk's: one divide a chunk, not a sample: the unit's divide is dear) */
+        float rc = 1.0f / (1.0f + fg * (fg + fk0 + fc * st0 * st0));       /* (the filter's 1 / (1 + g (g + k)): exact at the chunk's start, then one Newton step a sample from the last: k moves a little between samples) */
         for (i = 0; i < m2; i++) {
             float h = x[i];
             if (mod == ALM_FILTER) {
                 float kk = fk0 + fc * st0 * st0, hpf, bp, lp;
-                hpf = (h - (kk + fg) * st0 - st1) / (1.0f + fg * (fg + kk));
+                const float dn = 1.0f + fg * (fg + kk);
+                rc = rc * (2.0f - dn * rc);
+                rc = rc * (2.0f - dn * rc);
+                hpf = (h - (kk + fg) * st0 - st1) * rc;
                 bp = fg * hpf + st0;
                 lp = fg * bp + st1;
                 st0 = fg * hpf + bp;
                 st1 = fg * bp + lp;
                 h = fmode == 0 ? lp : fmode == 1 ? bp * kk : fmode == 2 ? hpf : lp + hpf;   /* (the band-pass at unit peak: its damping times it) */
             } else {                                                  /* a 24 dB ladder (four TPT one-poles, the feedback solved without a delay; Zavalishin), the input softly limited */
-                const float G = fg / (1.0f + fg), a = 1.0f - G, G2 = G * G, G4 = G2 * G2;
+                const float G = fg / (1.0f + fg), a = 1.0f - G, G2 = G * G;
                 float Sx = G2 * G * a * st0 + G2 * a * st1 + G * a * st2 + a * st3, u, y1, y2, y3, y4;
-                u = (h - kres * Sx) / (1.0f + kres * G4);
+                u = (h - kres * Sx) * lrc;
                 u = u > 60000.0f ? 60000.0f : u < -60000.0f ? -60000.0f : u;           /* a cubic limiter, flat to the 12000 of a full signal */
                 u -= u * u * u * (1.0f / (3.0f * 60000.0f * 60000.0f));
                 y1 = G * u + a * st0;
@@ -506,13 +511,14 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         const float vp = (float)amt * (4.0f / 127.0f), vf = vp - (float)((uint32_t)vp > 3u ? 3 : (int32_t)vp), sh = al_pow2((float)(clamp(s2, 0, 127) - 64) * (1.0f / 64.0f)),
                     bw = 2.0f * al_pow2(-2.47f * (float)clamp(s1, 0, 127) * (1.0f / 127.0f)), mk = 4.0f;   /* (the width's scale, 2 .. 0.36; mk: the make-up for the narrow bands) */
         const uint32_t v0 = (uint32_t)vp > 3u ? 3u : (uint32_t)vp;
-        float gg[3], kk[3], st[6];
+        float gg[3], kk[3], rr[3], st[6];
         uint32_t b;
         for (b = 0; b < 3u; b++) {
             const float f = (FV[v0][b] + vf * (FV[v0 + 1u][b] - FV[v0][b])) * sh, w0 = f * (1.0f / 44100.0f) * 3.14159265f, w = w0 > 1.2f ? 1.2f : w0,
                         b0 = (FV[v0][3u + b] + vf * (FV[v0 + 1u][3u + b] - FV[v0][3u + b])) * bw;
             gg[b] = w * (1.0f + w * w * (0.33333334f + w * w * 0.13333334f));
             kk[b] = b0 / (f > 50.0f ? f : 50.0f);
+            rr[b] = 1.0f / (1.0f + gg[b] * (gg[b] + kk[b]));
             st[2u * b] = al_f(ss->w[2u * b]);
             st[2u * b + 1u] = al_f(ss->w[2u * b + 1u]);
         }
@@ -520,7 +526,7 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
             const float h = x[i];
             float o = 0.0f;
             for (b = 0; b < 3u; b++) {
-                const float g = gg[b], k = kk[b], hp = (h - (k + g) * st[2u * b] - st[2u * b + 1u]) / (1.0f + g * (g + k)), bp = g * hp + st[2u * b], lp = g * bp + st[2u * b + 1u];
+                const float g = gg[b], k = kk[b], hp = (h - (k + g) * st[2u * b] - st[2u * b + 1u]) * rr[b], bp = g * hp + st[2u * b], lp = g * bp + st[2u * b + 1u];
                 st[2u * b] = g * hp + bp;
                 st[2u * b + 1u] = g * bp + lp;
                 o += FA[b] * k * bp;
@@ -999,7 +1005,7 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
     return 0;
 }
 
-/* the EDIT page leaves out what an empty slot (and a module's unused fourth setting) holds: its ROUTE, AMOUNT and settings (id: a VF id or a plain one). The edits stay. (edit.c ed_eng_skip) */
+/* the EDIT page leaves out what an empty slot (and a module's unused fourth setting) holds: its settings (id: a VF id or a plain one). The edits stay. (edit.c ed_eng_skip) */
 __attribute__((minsize)) uint32_t alloy_hidden(const track_t *t, uint32_t id)
 {
     uint32_t s, f;
@@ -1019,7 +1025,7 @@ __attribute__((minsize)) uint32_t alloy_hidden(const track_t *t, uint32_t id)
     } else {
         return 0;
     }
-    return al_mod_of(t, s) == ALM_OFF || (f >= ALF_S1 && al_fdesc(t, FX_ALB + 7u * s + f) == &AL_F[15]);
+    return (f >= ALF_S1 && al_mod_of(t, s) == ALM_OFF) || (f >= ALF_S1 && al_fdesc(t, FX_ALB + 7u * s + f) == &AL_F[15]);   /* (an empty slot keeps its MODULE, ROUTE and AMOUNT: its page is always there) */
 }
 /* the sound assistant's slot-aware moves (tools/assistant/words.json, "AL_*"; edit.c as_run): code 0 the first filter's cutoff (a FILTER or LADDER; with none the part's filter), 1 its RES (else the
  * part's), 2 the first DRIVE, FOLD or TUBE amount (else the part's drive), 3 the first SAWS' SPREAD, 4 its SIDES, 5 its DRIFT, 6 the first FM's INDEX, 7 the first HIPASS's frequency, 8 the first CRUSH's bits */
@@ -1050,37 +1056,37 @@ __attribute__((minsize)) uint32_t alloy_sig(const track_t *t)
 }
 static const sound_row_t ALLOY_ROWS[] = {
     {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
-    {"SLOT 1 SET", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
-    {"SLOT 1 SET B", {VF(FX_ALB + 0 + 6), VF(FX_ALT + 3), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 1 TUNE", {VF(FX_ALT + 0), VF(FX_ALT + 1), VF(FX_ALT + 2)}, {0, 0, 0}},
+    {"SLOT 1", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
+    {"SLOT 1", {VF(FX_ALB + 0 + 6), VF(FX_ALT + 3), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 1", {VF(FX_ALT + 0), VF(FX_ALT + 1), VF(FX_ALT + 2)}, {0, 0, 0}},
     {"SLOT 2", {VF(FX_ALB + 7), VF(FX_ALB + 7 + 1), P_E1}, {"SLOT 2", 0, 0}},
-    {"SLOT 2 SET", {VF(FX_ALB + 7 + 3), VF(FX_ALB + 7 + 4), VF(FX_ALB + 7 + 5)}, {0, 0, 0}},
-    {"SLOT 2 SET B", {VF(FX_ALB + 7 + 6), VF(FX_ALT + 7), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 2 TUNE", {VF(FX_ALT + 4), VF(FX_ALT + 5), VF(FX_ALT + 6)}, {0, 0, 0}},
+    {"SLOT 2", {VF(FX_ALB + 7 + 3), VF(FX_ALB + 7 + 4), VF(FX_ALB + 7 + 5)}, {0, 0, 0}},
+    {"SLOT 2", {VF(FX_ALB + 7 + 6), VF(FX_ALT + 7), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 2", {VF(FX_ALT + 4), VF(FX_ALT + 5), VF(FX_ALT + 6)}, {0, 0, 0}},
     {"SLOT 3", {VF(FX_ALB + 14), VF(FX_ALB + 14 + 1), P_E2}, {"SLOT 3", 0, 0}},
-    {"SLOT 3 SET", {VF(FX_ALB + 14 + 3), VF(FX_ALB + 14 + 4), VF(FX_ALB + 14 + 5)}, {0, 0, 0}},
-    {"SLOT 3 SET B", {VF(FX_ALB + 14 + 6), VF(FX_ALT + 11), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 3 TUNE", {VF(FX_ALT + 8), VF(FX_ALT + 9), VF(FX_ALT + 10)}, {0, 0, 0}},
+    {"SLOT 3", {VF(FX_ALB + 14 + 3), VF(FX_ALB + 14 + 4), VF(FX_ALB + 14 + 5)}, {0, 0, 0}},
+    {"SLOT 3", {VF(FX_ALB + 14 + 6), VF(FX_ALT + 11), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 3", {VF(FX_ALT + 8), VF(FX_ALT + 9), VF(FX_ALT + 10)}, {0, 0, 0}},
     {"SLOT 4", {VF(FX_ALB + 21), VF(FX_ALB + 21 + 1), P_E3}, {"SLOT 4", 0, 0}},
-    {"SLOT 4 SET", {VF(FX_ALB + 21 + 3), VF(FX_ALB + 21 + 4), VF(FX_ALB + 21 + 5)}, {0, 0, 0}},
-    {"SLOT 4 SET B", {VF(FX_ALB + 21 + 6), VF(FX_ALT + 15), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 4 TUNE", {VF(FX_ALT + 12), VF(FX_ALT + 13), VF(FX_ALT + 14)}, {0, 0, 0}},
+    {"SLOT 4", {VF(FX_ALB + 21 + 3), VF(FX_ALB + 21 + 4), VF(FX_ALB + 21 + 5)}, {0, 0, 0}},
+    {"SLOT 4", {VF(FX_ALB + 21 + 6), VF(FX_ALT + 15), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 4", {VF(FX_ALT + 12), VF(FX_ALT + 13), VF(FX_ALT + 14)}, {0, 0, 0}},
     {"SLOT 5", {VF(FX_ALB + 28), VF(FX_ALB + 28 + 1), P_E4}, {"SLOT 5", 0, 0}},
-    {"SLOT 5 SET", {VF(FX_ALB + 28 + 3), VF(FX_ALB + 28 + 4), VF(FX_ALB + 28 + 5)}, {0, 0, 0}},
-    {"SLOT 5 SET B", {VF(FX_ALB + 28 + 6), VF(FX_ALT + 19), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 5 TUNE", {VF(FX_ALT + 16), VF(FX_ALT + 17), VF(FX_ALT + 18)}, {0, 0, 0}},
+    {"SLOT 5", {VF(FX_ALB + 28 + 3), VF(FX_ALB + 28 + 4), VF(FX_ALB + 28 + 5)}, {0, 0, 0}},
+    {"SLOT 5", {VF(FX_ALB + 28 + 6), VF(FX_ALT + 19), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 5", {VF(FX_ALT + 16), VF(FX_ALT + 17), VF(FX_ALT + 18)}, {0, 0, 0}},
     {"SLOT 6", {VF(FX_ALB + 35), VF(FX_ALB + 35 + 1), P_E5}, {"SLOT 6", 0, 0}},
-    {"SLOT 6 SET", {VF(FX_ALB + 35 + 3), VF(FX_ALB + 35 + 4), VF(FX_ALB + 35 + 5)}, {0, 0, 0}},
-    {"SLOT 6 SET B", {VF(FX_ALB + 35 + 6), VF(FX_ALT + 23), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 6 TUNE", {VF(FX_ALT + 20), VF(FX_ALT + 21), VF(FX_ALT + 22)}, {0, 0, 0}},
+    {"SLOT 6", {VF(FX_ALB + 35 + 3), VF(FX_ALB + 35 + 4), VF(FX_ALB + 35 + 5)}, {0, 0, 0}},
+    {"SLOT 6", {VF(FX_ALB + 35 + 6), VF(FX_ALT + 23), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 6", {VF(FX_ALT + 20), VF(FX_ALT + 21), VF(FX_ALT + 22)}, {0, 0, 0}},
     {"SLOT 7", {VF(FX_ALB + 42), VF(FX_ALB + 42 + 1), P_E6}, {"SLOT 7", 0, 0}},
-    {"SLOT 7 SET", {VF(FX_ALB + 42 + 3), VF(FX_ALB + 42 + 4), VF(FX_ALB + 42 + 5)}, {0, 0, 0}},
-    {"SLOT 7 SET B", {VF(FX_ALB + 42 + 6), VF(FX_ALT + 27), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 7 TUNE", {VF(FX_ALT + 24), VF(FX_ALT + 25), VF(FX_ALT + 26)}, {0, 0, 0}},
+    {"SLOT 7", {VF(FX_ALB + 42 + 3), VF(FX_ALB + 42 + 4), VF(FX_ALB + 42 + 5)}, {0, 0, 0}},
+    {"SLOT 7", {VF(FX_ALB + 42 + 6), VF(FX_ALT + 27), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 7", {VF(FX_ALT + 24), VF(FX_ALT + 25), VF(FX_ALT + 26)}, {0, 0, 0}},
     {"SLOT 8", {VF(FX_ALB + 49), VF(FX_ALB + 49 + 1), P_E7}, {"SLOT 8", 0, 0}},
-    {"SLOT 8 SET", {VF(FX_ALB + 49 + 3), VF(FX_ALB + 49 + 4), VF(FX_ALB + 49 + 5)}, {0, 0, 0}},
-    {"SLOT 8 SET B", {VF(FX_ALB + 49 + 6), VF(FX_ALT + 31), 0xFF}, {0, "WAVE", 0}},
-    {"SLOT 8 TUNE", {VF(FX_ALT + 28), VF(FX_ALT + 29), VF(FX_ALT + 30)}, {0, 0, 0}},
+    {"SLOT 8", {VF(FX_ALB + 49 + 3), VF(FX_ALB + 49 + 4), VF(FX_ALB + 49 + 5)}, {0, 0, 0}},
+    {"SLOT 8", {VF(FX_ALB + 49 + 6), VF(FX_ALT + 31), 0xFF}, {0, "WAVE", 0}},
+    {"SLOT 8", {VF(FX_ALT + 28), VF(FX_ALT + 29), VF(FX_ALT + 30)}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX), VF(FX_ALX + 1), VF(FX_ALX + 2)}, {0, 0, 0}},
     {"MOD TO 4", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
     {"RANDOM", {0x100u + P_ALSD, 0x100u + P_ALSZ, 0xFF}, {0, 0, 0}},
