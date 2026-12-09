@@ -384,11 +384,11 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
             x[i] = h + da * (y - h);
         }
     } else if (mod == ALM_FOLD) {                                     /* a triangle fold, its corners rounded; 12000 = 1. First-order antiderivative antialiasing: the average of the fold between the last sample and this one */
-        const float dg = 1.0f + (float)amt * (1.0f / 16.0f);
+        const float dg = 1.0f + (float)amt * (1.0f / 16.0f), fa = amt >= 24u ? 1.0f : (float)amt * (1.0f / 24.0f);   /* (fa: amount 0 is a bypass, the fold fades in over the first 24: the curve is not a straight line at small levels) */
         float z1 = al_f(ss->w[0]);
         for (i = 0; i < m2; i++) {
-            float z = x[i] * (dg * (1.0f / 12000.0f)), d = z - z1;
-            x[i] = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) / d : al_fold_f(0.5f * (z + z1)));
+            float z = x[i] * (dg * (1.0f / 12000.0f)), d = z - z1, y = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) / d : al_fold_f(0.5f * (z + z1)));
+            x[i] += fa * (y - x[i]);
             z1 = z;
         }
         ss->w[0] = al_bits(z1);
