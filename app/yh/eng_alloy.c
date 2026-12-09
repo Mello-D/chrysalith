@@ -495,6 +495,36 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         }
         for (b = 0; b < 6u; b++)
             ss->w[b] = al_bits(st[b]);
+    } else if (mod == ALM_PHASER) {                                   /* four first-order all-passes swept by a sine LFO (RATE .05 .. 6.4 Hz, DEPTH 0 .. 3 octaves about CENTER 200 .. 3200 Hz), FDBK feeds the output back; AMOUNT = MIX: 0 a bypass,
+                                                                       * 127 half dry and half all-passed (the deepest notches) */
+        const float mix = (float)amt * (0.5f / 127.0f), fb = (float)clamp(sv[3], 0, 127) * (0.9f / 127.0f), depth = (float)clamp(sv[1], 0, 127) * (3.0f / 127.0f),
+                    cen = 200.0f * al_pow2((float)clamp(sv[2], 0, 127) * (4.0f / 127.0f)), rate = 0.05f * al_pow2((float)clamp(sv[0], 0, 127) * (7.0f / 127.0f));
+        const uint32_t pinc = (uint32_t)(rate * (4294967296.0f / 44100.0f));
+        float z[4], yl = al_f(ss->w[5]);
+        uint32_t lp = (uint32_t)ss->w[4], b;
+        float aa, f, w, gg;
+        for (b = 0; b < 4u; b++)
+            z[b] = al_f(ss->w[b]);
+        f = cen * al_pow2(depth * al_sinu((float)lp * 2.3283064e-10f));          /* (the sweep: constant over the chunk) */
+        f = f > 12000.0f ? 12000.0f : f;
+        w = f * (1.0f / 44100.0f) * 3.14159265f;
+        gg = w * (1.0f + w * w * (0.33333334f + w * w * 0.13333334f));              /* tan(w) */
+        aa = (gg - 1.0f) / (gg + 1.0f);
+        for (i = 0; i < m2; i++) {
+            const float xi = x[i];
+            float y = xi + fb * yl;
+            for (b = 0; b < 4u; b++) {
+                const float o = aa * y + z[b];
+                z[b] = y - aa * o;
+                y = o;
+            }
+            yl = y;
+            x[i] = xi + mix * (y - xi);
+        }
+        for (b = 0; b < 4u; b++)
+            ss->w[b] = al_bits(z[b]);
+        ss->w[4] = (int32_t)(lp + m2 * pinc);
+        ss->w[5] = al_bits(yl);
     } else if (mod == ALM_HIPASS) {                                   /* the 12 dB high-pass at (AMOUNT / 64) x the note's frequency (SUPER's, TPT after Zavalishin) */
         float fc0 = incf * 2.3283064e-10f * (float)amt * (1.0f / 64.0f), w = fc0 * 3.14159265f, gg, a1, a2, a3, ic1 = al_f(ss->w[0]), ic2 = al_f(ss->w[1]);
         if (w > 1.2f)
@@ -516,7 +546,7 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
 
 /* each source's RMS squared per unit of peak (a saw 1/3, a square 1, a triangle 1/3, a sine 1/2, the table's frames 0.3^2), so the sources are matched by RMS; AL_OUTG brings the
  * whole voice down 5.2 dB (the wave with the most crest, the table's brightest frame, then stays under the knee; ANALOG and SUPER INIT are 6 dB under ALLOY's old level) */
-static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f, 0.0f};
+static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 #define AL_OUTG 0.5476f
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k);
 static int16_t al_xo[NPART][4];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
@@ -637,7 +667,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 }
 
 /* the module names, and what a slot's AMOUNT and four settings are for each (the engine's desc and fdesc hooks) */
-static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE", "FORMANT"};
+static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE", "FORMANT", "PHASER"};
 static const char *const N_ALLOY_BUS[] = {"A", "B", "A MULT", "B MULT", "A > FM", "B > FM"};
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
 static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
@@ -649,7 +679,7 @@ static const param_desc_t AL_AMT[ALM_N] = {
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0},
     {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0},
     {"FOLD", F_PCT, 0, 0, 127, 36, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"FREQ", F_PCT, 0, 0, 127, 40, 0},
-    {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0},
+    {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0}, {"MIX", F_PCT, 0, 0, 127, 100, 0},
 };
 static uint32_t al_mod_of(const track_t *t, uint32_t s)
 {
@@ -669,7 +699,8 @@ static const param_desc_t AL_F[] = {
     {"COLOR", F_PCT, 0, 0, 127, 0, 0}, {"WIDTH", F_PCT, 0, 0, 127, 64, 0}, {"RATIO", F_PCT, 0, 0, 127, 40, 0}, {"RATE", F_PCT, 0, 0, 127, 0, 0},        /* 16 .. 19 */
     {"BIAS", F_PCT, 0, 0, 127, 0, 0}, {"CLIP", F_ENUM, 0, 0, 1, 0, N_ALLOY_CLIP}, {"MODE", F_ENUM, 0, 0, 3, 0, N_ALLOY_FMODE},                       /* 20 .. 22 */
     {"SHIFT", F_PCT, 0, 0, 127, 64, 0},
-    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"RESET", F_ENUM, 0, 0, 1, 0, N_ALLOY_RESET}, {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_STACKW},   /* 24 .. 27 */                                                                                                              /* 23 */
+    {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"RESET", F_ENUM, 0, 0, 1, 0, N_ALLOY_RESET}, {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_STACKW},   /* 24 .. 27 */
+    {"RATE", F_PCT, 0, 0, 127, 40, 0}, {"DEPTH", F_PCT, 0, 0, 127, 70, 0}, {"CENTER", F_PCT, 0, 0, 127, 64, 0}, {"FDBK", F_PCT, 0, 0, 127, 40, 0},   /* 28 .. 31 */                                                                                                              /* 23 */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -705,6 +736,7 @@ static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a modul
     case ALM_TUBE: a = 25 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(128); s2 = (int32_t)al_g_r(2); break;
     case ALM_CRUSH: a = 15 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(50); break;
     case ALM_HIPASS: a = 10 + (int32_t)al_g_r(50); break;
+    case ALM_PHASER: a = 80 + (int32_t)al_g_r(48); s1 = 10 + (int32_t)al_g_r(70); s2 = 30 + (int32_t)al_g_r(80); s3 = 30 + (int32_t)al_g_r(70); s4 = (int32_t)al_g_r(80); break;
     case ALM_FORMANT: a = (int32_t)al_g_r(128); s1 = 40 + (int32_t)al_g_r(60); s2 = 64; break;
     default: break;
     }
@@ -721,7 +753,7 @@ static void al_gen(track_t *t)
 {
     static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE};
     static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM};
-    static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT};
+    static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 127), size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
@@ -855,6 +887,8 @@ static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
         return f == 0u ? &AL_F[m == ALM_NOISE ? 16 : 19] : &AL_F[15];
     if (m == ALM_PULSE || m == ALM_SYNC)
         return f == 0u ? &AL_F[m == ALM_PULSE ? 17 : 18] : f == 3u ? &AL_F[6] : &AL_F[15];
+    if (m == ALM_PHASER)
+        return &AL_F[28u + f];
     if (m == ALM_FORMANT)
         return f == 0u ? &AL_F[13] : f == 1u ? &AL_F[23] : &AL_F[15];
     if (m == ALM_TUBE)

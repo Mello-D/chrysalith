@@ -221,7 +221,7 @@ Any engine can go on any pitched track; DRUM goes on the DRUMS track. **27 engin
 | **PROPHET** | 210 | a Prophet-5-style voice on ANALOG's oscillators and ladder filter |
 | **STRINGS** | 15 | a 1970s string machine with divide-down registers |
 | **SUPER** | 21 | a seven-saw supersaw voice, this project's own, in development (SPREAD, SIDES, HPF, DRIFT and an optional filter; the presets are a first French house / synthwave set) |
-| **ALLOY** | 16 | a build-your-own voice, this project's own: eight slots in any order on two buses, 18 modules (saws, basic waves, wavetable, FM, pulse, sync, noise; filter, ladder, formant, drive, fold, tube, crush, high-pass), ring and FM joins, X1 to X4 modulation of any slot's settings (per note too), and a RANDOM that builds a chain from a seed; see the [manual](docs/MANUAL.md) |
+| **ALLOY** | 16 | a build-your-own voice, this project's own: eight slots in any order on two buses, 19 modules (saws, basic waves, wavetable, FM, pulse, sync, noise; filter, ladder, formant, phaser, drive, fold, tube, crush, high-pass), ring and FM joins, X1 to X4 modulation of any slot's settings (per note too), and a RANDOM that builds a chain from a seed; see the [manual](docs/MANUAL.md) |
 | **TERRAIN** | 11 | wavetable surfaces you scan over |
 | **VECTOR** | 19 | vector synthesis, after the Prophet VS and the Wavestation |
 | **VOICE** | 15 | sung vowels: formant synthesis after Klatt |

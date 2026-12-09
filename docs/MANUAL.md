@@ -391,7 +391,7 @@ settings for that module. ROUTE puts the slot on bus A or B, and for a source sa
 | Kind | Modules |
 | --- | --- |
 | Sources | SAWS (up to seven, SPREAD, SIDES, DRIFT), SAW, SQUARE, TRI, SINE, TABLE (POS, WARP mode and amount), FM (INDEX, RATIO, FEEDBACK), PULSE (WIDTH), SYNC (hard sync, RATIO), NOISE (COLOR) |
-| Processors | FILTER (RES, KEY, MODE LP/BP/HP/NOTCH), LADDER (24 dB, RES, KEY), HIPASS, DRIVE, FOLD, TUBE (BIAS, SOFT/HARD), CRUSH (bits, RATE), FORMANT (VOWEL A E I O U, RES, SHIFT) |
+| Processors | FILTER (RES, KEY, MODE LP/BP/HP/NOTCH), LADDER (24 dB, RES, KEY), HIPASS, DRIVE, FOLD, TUBE (BIAS, SOFT/HARD), CRUSH (bits, RATE), FORMANT (VOWEL A E I O U, RES, SHIFT), PHASER (MIX, RATE, DEPTH, CENTER, FDBK: four all-passes swept by an LFO) |
 
 Every source also has a **TUNE** row: SEMI (-12 to +12 semitones off the note), FINE (-50 to +50 cents) and RESET (FREE: the phase starts at random; KEY: every note starts the source at the same phase, for a punchy start). Two sources a few cents apart, or a fifth apart, make a unison or a chord from any wave. A stack of SAWS also has a **WAVE** setting: SAW, SQUARE, TRI or SINE, so the same spread, sides and drift work on other waves (at the same RMS as the saw).
 

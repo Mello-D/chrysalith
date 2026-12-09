@@ -688,7 +688,7 @@ uint32_t alloy_cost(const int16_t *p)
         c = 2u + h / 2u;
         for (k = 0; k < 8u; k++) {
             const int32_t m = fmx_get(p, AL_FLD(k, ALF_MOD));
-            c += m == ALM_FILTER || m == ALM_FOLD ? 1u : m == ALM_LADDER || m == ALM_FORMANT ? 2u : 0u;
+            c += m == ALM_FILTER || m == ALM_FOLD ? 1u : m == ALM_LADDER || m == ALM_FORMANT ? 2u : m == ALM_PHASER ? 1u : 0u;
         }
     return c < VCOST_ANALOG ? VCOST_ANALOG : c;
 }
