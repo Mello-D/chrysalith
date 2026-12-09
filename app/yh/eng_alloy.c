@@ -615,6 +615,135 @@ static const param_desc_t AL_F[] = {
     {"BIAS", F_PCT, 0, 0, 127, 0, 0}, {"CLIP", F_ENUM, 0, 0, 1, 0, N_ALLOY_CLIP}, {"MODE", F_ENUM, 0, 0, 3, 0, N_ALLOY_FMODE},                       /* 20 .. 22 */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
+/* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
+ * noise, a pulse, a sync saw), sometimes joined by a ring or FM into the next, sometimes one on the second bus, then processors (a filter or a ladder first, then drive, fold, tube, crush, the high-pass),
+ * settings in ranges that sound, kept under a cost of 10 (alloy_cost). The same seed and size always fill the same chain (a saved patch keeps the seed; the edits after it go over it). */
+static uint32_t al_g_rng;
+static uint32_t al_g_r(uint32_t n)                                    /* 0 .. n - 1 */
+{
+    al_g_rng ^= al_g_rng << 13;
+    al_g_rng ^= al_g_rng >> 17;
+    al_g_rng ^= al_g_rng << 5;
+    return (al_g_rng >> 8) % n;
+}
+static uint32_t al_g_pick(const uint8_t *tab, uint32_t n)             /* tab: module numbers, repeated by weight */
+{
+    return tab[al_g_r(n)];
+}
+static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a module's settings and amount in ranges that sound */
+{
+    int32_t a = 127, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
+    switch (m) {
+    case ALM_SAWS: s1 = 2 + (int32_t)al_g_r(6); s2 = 20 + (int32_t)al_g_r(90); s3 = 64; s4 = (int32_t)al_g_r(40); break;
+    case ALM_SAW: case ALM_SQUARE: case ALM_TRI: case ALM_SINE: s1 = (int32_t)al_g_r(3) - 1; break;
+    case ALM_TABLE: s1 = (int32_t)al_g_r(128); s2 = (int32_t)al_g_r(4); s3 = (int32_t)al_g_r(70); s4 = (int32_t)al_g_r(2) - 1; break;
+    case ALM_FM: s1 = 10 + (int32_t)al_g_r(80); s2 = (int32_t)al_g_r(16); s3 = (int32_t)al_g_r(20); s4 = (int32_t)al_g_r(2) - 1; break;
+    case ALM_NOISE: s1 = (int32_t)al_g_r(128); break;
+    case ALM_PULSE: s1 = 15 + (int32_t)al_g_r(100); s4 = (int32_t)al_g_r(2) - 1; break;
+    case ALM_SYNC: s1 = 10 + (int32_t)al_g_r(110); s4 = (int32_t)al_g_r(2) - 1; break;
+    case ALM_FILTER: a = 55 + (int32_t)al_g_r(60); s1 = 20 + (int32_t)al_g_r(70); s2 = 64; s3 = al_g_r(10) < 7 ? 0 : (int32_t)al_g_r(4); if (s3 == 1 || s3 == 2) a = 20 + (int32_t)al_g_r(55); break;   /* (a band-pass or a high-pass up high leaves nothing) */
+    case ALM_LADDER: a = 55 + (int32_t)al_g_r(55); s1 = 20 + (int32_t)al_g_r(80); s2 = 64; break;
+    case ALM_DRIVE: a = 20 + (int32_t)al_g_r(70); break;
+    case ALM_FOLD: a = 30 + (int32_t)al_g_r(70); break;
+    case ALM_TUBE: a = 25 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(128); s2 = (int32_t)al_g_r(2); break;
+    case ALM_CRUSH: a = 15 + (int32_t)al_g_r(75); s1 = (int32_t)al_g_r(50); break;
+    case ALM_HIPASS: a = 10 + (int32_t)al_g_r(50); break;
+    default: break;
+    }
+    if (AL_SRC(m) && s != 0u)
+        a = 70 + (int32_t)al_g_r(58);
+    fmx_set(p, AL_FLD(s, ALF_MOD), (int32_t)m);
+    p[P_E0 + s] = (int16_t)a;
+    fmx_set(p, AL_FLD(s, ALF_S1), s1);
+    fmx_set(p, AL_FLD(s, ALF_S2), s2);
+    fmx_set(p, AL_FLD(s, ALF_S3), s3);
+    fmx_set(p, AL_FLD(s, ALF_S4), s4);
+}
+static void al_gen(track_t *t)
+{
+    static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE};
+    static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM};
+    static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS};
+    int16_t *p = t->p;
+    const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 127), size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
+    uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
+    if (!seed)
+        return;
+    al_g_rng = seed * 0x9E3779B1u + size * 0x85EBCA6Bu + 0x2545F491u;
+    for (i = 0; i < 4u; i++)
+        al_g_r(2);
+    ns = size <= 3u ? 1u : size <= 5u ? 2u : 2u + al_g_r(2);
+    if (ns > size - 1u)
+        ns = size - 1u;
+    np = size - ns;
+    for (s = 0; s < 8u; s++)
+        m[s] = bus[s] = join[s] = 0;
+    for (s = 0; s < ns; s++)
+        m[s] = al_g_pick(SRCS, sizeof SRCS);
+    if (ns >= 2u) {
+        const uint32_t roll = al_g_r(10);
+        if (roll < 3u) {                                              /* the first source moves the second one's phase (FM): both basic */
+            m[0] = al_g_pick(BASICS, sizeof BASICS);
+            m[1] = al_g_pick(BASICS, sizeof BASICS);
+            join[0] = 2u;
+        } else if (roll < 5u) {                                       /* the second multiplies the first (ring) */
+            join[1] = 1u;
+        } else if (roll < 7u) {                                       /* the second on the other bus, with the first processor */
+            bus[1] = 1u;
+        }
+    }
+    for (s = ns; s < ns + np; s++)
+        m[s] = s == ns ? (al_g_r(10) < 7u ? ALM_FILTER : ALM_LADDER) : al_g_pick(PROCS, sizeof PROCS);
+    if (np >= 2u && al_g_r(10) < 2u) {                                /* now and then a processor before the last source: it works on the sources before it only */
+        const uint32_t last = ns - 1u, pr = ns;
+        if (join[last] == 0u && bus[last] == 0u) {
+            const uint32_t tm = m[last];
+            m[last] = m[pr];
+            m[pr] = tm;
+        }
+    }
+    for (s = ns, i = 0; s < ns + np; s++)                            /* no more than two filters in a row: three low cutoffs leave nothing */
+        if ((m[s] == ALM_FILTER || m[s] == ALM_LADDER) && ++i > 2u)
+            m[s] = al_g_r(2) ? ALM_DRIVE : ALM_FOLD;
+    for (s = 0; s < ns + np; s++) {
+        al_g_set(p, s, m[s]);
+        fmx_set(p, AL_FLD(s, ALF_ROUTE), (int32_t)(bus[s] | join[s] << 1));
+        if (join[s] == 2u)
+            p[P_E0 + s] = (int16_t)(25 + al_g_r(55));                 /* (an FM index: not the whole range) */
+    }
+    if (bus[1] && ns >= 2u)
+        fmx_set(p, AL_FLD(ns, ALF_ROUTE), 1);                         /* (the first processor after: on the second bus) */
+    for (s = ns + np; s < 8u; s++) {
+        fmx_set(p, AL_FLD(s, ALF_MOD), 0);
+        fmx_set(p, AL_FLD(s, ALF_ROUTE), 0);
+        p[P_E0 + s] = 0;
+    }
+    for (guard = 0; alloy_cost(p) > 10u && guard < 24u; guard++) {   /* the cost budget: fewer saws, a ladder to a filter, then the last processor off */
+        uint32_t c, done = 0;
+        for (c = 0; c < 8u && !done; c++)
+            if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_SAWS && fmx_get(p, AL_FLD(c, ALF_S1)) > 2) {
+                fmx_set(p, AL_FLD(c, ALF_S1), fmx_get(p, AL_FLD(c, ALF_S1)) - 1);
+                done = 1;
+            }
+        for (c = 0; c < 8u && !done; c++)
+            if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_LADDER) {
+                fmx_set(p, AL_FLD(c, ALF_MOD), ALM_FILTER);
+                done = 1;
+            }
+        for (c = 8u; c-- > 0 && !done;)
+            if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_FOLD || (uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_FILTER) {
+                fmx_set(p, AL_FLD(c, ALF_MOD), ALM_DRIVE);
+                done = 1;
+            }
+        if (!done)
+            break;
+    }
+}
+static void al_onput(track_t *t, uint32_t id)
+{
+    if (id == P_ALSD || id == P_ALSZ)
+        al_gen(t);
+}
 static const char *const N_ALLOY_XT[33] = {"OFF", "1 S1", "1 S2", "1 S3", "1 S4", "2 S1", "2 S2", "2 S3", "2 S4", "3 S1", "3 S2", "3 S3", "3 S4", "4 S1", "4 S2", "4 S3", "4 S4",
                                            "5 S1", "5 S2", "5 S3", "5 S4", "6 S1", "6 S2", "6 S3", "6 S4", "7 S1", "7 S2", "7 S3", "7 S4", "8 S1", "8 S2", "8 S3", "8 S4"};
 static const param_desc_t AL_X[4] = {
@@ -742,6 +871,7 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"SLOT 8 SET B", {VF(FX_ALB + 49 + 6), 0xFF, 0xFF}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX), VF(FX_ALX + 1), VF(FX_ALX + 2)}, {0, 0, 0}},
     {"MOD TO 4", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSD, 0x100u + P_ALSZ, 0xFF}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {
@@ -755,6 +885,7 @@ static const engine_t ENG_ALLOY = {
     },
     .desc = al_desc,
     .fdesc = al_fdesc,
+    .onput = al_onput,
     .modx = al_modx,
     .modx_name = al_modx_name,
     .pset = al_pset,

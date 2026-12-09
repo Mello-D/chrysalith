@@ -185,6 +185,7 @@ enum {                          /* per-track parameters */
     P_TEMPER,
     /* (2026-12-09) ALLOY's slot bank: 8 slots x 3 words (eng_alloy.c; the packed fields FX_AL.. below) */
     P_AL0, P_AL23 = P_AL0 + 23, P_AL24, P_AL25,   /* (24, 25: the four modulation targets, 6 bits each) */
+    P_ALSD, P_ALSZ,   /* ALLOY's RANDOM: the seed (0 off) and the number of slots a seed fills (eng_alloy.c al_gen) */
     P_COUNT
 };
 #define P_CV(s, j) (P_CV0 + 9u * (s) + (j))   /* shape s: 0..3 LFO 1..4, 4..6 ENV 1..3 */
@@ -353,6 +354,7 @@ enum { ALF_MOD, ALF_ROUTE, ALF_AMT, ALF_S1, ALF_S2, ALF_S3, ALF_S4 };
 #define IS_VF(id) (((id) >= 0xA0u && (id) < 0xA0u + VF_LO) || ((id) >= 0x800u && (id) < 0x800u + NFMX - VF_LO))
 #define VFK(id) ((id) < 0x800u ? (id) - 0xA0u : (id) - 0x800u + VF_LO)
 /* ALLOY's slot s: word 0 = MODULE (6 bits) | ROUTE (3); AMOUNT is the engine setting P_E0 + s (so the matrix's E1..E8 and the knobs reach it); words 1, 2 = S1 S2 / S3 S4, eight bits each, biased by 128 */
+uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
 static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
@@ -603,6 +605,7 @@ typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c 
     int (*done)(struct track *t, voice_t *v);
     /* optional: after a preset's values are in p (engines.c preset_values), the engine's own: FMINI's patch into its parameters */
     const param_desc_t *(*fdesc)(const struct track *t, uint32_t k);   /* optional (2026-12-09): the engine's own name / range / names for its packed setting k (FX_*), else FMX_DESC's */
+    void (*onput)(struct track *t, uint32_t id);   /* optional: parameter id was just set by the editor (a turn, a restored edit): ALLOY's RANDOM fills the slots */
     void (*modx)(struct track *t, uint32_t k, int32_t q15);   /* optional (2026-12-09): the matrix's X1..X4 (k 0..3) moved by q15 (a fraction of the target's range, Q15) this block; k 4: a new block, offsets cleared */
     const char *(*modx_name)(const struct track *t, uint32_t k);   /* optional: the name of X(k) for the matrix's list (<= 5 characters) */
     uint32_t (*pset)(int16_t *p, uint32_t pi);   /* returns 1 when the patch set the arp (P_AMODE..P_APROB) */

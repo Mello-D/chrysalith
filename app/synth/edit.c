@@ -70,7 +70,7 @@ static uint32_t ed_cx(uint32_t ix)
 }
 static int ed_own(uint32_t ix)                                /* the engine's own (DRUM's LEVELS too: MINI's patch there) */
 {
-    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 26u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
+    return ix >= P_COUNT || (ix >= P_AL0 && ix < P_AL0 + 28u) || (ix >= P_E0 && ix <= P_E7) || (ix >= P_LN0 && ix <= P_LN7) || (ix >= P_LN8 && ix <= P_LN12);
 }
 static uint32_t ed_opb(uint32_t ix)                           /* an operator edit's byte in the 155-byte voice */
 {
@@ -816,6 +816,8 @@ static void ed_put(uint32_t k, uint32_t id, int32_t v)
             if (SYN_CHP[t->eng_req % NENGINES][i] == id)
                 syn_ch_base[k][i] = (int16_t)v;
     t->p[id] = (int16_t)v;
+    if (id >= P_ALSD && ENGINES[eng_idx(t->eng_req)]->onput)       /* (ALLOY's RANDOM) */
+        ENGINES[eng_idx(t->eng_req)]->onput(t, id);
     if (id == P_E7 && eng_idx(t->eng_req) == ENGI_JUNO)           /* (JUNO's CHOR: the 106's chorus, on the chorus layer) */
         synth_juno_chorus(k, (uint32_t)clamp(v, 0, 3));
     if (id == P_VOICE)                                            /* (the keys' mono rule: synth_part_mono) */
@@ -1648,8 +1650,13 @@ static uint32_t ed_keep(uint32_t k, uint16_t *ix, int16_t *v, int new_engine)
 static void ed_restore(uint32_t k, const uint16_t *ix, const int16_t *v, uint32_t n, int ops)
 {
     uint32_t i;
+    for (i = 0; i < n && !ops; i++)                               /* (ALLOY's RANDOM first: it fills the slots, the edits made after it go over them) */
+        if (ix[i] == P_ALSD || ix[i] == P_ALSZ)
+            ed_put(k, ix[i], v[i]);
     for (i = 0; i < n; i++) {
         uint32_t kd = ed_kind(k, ix[i]);
+        if (ix[i] == P_ALSD || ix[i] == P_ALSZ)
+            continue;
         if (kd == EK_NONE || (kd != EK_PAR) != !!ops)
             continue;
         if (ops)
@@ -1700,8 +1707,17 @@ void synth_edit_unpack(uint32_t part, const uint8_t *buf)
     int8_t lm[SYN_NLM] = {0};
     memset(ed_touch[k], 0, sizeof ed_touch[k]);
     synth_assist_forget(k);
+    for (i = 0; i < n; i++) {                                     /* (ALLOY's RANDOM first, as ed_restore) */
+        const uint32_t ix = buf[1u + 4u * i] | (uint32_t)buf[2u + 4u * i] << 8;
+        if (ix == P_ALSD || ix == P_ALSZ) {
+            ed_put(k, ix, (int16_t)(buf[3u + 4u * i] | buf[4u + 4u * i] << 8));
+            ed_mark(k, ix, 1);
+        }
+    }
     for (i = 0; i < n; i++) {
         uint32_t ix = buf[1u + 4u * i] | (uint32_t)buf[2u + 4u * i] << 8, id;
+        if (ix == P_ALSD || ix == P_ALSZ)
+            continue;
         int16_t v = (int16_t)(buf[3u + 4u * i] | buf[4u + 4u * i] << 8);
         if (ix >= ED_LM0 && ix < ED_LM0 + SYN_NLM / 2u) {         /* (two assist layer moves) */
             lm[2u * (ix - ED_LM0)] = (int8_t)(uint8_t)((uint16_t)v & 255u);

@@ -676,27 +676,29 @@ static uint32_t voices_busy(void)                       /* sounding voices of al
 #define UCAP_BASE 40u
 #define UCAP_FULL 56u
 static int harp_on(const track_t *t);                   /* (seq.c) */
+/* ALLOY's patch cost (2026-12-09), from the host's render time for six voices (ANALOG 0.2 %, SUPER 1.0 %, ALLOY with 1 saw 0.4 %, 7 saws 1.0 %, + a filter 1.1 %, + a filter and a fold 1.3 %): 2 + a half a saw
+ * (a basic source counts as one), +1 for each FILTER or FOLD, +2 a LADDER. An estimate on the host's ratios: NOT benched on the unit */
+uint32_t alloy_cost(const int16_t *p)
+{
+    uint32_t c, h = 1u, k;                            /* (the slots, 2026-12-09: SAWS count a half each, a basic source a half, a FILTER or FOLD 1, a LADDER 2) */
+        for (k = 0; k < 8u; k++) {
+            const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));
+            h += m == ALM_SAWS ? (uint32_t)clamp(fmx_get(p, AL_FLD(k, ALF_S1)), 1, 7) : AL_SRC(m) ? 1u : 0u;
+        }
+        c = 2u + h / 2u;
+        for (k = 0; k < 8u; k++) {
+            const int32_t m = fmx_get(p, AL_FLD(k, ALF_MOD));
+            c += m == ALM_FILTER || m == ALM_FOLD ? 1u : m == ALM_LADDER ? 2u : 0u;
+        }
+    return c < VCOST_ANALOG ? VCOST_ANALOG : c;
+}
 static uint32_t vcost(const track_t *t)
 {
     if (harp_on(t))                                     /* (2026-11-20) a part playing chords and the plate counts as ANALOG whatever
                                                          * its engine: the player wants all of them (the load guard still sheds) */
         return VCOST_ANALOG;
     switch (t->engine) {
-    case ENGI_ALLOY: {                                    /* the patch's cost (2026-12-09), from the host's render time for six voices (ANALOG 0.2 %, SUPER 1.0 %, ALLOY with 1 saw
-                                                           * 0.4 %, 7 saws 1.0 %, + a filter 1.1 %, + a filter and a fold 1.3 %): 2 + a half a saw (BASIC counts as one), +1 for each
-                                                           * FILTER or FOLD stage in use. An estimate on the host's ratios: NOT benched on the unit */
-        uint32_t c, h = 1u, k;                            /* (the slots, 2026-12-09: SAWS count a half each, a basic source a half, a FILTER or FOLD 1, a LADDER 2) */
-        for (k = 0; k < 8u; k++) {
-            const uint32_t m = (uint32_t)fmx_get(t->p, AL_FLD(k, ALF_MOD));
-            h += m == ALM_SAWS ? (uint32_t)clamp(fmx_get(t->p, AL_FLD(k, ALF_S1)), 1, 7) : AL_SRC(m) ? 1u : 0u;
-        }
-        c = 2u + h / 2u;
-        for (k = 0; k < 8u; k++) {
-            const int32_t m = fmx_get(t->p, AL_FLD(k, ALF_MOD));
-            c += m == ALM_FILTER || m == ALM_FOLD ? 1u : m == ALM_LADDER ? 2u : 0u;
-        }
-        return c < VCOST_ANALOG ? VCOST_ANALOG : c;
-    }
+    case ENGI_ALLOY: return alloy_cost(t->p);
     case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */
     case ENGI_JUNO: case ENGI_DRIFT: return 8u;
     case ENGI_FM6: case ENGI_PLAITS: return 7u;

@@ -182,6 +182,7 @@ static const param_desc_t TP[P_COUNT] = {
 #define ALW(k) [P_AL0 + (k)] = PD("SLOTS", F_INT, -32768, 32767, 0)   /* (2026-12-09) ALLOY's slot bank: packed words (core.h FX_ALB), never shown whole */
     ALW(0), ALW(1), ALW(2), ALW(3), ALW(4), ALW(5), ALW(6), ALW(7), ALW(8), ALW(9), ALW(10), ALW(11), ALW(12), ALW(13), ALW(14), ALW(15), ALW(16),
     ALW(17), ALW(18), ALW(19), ALW(20), ALW(21), ALW(22), ALW(23), ALW(24), ALW(25),
+    [P_ALSD] = PD("SEED", F_INT, 0, 127, 0), [P_ALSZ] = PD("SIZE", F_INT, 2, 8, 5),
 #undef ALW
 #define LANEX(k, l) [P_LN8 + (k)] = PD(l, F_PCT, 0, 127, 127)   /* (past the 8: P_LN8 is not P_LN0 + 8) */
     LANEX(0, "CRASH"), LANEX(1, "RIDE"), LANEX(2, "KICK2"), LANEX(3, "SNR2"), LANEX(4, "HAT2"),
