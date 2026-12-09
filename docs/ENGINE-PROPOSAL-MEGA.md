@@ -80,3 +80,30 @@ chain and the order are, so every stage is judged by the user's ear against the 
 3. Approval, in principle, of the two shared-code changes (run-time labels, a patch's voice cost), to be proposed in detail in stage 2.
 4. The first module set above: add, remove or reorder.
 5. Whether SYMPATHETIC is part of MEGA or an upgrade of RESONATOR first.
+
+## Decision log
+- **2026-12-09, the user signed off:** (1) the name **ALLOY**; (2) the engine slot: a retired index, **13 (SLICE)**, after checking the eng_gone mapping (engines.c); (3) the two shared-code changes
+  (run-time labels, a patch's voice cost) **in principle**: each is still proposed in detail in stage 2 and approved before it is built; (4) the module set, **revised below**; (5) the chord-tuned string bank is
+  built **first as an upgrade of RESONATOR** (after the layer is made to ring in the host for a fair comparison), and ALLOY inherits it.
+- **The module policy, as the user put it:** "my ideal is if we can ditch an existing engine because its functionality will exist in ALLOY." So the test for a module is not "does it differ from an engine"
+  (my earlier wording), but **"which engine can it let us retire, and what does it add"**. The set is chosen by retirement payoff. An engine is retired only after the user has approved, by ear, what
+  replaces it (presets re-made from ALLOY's own settings; no engine is removed on the maths alone).
+
+### Retirement map (my reading of the code; nothing measured yet; "can" means the modules could make a similar sound, not that the presets carry over)
+| engine (presets) | what ALLOY would need | verdict |
+| --- | --- | --- |
+| ANALOG (47), SUPER (21) | basic and saw-stack sources, FILTER (12 dB) | direct |
+| JUNO (123), STRINGS (15) | saw / pulse / sub, FILTER, the part's chorus | direct |
+| PROPHET (210), MINI (210) | two or three oscillators with sync, a 24 dB LADDER filter, the part's envelopes | needs a ladder stage and sync |
+| HYBRID (85) | three sources, two filters, the part's matrix | direct once there are two filter slots |
+| PHASE (27), VPS (11) | PHASE SHAPER | direct |
+| TERRAIN (11), VECTOR (19), WSEQ (17) | WAVETABLE, a source MIX (vector), a stepped position from the part's mod sequence | likely |
+| NOISE (15), LOFI (12) | NOISE source, a bit-crusher stage | likely, with those two modules |
+| DRIFT (15) | an ADDITIVE source (a few wandering partials) | possible |
+| DIGITAL (34) | FM PAIR extended to four operators | needs the FM modules |
+| FM6 (23) | six-operator FM with DX7 patches | hard: a DX7 patch format; keep unless FM is built fully |
+| PLAITS (19), MODAL (22), KALIMBA (17), ANIMAL (25), VOICE (15), WHEEL (15), OMNI (18), ACID (11) | physical and special models | not covered; keep for now |
+| DRUM, GUITAR | | kept, as the user said |
+The big payoff is the first four rows: ANALOG, SUPER, JUNO, STRINGS, PROPHET, MINI and HYBRID together are about 710 of the 1,125 presets and seven engines. So the first module set
+is the subtractive family's: SAW STACK, BASIC (with sync), WAVETABLE, FILTER (12 dB) and a 24 dB LADDER, DRIVE, FOLDER, PHASE SHAPER, and a MIX. FM PAIR, NOISE, a bit-crusher and an
+ADDITIVE source come after, in the order of what each lets us retire.
