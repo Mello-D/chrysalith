@@ -372,14 +372,14 @@ static const preset_xt_t PRESET_XT[] = {
     {ENGI_ALLOY, 11, P_M6DST, 16},   /* ALLOY FOLD TABLE */
     {ENGI_ALLOY, 11, P_M6AMT, 15},   /* ALLOY FOLD TABLE */
     {ENGI_ALLOY, 12, P_EN2_ATK, 0},   /* ALLOY FM BELL */
-    {ENGI_ALLOY, 12, P_EN2_DEC, 80},   /* ALLOY FM BELL */
+    {ENGI_ALLOY, 12, P_EN2_DEC, 55},   /* ALLOY FM BELL */
     {ENGI_ALLOY, 12, P_EN2_SUS, 0},   /* ALLOY FM BELL */
     {ENGI_ALLOY, 12, P_EN2_REL, 60},   /* ALLOY FM BELL */
     {ENGI_ALLOY, 12, P_M5SRC, 18},   /* ALLOY FM BELL */
     {ENGI_ALLOY, 12, P_M5DST, 3},   /* ALLOY FM BELL */
-    {ENGI_ALLOY, 12, P_M5AMT, 60},   /* ALLOY FM BELL */
+    {ENGI_ALLOY, 12, P_M5AMT, 70},   /* ALLOY FM BELL */
     {ENGI_ALLOY, 13, P_EN2_ATK, 0},   /* ALLOY FM EP */
-    {ENGI_ALLOY, 13, P_EN2_DEC, 50},   /* ALLOY FM EP */
+    {ENGI_ALLOY, 13, P_EN2_DEC, 45},   /* ALLOY FM EP */
     {ENGI_ALLOY, 13, P_EN2_SUS, 10},   /* ALLOY FM EP */
     {ENGI_ALLOY, 13, P_EN2_REL, 40},   /* ALLOY FM EP */
     {ENGI_ALLOY, 13, P_M5SRC, 18},   /* ALLOY FM EP */
