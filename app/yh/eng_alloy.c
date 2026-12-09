@@ -57,6 +57,16 @@ static inline float al_sinu(float u)
     return -(0.225f * (a * (a < 0.0f ? -a : a) - a) + a);
 }
 static const float AL_RAT[16] = {0.5f, 0.75f, 1.0f, 1.414f, 1.5f, 2.0f, 2.76f, 3.0f, 3.5f, 4.0f, 5.0f, 5.4f, 6.0f, 7.0f, 8.0f, 11.0f};   /* FM's ratios of the modulator to the note (2.76, 5.4: a bell's) */
+/* 1 / x with no divide (the unit's divide is dear: CPU-LEDGER): the exponent trick (12 % off), three Newton steps (to the float's last digits) */
+static inline float al_rcp(float x)
+{
+    const float a = x < 0.0f ? -x : x;
+    float r = al_f(0x7EF311C7 - al_bits(a));
+    r = r * (2.0f - a * r);
+    r = r * (2.0f - a * r);
+    r = r * (2.0f - a * r);
+    return x < 0.0f ? -r : r;
+}
 static inline float al_saw(float u, float d) { return u + u - 1.0f - al_blep(u, d); }
 
 /* the fold's shape: z -> w(s) with s a triangle wave of z (period 4, slope 1 round 0) and w(s) = s (1.5 - 0.5 s^2); and its antiderivative (periodic: w has no mean) */
@@ -464,14 +474,14 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         const float da = (float)amt * (1.0f / 127.0f);
         for (i = 0; i < m2; i++) {
             float h = x[i], y = h * (1.0f + 7.9f * da);
-            y = y / (1.0f + (y < 0.0f ? -y : y) * (1.0f / 14000.0f));
+            y = y * al_rcp(1.0f + (y < 0.0f ? -y : y) * (1.0f / 14000.0f));
             x[i] = h + da * (y - h);
         }
     } else if (mod == ALM_FOLD) {                                     /* a triangle fold, its corners rounded; 12000 = 1. First-order antiderivative antialiasing: the average of the fold between the last sample and this one */
         const float dg = 1.0f + (float)amt * (1.0f / 16.0f), fa = amt >= 24u ? 1.0f : (float)amt * (1.0f / 24.0f);   /* (fa: amount 0 is a bypass, the fold fades in over the first 24: the curve is not a straight line at small levels) */
         float z1 = al_f(ss->w[0]);
         for (i = 0; i < m2; i++) {
-            float z = x[i] * (dg * (1.0f / 12000.0f)), d = z - z1, y = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) / d : al_fold_f(0.5f * (z + z1)));
+            float z = x[i] * (dg * (1.0f / 12000.0f)), d = z - z1, y = 12000.0f * (d > 1.0e-4f || d < -1.0e-4f ? (al_fold_F(z) - al_fold_F(z1)) * al_rcp(d) : al_fold_f(0.5f * (z + z1)));
             x[i] += fa * (y - x[i]);
             z1 = z;
         }
@@ -479,11 +489,12 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
     } else if (mod == ALM_CRUSH) {                                    /* a bit and sample-rate reducer: AMOUNT 0 off .. 127 about 2 bits; RATE 0 .. 127 holds each sample for 1 .. 32 */
         const float lv = amt ? 12000.0f / (float)(1u << (15u - (amt * 13u) / 127u)) * 0.5f : 0.0f, hold = 1.0f + (float)clamp(s1, 0, 127) * 0.25f;
         float held = al_f(ss->w[0]), cn = al_f(ss->w[1]);
+        const float ilv = lv > 0.0f ? 1.0f / lv : 0.0f;
         for (i = 0; i < m2; i++) {
             cn += 1.0f;
             if (cn >= hold) {
                 cn -= hold;
-                held = lv > 0.0f ? lv * (float)(int32_t)(x[i] / lv + (x[i] < 0.0f ? -0.5f : 0.5f)) : x[i];
+                held = lv > 0.0f ? lv * (float)(int32_t)(x[i] * ilv + (x[i] < 0.0f ? -0.5f : 0.5f)) : x[i];
             }
             x[i] = held;
         }
@@ -497,7 +508,7 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         const float gm = 1.0f / (pk > 0.01f ? pk : 0.01f);          /* (the gain that keeps the bigger peak at full scale: the clip squeezes the level, it does not drop it) */
         float dx = al_f(ss->w[0]), dy = al_f(ss->w[1]);               /* (a DC blocker after: an off-centre clip has a mean) */
         for (i = 0; i < m2; i++) {
-            const float z = x[i] * (dg * (1.0f / 12000.0f)) + b, yv = hard ? (z > 1.0f ? 1.0f : z < -1.0f ? -1.0f : z) : z / (1.0f + (z < 0.0f ? -z : z)), t = 12000.0f * gm * (yv - f0);
+            const float z = x[i] * (dg * (1.0f / 12000.0f)) + b, yv = hard ? (z > 1.0f ? 1.0f : z < -1.0f ? -1.0f : z) : z * al_rcp(1.0f + (z < 0.0f ? -z : z)), t = 12000.0f * gm * (yv - f0);
             dy = t - dx + 0.9985f * dy;
             dx = t;
             x[i] += fa * (dy - x[i]);
