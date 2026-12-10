@@ -784,6 +784,12 @@ static const param_desc_t AL_F[] = {
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
  * noise, a pulse, a sync saw), sometimes joined by a ring or FM into the next, sometimes one on the second bus, then processors (a filter or a ladder first, then drive, fold, tube, crush, the high-pass),
  * settings in ranges that sound, kept under a cost of 10 (alloy_cost). The same seed and size always fill the same chain (a saved patch keeps the seed; the edits after it go over it). */
+/* a patch that is loaded or generated holds as many voices as its allowance fits, at most four (the part's VOICES; the user can set fewer or, if it fits, more) */
+__attribute__((minsize)) static void al_fit(int16_t *p)
+{
+    uint32_t n = (uint32_t)ALLOY_ALLOW / alloy_vcost(p);
+    fmx_set(p, FX_ALV, (int32_t)(n < 1u ? 1u : n > 4u ? 4u : n));
+}
 static uint32_t al_g_rng;
 __attribute__((minsize)) static uint32_t al_g_r(uint32_t n)                                    /* 0 .. n - 1 */
 {
@@ -901,6 +907,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
         if (!done)
             break;
     }
+    al_fit(p);                                                        /* (the voices its allowance fits) */
 }
 __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 {
@@ -1013,6 +1020,7 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
         fmx_set(p, AL_FLD(sl, ALF_S1), x.res);
         fmx_set(p, AL_FLD(sl, ALF_S2), x.key);
     }
+    al_fit(p);
     return 0;
 }
 
@@ -1066,6 +1074,7 @@ __attribute__((minsize)) uint32_t alloy_sig(const track_t *t)
     return h;
 }
 static const sound_row_t ALLOY_ROWS[] = {
+    {"VOICES", {VF(FX_ALV), VF(FX_ALC), VF(FX_ALL)}, {0, 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0 + 6), VF(FX_ALT + 3), 0xFF}, {0, "WAVE", 0}},

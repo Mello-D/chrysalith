@@ -622,6 +622,8 @@ uint32_t synth_bass_split(uint32_t part) { return !sys_load && trk[part % NTRK].
 static uint32_t trk_nvoice(const track_t *t)
 {
     uint32_t c = ENGINES[t->engine]->poly;
+    if (t->engine == ENGI_ALLOY)
+        c = alloy_voices(t->p);                         /* (ALLOY: the part's VOICES) */
     if (sys_load && t->engine == ENGI_FM6 && c > LITE_FM6_POLY)
         c = LITE_FM6_POLY;
     if (sys_load == LOAD_ECO && !ENGINES[t->engine]->oneshot && (!c || c > ECO_POLY))
@@ -696,7 +698,7 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
  * the voice's own setup and mix 100; a source: SAWS 87 + 23 each saw after the first (45 when its WAVE is not the saw: every saw at the doubled rate), SAW 68, SQUARE 115, TRI 54,
  * SINE 63, NOISE 91, PULSE 174, SYNC 204, TABLE 364 (+110 with a warp amount), FM 719; a processor: FILTER 144, DRIVE 10, FOLD 94, LADDER 235, HIPASS 74, CRUSH 20, TUBE 30,
  * FORMANT 184, PHASER 132. (alloy_cost above is RANDOM's budget and stays: the same seeds make the same sounds.) */
-__attribute__((minsize)) static uint32_t alloy_vcost(const int16_t *p)
+__attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
     static const uint16_t TK[ALM_N] = {0, 0, 68, 115, 54, 63, 364, 719, 144, 10, 94, 235, 74, 91, 174, 204, 20, 30, 184, 132};   /* (SAWS: below) */
     uint32_t k, c = 100u;
@@ -713,6 +715,11 @@ __attribute__((minsize)) static uint32_t alloy_vcost(const int16_t *p)
     }
     c = (c + 49u) / 50u;
     return c < VCOST_ANALOG ? VCOST_ANALOG : c;
+}
+__attribute__((minsize)) uint32_t alloy_voices(const int16_t *p)
+{
+    const int32_t w = fmx_get(p, FX_ALV);
+    return w == 0 ? 4u : w > 8 ? 8u : (uint32_t)w;
 }
 static uint32_t vcost(const track_t *t)
 {

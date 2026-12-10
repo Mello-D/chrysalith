@@ -415,9 +415,11 @@ static const param_desc_t FMX_ALB_D[7] = {                   /* ALLOY's slot fie
     {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},
 };
 static const param_desc_t FMX_ALT_D[4] = {{"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0}};
+static const char *const N_AL_VOICES[] = {"4", "1", "2", "3", "4", "5", "6", "7", "8"};
+static const param_desc_t FMX_ALV_D[3] = {{"VOICES", F_ENUM, 0, 0, 8, 0, N_AL_VOICES}, {"COST", F_INT, 0, 0, 99, 0, 0}, {"LEFT", F_INT, 0, -99, 99, 0, 0}};
 static const param_desc_t *fmx_desc(uint32_t k)
 {
-    return k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
+    return k >= FX_ALV ? &FMX_ALV_D[k - FX_ALV] : k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
 }
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;

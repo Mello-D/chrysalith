@@ -60,6 +60,8 @@ static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >
  * entry of the list (the word, its value whole): the index of a bank field in the editor is the word's, so eight slots fit the list of SYN_EDIT_MAX */
 __attribute__((minsize)) static uint32_t ed_cx(uint32_t ix)
 {
+    if (ix >= P_COUNT + FX_ALV && ix < P_COUNT + NFMX)
+        return P_AL24;
     if (ix >= P_COUNT + FX_ALX && ix <= P_COUNT + FX_ALXEND)
         return P_AL24 + (ix - P_COUNT - FX_ALX) / 2u;
     if (ix >= P_COUNT + FX_ALT && ix <= P_COUNT + FX_ALTEND)
@@ -802,6 +804,10 @@ __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
 {
     const track_t *t = &trk[k];
     uint32_t i;
+    if (id == P_COUNT + FX_ALC)
+        return (int32_t)alloy_vcost(t->p);                                  /* (ALLOY: a voice's weight, and what is left of the part's allowance) */
+    if (id == P_COUNT + FX_ALL)
+        return ALLOY_ALLOW - (int32_t)(alloy_vcost(t->p) * alloy_voices(t->p));
     if (id >= P_COUNT)
         return fmx_geta(t->p, id - P_COUNT);
     if (syn_ch_on[k])
@@ -814,8 +820,20 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
 {
     track_t *t = &trk[k];
     uint32_t i;
+    if (id == P_COUNT + FX_ALC || id == P_COUNT + FX_ALL)
+        return;                                                       /* (read-only) */
     if (id >= P_COUNT) {
-        fmx_seta(t->p, id - P_COUNT, v);
+        const uint32_t fk = id - P_COUNT, f = (fk - FX_ALB) % 7u;
+        if (eng_idx(t->eng_req) == ENGI_ALLOY && (fk == FX_ALV || (fk >= FX_ALB && fk <= FX_ALEND && (f == ALF_MOD || f == ALF_S1 || f == ALF_S1 + 2u)))) {
+            const uint32_t before = alloy_vcost(t->p) * alloy_voices(t->p);   /* (ALLOY: an edit that takes the part over its allowance is refused; one that lowers the cost is not) */
+            const int32_t old = fmx_geta(t->p, fk);
+            fmx_seta(t->p, fk, v);
+            const uint32_t after = alloy_vcost(t->p) * alloy_voices(t->p);
+            if (after > ALLOY_ALLOW && after > before)
+                fmx_seta(t->p, fk, old);
+            return;
+        }
+        fmx_seta(t->p, fk, v);
         return;
     }
     if (syn_ch_on[k])
