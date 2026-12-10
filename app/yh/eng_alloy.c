@@ -887,27 +887,52 @@ __attribute__((minsize)) static void al_gen(track_t *t)
         fmx_set(p, AL_FLD(s, ALF_ROUTE), 0);
         p[P_E0 + s] = 0;
     }
-    for (guard = 0; alloy_cost(p) > 10u && guard < 24u; guard++) {   /* the cost budget: fewer saws, a ladder to a filter, then the last processor off */
-        uint32_t c, done = 0;
-        for (c = 0; c < 8u && !done; c++)
-            if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_SAWS && fmx_get(p, AL_FLD(c, ALF_S1)) > 2) {
-                fmx_set(p, AL_FLD(c, ALF_S1), fmx_get(p, AL_FLD(c, ALF_S1)) - 1);
-                done = 1;
+    {                                                                 /* the cost budget: what the part's VOICES leave of its allowance for a voice. Over it: fewer saws, a ladder or formant to a filter, FM to a sine, a table or pulse or sync
+                                                                       * to a saw, the last extra processor off, a filter or fold to a drive, then the stack down to one saw */
+        const uint32_t vc = alloy_voices(p), bud = (uint32_t)ALLOY_ALLOW / vc;
+        for (guard = 0; alloy_vcost(p) > bud && guard < 40u; guard++) {
+            uint32_t c, done = 0, md;
+            for (c = 0; c < 8u && !done; c++)
+                if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_SAWS && fmx_get(p, AL_FLD(c, ALF_S1)) > 2) {
+                    fmx_set(p, AL_FLD(c, ALF_S1), fmx_get(p, AL_FLD(c, ALF_S1)) - 1);
+                    done = 1;
+                }
+            for (c = 0; c < 8u && !done; c++) {
+                md = (uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD));
+                if (md == ALM_LADDER || md == ALM_FORMANT || md == ALM_FM || md == ALM_TABLE || md == ALM_PULSE || md == ALM_SYNC) {
+                    al_g_set(p, c, md == ALM_LADDER || md == ALM_FORMANT ? ALM_FILTER : md == ALM_FM ? ALM_SINE : ALM_SAW);
+                    done = 1;
+                }
             }
-        for (c = 0; c < 8u && !done; c++)
-            if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_LADDER) {
-                fmx_set(p, AL_FLD(c, ALF_MOD), ALM_FILTER);
-                done = 1;
+            for (c = 8u; c-- > 1u && !done;) {
+                md = (uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD));
+                if (md >= ALM_FILTER && md != ALM_NOISE && !AL_SRC(md) && c > ns) {       /* (a processor after the first of them) */
+                    fmx_set(p, AL_FLD(c, ALF_MOD), 0);
+                    fmx_set(p, AL_FLD(c, ALF_ROUTE), 0);
+                    p[P_E0 + c] = 0;
+                    done = 1;
+                }
             }
-        for (c = 8u; c-- > 0 && !done;)
-            if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_FOLD || (uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_FILTER) {
-                fmx_set(p, AL_FLD(c, ALF_MOD), ALM_DRIVE);
-                done = 1;
+            for (c = 8u; c-- > 0 && !done;) {
+                md = (uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD));
+                if (md == ALM_FOLD || md == ALM_FILTER) {
+                    fmx_set(p, AL_FLD(c, ALF_MOD), ALM_DRIVE);
+                    done = 1;
+                }
             }
-        if (!done)
-            break;
+            for (c = 0; c < 8u && !done; c++)
+                if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_SAWS && fmx_get(p, AL_FLD(c, ALF_S1)) > 1) {
+                    fmx_set(p, AL_FLD(c, ALF_S1), fmx_get(p, AL_FLD(c, ALF_S1)) - 1);
+                    done = 1;
+                }
+            if (!done)
+                break;
+        }
+        {
+            const uint32_t n = (uint32_t)ALLOY_ALLOW / alloy_vcost(p);      /* (a patch that still does not fit holds fewer voices; else the user's VOICES stays) */
+            fmx_set(p, FX_ALV, (int32_t)(n < vc ? (n < 1u ? 1u : n) : vc));
+        }
     }
-    al_fit(p);                                                        /* (the voices its allowance fits) */
 }
 __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 {

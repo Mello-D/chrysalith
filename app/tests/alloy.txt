@@ -389,6 +389,9 @@ wait 600
 expect busy0 1
 midi 80 2d 0
 wait 2500
+sound 0 ALLOY ALLOY INIT                  # (4 voices now: the first seed's voice would still ring, so a fresh part)
+wait 300
+par 0 353 6
 par 0 352 99
 midi 90 2d 64
 wait 600
@@ -487,4 +490,50 @@ midi 90 30 64
 wait 600
 expect busy0 1
 midi 80 30 0
+wait 2500
+
+# RANDOM builds inside the allowance (2026-12-10): with VOICES 2 a size-8 chain is trimmed to a voice of 12 units or less and the part still holds both; VOICES 1 holds one
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4597 2
+par 0 353 8
+par 0 352 23
+wait 100
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 600
+expect busy0 2
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
+wait 2500
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4597 1
+par 0 353 8
+par 0 352 23
+wait 100
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 600
+expect busy0 1
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
 wait 2500

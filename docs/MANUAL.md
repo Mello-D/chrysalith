@@ -409,7 +409,7 @@ per-note source (ENV, VELOCITY, KEY, RANDOM, ENV 2, 3) on X1 to X4, each note mo
 (LFOs, the wheels) move them together. **FORMANT** is the vowel filter: the peaks are at fixed frequencies, so a note's
 loudness depends on where it falls (SHIFT moves them).
 
-**RANDOM** has two settings, SEED (0 is off, 1 to 127) and SIZE (2 to 8 slots). Turning either fills the slots with a
+**RANDOM** has two settings, SEED (0 is off, 1 to 127) and SIZE (2 to 8 slots). It builds inside the part's allowance: set VOICES first (fewer voices leave more for each), then turn the seed. Turning either fills the slots with a
 chain that sounds: sources first (sometimes ring or FM into each other, sometimes one on the other bus), then a filter
 and other processors, inside the cost budget. The same seed and size give the same chain. Edits made afterwards go over it.
 
