@@ -843,6 +843,87 @@ __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m
         fmx_set(p, AL_FLD(s, ALF_S1 + f - 1), v[f]);
     }
 }
+/* MOVEMENT (2026-12-11): what a roll adds so the sound is not static: one to three matrix routes (an LFO or the note's envelope or velocity on a table position, a pulse width, a sync ratio, an FM index, a saw spread or a filter's cutoff), a second
+ * source tuned a fifth or an octave off, the table's bank, and the sends. Drawn after the chain, so the chain of a seed is as it was. By type: mv bit 0 LFO routes allowed, bit 1 envelope and velocity routes; the LFO's RATE range; CHORUS DELAY REVERB. */
+static const uint8_t AL_TX[8][6] = {{3, 40, 75, 15, 10, 20}, {2, 0, 0, 0, 0, 0}, {3, 55, 75, 10, 25, 20}, {1, 15, 42, 45, 15, 45},
+                                    {3, 40, 60, 25, 10, 25}, {2, 0, 0, 10, 25, 20}, {3, 30, 90, 15, 30, 45}, {3, 45, 70, 0, 30, 15}};
+__attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t ns, uint32_t np, const uint32_t *m)
+{
+    static const int8_t SEMI[6] = {0, 0, 7, 12, -12, 5};
+    const uint8_t *X = AL_TX[ty];
+    uint8_t cs[16], cd[16], ct[16];
+    int8_t ca[16];
+    uint32_t nc = 0, s, i, k, nx = 0, nm = 0, lfo = 0;
+    for (i = 0; i < 8u; i++) {                                        /* the matrix and the targets are the roll's */
+        const uint32_t b = i < 4u ? P_M1SRC + 3u * i : P_M5SRC + 3u * (i - 4u);
+        p[b] = p[b + 1u] = p[b + 2u] = 0;
+        fmx_set(p, i < 4u ? FX_ALX + i : FX_ALX5 + i - 4u, 0);
+    }
+    for (s = 1; s < ns; s++) {                                        /* a second or third source tuned off the first */
+        const int32_t sm = ty == 1u ? SEMI[al_g_r(6) & 3u ? 0 : 4] : SEMI[al_g_r(6)];
+        const int32_t fn = ((int32_t)al_g_r(3) - 1) * (4 + (int32_t)al_g_r(10));
+        if (m[s] != ALM_NOISE) {
+            fmx_seta(p, AL_TUN(s, ALT_SEMI), sm);
+            fmx_seta(p, AL_TUN(s, ALT_FINE), fn);
+        }
+    }
+    for (s = 0; s < ns + np; s++) {                                   /* the routes this chain offers */
+        const uint32_t md = m[s];
+        const int32_t a = 18 + (int32_t)al_g_r(34);
+        uint32_t t1 = 0, f1 = 0;                                      /* the target's setting (S1 .. S4 = 0 .. 3) or the slot's amount */
+        if (nc >= 14u)
+            break;
+        if (md == ALM_TABLE || md == ALM_PULSE || md == ALM_SYNC || md == ALM_FM)
+            t1 = 1;
+        else if (md == ALM_SAWS)
+            t1 = 1, f1 = 1;
+        else if (md == ALM_FILTER || md == ALM_LADDER || md == ALM_FORMANT || md == ALM_FOLD || md == ALM_DRIVE)
+            t1 = 2;
+        else
+            continue;
+        for (i = 0; i < 2u; i++) {                                    /* an LFO route and an envelope one (a velocity one on a filter) */
+            const uint32_t src = i ? (t1 == 2u && al_g_r(3) == 0u ? 3u : 2u) : 1u;
+            if (!(X[0] >> i & 1u))
+                continue;
+            cs[nc] = (uint8_t)src;
+            cd[nc] = (uint8_t)(t1 == 2u ? 12u + s : 0xFFu);
+            ct[nc] = (uint8_t)(t1 == 2u ? 0u : 1u + 4u * s + f1);
+            ca[nc++] = (int8_t)(i == 0u && al_g_r(2) ? -a : a);
+        }
+    }
+    k = 1u + al_g_r(3);                                               /* one to three of them */
+    if (ty == 0u && k < 2u)
+        k = 2u;
+    while (k-- && nc && nm < 8u) {
+        const uint32_t j = al_g_r(nc), b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
+        uint32_t d = cd[j];
+        if (d == 0xFFu) {
+            if (nx >= 8u) {
+                cs[j] = cs[nc - 1u], cd[j] = cd[nc - 1u], ct[j] = ct[nc - 1u], ca[j] = ca[nc - 1u], nc--;
+                continue;
+            }
+            fmx_set(p, nx < 4u ? FX_ALX + nx : FX_ALX5 + nx - 4u, (int32_t)ct[j]);
+            d = nx < 4u ? 20u + nx : 34u + nx - 4u;
+            nx++;
+        }
+        p[b] = cs[j];
+        p[b + 1u] = (int16_t)d;
+        p[b + 2u] = ca[j];
+        lfo |= cs[j] == 1u;
+        nm++;
+        cs[j] = cs[nc - 1u], cd[j] = cd[nc - 1u], ct[j] = ct[nc - 1u], ca[j] = ca[nc - 1u], nc--;
+    }
+    if (lfo) {
+        p[P_LRATE] = (int16_t)(X[1] ? X[1] + al_g_r((uint32_t)X[2] - X[1] + 1u) : 55);
+        p[P_LWAVE] = (int16_t)al_g_r(2);
+    }
+    for (s = 0; s < ns; s++)
+        if (m[s] == ALM_TABLE)
+            fmx_set(p, AL_TUN(s, ALT_WAVE), (int32_t)al_g_r(2));
+    p[P_CHOR] = (int16_t)(X[3] ? X[3] + (int32_t)al_g_r(20) : 0);
+    p[P_DLY] = (int16_t)(X[4] ? X[4] + (int32_t)al_g_r(15) : 0);
+    p[P_REV] = (int16_t)(X[5] ? X[5] + (int32_t)al_g_r(20) : 0);
+}
 __attribute__((minsize)) static void al_gen(track_t *t)
 {
     static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE};
@@ -955,6 +1036,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
             p[P_ATK + i] = T->env[i];
         p[P_VOICE] = T->mono;
     }
+    al_g_move(p, ty, ns, np, m);
 }
 uint32_t plat_ticks24(void);
 /* ROLL (2026-12-10): a new random sound: a seed (1..9999), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
