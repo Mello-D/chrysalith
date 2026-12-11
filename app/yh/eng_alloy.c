@@ -736,7 +736,10 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             }
         }
         for (i = 0; i < m2; i++) {
-            int32_t o = (int32_t)((bus[0][i] + bus[1][i]) * AL_OUTG);
+            float of = (bus[0][i] + bus[1][i]) * AL_OUTG;
+            int32_t o;
+            of = of > 2.0e8f ? 2.0e8f : of < -2.0e8f ? -2.0e8f : of == of ? of : 0.0f;   /* (a filter driven to blow up (RES near 127, NOTCH, a wide sweep) must not overflow the int: soft_knee's table index went negative and the host crashed) */
+            o = (int32_t)of;
             if (o > 16000 || o < -16000)
                 o = soft_knee(o, 16000);
             out[c0 + i] += mulq15(mulq15(o << 1, amp_at(m, c0 + i)), VOICE_FS) << 1;
