@@ -63,7 +63,9 @@ def translate(idx, name, row, cur, O2, X):
     for i in PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     fx = [(v - 1 if v else 0) for v in row[14:18]]
-    for k, v in enumerate(fx): L.append("par 0 %d %d" % (33 + k, v))
+    # (a sound load moves the sends out of the parameters: DIST CHOR DLY to the layers floors, REV to the reverb send, so "par" on them does nothing: "floor" does it)
+    for nm_, v in zip(("DRIVE", "CHORUS", "DELAY", "REV"), fx):
+        if v: L.append("floor 0 %s %d" % (nm_, v))
     xp = row[19:27]
     for j in range(0, 8, 2):
         if xp[j]:
@@ -80,37 +82,43 @@ def translate(idx, name, row, cur, O2, X):
     if pmo:
         notes.append("approx: POLY MOD (OSC 2 > OSC 1 FM) as ALLOY's > FM join")
         src.sort(key=lambda s: s["name"] != "osc2")                 # osc 2 first, joined into osc 1
-    if ring: notes.append("approx: RING as ALLOY's MULT join")
+    if ring:    # ANALOG: s = the mix + a x b x RING: the product on bus B (osc 1, then osc 2 MULT), the mix on bus A, a filter on each
+        src.append(dict(w=0, wave=wave, T=0.0, name="ring1")); src.append(dict(w=0, wave=wave2, T=rng + dtn / 100.0, name="ring2"))
+        notes.append("approx: RING as a bus-B product (the MULT join), its level set by hand")
     if pme: notes.append("approx: filter envelope > OSC 1's pitch")
     if wave == 4 or wave2 == 4: notes.append("approx: PWM's width (a fixed 50 %, LFO > SHAPE copied)")
-    wmax = max(s["w"] for s in src) or 1.0
+    wmax = max(s["w"] for s in src if not s["name"].startswith("ring")) or 1.0
     s_ = 0
     for k, s in enumerate(src):
         amt = max(1, int(round(127 * s["w"] / wmax)))
+        if s["name"].startswith("ring"): amt = max(1, min(127, int(round(float(os.environ.get("RINGK", "3")) * ring))))
         if s["wave"] is None:
             L += ["par 0 %d 13" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, amt), "par 0 %d 0" % (SLOT(s_) + 3)]
         else:
             mod = WAVE_MOD[s["wave"]]; o, sm, fi = split_semis(s["T"])
             rt = 0
             if pmo and s["name"] == "osc2": rt = 4               # bus A, join FM
-            if ring and s["name"] == "osc2": rt = 2               # bus A, join MULT
+            if s["name"] == "ring1": rt = 1                        # bus B
+            if s["name"] == "ring2": rt = 3                        # bus B, join MULT
             L += ["par 0 %d %d" % (SLOT(s_), mod), "par 0 %d %d" % (SLOT(s_) + 1, rt), "par 0 %d %d" % (SLOT(s_) + 2, amt)]
             if mod == 14: L += ["par 0 %d 64" % (SLOT(s_) + 3), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             else: L += ["par 0 %d %d" % (SLOT(s_) + 3, o)]
             L += ["par 0 %d %d" % (TUNE(s_), sm), "par 0 %d %d" % (TUNE(s_) + 1, fi), "par 0 %d 1" % (TUNE(s_) + 2)]   # RESET KEY: a fresh note from phase 0, as ANALOG's
         s_ += 1
     if drv:
-        L += ["par 0 %d %s" % (SLOT(s_), os.environ.get("DRVM", "9")), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, min(127, int(round(drv * float(os.environ.get("DRVF", "1")))))) ]; s_ += 1
+        for bus in ((0, 1) if ring else (0,)):
+            L += ["par 0 %d %s" % (SLOT(s_), os.environ.get("DRVM", "9")), "par 0 %d %d" % (SLOT(s_) + 1, bus), "par 0 %d %d" % (SLOT(s_) + 2, min(127, int(round(drv * float(os.environ.get("DRVF", "1"))))))]; s_ += 1
     keyv = min(127, int(math.ceil(ktr * 4 / 9.0 - 1e-9)))   # ALLOY follows by (KEY * 9) >> 6 per 1/16 semitone, ANALOG by KTR / 16
-    if model == 2:
-        L += ["par 0 %d 11" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, cut), "par 0 %d %d" % (SLOT(s_) + 3, res), "par 0 %d %d" % (SLOT(s_) + 4, keyv)]
-        notes.append("approx: MOOG ladder's RES law (FMINI's) as ALLOY's")
-    else:
-        mode = {6: 3, 7: 1, 8: 2}.get(model, 0)
-        if model not in (1, 6, 7, 8): notes.append("approx: filter model %d as a plain SVF low-pass" % model)
-        L += ["par 0 %d 8" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, cut), "par 0 %d %d" % (SLOT(s_) + 3, damping_to_res(res)),
-              "par 0 %d %d" % (SLOT(s_) + 4, keyv), "par 0 %d %d" % (SLOT(s_) + 5, mode)]
-    s_ += 1
+    for bus in ((0, 1) if ring else (0,)):
+        if model == 2:
+            L += ["par 0 %d 11" % SLOT(s_), "par 0 %d %d" % (SLOT(s_) + 1, bus), "par 0 %d %d" % (SLOT(s_) + 2, cut), "par 0 %d %d" % (SLOT(s_) + 3, res), "par 0 %d %d" % (SLOT(s_) + 4, keyv)]
+            if bus == 0: notes.append("approx: MOOG ladder's RES law (FMINI's) as ALLOY's")
+        else:
+            mode = {6: 3, 7: 1, 8: 2}.get(model, 0)
+            if model not in (1, 6, 7, 8) and bus == 0: notes.append("approx: filter model %d as a plain SVF low-pass" % model)
+            L += ["par 0 %d 8" % SLOT(s_), "par 0 %d %d" % (SLOT(s_) + 1, bus), "par 0 %d %d" % (SLOT(s_) + 2, cut), "par 0 %d %d" % (SLOT(s_) + 3, damping_to_res(res)),
+                  "par 0 %d %d" % (SLOT(s_) + 4, keyv), "par 0 %d %d" % (SLOT(s_) + 5, mode)]
+        s_ += 1
     for q in range(s_, 8): L.append("par 0 %d 0" % SLOT(q))
     # the filter's own envelope (ANALOG_X on): ENV 2 > cutoff in place of the amp envelope's ENV > FILTER
     if fon:
