@@ -563,3 +563,50 @@ midi 80 3c 0
 midi 80 40 0
 midi 80 47 0
 wait 2500
+
+# TYPE (2026-12-11, cell index 505): a BASS roll builds a mono part of one or two voices, a PAD two to four (the chord holds what the roll drew)
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4601 1
+par 0 353 5
+par 0 352 11
+wait 100
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 500
+expect busy0 <3
+expect busy0 >0
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
+wait 2500
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4601 3
+par 0 353 5
+par 0 352 11
+wait 100
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 500
+expect busy0 >1
+expect busy0 <5
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
+wait 2500
