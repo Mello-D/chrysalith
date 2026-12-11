@@ -8,7 +8,8 @@ The host ticks of two engines are compared as they are: the device's code costs 
 not a measured device figure."""
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "bench"))
-import an_to_alloy as A, fit_alloy as F
+import an_to_alloy as A, fit_alloy as F, juno_to_alloy as J
+ENGINE = os.environ.get("ENGINE", "ANALOG")
 import bench as B
 
 NOTE = "60"
@@ -26,18 +27,18 @@ def max_voices(L, name):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    O2, X = A.tables(); R = A.rows()
-    names = args or [r[0] for r in R]
+    O2, X = A.tables(); R = A.rows() if ENGINE == "ANALOG" else J.rows()
+    names = args or [r[0] for r in R][::int(os.environ.get("STRIDE", "1"))]
     exe = B.build(1) if "--rebuild" in sys.argv else os.path.join(B.OUT, "app1/build/host/chrysalith_host")
     os.makedirs(os.path.join(B.OUT, "scenes"), exist_ok=True)
     res = []
     for n in names:
         i = [r[0] for r in R].index(n); row = R[i][1]
         nm = "cost_%d" % os.getpid()
-        _, cur = F.target("ANALOG", n, nm)
-        L, notes = A.translate(i, n, row, cur, O2, X)
+        _, cur = F.target(ENGINE, n, nm)
+        L, notes = A.translate(i, n, row, cur, O2, X) if ENGINE == "ANALOG" else (J.translate_drift if ENGINE == "DRIFT" else J.translate)(i, n, row, cur)
         mv = max_voices(L, nm)
-        sc = ["wait 600", "sound 0 ANALOG " + n, "wait 400", "bench notes 0 100 " + NOTE, "wait 300", "bench start", "wait 1000", "bench stop old", "bench up 0", "wait 600",
+        sc = ["wait 600", "sound 0 %s " % ENGINE + n, "wait 400", "bench notes 0 100 " + NOTE, "wait 300", "bench start", "wait 1000", "bench stop old", "bench up 0", "wait 600",
               "sound 0 ALLOY ALLOY INIT", "wait 300"] + L + ["wait 300", "bench notes 0 100 " + NOTE, "wait 300", "bench start", "wait 1000", "bench stop alloy", "bench up 0", "wait 600"]
         path = os.path.join(B.OUT, "scenes", "cost_ab.txt"); open(path, "w").write("\n".join(sc) + "\n")
         runs = [B.run(exe, path, 2) for _ in range(3)]
@@ -48,7 +49,7 @@ def main():
                  ratio=round((v["alloy"] + f["alloy"]) / max(1e-9, v["old"] + f["old"]), 2))
         res.append(r)
         print("%-18s old %6.1f+%5.1f  ALLOY %6.1f+%5.1f  ALLOY/old %.2f   ALLOY holds %d voice(s)" % (n, v["old"], f["old"], v["alloy"], f["alloy"], r["ratio"], mv), flush=True)
-    json.dump(res, open("/tmp/fit/cost_ab.json", "w"), indent=1)
+    json.dump(res, open("/tmp/fit/cost_ab_%s.json" % ENGINE, "w"), indent=1)
 
 
 if __name__ == "__main__":
