@@ -1082,6 +1082,8 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
         fmx_set(p, AL_FLD(1, ALF_S2), x.wave == 4u ? x.warp : x.wamt);
         fmx_set(p, AL_FLD(1, ALF_S3), x.wave == 4u ? x.wamt : x.fb);
         fmx_set(p, AL_FLD(1, ALF_S4), x.oct);
+        if (x.wave == 4u)
+            fmx_set(p, AL_TUN(1, ALT_WAVE), x.fb);                    /* (the table's BANK) */
     } else {
         fmx_set(p, AL_FLD(1, ALF_S1), x.oct);
     }
