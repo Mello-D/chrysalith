@@ -105,7 +105,7 @@ static struct {
     uint8_t hlayer;                      /* HOME held: its layer (the resets) */
     uint8_t as_c;                        /* ASSIST: the first lit word, K2 (K1 scrolls it; the amounts live in edit.c: synth_assist_q) */
     uint8_t epg[SYN_NEP];                /* EDIT ENV LFO: the page (SELECT turns it) */
-    uint8_t ecol[SYN_NEP][16];           /* .. each page's first lit column, K2 (K1 scrolls it): kept for every page */
+    uint8_t ecol[SYN_NEP][8];            /* .. each page's first lit column, K2 (K1 scrolls it): kept for every page */
     uint8_t sec, page[NSEC];             /* the section (S_HOME ..) and each one's page */
     uint8_t touched;                     /* CRYSTAL: the knob last turned (its card lit a moment) */
     uint32_t touched_at;
@@ -977,11 +977,12 @@ static uint32_t ed_page(uint32_t tr, uint32_t pg)   /* the page shown, inside th
         ui.epg[pg] = (uint8_t)(n ? n - 1u : 0u);
     return ui.epg[pg];
 }
-#define ED_LIT 3u                                   /* the columns lit at once: K2 K3 K4 */
+#define ED_LIT(tr, pg) (synth_edit_four(tr, pg) ? 4u : 3u)   /* the columns lit at once: K2 K3 K4 (K1..K4 on a page of four: ALLOY's) */
+#define ED_K0(tr, pg) (synth_edit_four(tr, pg) ? 0u : 1u)    /* the knob before the first lit column's: K1 scrolls unless the page is of four */
 static uint32_t ed_col(uint32_t tr, uint32_t pg)    /* the page's first lit column */
 {
-    uint32_t p = ed_page(tr, pg), n = ge_cols(tr, pg, p), top = n > ED_LIT ? n - ED_LIT : 0u;
-    uint8_t *c = &ui.ecol[pg][p % 16u];
+    uint32_t p = ed_page(tr, pg), n = ge_cols(tr, pg, p), top = n > ED_LIT(tr, pg) ? n - ED_LIT(tr, pg) : 0u;
+    uint8_t *c = &ui.ecol[pg][p % 8u];
     if (*c > top)
         *c = (uint8_t)top;
     return *c;
@@ -1008,14 +1009,14 @@ static void ed_select(uint32_t tr, int32_t e)       /* SELECT: the page, round *
 }
 static void ed_scroll(uint32_t tr, int32_t e)       /* K1: the columns, one a detent, stopping at either end */
 {
-    uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg), n = ge_cols(tr, pg, p), top = n > ED_LIT ? n - ED_LIT : 0u;
+    uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg), n = ge_cols(tr, pg, p), top = n > ED_LIT(tr, pg) ? n - ED_LIT(tr, pg) : 0u;
     char w[16], x[8];
     static uint32_t last_at;
     uint32_t now = plat_ms();
     if (now - last_at < 70u)                          /* (a fast turn: three columns a detent) */
         e *= 3;
     last_at = now;
-    ui.ecol[pg][p % 16u] = (uint8_t)clamp((int32_t)ed_col(tr, pg) + e, 0, (int32_t)top);
+    ui.ecol[pg][p % 8u] = (uint8_t)clamp((int32_t)ed_col(tr, pg) + e, 0, (int32_t)top);
     w[0] = 0;
     int_text((int32_t)ed_col(tr, pg) + 1, w);
     text_cat(w, " OF ");
@@ -1031,11 +1032,11 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
     char t[16];
     int fast = now - last_at[i & 3u] < 40u, r;
     last_at[i & 3u] = now;
-    if (i == 0u) {
+    if (i == 0u && ED_K0(tr, pg)) {
         ed_scroll(tr, e);
         return;
     }
-    ix = ed_col(tr, pg) + i - 1u < ge_cols(tr, pg, p) ? ge_col(tr, pg, p, ed_col(tr, pg) + i - 1u, &l) : SYN_EDIT_NONE;
+    ix = ed_col(tr, pg) + i - ED_K0(tr, pg) < ge_cols(tr, pg, p) ? ge_col(tr, pg, p, ed_col(tr, pg) + i - ED_K0(tr, pg), &l) : SYN_EDIT_NONE;
     if (ix == SYN_EDIT_NONE)
         return;
     r = ge_turn(tr, ix, e, fast);
@@ -1075,16 +1076,16 @@ static void home_key(uint32_t k)
         return;
     } else if (ED_SEC(ui.sec)) {
         pg = ui.sec - S_EDIT;
-        if (kk == 0) {                                /* (K1 scrolls: nothing of its own to reset) */
+        if (kk == 0 && ED_K0(tr, pg)) {               /* (K1 scrolls: nothing of its own to reset) */
             app_say("K1 SCROLLS", "K2 K3 K4 RESET");
             return;
         }
         for (r = 0; r < ge_cols(tr, pg, ed_page(tr, pg)); r++) {
             const char *li = 0;
-            if (kk > 0 && r != ed_col(tr, pg) + (uint32_t)kk - 1u)
+            if (kk >= (int32_t)ED_K0(tr, pg) && r != ed_col(tr, pg) + (uint32_t)kk - ED_K0(tr, pg))
                 continue;
             ix = ge_col(tr, pg, ed_page(tr, pg), r, &li);
-            if (kk > 0)
+            if (kk >= (int32_t)ED_K0(tr, pg))
                 l = li;
             if (ix != SYN_EDIT_NONE && ge_touched(tr, ix)) {
                 ge_forget(tr, ix);
@@ -1093,7 +1094,7 @@ static void home_key(uint32_t k)
         }
         if (n)
             sound_again(tr);
-        app_say(kk > 0 ? (l ? l : "") : PAGE_N[ui.sec][0], n ? "AS THE PRESET" : "NOT EDITED");
+        app_say(kk >= (int32_t)ED_K0(tr, pg) ? (l ? l : "") : PAGE_N[ui.sec][0], n ? "AS THE PRESET" : "NOT EDITED");
     } else if (ui.sec == S_HOME && ui.page[S_HOME] == P_CRYSTAL) {
         for (i = 0; i < CR_NCTL; i++)                 /* (K2..K4: ctl[0..2]) */
             if (kk < 0 || i + 1u == (uint32_t)kk)
@@ -2549,8 +2550,8 @@ int app_expect(const char *what, int *got)
         *got = ED_SEC(ui.sec) ? (int)ge_cols(set.sel, ui.sec - S_EDIT, ed_page(set.sel, ui.sec - S_EDIT)) : -1;
     else if (!strncmp(what, "edk", 3)) {              /* edkK: the setting under K (2..4), its value (K1 scrolls: -999) */
         const char *l;
-        uint32_t pg = ui.sec - S_EDIT, k = (uint32_t)atoi(what + 3) - 1u, c = ED_SEC(ui.sec) ? ed_col(set.sel, pg) + k - 1u : 0u;
-        uint32_t ix = ED_SEC(ui.sec) && k >= 1u && k < 4u && c < ge_cols(set.sel, pg, ed_page(set.sel, pg)) ?
+        uint32_t pg = ui.sec - S_EDIT, k = (uint32_t)atoi(what + 3) - 1u, c = ED_SEC(ui.sec) ? ed_col(set.sel, pg) + k - ED_K0(set.sel, pg) : 0u;
+        uint32_t ix = ED_SEC(ui.sec) && k >= ED_K0(set.sel, pg) && k < 4u && c < ge_cols(set.sel, pg, ed_page(set.sel, pg)) ?
                           ge_col(set.sel, pg, ed_page(set.sel, pg), c, &l) : SYN_EDIT_NONE;
         *got = ix == SYN_EDIT_NONE ? -999 : (int)ge_value(set.sel, ix);
     } else if (!strcmp(what, "sgsect"))               /* PROJECT: the section K2 picked */

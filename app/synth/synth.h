@@ -142,6 +142,7 @@ enum { SYN_EP_SOUND, SYN_EP_ENV, SYN_EP_LFO, SYN_NEP };
 uint32_t synth_edit_rows(uint32_t part, uint32_t page);
 uint32_t synth_edit_cell(uint32_t part, uint32_t page, uint32_t row, uint32_t k, const char **label);
 void synth_edit_row_name(uint32_t part, uint32_t page, uint32_t row, char *buf);   /* buf: 24 bytes */
+uint32_t synth_edit_four(uint32_t part, uint32_t sec);                             /* 1: the pages are rows of four, K1..K4 their cells, no scroll (ALLOY's sound pages) */
 uint32_t synth_edit_pages(uint32_t part, uint32_t sec);                            /* the section's pages (SYN_EP_*) */
 const char *synth_edit_page_name(uint32_t part, uint32_t sec, uint32_t pg);
 uint32_t synth_edit_page_cols(uint32_t part, uint32_t sec, uint32_t pg);

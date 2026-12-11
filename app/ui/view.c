@@ -1286,6 +1286,7 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
     static const felucca_font_t *const BIG[4] = {&FONT_L, &FONT_M, &FONT_B, &FONT_T};
     const cr_crystal_t *c = CRYSTAL(tr);
     uint32_t pg = ui.sec - S_EDIT, ne = synth_edit_count(tr), p = ed_page(tr, pg), n = ge_cols(tr, pg, p), c0 = ed_col(tr, pg), ix;
+    const uint32_t lit4 = ED_LIT(tr, pg);                 /* (3, or 4 on a page of four: K1..K4) */
     float st = vw_ed_start(n);
     int32_t x, j, cf = (int32_t)st - 1 < 0 ? 0 : (int32_t)st - 1, cn = (int32_t)n - cf < 0 ? 0 : (int32_t)n - cf > 16 ? 16 : (int32_t)n - cf;
     int32_t x0 = (240 - (n > 9u ? 9 : (int32_t)n) * ES_P) / 2;
@@ -1332,7 +1333,7 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
         ge_cols_at(tr, pg, p, (uint32_t)cf, (uint32_t)cn, cix, clab);
     for (j = cf; j < cf + cn; j++) {                      /* the summary row: a box for each column (none empty), the row centred; the lit three outlined */
         int32_t bx = x0 + (int32_t)(((float)j - st) * (float)ES_P + 0.5f);
-        int lit = j >= (int32_t)c0 && j < (int32_t)c0 + 3;
+        int lit = j >= (int32_t)c0 && j < (int32_t)(c0 + lit4);
         if (bx < 0 || bx + ES_P - 2 > 240 || (ix = cix[j - cf]) == SYN_EDIT_NONE)   /* (only whole boxes: one half in at an edge looks cut) */
             continue;
         l = clab[j - cf];
@@ -1344,13 +1345,13 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
             cv_rect(bx + ES_P - 8, ES_Y + 3, 3, 3, c->hi);
     }
     {                                                     /* (the lit three, tight round their boxes: it moves with ed_pos) */
-        int32_t hx = x0 + (int32_t)((ed_pos - st) * (float)ES_P + 0.5f) - 1, hw = (int32_t)(n < 3u ? n : 3u) * ES_P + 1;
+        int32_t hx = x0 + (int32_t)((ed_pos - st) * (float)ES_P + 0.5f) - 1, hw = (int32_t)(n < lit4 ? n : lit4) * ES_P + 1;
         cv_rect(hx, ES_Y - 2, hw, 1, c->hi);
         cv_rect(hx, ES_Y + ES_H + 1, hw, 1, c->hi);
         cv_rect(hx, ES_Y - 2, 1, ES_H + 4, c->hi);
         cv_rect(hx + hw - 1, ES_Y - 2, 1, ES_H + 4, c->hi);
     }
-    if (n > 3u) {                                         /* the hint under the cards: K1 scrolls the columns, where it is */
+    if (n > lit4) {                                       /* the hint under the cards: K1 scrolls the columns, where it is */
         char a[8];
         t[0] = 0;
         int_text((int32_t)c0 + 1, t);
@@ -1364,8 +1365,8 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
         cv_text(234 - text_w(&FONT_XS, t), EC_Y + EC_H + 5, &FONT_XS, t, RGB(130, 145, 200));
     }
     for (j = (int32_t)ed_pos - 1; j < (int32_t)ed_pos + 5; j++) {   /* the cards, sliding the same */
-        int32_t cx = 5 + (int32_t)(((float)j - ed_pos) * 78.0f + 0.5f), cw = EC_W;
-        int lit = j >= (int32_t)c0 && j < (int32_t)c0 + 3;
+        int32_t cx = (lit4 == 4u ? 3 : 5) + (int32_t)(((float)j - ed_pos) * (lit4 == 4u ? 59.0f : 78.0f) + 0.5f), cw = lit4 == 4u ? 56 : EC_W;
+        int lit = j >= (int32_t)c0 && j < (int32_t)(c0 + lit4);
         float v;
         uint32_t f;
         int32_t fb;
@@ -1377,14 +1378,14 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
         ge_text(tr, ix, t);
         v = vw_ed_norm(tr, ix);
         fxc = 0;
-        if (lit && vw_fx_card(tr, (uint32_t)(j - (int32_t)c0) + 1u, &fxn, t, &fb)) {   /* (FX held: K3 K4 are AGE and IMPURITY) */
+        if (lit && vw_fx_card(tr, (uint32_t)(j - (int32_t)c0) + (lit4 == 4u ? 0u : 1u), &fxn, t, &fb)) {   /* (FX held: K3 K4 are AGE and IMPURITY) */
             l = fxn;
             v = (float)fb / 127.0f;
             fxc = 1;
         }
         vw_ed_box(cx, EC_Y, cw, EC_H, lit ? c->main : RGB(60, 66, 100));
         if (lit) {
-            char kk[3] = {'K', (char)('2' + (j - (int32_t)c0)), 0};
+            char kk[3] = {'K', (char)(lit4 == 4u ? '1' + (j - (int32_t)c0) : '2' + (j - (int32_t)c0)), 0};
             cv_text(cx + 6, EC_Y + 6, &FONT_XS, kk, c->hi);
         }
         cv_text(cx + (cw - text_w(&FONT_XS, l ? l : "")) / 2, EC_Y + 20, &FONT_XS, l ? l : "", lit ? c->main : RGB(110, 120, 170));
@@ -1691,10 +1692,11 @@ static uint32_t vw_lcells(uint32_t tr, uint32_t pg, vw_lc_t *c)
         } else {
             const char *l = 0;
             if (i < 4u && ED_SEC(ui.sec)) {
-                if (i == 0u) {
+                const uint32_t ek = ED_K0(tr, ui.sec - S_EDIT);
+                if (i == 0u && ek) {
                     text_cat(o->val, "SCROLL");
-                } else if (ed_col(tr, ui.sec - S_EDIT) + i - 1u < ge_cols(tr, ui.sec - S_EDIT, ed_page(tr, ui.sec - S_EDIT)) &&
-                           ge_col(tr, ui.sec - S_EDIT, ed_page(tr, ui.sec - S_EDIT), ed_col(tr, ui.sec - S_EDIT) + i - 1u, &l) != SYN_EDIT_NONE && l) {
+                } else if (ed_col(tr, ui.sec - S_EDIT) + i - ek < ge_cols(tr, ui.sec - S_EDIT, ed_page(tr, ui.sec - S_EDIT)) &&
+                           ge_col(tr, ui.sec - S_EDIT, ed_page(tr, ui.sec - S_EDIT), ed_col(tr, ui.sec - S_EDIT) + i - ek, &l) != SYN_EDIT_NONE && l) {
                     text_cat(o->val, l);
                 } else {
                     o->st = LC_DIM;

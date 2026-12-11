@@ -574,7 +574,7 @@ __attribute__((minsize)) void synth_edit_row_name(uint32_t part, uint32_t page, 
  * one before it, the first to the one after), FM6's operators, the kit's sounds and levels, the shared rows in pages
  * (ED_SHPG), the ENV and LFO rows in pages (ED_ENVPG, ED_LFOPG). The table is built for one part and section at a time and
  * kept until the engine, the part or the section changes. */
-#define ED_MAXPG 16u
+#define ED_MAXPG 36u                                            /* (ALLOY: its rows of four, a page each) */
 typedef struct { const char *name; uint8_t a, b, r0, rn, rx, n; } ed_pg_t;   /* engine settings [a, b), then rows r0 .. r0 + rn - 1 and the row rx (0xFF: none); n columns */
 static ed_pg_t ed_pg[ED_MAXPG];
 static uint8_t ed_pg_n;
@@ -687,17 +687,21 @@ __attribute__((minsize)) static void ed_pg_build(uint32_t part, uint32_t sec)
     ed_pg_n = 0;
     if (sec == SYN_EP_SOUND) {
         const engine_t *e = ENGINES[eng_idx(t->eng_req)];
-        const char *rn[12], *prev = 0;
-        uint8_t ra[12], rl[12];
-        uint32_t en = e->rows ? e->nrows : SR_GEN, k, nr = 0, idx = 0, er = (ed_eng_n(t) + 3u) / 4u, base, j;
+        const char *rn[ED_MAXPG], *prev = 0;
+        uint8_t ra[ED_MAXPG], rl[ED_MAXPG];
+        const int al = eng_idx(t->eng_req) == ENGI_ALLOY;
+        int fm = 0;      /* (ALLOY's pages are rows of four: no K1 scroll, no joining of small groups) */
+        uint32_t en = e->rows ? e->nrows : SR_GEN, k, nr = 0, idx = 0, er = (ed_eng_n(t) + 3u) / 4u, base, j, gc = 0, pid = 0;
         for (i = 0; i < en; i++) {                              /* the engine's groups: runs of its rows' own settings */
             const sound_row_t *r = sound_row(t, i);
             const char *nm = ed_epname(e->name, r->name);
             for (k = 0; k < 3u; k++) {
                 if (ed_eng_skip(t, r->id[k]))
                     continue;
-                if (!prev || !ed_same(prev, nm)) {
-                    if (nr >= 12u)
+                if (!prev || !ed_same(prev, nm) || (al && (gc >= 4u || (gc == 3u && fm) || (gc && IS_VF(r->id[k]) && VFK(r->id[k]) >= FX_ALT && VFK(r->id[k]) <= FX_ALTEND && !(IS_VF(pid) && VFK(pid) >= FX_ALT && VFK(pid) <= FX_ALTEND))))) {
+                    gc = 0;
+                    fm = IS_VF(r->id[k]) && VFK(r->id[k]) < FX_ALB + 56u && (VFK(r->id[k]) - FX_ALB) % 7u == 0u;   /* (a slot's first row: its MODULE, ROUTE, AMOUNT) */
+                    if (nr >= ED_MAXPG)
                         nr--;                                   /* (never: no engine has so many; the last takes the rest) */
                     rn[nr] = nm;
                     ra[nr] = (uint8_t)idx;
@@ -706,6 +710,8 @@ __attribute__((minsize)) static void ed_pg_build(uint32_t part, uint32_t sec)
                 }
                 rl[nr - 1u]++;
                 idx++;
+                gc++;
+                pid = r->id[k];
             }
         }
         for (;;) {                                              /* a group of one or two joins its smaller neighbour (the earlier one's name, the larger's if it differs) */
@@ -713,7 +719,7 @@ __attribute__((minsize)) static void ed_pg_build(uint32_t part, uint32_t sec)
             for (j = 0; j < nr && nr > 1u; j++)
                 if (rl[j] <= 2u)
                     break;
-            if (j >= nr || nr < 2u)
+            if (al || j >= nr || nr < 2u)
                 break;
             to = j == 0u ? 1u : j + 1u >= nr ? j - 1u : rl[j - 1u] <= rl[j + 1u] ? j - 1u : j + 1u;
             if (to > j)
@@ -763,6 +769,7 @@ __attribute__((minsize)) static void ed_pg_need(uint32_t part, uint32_t sec)
         ed_pg_build(part, sec);
     }
 }
+__attribute__((minsize)) uint32_t synth_edit_four(uint32_t part, uint32_t sec) { return sec == SYN_EP_SOUND && eng_idx(trk[part % NTRK].eng_req) == ENGI_ALLOY; }
 __attribute__((minsize)) uint32_t synth_edit_pages(uint32_t part, uint32_t sec)
 {
     ed_pg_need(part, sec % SYN_NEP);
