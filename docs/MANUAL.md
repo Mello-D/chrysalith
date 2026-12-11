@@ -406,6 +406,8 @@ A processor changes only its own bus, and only what the slots **before it** put 
 RMS, so changing one for another does not change the loudness much. A heavier patch costs more voices (the unit's voice
 budget is shared): a filter or fold counts one, a ladder or formant two, a stack of saws half a voice per saw.
 
+**BANK** (a TABLE slot's last tuning cell, where a SAWS slot has WAVE) picks the wavetable: BASIC is the original eight shapes (sine to thin pulse); VOCAL+ is eight more: three vowels (OO, AH, EE), two digital frames (stepped, bright, as on early digital synths), a bell-like metal frame and two hard-sync saws. POS sweeps through the eight frames of the bank.
+
 **MOD TO** rows (two pages) pick a target setting (any slot's setting) for the matrix destinations X1 to X8 (X5 to X8 are the last four in the destination list). With a
 per-note source (ENV, VELOCITY, KEY, RANDOM, ENV 2, 3) on X1 to X8, each note moves its own setting; track sources
 (LFOs, the wheels) move them together. **FORMANT** is the vowel filter: the peaks are at fixed frequencies, so a note's

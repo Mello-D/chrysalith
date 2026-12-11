@@ -232,7 +232,7 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
 }
 
 /* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
-static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd)
+static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd, uint32_t bank)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const int32_t s1 = sv[0], s2 = sv[1], s3 = sv[2], s4 = sv[3];
@@ -245,7 +245,8 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
     const float fmrat = AL_RAT[clamp(s2, 0, 15)], fbk = (float)clamp(s3, 0, 63) * (0.12f / 63.0f);   /* FM: RATIO, FEEDBACK */
     const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u, tl = 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
-    const int16_t *tab = mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);
+    const int16_t *tab = bank ? (mip == 0u ? (const int16_t *)YH_TAB(AL_TAB3) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB4) : (const int16_t *)YH_TAB(AL_TAB5)) :   /* (the BANK: 0 the key spectra, 1 VOCAL DIGITAL METAL SYNC) */
+        mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);
     static const int16_t al_none[256];
     const int16_t *ta = al_none, *tb = al_none;
     const uint32_t inc = (uint32_t)(incf * 0.5f * octf), minc = (uint32_t)((float)inc * fmrat);
@@ -712,7 +713,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 else if (mo[s] == ALM_NOISE)
                     al_src_noise(&vs->ss[s], sve[s], m2, yb, jn[s] ? 1.0f : g[s]);
                 else
-                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd);
+                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 1u);
                 if (jn[s] == 2u) {
                     for (i = 0; i < cnt; i++)
                         pmb[i] = yb[i];
@@ -752,6 +753,7 @@ static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
 static const char *const N_ALLOY_CLIP[] = {"SOFT", "HARD"};
 static const char *const N_ALLOY_RESET[] = {"FREE", "KEY"};
 static const char *const N_ALLOY_STACKW[] = {"SAW", "SQUARE", "TRI", "SINE"};
+static const char *const N_ALLOY_BANK[] = {"BASIC", "VOCAL+"};
 static const char *const N_ALLOY_FMODE[] = {"LP", "BP", "HP", "NOTCH"};
 static const param_desc_t AL_AMT[ALM_N] = {
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0},
@@ -779,6 +781,7 @@ static const param_desc_t AL_F[] = {
     {"SHIFT", F_PCT, 0, 0, 127, 64, 0},
     {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"RESET", F_ENUM, 0, 0, 1, 0, N_ALLOY_RESET}, {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_STACKW},   /* 24 .. 27 */
     {"RATE", F_PCT, 0, 0, 127, 40, 0}, {"DEPTH", F_PCT, 0, 0, 127, 70, 0}, {"CENTER", F_PCT, 0, 0, 127, 64, 0}, {"FDBK", F_PCT, 0, 0, 127, 40, 0},   /* 28 .. 31 */                                                                                                              /* 23 */
+    {"BANK", F_ENUM, 0, 0, 1, 0, N_ALLOY_BANK},   /* 32 (TABLE's, in the WAVE field) */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -1011,7 +1014,8 @@ static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
         return &AL_X[4u + k - FX_ALX5];
     if (k >= FX_ALT && k <= FX_ALTEND) {                              /* the source's tuning: SEMI FINE RESET and, for a stack of waves, WAVE */
         const uint32_t f = (k - FX_ALT) % 4u;
-        return f == 3u && al_mod_of(t, (k - FX_ALT) / 4u) != ALM_SAWS ? &AL_F[15] : &AL_F[24u + f];
+        const uint32_t am = al_mod_of(t, (k - FX_ALT) / 4u);
+        return f == 3u && am == ALM_TABLE ? &AL_F[32] : f == 3u && am != ALM_SAWS ? &AL_F[15] : &AL_F[24u + f];
     }
     uint32_t s, f, m;
     if (k < FX_ALB || k > FX_ALEND)
@@ -1102,7 +1106,7 @@ __attribute__((minsize)) uint32_t alloy_hidden(const track_t *t, uint32_t id)
         const uint32_t k = VFK(id);
         if (k >= FX_ALT && k <= FX_ALTEND) {                          /* tuning: for the sources that take it, WAVE for a stack */
             const uint32_t m = al_mod_of(t, (k - FX_ALT) / 4u);
-            return !(AL_SRC(m) && m != ALM_NOISE) || ((k - FX_ALT) % 4u == 3u && m != ALM_SAWS);
+            return !(AL_SRC(m) && m != ALM_NOISE) || ((k - FX_ALT) % 4u == 3u && m != ALM_SAWS && m != ALM_TABLE);
         }
         if (k < FX_ALB || k >= FX_ALB + 56u)
             return 0;
