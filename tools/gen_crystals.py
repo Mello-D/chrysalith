@@ -150,7 +150,9 @@ def icons(path):
         p565 = [0] + [((pal[3 * i] >> 3) << 11) | ((pal[3 * i + 1] >> 2) << 5) | (pal[3 * i + 2] >> 3) for i in range(31)]
         for name, arr in (("PX", ix), ("AL", a16)):
             flat = arr.flatten().tolist()
-            rows.append(f"static const uint8_t GEM_{name}{n}[{w * h}] = {{")
+            if name == "AL":                                  # (2026-12-11: two alphas a byte, the even pixel in the low nibble: 3.3 KB of the app slot)
+                flat = [flat[i] | (flat[i + 1] if i + 1 < len(flat) else 0) << 4 for i in range(0, len(flat), 2)]
+            rows.append(f"static const uint8_t GEM_{name}{n}[{len(flat)}] = {{")
             for k in range(0, len(flat), 32):
                 rows.append("    " + ", ".join(str(v) for v in flat[k:k + 32]) + ",")
             rows.append("};")

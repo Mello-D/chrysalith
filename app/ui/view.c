@@ -2772,7 +2772,7 @@ static void vw_icon(uint32_t gem, int32_t x, int32_t ybot)   /* the gem's icon, 
         if (yy < 0 || yy >= (int32_t)cv_h)
             continue;
         for (i = 0; i < g->w; i++) {
-            uint32_t k = g->px[r * g->w + i], al = g->al[r * g->w + i];
+            uint32_t k = g->px[r * g->w + i], al = g->al[(r * g->w + i) >> 1] >> (((r * g->w + i) & 1) * 4) & 15u;   /* (two alphas a byte) */
             uint16_t *d;
             if (!k || !al)
                 continue;
