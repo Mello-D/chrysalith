@@ -1303,7 +1303,12 @@ static void vw_ed_rows(uint32_t tr, uint32_t pg)
             uint32_t f;
             if (cix[k] == SYN_EDIT_NONE)
                 continue;
+            const char *fxn;
+            int32_t fb;
+            float fv = vw_ed_norm(tr, cix[k]);
             ge_text(tr, cix[k], t);
+            if (me && vw_fx_card(tr, k, &fxn, t, &fb))      /* (FX held: K3 K4 are AGE and IMPURITY) */
+                clab[k] = fxn, fv = (float)fb / 127.0f;
             vw_ed_box(x, y, w, 60, me ? c->main : RGB(60, 66, 100));
             if (me) {
                 char kk[3] = {'K', (char)('1' + k), 0};
@@ -1313,7 +1318,7 @@ static void vw_ed_rows(uint32_t tr, uint32_t pg)
             for (f = 0; f < 2u && text_w(BIG[f], t) > w - 8; f++)
                 ;
             cv_text(x + (w - text_w(BIG[f], t)) / 2, y + 30, BIG[f], t, me ? C_WHITE : RGB(120, 128, 170));
-            vw_ed_meter(x + 6, y + 52, w - 12, vw_ed_norm(tr, cix[k]), me ? c->hi : RGB(90, 96, 140), RGB(40, 42, 62));
+            vw_ed_meter(x + 6, y + 52, w - 12, fv, me ? c->hi : RGB(90, 96, 140), RGB(40, 42, 62));
             if (ge_touched(tr, cix[k]))
                 cv_rect(x + w - 8, y + 5, 3, 3, c->hi);
         }
