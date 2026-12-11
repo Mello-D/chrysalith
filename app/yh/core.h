@@ -343,7 +343,9 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        /* ALLOY's per-source tuning (2026-12-09): slot s, field f: FX_ALT + 4 * s + f (ALT_SEMI, ALT_FINE, ALT_SYNC, ALT_WAVE) */
        FX_ALT, FX_ALTEND = FX_ALT + 31,
        /* ALLOY's VOICES (2026-12-10: 0 = 4, else 1..8; P_AL24's top four bits) and the two read-only figures beside it: COST (a voice's weight) and LEFT (the part's allowance less VOICES x COST) */
-       FX_ALV, FX_ALC, FX_ALL, FX_ALR, FX_ALY, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
+       FX_ALV, FX_ALC, FX_ALL, FX_ALR, FX_ALY,
+       /* ALLOY's X5..X8 (2026-12-11), after the rest so no stored id moves; they live in the spare high bits of slots 1..4's first word */
+       FX_ALX5, FX_ALX8 = FX_ALX5 + 3, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
@@ -387,7 +389,8 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     ALB_SLOT(0), ALB_SLOT(1), ALB_SLOT(2), ALB_SLOT(3), ALB_SLOT(4), ALB_SLOT(5), ALB_SLOT(6), ALB_SLOT(7),
     {P_AL24, 0, 6, 0}, {P_AL24, 6, 6, 0}, {P_AL25, 0, 6, 0}, {P_AL25, 6, 6, 0},
     ALT_SLOT(0), ALT_SLOT(1), ALT_SLOT(2), ALT_SLOT(3), ALT_SLOT(4), ALT_SLOT(5), ALT_SLOT(6), ALT_SLOT(7),
-    {P_AL24, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}};   /* (FX_ALY, the TYPE, stores in P_AL25's top four bits) */   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
+    {P_AL24, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0},
+    {P_AL0, 9, 6, 0}, {P_AL0 + 3, 9, 6, 0}, {P_AL0 + 6, 9, 6, 0}, {P_AL0 + 9, 9, 6, 0}};   /* (FX_ALY, the TYPE, stores in P_AL25's top four bits) */   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
     return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;
@@ -554,7 +557,7 @@ typedef struct {                 /* per-voice control-rate modulation, computed 
     int32_t shape;               /* 0..127 << 8 */
     int32_t envq15;              /* env value (for engines that use it as a mod source) */
     int32_t fine;                /* the residual below 1/16 semitone in inc: unison detune, TUNE, bend (1/4096) */
-    int16_t x[4];                /* (2026-12-09) the matrix's X1..X4 from the voice's own sources (ENV, VEL, KEY, RAND, ENV 2, 3): a fraction of the target's range, Q15 (mod.c mod_voice) */
+    int16_t x[8];                /* (2026-12-09; X5..X8 2026-12-11) the matrix's X1..X8 from the voice's own sources (ENV, VEL, KEY, RAND, ENV 2, 3): a fraction of the target's range, Q15 (mod.c mod_voice) */
 } vmod_t;
 
 /* (2026-11-20) the plain preset tables, the source of the packed ones (YEHNAH_PACK_SRC 1: tools/gen_presets.py via

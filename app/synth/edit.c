@@ -60,6 +60,8 @@ static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >
  * entry of the list (the word, its value whole): the index of a bank field in the editor is the word's, so eight slots fit the list of SYN_EDIT_MAX */
 __attribute__((minsize)) static uint32_t ed_cx(uint32_t ix)
 {
+    if (ix >= P_COUNT + FX_ALX5 && ix < P_COUNT + NFMX)
+        return P_AL0 + 3u * (ix - P_COUNT - FX_ALX5);
     if (ix >= P_COUNT + FX_ALV && ix < P_COUNT + NFMX)
         return P_AL24;
     if (ix >= P_COUNT + FX_ALX && ix <= P_COUNT + FX_ALXEND)
@@ -115,7 +117,7 @@ __attribute__((minsize)) static int ed_skip(const track_t *t, uint32_t id, int32
         if (id == (k < 4u ? P_M1DST + 3u * k : P_M5DST + 3u * (k - 4u)))
             break;
     if (k < 8u)
-        return v == 5 || (v >= 6 && v <= 9) || v >= 24 || (v >= 20 && !ENGINES[eng_idx(t->eng_req)]->modx) || (syn_is_drum(t) && (v == 3 || v == 12));
+        return v == 5 || (v >= 6 && v <= 9) || (v >= 24 && v < 34) || (v >= 34 && !ENGINES[eng_idx(t->eng_req)]->modx) || (v >= 20 && !ENGINES[eng_idx(t->eng_req)]->modx) || (syn_is_drum(t) && (v == 3 || v == 12));
     return 0;
 }
 

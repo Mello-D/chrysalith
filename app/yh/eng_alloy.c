@@ -617,7 +617,7 @@ static void al_decode(const int16_t *p, al_pc_t *c)
     }
     c->ok = 1;
 }
-static int16_t al_xo[NPART][4];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
+static int16_t al_xo[NPART][8];                                       /* the matrix's X1..X4 this block, per part (a fraction of the target's range, Q15: mod.c) */
 static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
@@ -642,10 +642,10 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             sve[s][i] = pc->s[s][i];
     {                                                                 /* the matrix's X1..X4 move the settings they are aimed at, by a fraction of the setting's range */
         const int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
-        for (i = 0; i < 4u; i++) {
-            const int32_t tg = fmx_get(p, FX_ALX + i);
+        for (i = 0; i < 8u; i++) {
             const int32_t xv = (int32_t)xo[i] + m->x[i];                 /* (the track's sources + this voice's own) */
-            if (tg > 0 && tg <= 32 && xv) {
+            const int32_t tg = xv ? fmx_get(p, i < 4u ? FX_ALX + i : FX_ALX5 + i - 4u) : 0;
+            if (tg > 0 && tg <= 32) {
                 const uint32_t ts = (uint32_t)(tg - 1) >> 2, tf = (uint32_t)(tg - 1) & 3u;
                 const param_desc_t *d = al_fdesc(t, AL_FLD(ts, ALF_S1 + tf));
                 if (d && d->max > d->min)
@@ -977,14 +977,21 @@ __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 }
 static const char *const N_ALLOY_XT[33] = {"OFF", "1 S1", "1 S2", "1 S3", "1 S4", "2 S1", "2 S2", "2 S3", "2 S4", "3 S1", "3 S2", "3 S3", "3 S4", "4 S1", "4 S2", "4 S3", "4 S4",
                                            "5 S1", "5 S2", "5 S3", "5 S4", "6 S1", "6 S2", "6 S3", "6 S4", "7 S1", "7 S2", "7 S3", "7 S4", "8 S1", "8 S2", "8 S3", "8 S4"};
-static const param_desc_t AL_X[4] = {
-    {"X1", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT}, {"X2", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT}, {"X3", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT}, {"X4", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+static const param_desc_t AL_X[8] = {
+    {"X1", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X2", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X3", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X4", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X5", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X6", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X7", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X8", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
 };
 __attribute__((minsize)) static void al_modx(track_t *t, uint32_t k, int32_t q15)
 {
     int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
-    if (k >= 4u) {
-        xo[0] = xo[1] = xo[2] = xo[3] = 0;
+    if (k >= 8u) {
+        memset(xo, 0, 8u * sizeof xo[0]);
         al_decode(t->p, &al_pc[(uint32_t)(t - trk) % NPART]);
         return;
     }
@@ -992,14 +999,16 @@ __attribute__((minsize)) static void al_modx(track_t *t, uint32_t k, int32_t q15
 }
 static const char *al_modx_name(const track_t *t, uint32_t k)       /* the setting X(k) is aimed at, for the matrix's list */
 {
-    const int32_t tg = fmx_get(t->p, FX_ALX + k);
+    const int32_t tg = fmx_get(t->p, k < 4u ? FX_ALX + k : FX_ALX5 + k - 4u);
     const param_desc_t *d = tg > 0 && tg <= 32 ? al_fdesc(t, AL_FLD((uint32_t)(tg - 1) >> 2, ALF_S1 + ((uint32_t)(tg - 1) & 3u))) : 0;
-    return d && d->label && d->label[0] != '-' ? d->label : AL_X[k & 3u].label;
+    return d && d->label && d->label[0] != '-' ? d->label : AL_X[k & 7u].label;
 }
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
 {
     if (k >= FX_ALX && k <= FX_ALXEND)
         return &AL_X[k - FX_ALX];
+    if (k >= FX_ALX5 && k <= FX_ALX8)
+        return &AL_X[4u + k - FX_ALX5];
     if (k >= FX_ALT && k <= FX_ALTEND) {                              /* the source's tuning: SEMI FINE RESET and, for a stack of waves, WAVE */
         const uint32_t f = (k - FX_ALT) % 4u;
         return f == 3u && al_mod_of(t, (k - FX_ALT) / 4u) != ALM_SAWS ? &AL_F[15] : &AL_F[24u + f];
@@ -1172,6 +1181,8 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"SLOT 8", {VF(FX_ALT + 28), VF(FX_ALT + 29), VF(FX_ALT + 30)}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX), VF(FX_ALX + 1), VF(FX_ALX + 2)}, {0, 0, 0}},
     {"MOD TO 4", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
+    {"MOD TO B", {VF(FX_ALX5), VF(FX_ALX5 + 1), VF(FX_ALX5 + 2)}, {0, 0, 0}},
+    {"MOD TO B8", {VF(FX_ALX5 + 3), 0xFF, 0xFF}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {

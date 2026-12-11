@@ -610,3 +610,21 @@ midi 80 3c 0
 midi 80 40 0
 midi 80 47 0
 wait 2500
+
+# X5..X8 (2026-12-11): four more modulation targets (cells P_COUNT + FX_ALX5 + k = 4602.., destinations 34..37), stored in the spare high bits of slots 1..4's first word: X5 at slot 0 S3 (value 3), matrix slot 5 LFO -> X5 (34) at full depth: a note sounds,
+# and the word holds the module as before (bit 9 up is the target)
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4602 3
+par 0 4315 1
+par 0 4316 34
+par 0 4317 127
+midi 90 2d 64
+wait 600
+expect busy0 1
+expect xp326 >1023
+midi 80 2d 0
+wait 2500
+par 0 4317 0
+par 0 4602 0

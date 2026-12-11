@@ -88,7 +88,7 @@ static const char *const N_MSRC[] = {"OFF", "LFO", "ENV", "VEL", "KEY", "RAND", 
 static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN", "DIST", "CHO", "DLY", "REV", "RATE",
                                      "VIB", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "X1", "X2", "X3", "X4",
                                      "CLIP", "PNCH",   /* (Yehnah: the master, FX > MASTER) */
-                                     "D.TIM", "D.FB", "D.TON", "D.MIX", "R.SIZ", "R.DMP", "C.RAT", "C.DEP"};   /* (0.7.0) the FX buses'
+                                     "D.TIM", "D.FB", "D.TON", "D.MIX", "R.SIZ", "R.DMP", "C.RAT", "C.DEP", "X5", "X6", "X7", "X8"};   /* (0.7.0) the FX buses'
                                                          * globals (DELAY TIME FDBK TONE MIX, REVERB SIZE DAMP, CHORUS RATE
                                                          * DEPTH): mod.c macro_master, fx.c GFX() */
 static const char *const N_ENGNAME[] = {"ANALOG", "DIGITAL", "PHASE", "LOFI", "-", "VOICE", "-", "WHEEL", "-", "-",
@@ -420,7 +420,7 @@ static const char *const N_AL_VOICES[] = {"4", "1", "2", "3", "4", "5", "6", "7"
 static const param_desc_t FMX_ALV_D[5] = {{"VOICES", F_ENUM, 0, 0, 8, 0, N_AL_VOICES}, {"COST", F_INT, 0, 0, 99, 0, 0}, {"LEFT", F_INT, 0, -99, 99, 0, 0}, {"ROLL", F_INT, 0, 0, 99, 50, 0}, {"TYPE", F_ENUM, 0, 0, 7, 0, N_AL_TYPE}};
 static const param_desc_t *fmx_desc(uint32_t k)
 {
-    return k >= FX_ALV ? &FMX_ALV_D[k - FX_ALV] : k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
+    return k >= FX_ALX5 ? &FMX_DESC[FX_ALB + k - FX_ALX5] : k >= FX_ALV ? &FMX_ALV_D[k - FX_ALV] : k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
 }
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;

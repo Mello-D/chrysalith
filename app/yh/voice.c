@@ -1941,7 +1941,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
             fsum += (q * 3792) >> 16;
         }
         m.fine = fsum;
-        m.x[0] = m.x[1] = m.x[2] = m.x[3] = 0;
+        memset(m.x, 0, sizeof m.x);
         if (fsum)                                       /* residual below 1/16 semitone */
             m.inc += (uint32_t)((int32_t)(m.inc >> 12) * fsum);
         m.cutoff = ((lfo * p[P_LD_FLT]) >> 7) + ((m.envq15 * p[P_ED_FLT]) >> 7) + dcut;
@@ -1974,7 +1974,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
                 uint32_t j;
                 vmod_t mo;
                 mo.inc = m.inc, mo.pitch16 = m.pitch16, mo.amp0 = m.amp0, mo.amp1 = m.amp1, mo.cutoff = m.cutoff, mo.shape = m.shape, mo.envq15 = m.envq15, mo.fine = m.fine;   /* (field by field: the whole struct's copy became a call to memcpy in XIP, which RAM code may not make); x is for ALLOY, not read here */
-                mo.x[0] = mo.x[1] = mo.x[2] = mo.x[3] = 0;
+                memset(mo.x, 0, sizeof mo.x);
                 memcpy(pre, out, n * sizeof pre[0]);
                 e->render(t, v, out, n, &m);
                 for (j = 0; j < n; j++) {

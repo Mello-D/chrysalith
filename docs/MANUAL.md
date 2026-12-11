@@ -406,8 +406,8 @@ A processor changes only its own bus, and only what the slots **before it** put 
 RMS, so changing one for another does not change the loudness much. A heavier patch costs more voices (the unit's voice
 budget is shared): a filter or fold counts one, a ladder or formant two, a stack of saws half a voice per saw.
 
-**MOD TO 1 to 4** rows pick a target setting (any slot's setting) for the matrix destinations X1 to X4. With a
-per-note source (ENV, VELOCITY, KEY, RANDOM, ENV 2, 3) on X1 to X4, each note moves its own setting; track sources
+**MOD TO** rows (two pages) pick a target setting (any slot's setting) for the matrix destinations X1 to X8 (X5 to X8 are the last four in the destination list). With a
+per-note source (ENV, VELOCITY, KEY, RANDOM, ENV 2, 3) on X1 to X8, each note moves its own setting; track sources
 (LFOs, the wheels) move them together. **FORMANT** is the vowel filter: the peaks are at fixed frequencies, so a note's
 loudness depends on where it falls (SHIFT moves them).
 

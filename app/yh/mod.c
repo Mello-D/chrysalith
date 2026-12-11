@@ -47,7 +47,9 @@ static uint32_t clk_n;                          /* (Yehnah) .. the 1/16 steps si
 static uint32_t ms_clock;        /* (Yehnah) samples since PLAY on the transport's grid (fx.c mix_block; seq.c seq_start:
                                   * 0): MS_STEP's place */
 enum { MD_OFF, MD_PITCH, MD_CUT, MD_SHP, MD_AMP, MD_PAN, MD_DIST, MD_CHO, MD_DLY, MD_REV, MD_RATE, MD_VIB, MD_E1,
-       MD_X1 = MD_E1 + 8, MD_CLIP = MD_X1 + 4, MD_PNCH, MD_DTIME, MD_DFDBK, MD_DCOL, MD_DMIX, MD_RSIZE, MD_RDAMP, MD_CRATE, MD_CDEPTH, MD_N };
+       MD_X1 = MD_E1 + 8, MD_CLIP = MD_X1 + 4, MD_PNCH, MD_DTIME, MD_DFDBK, MD_DCOL, MD_DMIX, MD_RSIZE, MD_RDAMP, MD_CRATE, MD_CDEPTH,
+       MD_X5, MD_N = MD_X5 + 4 };   /* (2026-12-11: ALLOY's X5..X8 after the rest, so no stored destination moves) */
+#define MD_XI(d) ((d) >= MD_X5 ? (int32_t)((d) - MD_X5 + 4u) : (d) >= MD_X1 && (d) < MD_CLIP ? (int32_t)((d) - MD_X1) : -1)   /* the engine's target of a destination, or -1 */
 /* (0.7.0) the FX buses' globals as destinations (a mod sequence on the delay time ..): once an audio block
  * macro_master sums every track's slots on them and fx.c reads the stored value plus that offset through GFX(k) in
  * place of song.g[] (no slot on a bus: the stored value, live for the UI's graphs and the host tests of a bus alone) */
@@ -200,7 +202,7 @@ YH_RAM static __attribute__((noinline)) int mod_begin(track_t *t)
     mp->on = 0;
     mp->lmask = mp->emask = 0;
     if (ENGINES[t->engine]->modx)
-        ENGINES[t->engine]->modx(t, 4u, 0);              /* (a new block: the engine's offsets from the matrix start again) */
+        ENGINES[t->engine]->modx(t, 0xFFu, 0);              /* (a new block: the engine's offsets from the matrix start again) */
     for (k = 0; k < NMSLOT; k++)
         if (p[msl(k)] && p[msl(k) + 1u] && p[msl(k) + 2u])
             break;
@@ -224,9 +226,9 @@ YH_RAM static __attribute__((noinline)) int mod_begin(track_t *t)
     for (; k < NMSLOT; k++) {
         uint32_t s = (uint32_t)p[msl(k)], d = (uint32_t)p[msl(k) + 1u];
         int32_t a = p[msl(k) + 2u], x;
-        if (!s || !d || !a || s >= MS_N || d >= MD_CLIP)   /* (the master's: macro_master) */
+        if (!s || !d || !a || s >= MS_N || (d >= MD_CLIP && MD_XI(d) < 0))   /* (the master's: macro_master) */
             continue;
-        if (d <= MD_AMP || (d >= MD_X1 && d < MD_X1 + 4u && MS_VOICE(s) && ENGINES[t->engine]->modx)) {   /* per voice (the engine's X1..X4 too, from a voice's own source: the envelope on a setting) */
+        if (d <= MD_AMP || (MD_XI(d) >= 0 && MS_VOICE(s) && ENGINES[t->engine]->modx)) {   /* per voice (the engine's X1..X4 too, from a voice's own source: the envelope on a setting) */
             mp->amp |= d == MD_AMP;
             if (MS_VOICE(s)) {
                 mp->vsrc[mp->nv] = (uint8_t)s;
@@ -237,10 +239,10 @@ YH_RAM static __attribute__((noinline)) int mod_begin(track_t *t)
             }
             continue;
         }
-        if (d >= MD_X1) {                               /* (2026-12-09) the engine's own targets (ALLOY's X1..X4: a setting of a slot): a fraction of the target's range, AMT 64 = all of it */
+        if (MD_XI(d) >= 0) {                            /* (2026-12-09) the engine's own targets (ALLOY's X1..X4: a setting of a slot): a fraction of the target's range, AMT 64 = all of it */
             const engine_t *e = ENGINES[t->engine];
             if (e->modx)
-                e->modx(t, d - MD_X1, clamp((mod_tsrc(t, s, lfo) * a) >> 6, -32767, 32767));
+                e->modx(t, (uint32_t)MD_XI(d), clamp((mod_tsrc(t, s, lfo) * a) >> 6, -32767, 32767));
             continue;
         }
         {                                               /* per block: AMT 64 = the whole range */
@@ -274,7 +276,7 @@ YH_RAM static __attribute__((noinline)) int mod_begin(track_t *t)
  * values plus every track's slots on them (per-voice sources: the latest note-on's value; LFO: the block before) */
 static __attribute__((noinline)) void macro_master(void)
 {
-    int32_t off[MD_N - MD_CLIP] = {0};
+    int32_t off[MD_X5 - MD_CLIP] = {0};
     uint32_t i, k;
     mns_clk++;
     for (i = 0; i < NTRK; i++) {
@@ -282,7 +284,7 @@ static __attribute__((noinline)) void macro_master(void)
         for (k = 0; k < NMSLOT; k++) {
             uint32_t s = (uint32_t)t->p[msl(k)], d = (uint32_t)t->p[msl(k) + 1u];
             int32_t a = t->p[msl(k) + 2u], v;
-            if (!s || !a || s >= MS_N || d < MD_CLIP || d >= MD_N)
+            if (!s || !a || s >= MS_N || d < MD_CLIP || d >= MD_X5)
                 continue;
             v = (mod_tsrc(t, s, mulq15(t->lfo_val, t->lfo_fade)) * a) >> 6;   /* Q15: AMT 64 at a full source = the range */
             if (d <= MD_PNCH)
@@ -332,8 +334,8 @@ YH_RAM static __attribute__((noinline)) void mod_voice(track_t *t, voice_t *v, v
         uint32_t s = mp->vsrc[k];
         int32_t x = s == MS_ENV ? env : s == MS_VEL ? v->mvel * 258 : s == MS_KEY ? mod_key(v->note) :
                     s == MS_ENV2 || s == MS_ENV3 ? ex[s - MS_ENV2] : v->mrnd;
-        if (mp->vdst[k] >= MD_X1)
-            m->x[mp->vdst[k] - MD_X1] = (int16_t)clamp(m->x[mp->vdst[k] - MD_X1] + ((x * mp->vamt[k]) >> 6), -32767, 32767);
+        if (MD_XI(mp->vdst[k]) >= 0)
+            m->x[MD_XI(mp->vdst[k])] = (int16_t)clamp(m->x[MD_XI(mp->vdst[k])] + ((x * mp->vamt[k]) >> 6), -32767, 32767);
         else
             mod_voice_add(s, mp->vdst[k], x, mp->vamt[k], &pit, &cut, &shp, &gain);
     }
@@ -379,10 +381,10 @@ static __attribute__((noinline)) void mod_midi(track_t *t, uint32_t st, uint32_t
 static const char *mod_dst_name(const track_t *t, int32_t v)
 {
     v = clamp(v, 0, MD_N - 1);
-    if (v >= MD_X1 && v < MD_CLIP) {
+    if (MD_XI((uint32_t)v) >= 0) {
         const engine_t *e = ENGINES[eng_idx(t->eng_req)];
         if (e->modx_name)
-            return e->modx_name(t, (uint32_t)(v - MD_X1));
+            return e->modx_name(t, (uint32_t)MD_XI((uint32_t)v));
     }
     if (v >= MD_E1 && v < MD_CLIP) {
         const char *l = track_desc(t, P_E0 + (uint32_t)(v - MD_E1))->label;
