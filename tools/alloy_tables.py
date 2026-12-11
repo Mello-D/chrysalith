@@ -39,13 +39,13 @@ def spec_time(fn):
     return c
 def sync(r):
     return lambda u: 2 * ((u * r) % 1.0) - 1 + 0 * u
-FR2 = [spec_add(lambda k: (1 / k) * hump(k, (2.5, 4.5), (0.9, 1.1), (6, 4), 0.1)),                       # OO
-       spec_add(lambda k: (1 / k) * hump(k, (6, 10), (1.2, 1.6), (6, 5), 0.1)),                           # AH
-       spec_add(lambda k: (1 / k) * hump(k, (3, 17), (0.9, 2.5), (5, 4), 0.1)),                           # EE
-       spec_add(lambda k: np.where(k % 2 == 1, 1.0, 0.25) / k**0.45),                                     # DIGITAL 1: odd-heavy, bright
-       spec_add(lambda k: np.where((k == 1) | (k == 2) | (k == 4) | (k == 8) | (k == 16), 1.0, np.where(k % 2 == 1, 0.18, 0.06) / k**0.3)),   # DIGITAL 2: octave stack
-       spec_add(lambda k: hump(k, (1, 5, 6, 7, 11, 13, 17), (0.4,) * 7, (1.0, 0.9, 1.0, 0.8, 0.9, 0.7, 0.6), 0.02)),   # METAL: a bell-like cluster
-       spec_time(sync(2.5)), spec_time(sync(5.5))]                                                          # SYNC
+FR2 = [spec_add(lambda k: hump(k, (1, 2, 3), (0.5, 0.6, 0.7), (1.0, 0.9, 0.35), 0.004)),                                  # OO: three low harmonics, hollow and round
+       spec_add(lambda k: (1 / k**0.5) * hump(k, (5, 9), (0.8, 1.0), (7, 5), 0.03)),                                      # AH: two sharp formant peaks, nasal
+       spec_add(lambda k: hump(k, (2, 3, 16, 18), (0.6, 0.6, 1.2, 1.2), (1.0, 0.5, 1.0, 0.9), 0.01)),                    # EE: a low pair and a bright pair, the middle hollow
+       spec_add(lambda k: np.where(k % 2 == 1, 1.0, 0.0) / k**0.15),                                                      # DIGITAL 1: odd harmonics, nearly flat: a buzzy square
+       spec_add(lambda k: hump(k, (1, 13, 14, 15), (0.5, 0.7, 0.7, 0.7), (1.0, 0.8, 1.0, 0.8), 0.0)),                    # DIGITAL 2: the fundamental and a band of highs, hollow between
+       spec_add(lambda k: hump(k, (5, 6, 7, 11, 13), (0.4,) * 5, (1.0, 0.9, 1.0, 0.8, 0.7), 0.0) + 0.0 * k),             # METAL: a bell-like cluster, no fundamental
+       spec_time(sync(2.5)), spec_time(sync(5.5))]                                                                         # SYNC
 def bank2(out):
     for m, (K, ln) in enumerate(zip(MIPS, LENS)):
         ph = np.arange(ln) / ln * 2 * np.pi; T = np.zeros((NF, ln))
