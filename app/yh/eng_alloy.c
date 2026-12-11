@@ -834,7 +834,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM};
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
-    const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 127), size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
+    const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 9999), size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
     if (!seed)
         return;
@@ -933,6 +933,20 @@ __attribute__((minsize)) static void al_gen(track_t *t)
             fmx_set(p, FX_ALV, (int32_t)(n < vc ? (n < 1u ? 1u : n) : vc));
         }
     }
+}
+uint32_t plat_ticks24(void);
+/* ROLL (2026-12-10): a new random sound: a seed (1..9999), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
+__attribute__((minsize)) void alloy_roll(track_t *t)
+{
+    uint32_t r = plat_ticks24() * 2654435761u ^ al_rng * 2246822519u;
+    r ^= r >> 15;
+    r *= 2246822519u;
+    r ^= r >> 13;
+    al_rng = r;
+    t->p[P_ALSD] = (int16_t)(1u + r % 9999u);
+    t->p[P_ALSZ] = (int16_t)(3u + (r >> 14) % 6u);
+    fmx_set(t->p, FX_ALV, (int32_t)(1u + (r >> 20) % 4u));
+    al_gen(t);
 }
 __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 {
@@ -1099,7 +1113,8 @@ __attribute__((minsize)) uint32_t alloy_sig(const track_t *t)
     return h;
 }
 static const sound_row_t ALLOY_ROWS[] = {
-    {"VOICES", {VF(FX_ALV), VF(FX_ALC), VF(FX_ALL)}, {0, 0, 0}},
+    {"RANDOM", {VF(FX_ALR), 0x100u + P_ALSD, 0x100u + P_ALSZ}, {0, 0, 0}},
+    {"RANDOM", {VF(FX_ALV), VF(FX_ALC), VF(FX_ALL)}, {0, 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0 + 6), VF(FX_ALT + 3), 0xFF}, {0, "WAVE", 0}},
@@ -1134,7 +1149,6 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"SLOT 8", {VF(FX_ALT + 28), VF(FX_ALT + 29), VF(FX_ALT + 30)}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX), VF(FX_ALX + 1), VF(FX_ALX + 2)}, {0, 0, 0}},
     {"MOD TO 4", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSD, 0x100u + P_ALSZ, 0xFF}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {

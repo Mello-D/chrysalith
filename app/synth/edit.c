@@ -806,6 +806,8 @@ __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
     uint32_t i;
     if (id == P_COUNT + FX_ALC)
         return (int32_t)alloy_vcost(t->p);                                  /* (ALLOY: a voice's weight, and what is left of the part's allowance) */
+    if (id == P_COUNT + FX_ALR)
+        return 50;                                                          /* (ROLL: always in the middle, so a turn either way rolls) */
     if (id == P_COUNT + FX_ALL)
         return ALLOY_ALLOW - (int32_t)(alloy_vcost(t->p) * alloy_voices(t->p));
     if (id >= P_COUNT)
@@ -822,6 +824,13 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     uint32_t i;
     if (id == P_COUNT + FX_ALC || id == P_COUNT + FX_ALL)
         return;                                                       /* (read-only) */
+    if (id == P_COUNT + FX_ALR) {
+        alloy_roll(t);                                                /* (ROLL) */
+        ed_mark(k, P_ALSD, 1);                                        /* (the seed, the size and the VOICES word are the edits that bring the sound back from a saved section or user preset) */
+        ed_mark(k, P_ALSZ, 1);
+        ed_mark(k, P_AL24, 1);
+        return;
+    }
     if (id >= P_COUNT) {
         const uint32_t fk = id - P_COUNT, f = (fk - FX_ALB) % 7u;
         if (eng_idx(t->eng_req) == ENGI_ALLOY && (fk == FX_ALV || (fk >= FX_ALB && fk <= FX_ALEND && (f == ALF_MOD || f == ALF_S1 || f == ALF_S1 + 2u)))) {
@@ -1681,7 +1690,7 @@ __attribute__((minsize)) static void ed_restore(uint32_t k, const uint16_t *ix, 
 {
     uint32_t i;
     for (i = 0; i < n && !ops; i++)                               /* (ALLOY's RANDOM first: it fills the slots, the edits made after it go over them) */
-        if (ix[i] == P_ALSD || ix[i] == P_ALSZ)
+        if (ix[i] == P_AL24 || ix[i] == P_ALSD || ix[i] == P_ALSZ)    /* (the VOICES word goes in before the seed that builds inside it) */
             ed_put(k, ix[i], v[i]);
     for (i = 0; i < n; i++) {
         uint32_t kd = ed_kind(k, ix[i]);

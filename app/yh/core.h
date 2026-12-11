@@ -343,7 +343,7 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        /* ALLOY's per-source tuning (2026-12-09): slot s, field f: FX_ALT + 4 * s + f (ALT_SEMI, ALT_FINE, ALT_SYNC, ALT_WAVE) */
        FX_ALT, FX_ALTEND = FX_ALT + 31,
        /* ALLOY's VOICES (2026-12-10: 0 = 4, else 1..8; P_AL24's top four bits) and the two read-only figures beside it: COST (a voice's weight) and LEFT (the part's allowance less VOICES x COST) */
-       FX_ALV, FX_ALC, FX_ALL, NFMX };
+       FX_ALV, FX_ALC, FX_ALL, FX_ALR, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
@@ -365,6 +365,7 @@ uint32_t alloy_hidden(const struct track *t, uint32_t id);   /* eng_alloy.c: the
 uint32_t alloy_sig(const struct track *t);
 uint32_t alloy_target(const struct track *t, uint32_t code);   /* the sound assistant's slot-aware moves: the parameter ix of what code names in the first slot that has it (0xFFFF none) */
 uint32_t alloy_vcost(const int16_t *p);   /* voice.c: a voice's weight in units (ALLOY's patch, from the modules' measured cost) */
+void alloy_roll(struct track *t);          /* eng_alloy.c: a random seed, size and VOICES, the chain built (ROLL) */
 uint32_t alloy_voices(const int16_t *p);  /* the part's VOICES: 1..8 */
 #define ALLOY_ALLOW 24                    /* the units one ALLOY part may spend: VOICES x COST */
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
@@ -386,7 +387,7 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     ALB_SLOT(0), ALB_SLOT(1), ALB_SLOT(2), ALB_SLOT(3), ALB_SLOT(4), ALB_SLOT(5), ALB_SLOT(6), ALB_SLOT(7),
     {P_AL24, 0, 6, 0}, {P_AL24, 6, 6, 0}, {P_AL25, 0, 6, 0}, {P_AL25, 6, 6, 0},
     ALT_SLOT(0), ALT_SLOT(1), ALT_SLOT(2), ALT_SLOT(3), ALT_SLOT(4), ALT_SLOT(5), ALT_SLOT(6), ALT_SLOT(7),
-    {P_AL24, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}};   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
+    {P_AL24, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}};   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
     return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;

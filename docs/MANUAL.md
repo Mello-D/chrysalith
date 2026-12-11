@@ -395,7 +395,9 @@ settings for that module. ROUTE puts the slot on bus A or B, and for a source sa
 
 Every source also has a **TUNE** row: SEMI (-12 to +12 semitones off the note), FINE (-50 to +50 cents) and RESET (FREE: the phase starts at random; KEY: every note starts the source at the same phase, for a punchy start). Two sources a few cents apart, or a fifth apart, make a unison or a chord from any wave. A stack of SAWS also has a **WAVE** setting: SAW, SQUARE, TRI or SINE, so the same spread, sides and drift work on other waves (at the same RMS as the saw).
 
-**VOICES, COST and LEFT** (the first page of ALLOY): the part holds VOICES notes at once (1 to 8, 4 when you do not set it) and its patch costs COST units a voice; the part may spend 24, so
+**The RANDOM page** (the first page of ALLOY) holds ROLL, SEED, SIZE, VOICES, COST and LEFT. **Turn ROLL either way** and the part builds a new random sound: a fresh seed (1 to 9999), a size (3 to 8 slots) and a VOICES (1 to 4) are drawn, and the chain is built to fit. SEED then shows the seed it used; set VOICES afterwards if you want more or fewer notes (a richer sound at fewer voices). A sound you like is kept like any other: **save it as a user preset** (the seed, size and VOICES come back with it, and the edits you made after the roll go over it). Typing a SEED yourself still works, and the same seed, size and VOICES always build the same chain.
+
+**VOICES, COST and LEFT** (on the same page): the part holds VOICES notes at once (1 to 8, 4 when you do not set it) and its patch costs COST units a voice; the part may spend 24, so
 LEFT is 24 less VOICES x COST. An edit that would take LEFT below zero (a heavier module, a taller stack of saws, a deeper warp, or more VOICES) is **refused**, one that lowers the cost never is. A lean
 patch holds more notes, a heavy one fewer: a filter is 3 units, a ladder 5, a table 7 (9 with a warp), an FM 14, a stack of five saws about 4, a plain wave 1 to 2, and the voice itself 2.
 Loading a preset or turning RANDOM sets VOICES to what the patch fits (at most four). The notes beyond VOICES take the oldest ones over, as they do on any engine.
@@ -409,7 +411,7 @@ per-note source (ENV, VELOCITY, KEY, RANDOM, ENV 2, 3) on X1 to X4, each note mo
 (LFOs, the wheels) move them together. **FORMANT** is the vowel filter: the peaks are at fixed frequencies, so a note's
 loudness depends on where it falls (SHIFT moves them).
 
-**RANDOM** has two settings, SEED (0 is off, 1 to 127) and SIZE (2 to 8 slots). It builds inside the part's allowance: set VOICES first (fewer voices leave more for each), then turn the seed. Turning either fills the slots with a
+**RANDOM** has two settings, SEED (0 is off, 1 to 9999) and SIZE (2 to 8 slots). It builds inside the part's allowance: set VOICES first (fewer voices leave more for each), then turn the seed, or leave it all to ROLL. Turning either fills the slots with a
 chain that sounds: sources first (sometimes ring or FM into each other, sometimes one on the other bus), then a filter
 and other processors, inside the cost budget. The same seed and size give the same chain. Edits made afterwards go over it.
 

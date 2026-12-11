@@ -183,7 +183,7 @@ static const param_desc_t TP[P_COUNT] = {
     ALW(0), ALW(1), ALW(2), ALW(3), ALW(4), ALW(5), ALW(6), ALW(7), ALW(8), ALW(9), ALW(10), ALW(11), ALW(12), ALW(13), ALW(14), ALW(15), ALW(16),
     ALW(17), ALW(18), ALW(19), ALW(20), ALW(21), ALW(22), ALW(23), ALW(24), ALW(25),
     ALW(28), ALW(29), ALW(30), ALW(31), ALW(32), ALW(33), ALW(34), ALW(35),
-    [P_ALSD] = PD("SEED", F_INT, 0, 127, 0), [P_ALSZ] = PD("SIZE", F_INT, 2, 8, 5),
+    [P_ALSD] = PD("SEED", F_INT, 0, 9999, 0), [P_ALSZ] = PD("SIZE", F_INT, 2, 8, 5),
 #undef ALW
 #define LANEX(k, l) [P_LN8 + (k)] = PD(l, F_PCT, 0, 127, 127)   /* (past the 8: P_LN8 is not P_LN0 + 8) */
     LANEX(0, "CRASH"), LANEX(1, "RIDE"), LANEX(2, "KICK2"), LANEX(3, "SNR2"), LANEX(4, "HAT2"),
@@ -416,7 +416,7 @@ static const param_desc_t FMX_ALB_D[7] = {                   /* ALLOY's slot fie
 };
 static const param_desc_t FMX_ALT_D[4] = {{"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0}};
 static const char *const N_AL_VOICES[] = {"4", "1", "2", "3", "4", "5", "6", "7", "8"};
-static const param_desc_t FMX_ALV_D[3] = {{"VOICES", F_ENUM, 0, 0, 8, 0, N_AL_VOICES}, {"COST", F_INT, 0, 0, 99, 0, 0}, {"LEFT", F_INT, 0, -99, 99, 0, 0}};
+static const param_desc_t FMX_ALV_D[4] = {{"VOICES", F_ENUM, 0, 0, 8, 0, N_AL_VOICES}, {"COST", F_INT, 0, 0, 99, 0, 0}, {"LEFT", F_INT, 0, -99, 99, 0, 0}, {"ROLL", F_INT, 0, 0, 99, 50, 0}};
 static const param_desc_t *fmx_desc(uint32_t k)
 {
     return k >= FX_ALV ? &FMX_ALV_D[k - FX_ALV] : k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];

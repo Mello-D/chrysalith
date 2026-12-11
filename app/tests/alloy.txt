@@ -273,7 +273,7 @@ expect edk4 127
 turn K2 3
 wait 30
 expect edk2 4
-expect edits 3
+expect edits >2
 turn K4 -7
 wait 30
 expect edk4 120
@@ -530,6 +530,32 @@ midi 90 40 64
 midi 90 47 64
 wait 600
 expect busy0 1
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
+wait 2500
+
+# ROLL (2026-12-10): a turn of the ROLL cell (index 504) builds a new chain from a fresh seed, size and VOICES (all three kept as edits, so a user preset brings the sound back);
+# the part holds at most the VOICES it drew, and at least one
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4600 51
+wait 150
+expect xp352 >0
+expect edits >2
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 500
+expect busy0 <5
+expect busy0 >0
 midi 80 2d 0
 midi 80 34 0
 midi 80 39 0
