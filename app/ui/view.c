@@ -1280,6 +1280,45 @@ static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page na
     for (i = a; i < b; i++)
         x = cv_text(x, y + 1, &FONT_XS, glo ? GROW_N[i] : ge_page_name(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
 }
+/* ALLOY's rows of four (2026-12-11): three rows at once, the page SELECT stopped on in the middle (at the ends, the first or last three); K1..K4 are its four cells */
+static void vw_ed_rows(uint32_t tr, uint32_t pg)
+{
+    static const felucca_font_t *const BIG[3] = {&FONT_M, &FONT_B, &FONT_T};
+    const cr_crystal_t *c = CRYSTAL(tr);
+    const uint32_t np = ge_pages(tr, pg), cur = ed_page(tr, pg);
+    uint32_t top = cur ? cur - 1u : 0u, r, k;
+    if (top + 3u > np)
+        top = np > 3u ? np - 3u : 0u;
+    for (r = 0; r < 3u && top + r < np; r++) {
+        const uint32_t pi = top + r, n = ge_cols(tr, pg, pi), me = pi == cur;
+        const int32_t y = ES_Y + (int32_t)r * 64;
+        uint16_t cix[4];
+        const char *clab[4];
+        if (n > 4u)
+            continue;
+        ge_cols_at(tr, pg, pi, 0, n, cix, clab);
+        for (k = 0; k < n; k++) {
+            const int32_t x = 3 + (int32_t)k * 59, w = 56;
+            char t[40];
+            uint32_t f;
+            if (cix[k] == SYN_EDIT_NONE)
+                continue;
+            ge_text(tr, cix[k], t);
+            vw_ed_box(x, y, w, 60, me ? c->main : RGB(60, 66, 100));
+            if (me) {
+                char kk[3] = {'K', (char)('1' + k), 0};
+                cv_text(x + 5, y + 4, &FONT_T, kk, c->hi);
+            }
+            cv_text(x + (w - text_w(&FONT_XS, clab[k] ? clab[k] : "")) / 2, y + 14, &FONT_XS, clab[k] ? clab[k] : "", me ? c->main : RGB(110, 120, 170));
+            for (f = 0; f < 2u && text_w(BIG[f], t) > w - 8; f++)
+                ;
+            cv_text(x + (w - text_w(BIG[f], t)) / 2, y + 30, BIG[f], t, me ? C_WHITE : RGB(120, 128, 170));
+            vw_ed_meter(x + 6, y + 52, w - 12, vw_ed_norm(tr, cix[k]), me ? c->hi : RGB(90, 96, 140), RGB(40, 42, 62));
+            if (ge_touched(tr, cix[k]))
+                cv_rect(x + w - 8, y + 5, 3, 3, c->hi);
+        }
+    }
+}
 static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
 {
     static const char *const TITLE[SYN_NEP] = {"SOUND", "ENV", "LFO"};
@@ -1329,6 +1368,10 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
     }
     if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
         return;
+    if (lit4 == 4u) {
+        vw_ed_rows(tr, pg);
+        return;
+    }
     if (cn)
         ge_cols_at(tr, pg, p, (uint32_t)cf, (uint32_t)cn, cix, clab);
     for (j = cf; j < cf + cn; j++) {                      /* the summary row: a box for each column (none empty), the row centred; the lit three outlined */

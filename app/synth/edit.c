@@ -575,7 +575,7 @@ __attribute__((minsize)) void synth_edit_row_name(uint32_t part, uint32_t page, 
  * (ED_SHPG), the ENV and LFO rows in pages (ED_ENVPG, ED_LFOPG). The table is built for one part and section at a time and
  * kept until the engine, the part or the section changes. */
 #define ED_MAXPG 36u                                            /* (ALLOY: its rows of four, a page each) */
-typedef struct { const char *name; uint8_t a, b, r0, rn, rx, n; } ed_pg_t;   /* engine settings [a, b), then rows r0 .. r0 + rn - 1 and the row rx (0xFF: none); n columns */
+typedef struct { const char *name; uint8_t a, b, r0, rn, rx, n, c0; } ed_pg_t;   /* engine settings [a, b), then rows r0 .. r0 + rn - 1 and the row rx (0xFF: none); n columns */
 static ed_pg_t ed_pg[ED_MAXPG];
 static uint8_t ed_pg_n;
 static uint32_t ed_pg_key, ed_pg_sig;
@@ -664,6 +664,7 @@ __attribute__((minsize)) static void ed_pg_add(uint32_t part, uint32_t sec, cons
     q.rn = (uint8_t)rn;
     q.rx = (uint8_t)rx;
     q.n = 0;
+    q.c0 = 0;
     for (i = 0; i < ed_pg_n && a == b; i++)                         /* (the shared rows of a page the engine's own settings made: FILTER) */
         if (ed_pg[i].rn == 0 && ed_same(ed_pg[i].name, name))
             break;
@@ -678,7 +679,14 @@ __attribute__((minsize)) static void ed_pg_add(uint32_t part, uint32_t sec, cons
     if (!tot || ed_pg_n >= ED_MAXPG)
         return;
     q.n = (uint8_t)tot;
-    ed_pg[ed_pg_n++] = q;
+    if (eng_idx(trk[part % NTRK].eng_req) == ENGI_ALLOY && sec == SYN_EP_SOUND)   /* (ALLOY: a page is a row of four, a longer group is cut into rows) */
+        for (i = 0; i < tot && ed_pg_n < ED_MAXPG; i += 4u) {
+            q.c0 = (uint8_t)i;
+            q.n = (uint8_t)(tot - i < 4u ? tot - i : 4u);
+            ed_pg[ed_pg_n++] = q;
+        }
+    else
+        ed_pg[ed_pg_n++] = q;
 }
 __attribute__((minsize)) static void ed_pg_build(uint32_t part, uint32_t sec)
 {
@@ -793,7 +801,7 @@ __attribute__((minsize)) uint32_t synth_edit_col(uint32_t part, uint32_t sec, ui
     ed_pg_need(part, sec % SYN_NEP);
     if (pg >= ed_pg_n || col >= ed_pg[pg].n)
         return SYN_EDIT_NONE;
-    ed_pg_walk(part, sec % SYN_NEP, &ed_pg[pg], col, 1, &ix, label, &tot);
+    ed_pg_walk(part, sec % SYN_NEP, &ed_pg[pg], col + ed_pg[pg].c0, 1, &ix, label, &tot);
     return ix;
 }
 __attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint32_t pg, uint32_t first, uint32_t cnt, uint16_t *ix, const char **label)   /* cnt <= 16 */
@@ -805,7 +813,7 @@ __attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint3
             ix[j] = SYN_EDIT_NONE, label[j] = 0;
         return;
     }
-    ed_pg_walk(part, sec % SYN_NEP, &ed_pg[pg], first, cnt, ix, label, &tot);
+    ed_pg_walk(part, sec % SYN_NEP, &ed_pg[pg], first + ed_pg[pg].c0, cnt, ix, label, &tot);
 }
 
 /* a parameter's value: MINI's packed settings; ENGINE CHAOS wandering: the value it wanders round */
