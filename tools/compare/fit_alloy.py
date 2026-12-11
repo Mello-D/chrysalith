@@ -150,7 +150,7 @@ def lines_for(g, base):
         s += 1
     for q in range(s, 8): L.append("par 0 %d 0" % SLOT(q))
     if g["flt"]["m"] and g["sweep"]:                  # ENV 2 -> the filter's amount (the E3 destination = slot 2's amount: 12 + 2), matrix slot 4 (SRC4 DEST4 AMT4 = 58 59 60)
-        L += ["par 0 58 18", "par 0 59 14", "par 0 60 %d" % g["sweep"], "par 0 161 %d" % g["e2"][0], "par 0 163 %d" % g["e2"][1], "par 0 164 %d" % g["e2"][2], "par 0 165 %d" % g["e2"][3]]
+        L += ["par 0 58 18", "par 0 59 14", "par 0 60 %d" % g["sweep"], "par 0 %d %d" % (4096 + 161, g["e2"][0]), "par 0 %d %d" % (4096 + 163, g["e2"][1]), "par 0 %d %d" % (4096 + 164, g["e2"][2]), "par 0 %d %d" % (4096 + 165, g["e2"][3])]
     return L
 
 def evaluate(g, base, tgt, name):
