@@ -697,3 +697,18 @@ wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
+# ENS (2026-12-12, module 22: S1 DEPTH, S2 RATE, S3 COLOR, S4 OCT): three saws whose pitch two LFOs move, 120 degrees apart (a string machine's ensemble)
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4501 1
+par 0 4505 22
+par 0 4507 127
+par 0 4508 90
+par 0 4509 50
+par 0 4510 30
+par 0 4511 0
+midi 90 2d 64
+wait 600
+expect busy0 1
+midi 80 2d 0
+wait 2500

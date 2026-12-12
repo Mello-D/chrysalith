@@ -12,6 +12,7 @@ import an_to_alloy as A
 SLOT, TUNE = F.SLOT, F.TUNE
 ENGINE = "STRINGS"
 NSAWS = int(os.environ.get("NSAWS", "5"))
+ENS_MODULE = int(os.environ.get("ENS", "1"))   # 1: the ENS module (ALLOY module 22), 0: static spread and drift on SAWS
 
 
 def rows():
@@ -45,6 +46,12 @@ def translate(idx, name, row, cur):
     spread = int(round(ens * 0.7)); drift = int(round(ens * 0.5))
     for g, semi in regs:
         if not g: continue
+        if ENS_MODULE:   # ALLOY's ENS (module 22): three saws, two LFOs 120 degrees apart; S1 DEPTH, S2 RATE, S3 COLOR (the square blend), S4 OCT
+            L += ["par 0 %d 22" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, max(1, int(round(127.0 * g / gm)))), "par 0 %d %d" % (SLOT(s_) + 3, ens),
+                  "par 0 %d %d" % (SLOT(s_) + 4, rate), "par 0 %d %d" % (SLOT(s_) + 5, shp), "par 0 %d 0" % (SLOT(s_) + 6),
+                  "par 0 %d %d" % (TUNE(s_), semi), "par 0 %d 0" % (TUNE(s_) + 1), "par 0 %d 1" % (TUNE(s_) + 2)]
+            s_ += 1
+            continue
         L += ["par 0 %d 1" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, max(1, int(round(127.0 * g / gm)))), "par 0 %d 3" % (SLOT(s_) + 3),
               "par 0 %d %d" % (SLOT(s_) + 4, spread), "par 0 %d 64" % (SLOT(s_) + 5), "par 0 %d %d" % (SLOT(s_) + 6, drift),
               "par 0 %d %d" % (TUNE(s_), semi), "par 0 %d 0" % (TUNE(s_) + 1), "par 0 %d 1" % (TUNE(s_) + 2)]

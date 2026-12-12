@@ -700,7 +700,7 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
  * FORMANT 184, PHASER 132, MULTI 180. (alloy_cost above is RANDOM's budget and stays: the same seeds make the same sounds.) */
 __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
-    static const uint16_t TK[ALM_N] = {0, 0, 68, 115, 54, 63, 364, 719, 144, 10, 94, 235, 74, 91, 174, 204, 20, 30, 184, 132, 180, 220};   /* (SAWS: below; MULTI 2026-12-12: 45 a voice, the same for any mix of its waves) */
+    static const uint16_t TK[ALM_N] = {0, 0, 68, 115, 54, 63, 364, 719, 144, 10, 94, 235, 74, 91, 174, 204, 20, 30, 184, 132, 180, 220, 230};   /* (SAWS: below; MULTI 2026-12-12: 45 a voice, the same for any mix of its waves) */
     uint32_t k, c = 100u;
     for (k = 0; k < 8u; k++) {
         const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));
