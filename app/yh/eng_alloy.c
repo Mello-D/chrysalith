@@ -1139,7 +1139,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     }
     {                                                                 /* the cost budget: what the part's VOICES leave of its allowance for a voice. Over it: fewer saws, a ladder or formant to a filter, FM to a sine, a table or pulse or sync
                                                                        * to a saw, the last extra processor off, a filter or fold to a drive, then the stack down to one saw */
-        const uint32_t vc = alloy_voices(p), bud = (uint32_t)ALLOY_ALLOW / vc;
+        const uint32_t vc = alloy_voices(p), vmin = ty && T->mono == V_MONO ? 1u : ty && T->vlo > 2u ? T->vlo : 2u, bud = (uint32_t)ALLOY_ALLOW / (vc < vmin ? vc : vmin);   /* (the budget is for the type's fewest voices, two for a poly type and one for a mono one: a rich sound holds fewer notes rather than being thinned) */
         for (guard = 0; alloy_vcost(p) > bud && guard < 40u; guard++) {
             uint32_t c, done = 0, md;
             for (c = 0; c < 8u && !done; c++)
