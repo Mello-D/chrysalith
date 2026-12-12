@@ -24,6 +24,35 @@ Rule (user, 2026-12): ALLOY is the end-state "mega synth". An old engine is reti
 
 ALLOY's own floor is about 32 (voice base) plus about 55 for the cheapest source, so a realistic translation costs 100 or more. **No engine measured so far is a retirement candidate.** The old engines are small too: STRINGS about 1.5 KB of code, VPS 1.3 KB, JUNO 1.3 KB, PROPHET about 4.5 KB, against about 21 KB for ALLOY. Retiring the subtractive family would free only a few KB of flash, so the case for retiring them is weak on both CPU and flash.
 
+## Update 2026-12-12 (after the user's replies)
+
+Decided by the user: **7 saws as an option, 5 stays the default** (done, commit `4487eab`, no flash cost: image 581,492 B). Build the **ensemble** and the **VPS phase-shaped sine**. Measure the rest.
+
+**Per-voice cost of the remaining engines** (host ticks, one held note, median over each engine's presets; the same bench as above):
+
+| Engine | Ticks | | Engine | Ticks |
+| --- | --- | --- | --- | --- |
+| PROPHET | 165 | | WSEQ | 42 |
+| ACID | 161 | | WHEEL | 41 |
+| JUNO | 136 | | MODAL | 43 |
+| DRIFT | 68 | | KALIMBA | 36 |
+| FM6 | 58 | | OMNI | 35 |
+| DIGITAL | 57 | | PHASE | 34 |
+| TERRAIN | 54 | | GUITAR | 33 |
+| PLAITS | 50 | | LOFI | 23 |
+| NOISE | 48 | | ANIMAL | 21 |
+| VECTOR | 46 | | DRUM | 10 |
+
+(FMINI and FORMANT did not run in the bench scene: their engine names are not accepted by `sound`; not measured.) ALLOY's own floor is about 100, so **PROPHET, ACID and JUNO are the only engines heavier than a simple ALLOY voice**. PROPHET and JUNO were already found not matchable (PROPHET 10.8 dB, JUNO 5.9 dB). **ACID (161) has not been tried: it is the next real retirement candidate** under the rule, and FM6 and PLAITS are not (58 and 50 are well under ALLOY).
+
+**VPS module built, on branch `alloy-vps` (not on main).** ALLOY module 21: S1 D, S2 V, S3 V ENV (the note's envelope on V), S4 OCT. Translating the 11 VPS presets (`tools/compare/vps_to_alloy.py` on the branch): median 2.9 dB, six within 4 dB; VPS LEAD 0.4, INIT 0.1, SYNC SWEEP 1.0, so the oscillator itself is the same. The poorer ones (BASS 11.5, WOBBLE 12.1, CHOIR 9.0, FORMANT PAD 7.5, HOLLOW KEYS 7.5) all use OSC2 or SUB; the second oscillator's start phase (old VPS starts it a quarter on) and level are not matched yet. Cost: ALLOY about 1.0 to 1.8 times the old VPS per voice (median about 1.2), so **VPS stays**; the module is an added sound source, not a retirement.
+
+**Flash is the blocker.** The VPS module costs about 900 B and the image has 72 B free: the device build with it is 582,468 B, 904 B over the 581,564 B slot, so the firmware part is on the branch and main stays buildable. The ensemble would add about 0.6 to 1 KB more. About 2 KB must be found before either goes in. Where it could come from (none done, all need your decision):
+1. Retire SUPER, once its 21 presets are rewritten as ALLOY presets with 7 saws (median 3.9 dB, not yet a close match). Its code is small and the presets would take pack space, so the saving is perhaps 1 to 2 KB net. Not safe to assume.
+2. Convert the 22 factory ALLOY presets out of the legacy layout (`al_pset` 490 B + `ALLOY_X` 308 B), if the converted presets pack no bigger. About 0.5 to 0.8 KB.
+3. Retire ACID, if ALLOY can be shown to match it (not tried).
+4. Trim elsewhere in the image (a hunt; not started).
+
 ## The gaps
 
 Cost columns: CPU is per voice where it applies. "Flash" is code added to ALLOY. All are estimates.
