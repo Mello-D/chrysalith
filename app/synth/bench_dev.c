@@ -90,7 +90,7 @@ static uint32_t syn_bench_chord(track_t *t)                    /* the part's cho
     }
     return syn_bench_tenths(best / 8u, CTL);
 }
-#if CHRYS_DEVBENCH == 3
+#if CHRYS_DEVBENCH >= 3
 #include "bench_alloy.c"                                     /* (devbench.sh --alloy: ALLOY's modules and rolled patches) */
 #endif
 #if CHRYS_DEVBENCH == 2
@@ -98,7 +98,7 @@ static uint32_t syn_bench_chord(track_t *t)                    /* the part's cho
 #endif
 uint32_t synth_devbench(const char **name, uint32_t *tenths, uint32_t max)
 {
-#if CHRYS_DEVBENCH == 3
+#if CHRYS_DEVBENCH >= 3
     return synth_devbench_alloy(name, tenths, max);
 #endif
 #if CHRYS_DEVBENCH == 2

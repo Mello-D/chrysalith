@@ -7,7 +7,8 @@
 #   tools/bench/devbench.sh           the firmware: build/bench/dev/build/chrysalith.fwsc
 #   tools/bench/devbench.sh --host    the host simulator's, and its screen (build/bench/dev/devbench.png)
 #   --fm6 first (either): instead, where FM6's cycles go (synth/bench_fm6.c: CHRYS_DEVBENCH 2)
-#   --alloy first (either): instead, ALLOY's modules (one note chord of four notes, VOICES 4) and rolled patches by WEIGHT (synth/bench_alloy.c: CHRYS_DEVBENCH 3)
+#   --alloy first (either): instead, ALLOY's modules, a chord of four notes with VOICES 4 (synth/bench_alloy.c: CHRYS_DEVBENCH 3);
+#   --alloy-roll: ten rolled patches for each WEIGHT, the largest and the mean cost and what the model thought (CHRYS_DEVBENCH 4)
 set -e
 cd "$(dirname "$0")/../.."
 D=build/bench/dev
@@ -16,7 +17,10 @@ rsync -a --delete --exclude=/build --exclude=/bench_cfg.h --exclude=/devbench.pn
 LEVEL=1
 if [ "$1" = "--fm6" ]; then LEVEL=2; shift; fi
 if [ "$1" = "--alloy" ]; then LEVEL=3; shift; fi
+if [ "$1" = "--alloy-roll" ]; then LEVEL=4; shift; fi
 echo "#define CHRYS_DEVBENCH $LEVEL" > "$D/app/bench_cfg.h"
+# the bench firmware is a throwaway: its screen table takes some of the 8 KiB the build keeps spare (the level 1 build is under it too), so it keeps 4 KiB
+export FM1B_POOL_SPARE=${FM1B_POOL_SPARE:-4096}
 PY=python3
 [ -x base/.venv/bin/python ] && PY=base/.venv/bin/python
 if [ "$1" = "--host" ]; then

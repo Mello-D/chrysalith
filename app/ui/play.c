@@ -2099,7 +2099,7 @@ static void bn_draw(void)
     for (y = 0; y < 240u; y += h) {
         cv_begin(240, h, C_BLACK);
         cv_oy = -(int32_t)y;
-        cv_text(8, 4, &FONT_T, CHRYS_DEVBENCH == 2 ? "CYCLES; FM6: % (A KEY: ON)" : CHRYS_DEVBENCH == 3 ? "ALLOY, 4 NOTES: % OF A CORE" : "% OF A CORE  (A KEY: ON)",
+        cv_text(8, 4, &FONT_T, CHRYS_DEVBENCH == 2 ? "CYCLES; FM6: % (A KEY: ON)" : CHRYS_DEVBENCH == 3 ? "ALLOY MODULES, 4 NOTES: %" : CHRYS_DEVBENCH == 4 ? "ALLOY ROLLS L M H: X MAX A MEAN C UNITS"  : "% OF A CORE  (A KEY: ON)",
                 C_WHITE);
         for (q = 0; q < n; q++) {
             int32_t x = 4 + (int32_t)(q / 15u) * 59, yy = 20 + (int32_t)(q % 15u) * 14;
