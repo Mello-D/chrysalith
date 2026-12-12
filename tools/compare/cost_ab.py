@@ -8,7 +8,7 @@ The host ticks of two engines are compared as they are: the device's code costs 
 not a measured device figure."""
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "bench"))
-import an_to_alloy as A, fit_alloy as F, juno_to_alloy as J, prophet_to_alloy as P
+import an_to_alloy as A, fit_alloy as F, juno_to_alloy as J, prophet_to_alloy as P, super_to_alloy as SU, strings_to_alloy as ST
 ENGINE = os.environ.get("ENGINE", "ANALOG")
 import bench as B
 
@@ -27,7 +27,7 @@ def max_voices(L, name):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    O2, X = A.tables(); R = A.rows() if ENGINE == "ANALOG" else (P.rows() if ENGINE == "PROPHET" else J.rows())
+    O2, X = A.tables(); R = A.rows() if ENGINE == "ANALOG" else (P.rows() if ENGINE == "PROPHET" else (SU._rows() if ENGINE == "SUPER" else (ST._rows() if ENGINE == "STRINGS" else J.rows())))
     XT = P.xtable() if ENGINE == "PROPHET" else None
     names = args or [r[0] for r in R][::int(os.environ.get("STRIDE", "1"))]
     exe = B.build(1) if "--rebuild" in sys.argv else os.path.join(B.OUT, "app1/build/host/chrysalith_host")
@@ -38,6 +38,8 @@ def main():
         nm = "cost_%d" % os.getpid()
         _, cur = F.target(ENGINE, n, nm)
         if ENGINE == "PROPHET": L, notes = P.translate(i, n, row, cur, XT[i][0])
+        elif ENGINE == "SUPER": L, notes = SU.translate(i, n, row, cur)
+        elif ENGINE == "STRINGS": L, notes = ST.translate(i, n, row, cur)
         else: L, notes = A.translate(i, n, row, cur, O2, X) if ENGINE == "ANALOG" else (J.translate_drift if ENGINE == "DRIFT" else J.translate)(i, n, row, cur)
         mv = max_voices(L, nm)
         sc = ["wait 600", "sound 0 %s " % ENGINE + n, "wait 400", "bench notes 0 100 " + NOTE, "wait 300", "bench start", "wait 1000", "bench stop old", "bench up 0", "wait 600",
