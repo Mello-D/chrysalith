@@ -21,7 +21,7 @@ static const char *const N_PROPHET_WAVE[] = {"OFF", "SAW", "TRI", "SAW+T", "PLS"
  * them: the part's own parameters, which a plain preset's row sets itself) */
 typedef struct { uint8_t af, bf, bw, bm, sync, pdf, pdp, pdc, fa, fd, fs, fr, pmb; int8_t pwb, pwa, pmf;
                  uint8_t full, lrate, lwave; int8_t ldpit, ldshp, ldflt; uint8_t ldamp, glide, vint, uni, detune; } prophet_x_t;
-#include "prophet_data.h"                               /* PROPHET_X[], PROPHET_PT, PROPHET_TRIM (tools/prophet_presets.py) */
+#include "prophet_data.h"                               /* PROPHET_XB[], PROPHET_PT, PROPHET_TRIM (tools/prophet_presets.py) */
 _Static_assert(sizeof PROPHET_PT == PROPHET_NP + 1u, "a type a preset");
 _Static_assert(PROPHET_NP <= 255u, "a preset's number is a byte");
 
@@ -40,8 +40,12 @@ static uint32_t prophet_pset(int16_t *p, uint32_t pi)
     fmx_set(p, FX_P_FD, 60);
     fmx_set(p, FX_P_FR, 30);
     p[P_FMODEL] = FM_MOOG;
-    if (pi < PROPHET_NP) {
-        const prophet_x_t *x = &PROPHET_X[pi];
+    const int8_t *xb = YH_TAB(PROPHET_XB);                    /* (the extras are in the resource region: missing, the defaults) */
+    if (pi < PROPHET_NP && xb) {
+        prophet_x_t xl;
+        const prophet_x_t *x = &xl;
+        __builtin_memcpy(&xl, xb + pi * 21u, 21u);                /* (the first 21 bytes: the region's; the last 6, the image's) */
+        __builtin_memcpy((uint8_t *)&xl + 21, &PROPHET_XT[pi * 6u], 6u);
         fmx_set(p, FX_P_AF, x->af);
         fmx_set(p, FX_P_BF, x->bf);
         fmx_set(p, FX_P_BW, x->bw);
