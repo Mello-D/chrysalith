@@ -351,13 +351,13 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
 /* a patch setting's id on a page (real parameter ids are < P_COUNT, the menu rows 0xD0..): the first 48 are 0xA0.. , the rest (ALLOY's bank, 2026-12-09) 0x800.. ; VFK is the setting's number back */
 /* ALLOY's slot modules, a slot's seven fields (FX_ALB + 7 slot + field) */
-enum { ALM_OFF, ALM_SAWS, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_FM, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_LADDER, ALM_HIPASS, ALM_NOISE, ALM_PULSE, ALM_SYNC, ALM_CRUSH, ALM_TUBE, ALM_FORMANT, ALM_PHASER, ALM_MULTI, ALM_N };
+enum { ALM_OFF, ALM_SAWS, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_FM, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_LADDER, ALM_HIPASS, ALM_NOISE, ALM_PULSE, ALM_SYNC, ALM_CRUSH, ALM_TUBE, ALM_FORMANT, ALM_PHASER, ALM_MULTI, ALM_VPS, ALM_N };
 enum { ALF_MOD, ALF_ROUTE, ALF_AMT, ALF_S1, ALF_S2, ALF_S3, ALF_S4 };
 #define AL_FLD(s, f) (FX_ALB + 7u * (s) + (f))
 enum { ALT_SEMI, ALT_FINE, ALT_SYNC, ALT_WAVE };
 #define AL_TUN(s, f) (FX_ALT + 4u * (s) + (f))
-#define AL_SRC(m) (((m) >= ALM_SAWS && (m) <= ALM_FM) || ((m) >= ALM_NOISE && (m) <= ALM_SYNC) || (m) == ALM_MULTI)
-#define AL_BASIC(m) (((m) >= ALM_SAW && (m) <= ALM_FM) || (m) == ALM_PULSE || (m) == ALM_SYNC || (m) == ALM_MULTI)   /* the sources with an octave and a phase to modulate */
+#define AL_SRC(m) (((m) >= ALM_SAWS && (m) <= ALM_FM) || ((m) >= ALM_NOISE && (m) <= ALM_SYNC) || ((m) >= ALM_MULTI && (m) < ALM_N))
+#define AL_BASIC(m) (((m) >= ALM_SAW && (m) <= ALM_FM) || (m) == ALM_PULSE || (m) == ALM_SYNC || ((m) >= ALM_MULTI && (m) < ALM_N))   /* the sources with an octave and a phase to modulate */
 #define VF_LO 48u
 #define VF(k) ((k) < VF_LO ? 0xA0u + (k) : 0x800u + (k) - VF_LO)
 #define IS_VF(id) (((id) >= 0xA0u && (id) < 0xA0u + VF_LO) || ((id) >= 0x800u && (id) < 0x800u + NFMX - VF_LO))

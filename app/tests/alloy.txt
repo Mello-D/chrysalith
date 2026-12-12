@@ -682,3 +682,18 @@ expect busy0 1
 expect xp354 8192
 midi 80 2d 0
 wait 2500
+# VPS (2026-12-12, module 21: S1 D, S2 V, S3 V ENV, S4 OCT): a sine read through a bent phase; a formant at V x the note
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4501 1
+par 0 4505 21
+par 0 4507 127
+par 0 4508 40
+par 0 4509 70
+par 0 4510 20
+par 0 4511 0
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
