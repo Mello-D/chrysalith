@@ -47,11 +47,11 @@ Decided by the user: **7 saws as an option, 5 stays the default** (done, commit 
 
 **VPS module built, on branch `alloy-vps` (not on main).** ALLOY module 21: S1 D, S2 V, S3 V ENV (the note's envelope on V), S4 OCT. Translating the 11 VPS presets (`tools/compare/vps_to_alloy.py` on the branch): median 2.9 dB, six within 4 dB; VPS LEAD 0.4, INIT 0.1, SYNC SWEEP 1.0, so the oscillator itself is the same. The poorer ones (BASS 11.5, WOBBLE 12.1, CHOIR 9.0, FORMANT PAD 7.5, HOLLOW KEYS 7.5) all use OSC2 or SUB; the second oscillator's start phase (old VPS starts it a quarter on) and level are not matched yet. Cost: ALLOY about 1.0 to 1.8 times the old VPS per voice (median about 1.2), so **VPS stays**; the module is an added sound source, not a retirement.
 
-**Flash is the blocker.** The VPS module costs about 900 B and the image has 72 B free: the device build with it is 582,468 B, 904 B over the 581,564 B slot, so the firmware part is on the branch and main stays buildable. The ensemble would add about 0.6 to 1 KB more. About 2 KB must be found before either goes in. Where it could come from (none done, all need your decision):
-1. Retire SUPER, once its 21 presets are rewritten as ALLOY presets with 7 saws (median 3.9 dB, not yet a close match). Its code is small and the presets would take pack space, so the saving is perhaps 1 to 2 KB net. Not safe to assume.
-2. Convert the 22 factory ALLOY presets out of the legacy layout (`al_pset` 490 B + `ALLOY_X` 308 B), if the converted presets pack no bigger. About 0.5 to 0.8 KB.
-3. Retire ACID, if ALLOY can be shown to match it (not tried).
-4. Trim elsewhere in the image (a hunt; not started).
+**Flash (updated later 2026-12-12): solved for now.** The factory ALLOY presets cannot be converted usefully: the pack's rows hold only eight settings, so ALLOY_X (the compact form) is the right encoding already. The room came from moving **PROPHET's preset extras** (21 of their 27 bytes a preset) into the resource region: image 581,492 to 577,196 B. The region has only 110 B left (167,804 of 167,936 B; it ends where the store's pool begins), so the other 6 bytes a preset stay in the image. **VPS (module 21) and ENS (module 22) are now in main**: image 579,292 B, 2,272 B free.
+
+**ENS** (the ensemble, after STRINGS' own: three saws, a slow and a fast LFO moving their pitch 120 degrees apart): STRINGS translation 4.1 to 4.0 dB median (the spectrum score cannot see slow modulation, so this says little; listening decides). The LFOs run per voice from the note, not per part as in STRINGS. Its cost in the host bench is about 1.1 times STRINGS per voice, not the 2.3 times of the static-spread version (ALLOY_VCOST for ENS is a guess, 230).
+
+**Other flash that exists** (none taken): PRESET_XT 6.3 KB (the values past P_E7), AS_MOVES 3.5 KB, TP 5.8 KB (the parameter descriptors, pointers), IA_GENRES 1.9 KB are all in the image. The resource region is full, so they would need the region grown (it sits under the store's pool) or a compact form. The SINE table (2 KB) is read by FM6's hot loops: not touched.
 
 ## The gaps
 
