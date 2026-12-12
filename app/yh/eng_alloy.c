@@ -11,7 +11,7 @@
 #include "alloy_table.h"                               /* AL_TAB[mip][frame][sample]: the wavetable (tools/alloy_tables.py) */                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
 _Static_assert(sizeof ALLOY_PT == ALLOY_NP + 1u, "a type a preset");
 #define AL_CH 64u
-#define AL_MAXSAWS 5                   /* (2026-12-09, the user: seven cost too much on the unit, 12 to 15 % of the processor a voice; the stack is the centre and up to two pairs) */
+#define AL_MAXSAWS 7                   /* (2026-12-09 the user capped it at 5: seven cost 12 to 15 % of the processor a voice. 2026-12-12, the user: 7 as an option, the default stays 5 (SAWS' field default) so SUPER can be matched) */
 #define AL_TAPS 15u                    /* (2026-12-09: 15 taps, was 31: about 22 % less for the saws; a bare saw gains 2 to 3 dB of aliasing, the top loses 0.8 dB at 15 kHz; the user listened to renders, tools/renders/taps) */
 static const float AL_HB[4] = {0.297828278f, -0.056935395f, 0.00939858692f, -0.00026969468f};
 static const float AL_OFF[7] = {0.0f, -0.01952356f, 0.01991221f, -0.06288439f, 0.06216538f, -0.11002313f, 0.10745242f};   /* (Szabo's offsets, centre first: SAWS n uses the first n) */
