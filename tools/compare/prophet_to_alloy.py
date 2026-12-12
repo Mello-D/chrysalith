@@ -61,9 +61,15 @@ def merge_multi(src, enable=None):
             elif q["mod"] == 4: x += q["w"] * np.where(u < .5, 4 * u - 1, 3 - 4 * u); m |= 2
             else:
                 d = q["wd"]; wd = d; m |= 4
-                x += q["w"] * np.where(u < d, 1 - d, -d) * (1.0 / max(d, 1 - d))
+                x += q["w"] * np.where(u < 1 - d, -d, 1 - d) * (1.0 / max(d, 1 - d))
         w = float(np.sqrt(np.mean(x * x))) / 0.57735
-        out.append(dict(w=w, mod=20, T=k[1], name=k[0], wd=wd, waves=m - 1))
+        wv = {q["mod"]: q["w"] for q in g}                                       # S3 BALANCE: the second wave (the pulse, else the triangle) against the first (the saw, else the triangle)
+        if 2 in wv and 14 in wv: w1, w2 = wv[2], wv[14]
+        elif 2 in wv: w1, w2 = wv[2], wv[4]
+        else: w1, w2 = wv[4], wv[14]
+        r = w2 / w1 if w1 > 0 else 1.0
+        bal = int(round(63 * (1 - r))) if r < 1 else -int(round(63 * (1 - 1 / r)))
+        out.append(dict(w=w, mod=20, T=k[1], name=k[0], wd=wd, waves=m - 1, bal=max(-63, min(63, bal))))
         notes.append("MULTI %s" % "+".join(n for b, n in ((1, "saw"), (2, "tri"), (4, "pulse")) if m & b))
     return out, notes
 
@@ -155,7 +161,7 @@ def translate(idx, name, row, cur, X):
             if s["mod"] == 14:
                 L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             elif s["mod"] == 20:
-                L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 4, s["waves"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
+                L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 4, s["waves"]), "par 0 %d %d" % (SLOT(s_) + 5, s["bal"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             elif s["mod"] == 15:
                 L += ["par 0 %d %d" % (SLOT(s_) + 3, s["S1"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             else: L += ["par 0 %d %d" % (SLOT(s_) + 3, o)]

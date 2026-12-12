@@ -345,6 +345,21 @@ wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
+# S3 BALANCE (-63 .. 63, 0 the middle): SAW+P with the saw softened, then the pulse
+par 0 4509 4
+par 0 4510 -40
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4510 50
+midi 90 2d 64
+wait 300
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4510 0
 par 0 4509 0
 midi 90 2d 64
 wait 300

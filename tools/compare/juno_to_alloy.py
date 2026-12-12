@@ -63,7 +63,7 @@ def translate(idx, name, row, cur):
             T = s.get("T", 0.0); o, sm, fi = A.split_semis(T)
             L += ["par 0 %d %d" % (SLOT(s_), s["mod"]), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, amt)]
             if s["mod"] == 20:
-                L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 4, s["waves"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
+                L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 4, s["waves"]), "par 0 %d %d" % (SLOT(s_) + 5, s["bal"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             elif s["mod"] == 14:
                 wd = max(s["wd"], 1 - s["wd"]) if False else s["wd"]
                 L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((wd - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 6, o)]
