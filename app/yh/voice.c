@@ -697,10 +697,10 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
 /* ALLOY's voice weight from the modules' measured cost (2026-12-09, the host bench, ticks a sample for a 4-note chord; ~50 ticks a unit, ANALOG's 213 being 4 units):
  * the voice's own setup and mix 100; a source: SAWS 87 + 23 each saw after the first (45 when its WAVE is not the saw: every saw at the doubled rate), SAW 68, SQUARE 115, TRI 54,
  * SINE 63, NOISE 91, PULSE 174, SYNC 204, TABLE 364 (+110 with a warp amount), FM 719; a processor: FILTER 144, DRIVE 10, FOLD 94, LADDER 235, HIPASS 74, CRUSH 20, TUBE 30,
- * FORMANT 184, PHASER 132. (alloy_cost above is RANDOM's budget and stays: the same seeds make the same sounds.) */
+ * FORMANT 184, PHASER 132, MULTI 180. (alloy_cost above is RANDOM's budget and stays: the same seeds make the same sounds.) */
 __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
-    static const uint16_t TK[ALM_N] = {0, 0, 68, 115, 54, 63, 364, 719, 144, 10, 94, 235, 74, 91, 174, 204, 20, 30, 184, 132};   /* (SAWS: below) */
+    static const uint16_t TK[ALM_N] = {0, 0, 68, 115, 54, 63, 364, 719, 144, 10, 94, 235, 74, 91, 174, 204, 20, 30, 184, 132, 180};   /* (SAWS: below; MULTI 2026-12-12: 45 a voice, the same for any mix of its waves) */
     uint32_t k, c = 100u;
     for (k = 0; k < 8u; k++) {
         const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));

@@ -1,6 +1,10 @@
 # ALLOY: a multi-wave oscillator (proposal, 2026-12-12)
 
-Status: a proposal. Nothing in the firmware has changed. It needs the user's decision (it is a new ALLOY module, so it changes what the instrument is).
+Status: **built 2026-12-12** after the user's yes ("build it so long as I still get the individual options"; RANDOM uses it too). The separate SAW, TRI and PULSE modules are all still there.
+What was built differs from the sketch below in these ways: the module is `MULTI` (id 20); S3 is left free; PULSE now runs through the same loop (its own branch in `al_src_basic` was removed to pay for the flash: PULSE is bit-identical at a fixed width and within -42 dB under the signal when the width sweeps);
+the width slews as PULSE's does; the level is made to a saw's power by the sum's own power (so every WAVES value is as loud as a saw); RANDOM draws it (26 % of seeds at 2 voices); `alloy_vcost` has it at 180 (45 a voice).
+Measured on the built module (host ticks, one note): saw + tri + pulse in three slots 115.8, in one MULTI 78.8; with a ladder 169.2 and 134.9; saw + pulse 95.2 and 76.3. Image 581,544 B: **20 B free** in the app slot (568 before).
+Below is the proposal as written.
 
 ## Why
 
