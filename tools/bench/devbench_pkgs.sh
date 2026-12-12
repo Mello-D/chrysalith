@@ -14,6 +14,7 @@
 #   tools/bench/devbench_pkgs.sh --normal --ram engines HEAD   with a group's hot code in RAM (tools/bench/ram_group.py)
 #   tools/bench/devbench_pkgs.sh --normal --stats HEAD   with the lattice page's readout (ui/view.c VW_STATS 1:
 #                                                          frames a second, the drawing's share, a knob's build ms)
+#   tools/bench/devbench_pkgs.sh --alloy HEAD / --alloy-roll HEAD   ALLOY's bench builds (devbench.sh --alloy, --alloy-roll)
 #   tools/bench/devbench_pkgs.sh --clear                   take them all out of the picker
 set -e
 cd "$(dirname "$0")/../.."
@@ -22,6 +23,9 @@ mkdir -p "$OUT"
 if [ "$1" = "--clear" ]; then rm -f "$OUT"/*; echo "devbench_pkgs: $OUT emptied"; exit 0; fi
 KIND=devbench
 if [ "$1" = "--normal" ]; then KIND=normal; shift; fi
+LVL=1
+if [ "$1" = "--alloy" ]; then KIND=alloy; LVL=3; shift; fi
+if [ "$1" = "--alloy-roll" ]; then KIND=alloyroll; LVL=4; shift; fi
 PAD=0
 if [ "$1" = "--pad" ]; then PAD=$2; shift 2; fi
 HOT=0
@@ -45,7 +49,7 @@ for c in "$@"; do
     mkdir -p "$D/docs/img"
     git archive "$sha" app | tar -x -C "$D"
     cp docs/img/screen.png "$D/docs/img/"
-    [ "$KIND" = devbench ] && echo "#define CHRYS_DEVBENCH 1" > "$D/app/bench_cfg.h"
+    [ "$KIND" != normal ] && echo "#define CHRYS_DEVBENCH $LVL" > "$D/app/bench_cfg.h"
     if [ "$PAD" -gt 0 ]; then   # unrun bytes in layers.c's code, kept by one call from a cold setter (not the audio's)
         python3 - "$D/app/synth/layers.c" "$PAD" <<'PY'
 import sys
@@ -78,11 +82,11 @@ PY
         sed -i 's/^#define VW_STATS 0 /#define VW_STATS 1 /' "$D/app/ui/view.c"
     fi
     [ -n "$RAM" ] && python3 tools/bench/ram_group.py "$D/app" "$RAM" > /dev/null
-    "$PY" base/tools/build.py "$D/app" --release 0.1 2>&1 | grep -E "^  ok +image|error" || true
+    FM1B_POOL_SPARE=4096 "$PY" base/tools/build.py "$D/app" --release 0.1 2>&1 | grep -E "^  ok +image|error" || true
     cp "$D/app/build/chrysalith-0.1.fwsc" "$OUT/$NAME.fwsc"
     if [ -f "$D/app/build/chrysalith-0.1-res.bin" ]; then cp "$D/app/build/chrysalith-0.1-res.bin" "$OUT/$NAME-res.bin"; fi
     when=$(git log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M' "$sha")
-    if [ "$KIND" = devbench ]; then label="DEVBENCH (cost table) at $sha, $when"; else label="Normal firmware at $sha, $when"; fi
+    if [ "$KIND" = devbench ]; then label="DEVBENCH (cost table) at $sha, $when"; elif [ "$KIND" = alloy ]; then label="DEVBENCH ALLOY modules (4 notes) at $sha, $when"; elif [ "$KIND" = alloyroll ]; then label="DEVBENCH ALLOY rolled patches by WEIGHT at $sha, $when"; else label="Normal firmware at $sha, $when"; fi
     [ "$PAD" -gt 0 ] && label="$label, engines shifted (pad $PAD)"
     [ "$HOT" -gt 0 ] && label="$label, + hot filler ($HOT stores)"
     [ -n "$RAM" ] && label="$label, $RAM in RAM"
