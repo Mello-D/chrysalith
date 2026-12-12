@@ -265,7 +265,7 @@ par 0 4597 2
 wait 200
 tap EDIT
 wait 30
-epage 0 2
+epage 0 3
 wait 30
 expect edk1 1
 expect edk2 0

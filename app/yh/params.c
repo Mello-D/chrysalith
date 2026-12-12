@@ -417,10 +417,13 @@ static const param_desc_t FMX_ALB_D[7] = {                   /* ALLOY's slot fie
 static const param_desc_t FMX_ALT_D[4] = {{"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0}};
 static const char *const N_AL_TYPE[] = {"ANY", "BASS", "LEAD", "PAD", "KEYS", "PLUCK", "FX", "ARP"};
 static const char *const N_AL_VOICES[] = {"4", "1", "2", "3", "4", "5", "6", "7", "8"};
+static const char *const N_AL_WEIGHT[] = {"MID", "LITE", "HEAVY"};
+static const char *const N_AL_MODE[] = {"AUTO", "MONO", "POLY"};
+static const param_desc_t FMX_ALWT_D[2] = {{"WEIGHT", F_ENUM, 0, 0, 2, 0, N_AL_WEIGHT}, {"MODE", F_ENUM, 0, 0, 2, 0, N_AL_MODE}};
 static const param_desc_t FMX_ALV_D[5] = {{"VOICES", F_ENUM, 0, 0, 8, 0, N_AL_VOICES}, {"COST", F_INT, 0, 0, 99, 0, 0}, {"LEFT", F_INT, 0, -99, 99, 0, 0}, {"ROLL", F_INT, 0, 0, 99, 50, 0}, {"TYPE", F_ENUM, 0, 0, 7, 0, N_AL_TYPE}};
 static const param_desc_t *fmx_desc(uint32_t k)
 {
-    return k >= FX_ALX5 ? &FMX_DESC[FX_ALB + k - FX_ALX5] : k >= FX_ALV ? &FMX_ALV_D[k - FX_ALV] : k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
+    return k >= FX_ALWT ? &FMX_ALWT_D[k - FX_ALWT] : k >= FX_ALX5 ? &FMX_DESC[FX_ALB + k - FX_ALX5] : k >= FX_ALV ? &FMX_ALV_D[k - FX_ALV] : k < FX_ALB ? &FMX_DESC[k] : k <= FX_ALEND ? &FMX_ALB_D[(k - FX_ALB) % 7u] : k <= FX_ALXEND ? &FMX_DESC[FX_ALB + k - FX_ALX] : &FMX_ALT_D[(k - FX_ALT) % 4u];
 }
 static int16_t fmx_ui;           /* a patch setting on a page: its value (page_desc), written back by ui_input.c edit_param */
 static uint8_t fmx_ui_k;

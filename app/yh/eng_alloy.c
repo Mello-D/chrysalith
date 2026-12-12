@@ -1139,7 +1139,8 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     }
     {                                                                 /* the cost budget: what the part's VOICES leave of its allowance for a voice. Over it: fewer saws, a ladder or formant to a filter, FM to a sine, a table or pulse or sync
                                                                        * to a saw, the last extra processor off, a filter or fold to a drive, then the stack down to one saw */
-        const uint32_t vc = alloy_voices(p), vmin = ty && T->mono == V_MONO ? 1u : ty && T->vlo > 2u ? T->vlo : 2u, bud = (uint32_t)ALLOY_ALLOW / (vc < vmin ? vc : vmin);   /* (the budget is for the type's fewest voices, two for a poly type and one for a mono one: a rich sound holds fewer notes rather than being thinned) */
+        const uint32_t vc = alloy_voices(p), wt = (uint32_t)fmx_get(p, FX_ALWT), md0 = (uint32_t)fmx_get(p, FX_ALMD),
+                       mono = md0 == 1u || (md0 == 0u && ty && T->mono == V_MONO), vmin = wt == 1u ? 3u : wt == 2u ? 1u : mono ? 1u : ty && T->vlo > 2u ? T->vlo : 2u, bud = (uint32_t)ALLOY_ALLOW / (vc < vmin ? vc : vmin);   /* (the budget is for the type's fewest voices, two for a poly type and one for a mono one: a rich sound holds fewer notes rather than being thinned) */
         for (guard = 0; alloy_vcost(p) > bud && guard < 40u; guard++) {
             uint32_t c, done = 0, md;
             for (c = 0; c < 8u && !done; c++)
@@ -1183,11 +1184,14 @@ __attribute__((minsize)) static void al_gen(track_t *t)
             fmx_set(p, FX_ALV, (int32_t)(n < vc ? (n < 1u ? 1u : n) : vc));
         }
     }
-    if (ty) {                                                         /* (the type's amp envelope and voice mode) */
+    if (ty) {                                                         /* (the type's amp envelope) */
         for (i = 0; i < 4u; i++)                                      /* (the type's envelope, each time a little different) */
             p[P_ATK + i] = (int16_t)clamp((int32_t)T->env[i] + (int32_t)al_g_r(21) - 10, 0, 127);
-        p[P_VOICE] = T->mono;
     }
+    if (fmx_get(p, FX_ALMD))                                          /* (the voice mode: the type's, or the one asked for) */
+        p[P_VOICE] = fmx_get(p, FX_ALMD) == 1 ? V_MONO : V_POLY;
+    else if (ty)
+        p[P_VOICE] = T->mono;
     al_g_move(p, ty, ns, np, m);
 }
 uint32_t plat_ticks24(void);
@@ -1203,7 +1207,8 @@ __attribute__((minsize)) void alloy_roll(track_t *t)
     t->p[P_ALSZ] = (int16_t)(3u + (r >> 14) % 6u);
     {
         const al_ty_t *T = &AL_TY[(uint32_t)fmx_get(t->p, FX_ALY) & 7u];
-        fmx_set(t->p, FX_ALV, (int32_t)(T->vlo + (r >> 20) % (T->vhi - T->vlo + 1u)));
+        const uint32_t wt = (uint32_t)fmx_get(t->p, FX_ALWT);          /* (WEIGHT: LITE asks for three voices of a light sound, HEAVY one voice of the richest) */
+        fmx_set(t->p, FX_ALV, wt == 1u ? 3 : wt == 2u ? 1 : (int32_t)(T->vlo + (r >> 20) % (T->vhi - T->vlo + 1u)));
     }
     al_gen(t);
 }
@@ -1392,7 +1397,7 @@ __attribute__((minsize)) uint32_t alloy_sig(const track_t *t)
 static const sound_row_t ALLOY_ROWS[] = {
     {"RANDOM", {VF(FX_ALR), VF(FX_ALY), 0x100u + P_ALSD}, {0, 0, 0}},
     {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), VF(FX_ALC)}, {0, 0, 0}},
-    {"RANDOM", {VF(FX_ALL), 0xFF, 0xFF}, {0, 0, 0}},
+    {"RANDOM", {VF(FX_ALL), VF(FX_ALWT), VF(FX_ALMD)}, {0, 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
     {"SLOT 1 SET", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
     {"SLOT 1 SET", {VF(FX_ALB + 0 + 6), 0xFF, 0xFF}, {0, 0, 0}},
