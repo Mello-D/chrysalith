@@ -47,10 +47,12 @@ def translate(idx, name, row, cur):
     duty = 0.5 - pw * 0.003517                                  # JUNO's pulse: saw less the saw a width on, halved: levels -d and 1-d, rms sqrt(d (1-d))
     k = 5 / 8.0 if wave == 2 else 1.0
     src = []
-    if wave in (0, 2): src.append(dict(w=0.577 * k, mod=2, name="saw"))
-    if wave in (1, 2): src.append(dict(w=math.sqrt(duty * (1 - duty)) * k, mod=14, name="pulse", wd=duty))
+    if wave in (0, 2): src.append(dict(w=0.577 * k, mod=2, name="osc"))
+    if wave in (1, 2): src.append(dict(w=math.sqrt(duty * (1 - duty)) * k, mod=14, name="osc", wd=duty))
     if sub: src.append(dict(w=0.5 * sub * 200 / 32768.0, mod=3, name="sub", T=-12.0))
     if nois: src.append(dict(w=0.00141 * nois, mod=13, name="noise"))
+    import prophet_to_alloy as PA
+    src, _mn = PA.merge_multi(src)
     wmax = max(s["w"] for s in src) or 1.0
     s_ = 0
     for s in src:
@@ -60,7 +62,9 @@ def translate(idx, name, row, cur):
         else:
             T = s.get("T", 0.0); o, sm, fi = A.split_semis(T)
             L += ["par 0 %d %d" % (SLOT(s_), s["mod"]), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, amt)]
-            if s["mod"] == 14:
+            if s["mod"] == 20:
+                L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 4, s["waves"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
+            elif s["mod"] == 14:
                 wd = max(s["wd"], 1 - s["wd"]) if False else s["wd"]
                 L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((wd - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             else: L += ["par 0 %d %d" % (SLOT(s_) + 3, o)]

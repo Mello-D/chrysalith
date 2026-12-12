@@ -40,6 +40,34 @@ def fmini_k():
     return [int(v) for v in re.findall(r"\d+", re.sub(r"/\*.*?\*/", "", body))]
 
 
+def merge_multi(src, enable=None):
+    """fold the saw / triangle / pulse sources that share a pitch (same name and T) into one MULTI (module 20): the level is the separate sources' summed power, the width the pulse's"""
+    import numpy as np
+    if enable is None: enable = os.environ.get("MULTI", "1") != "0"
+    if not enable: return src, []
+    out, groups, notes = [], {}, []
+    for s in src:
+        if s["mod"] in (2, 4, 14): groups.setdefault((s.get("name"), s.get("T", 0.0)), []).append(s)
+    done = set()
+    u = np.arange(2048) / 2048.0
+    for s in src:
+        k = (s.get("name"), s.get("T", 0.0))
+        if s["mod"] not in (2, 4, 14) or len(groups[k]) < 2: out.append(s); continue
+        if k in done: continue
+        done.add(k); g = groups[k]
+        x = np.zeros_like(u); m = 0; wd = 0.5
+        for q in g:
+            if q["mod"] == 2: x += q["w"] * (2 * u - 1); m |= 1
+            elif q["mod"] == 4: x += q["w"] * np.where(u < .5, 4 * u - 1, 3 - 4 * u); m |= 2
+            else:
+                d = q["wd"]; wd = d; m |= 4
+                x += q["w"] * np.where(u < d, 1 - d, -d) * (1.0 / max(d, 1 - d))
+        w = float(np.sqrt(np.mean(x * x))) / 0.57735
+        out.append(dict(w=w, mod=20, T=k[1], name=k[0], wd=wd, waves=m - 1))
+        notes.append("MULTI %s" % "+".join(n for b, n in ((1, "saw"), (2, "tri"), (4, "pulse")) if m & b))
+    return out, notes
+
+
 KT = None
 
 
@@ -109,6 +137,7 @@ def translate(idx, name, row, cur, X):
     if len(src) + fixed > 8:
         src.sort(key=lambda s: -s["w"]); drop = src[8 - fixed:]; src = src[:8 - fixed]
         notes.append("approx: %d weak source(s) dropped for the slot budget" % len(drop))
+    src, _mn = merge_multi(src)
     if not src and not mod_src: src.append(dict(w=1.0, mod=2, name="A", T=0.0, wd=0.5))
     wmax = max([s["w"] for s in src] or [1.0]) or 1.0
     s_ = 0
@@ -125,6 +154,8 @@ def translate(idx, name, row, cur, X):
             L += ["par 0 %d %d" % (SLOT(s_), s["mod"]), "par 0 %d %d" % (SLOT(s_) + 1, rt_), "par 0 %d %d" % (SLOT(s_) + 2, amt)]
             if s["mod"] == 14:
                 L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 6, o)]
+            elif s["mod"] == 20:
+                L += ["par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(round((s["wd"] - 0.02) / 0.96 * 127))))), "par 0 %d %d" % (SLOT(s_) + 4, s["waves"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             elif s["mod"] == 15:
                 L += ["par 0 %d %d" % (SLOT(s_) + 3, s["S1"]), "par 0 %d %d" % (SLOT(s_) + 6, o)]
             else: L += ["par 0 %d %d" % (SLOT(s_) + 3, o)]
