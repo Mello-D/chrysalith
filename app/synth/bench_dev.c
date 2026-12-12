@@ -51,13 +51,18 @@ static uint32_t syn_bench_run(uint32_t k, const float *amt, uint32_t mode_pat)  
 }
 /* engine e's chord (S4) on part 0: its first preset, C3 G3 C4 E4 held, 32 blocks to settle, the least of 6 runs
  * of 8 (part_block: the voices alone), in tenths of % */
+static uint32_t syn_bench_chord(track_t *t);
 static uint32_t syn_bench_engine(uint32_t e)
+{
+    track_t *t = &trk[0];
+    synth_sound(0u, e, 0u);
+    return syn_bench_chord(t);
+}
+static uint32_t syn_bench_chord(track_t *t)                    /* the part's chord as it is set up: the engine's body below */
 {
     static int32_t pb[CTL];
     static const uint8_t NT[4] = {48, 55, 60, 64};
-    track_t *t = &trk[0];
     uint32_t best = ~0u, acc = 0, t0, r, q;
-    synth_sound(0u, e, 0u);
     trk_all_off(t);
     for (r = 0; r < 96u; r++) {                              /* (the engine switched, the old one faded) */
         memset(pb, 0, sizeof pb);
@@ -85,11 +90,17 @@ static uint32_t syn_bench_engine(uint32_t e)
     }
     return syn_bench_tenths(best / 8u, CTL);
 }
+#if CHRYS_DEVBENCH == 3
+#include "bench_alloy.c"                                     /* (devbench.sh --alloy: ALLOY's modules and rolled patches) */
+#endif
 #if CHRYS_DEVBENCH == 2
 #include "bench_fm6.c"                                       /* (devbench.sh --fm6: where FM6's cycles go) */
 #endif
 uint32_t synth_devbench(const char **name, uint32_t *tenths, uint32_t max)
 {
+#if CHRYS_DEVBENCH == 3
+    return synth_devbench_alloy(name, tenths, max);
+#endif
 #if CHRYS_DEVBENCH == 2
     return synth_devbench_fm6(name, tenths, max);
 #endif
