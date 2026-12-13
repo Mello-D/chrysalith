@@ -753,6 +753,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     int16_t sve[8][4];
     float incs = incf;
     float g[8], gsq = 0.0f, norm, pmd = 0.0f;
+    int32_t pcent[8];
     float yb[2u * AL_CH + AL_TAPS - 1u], pmb[2u * AL_CH + AL_TAPS - 1u], bus[2][AL_CH], tmp[AL_CH], lo1[AL_CH];
     int pmon = 0;
     if (!vs)
@@ -766,10 +767,14 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             sve[s][i] = pc->s[s][i];
     {                                                                 /* the matrix's X1..X4 move the settings they are aimed at, by a fraction of the setting's range */
         const int16_t *xo = al_xo[(uint32_t)(t - trk) % NPART];
+        for (i = 0; i < 8u; i++)
+            pcent[i] = 0;
         for (i = 0; i < 8u; i++) {
             const int32_t xv = (int32_t)xo[i] + m->x[i];                 /* (the track's sources + this voice's own) */
             const int32_t tg = xv ? fmx_get(p, i < 4u ? FX_ALX + i : FX_ALX5 + i - 4u) : 0;
-            if (tg > 0 && tg <= 32) {
+            if (tg > 32 && tg <= 48)                                      /* a source's pitch: VIB +-100 cents, PIT +-1200 at full */
+                pcent[(tg - 33) & 7] += (xv * (tg <= 40 ? 100 : 1200) + 16384) >> 15;
+            else if (tg > 0 && tg <= 32) {
                 const uint32_t ts = (uint32_t)(tg - 1) >> 2, tf = (uint32_t)(tg - 1) & 3u;
                 const param_desc_t *d = al_fdesc(t, AL_FLD(ts, ALF_S1 + tf));
                 if (d && d->max > d->min)
@@ -825,7 +830,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                         continue;
                 }
                 {
-                    const int32_t semi = pc->semi[s], fine = pc->fine[s];   /* the source's own tuning: semitones and cents off the note */
+                    const int32_t semi = pc->semi[s], fine = pc->fine[s] + pcent[s];   /* the source's own tuning: semitones and cents off the note, and the matrix's pitch */
                     incs = semi || fine ? incf * al_pow2((float)(semi * 100 + fine) * (1.0f / 1200.0f)) : incf;
                 }
                 for (i = 0; i < cnt; i++)
@@ -1217,17 +1222,18 @@ __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
     if (id == P_ALSD || id == P_ALSZ)
         al_gen(t);
 }
-static const char *const N_ALLOY_XT[33] = {"OFF", "1 S1", "1 S2", "1 S3", "1 S4", "2 S1", "2 S2", "2 S3", "2 S4", "3 S1", "3 S2", "3 S3", "3 S4", "4 S1", "4 S2", "4 S3", "4 S4",
-                                           "5 S1", "5 S2", "5 S3", "5 S4", "6 S1", "6 S2", "6 S3", "6 S4", "7 S1", "7 S2", "7 S3", "7 S4", "8 S1", "8 S2", "8 S3", "8 S4"};
+static const char *const N_ALLOY_XT[49] = {"OFF", "1 S1", "1 S2", "1 S3", "1 S4", "2 S1", "2 S2", "2 S3", "2 S4", "3 S1", "3 S2", "3 S3", "3 S4", "4 S1", "4 S2", "4 S3", "4 S4",
+                                           "5 S1", "5 S2", "5 S3", "5 S4", "6 S1", "6 S2", "6 S3", "6 S4", "7 S1", "7 S2", "7 S3", "7 S4", "8 S1", "8 S2", "8 S3", "8 S4",
+                                           "1 VIB", "2 VIB", "3 VIB", "4 VIB", "5 VIB", "6 VIB", "7 VIB", "8 VIB", "1 PIT", "2 PIT", "3 PIT", "4 PIT", "5 PIT", "6 PIT", "7 PIT", "8 PIT"};   /* (2026-12-13: a source's pitch, +-1 semitone and +-12) */
 static const param_desc_t AL_X[8] = {
-    {"X1", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X2", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X3", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X4", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X5", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X6", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X7", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
-    {"X8", F_ENUM, 0, 0, 32, 0, N_ALLOY_XT},
+    {"X1", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X2", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X3", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X4", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X5", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X6", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X7", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
+    {"X8", F_ENUM, 0, 0, 48, 0, N_ALLOY_XT},
 };
 __attribute__((minsize)) static void al_modx(track_t *t, uint32_t k, int32_t q15)
 {
@@ -1243,7 +1249,7 @@ static const char *al_modx_name(const track_t *t, uint32_t k)       /* the setti
 {
     const int32_t tg = fmx_get(t->p, k < 4u ? FX_ALX + k : FX_ALX5 + k - 4u);
     const param_desc_t *d = tg > 0 && tg <= 32 ? al_fdesc(t, AL_FLD((uint32_t)(tg - 1) >> 2, ALF_S1 + ((uint32_t)(tg - 1) & 3u))) : 0;
-    return d && d->label && d->label[0] != '-' ? d->label : AL_X[k & 7u].label;
+    return tg > 32 && tg <= 48 ? N_ALLOY_XT[tg] : d && d->label && d->label[0] != '-' ? d->label : AL_X[k & 7u].label;   /* (a pitch target: "1 VIB", "3 PIT") */
 }
 __attribute__((minsize)) static const param_desc_t *al_fdesc(const track_t *t, uint32_t k)
 {

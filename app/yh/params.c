@@ -408,7 +408,7 @@ static const param_desc_t FMX_DESC[FX_ALB + 4] = {   /* (2026-12-09: ALLOY's ban
     PD("SUS", F_PCT, 0, 127, 0), PD("REL", F_PCT, 0, 127, 30), {"FE AMT", F_INT, 0, -128, 127, 0, 0}, PD("B AMT", F_PCT, 0, 127, 0),
     PE("PM>FREQ", N_PDST, 0), PE("PM>PW", N_PDST, 0), PE("PM>FLT", N_ONOFF, 0), {"PW A", F_BIPCT, 0, -64, 63, 0, 0},
     {"A FRQ", F_INT, 0, 0, 63, 24, 0}, {"B FRQ", F_INT, 0, 0, 63, 24, 0},
-    {"X1", F_INT, 0, 0, 33, 0, 0}, {"X2", F_INT, 0, 0, 33, 0, 0}, {"X3", F_INT, 0, 0, 33, 0, 0}, {"X4", F_INT, 0, 0, 33, 0, 0},   /* (ALLOY's modulation targets) */
+    {"X1", F_INT, 0, 0, 48, 0, 0}, {"X2", F_INT, 0, 0, 48, 0, 0}, {"X3", F_INT, 0, 0, 48, 0, 0}, {"X4", F_INT, 0, 0, 48, 0, 0},   /* (ALLOY's modulation targets) */
 };
 static const param_desc_t FMX_ALB_D[7] = {                   /* ALLOY's slot fields, the same in every slot (eng_alloy.c fdesc names them by the module) */
     {"MODULE", F_INT, 0, 0, 15, 0, 0}, {"ROUTE", F_INT, 0, 0, 7, 0, 0}, {"AMOUNT", F_PCT, 0, 0, 127, 64, 0}, {"S1", F_INT, 0, -128, 127, 0, 0},

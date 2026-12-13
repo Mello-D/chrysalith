@@ -418,6 +418,20 @@ expect busy0 1
 midi 80 2d 0
 wait 2500
 par 0 4317 0
+# a source's pitch on the matrix (2026-12-13): X1's targets 33..40 are VIB (+-1 semitone at full) and 41..48 PIT (+-12) of slot 1..8: X1 aimed at slot 1's PIT (41), the LFO on it: the target is kept and a note holds
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4561 41
+par 0 4315 1
+par 0 4316 20
+par 0 4317 40
+midi 90 2d 64
+wait 600
+expect busy0 1
+midi 80 2d 0
+wait 2500
+par 0 4317 0
 # RANDOM (2026-12-09): the seed (P_ALSD = 326 + 26 = 352) and size (353) fill the slots; two seeds give two chains (the module of slot 0's word 76 differs or the amounts do), a note holds
 wait 3000
 sound 0 ALLOY ALLOY INIT
