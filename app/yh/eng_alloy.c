@@ -10,6 +10,7 @@
 #include "alloy_data.h"
 #include "alloy_table.h"                               /* AL_TAB[mip][frame][sample]: the wavetable (tools/alloy_tables.py) */                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
 _Static_assert(sizeof ALLOY_PT == ALLOY_NP + 1u, "a type a preset");
+static int32_t drift_noise(uint32_t seed, uint32_t clk, uint32_t lg);   /* (mod.c: a smooth value noise, no state; was declared by the retired eng_super.c) */
 #define AL_CH 64u
 #define AL_MAXSAWS 7                   /* (2026-12-09 the user capped it at 5: seven cost 12 to 15 % of the processor a voice. 2026-12-12, the user: 7 as an option, the default stays 5 (SAWS' field default) so SUPER can be matched) */
 #define AL_TAPS 15u                    /* (2026-12-09: 15 taps, was 31: about 22 % less for the saws; a bare saw gains 2 to 3 dB of aliasing, the top loses 0.8 dB at 15 kHz; the user listened to renders, tools/renders/taps) */

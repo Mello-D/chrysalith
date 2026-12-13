@@ -728,7 +728,6 @@ static uint32_t vcost(const track_t *t)
         return VCOST_ANALOG;
     switch (t->engine) {
     case ENGI_ALLOY: return alloy_vcost(t->p);
-    case ENGI_SUPER: return 6u;                           /* (an estimate: the host runs 4 voices at 1.4 x ANALOG, under HYBRID (6); NOT benched on the unit) */
     case ENGI_JUNO: case ENGI_DRIFT: return 8u;
     case ENGI_FM6: case ENGI_PLAITS: return 7u;
     case ENGI_VOICE: case ENGI_PROPHET: return 6u;
@@ -1854,7 +1853,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         e->block(t);
     BN2_LAP(BN_TR_PRE);
     damt = e == &ENG_DRUM ? 0 : 127 - clamp(p[P_DRIFT], 0, 127);   /* (0.7.8) DRIFT, 127 stored = 0 % */
-    if (damt || (e == &ENG_SUPER && p[P_E3]))           /* (SUPER's per-saw DRIFT runs on the same clock) */
+    if (damt)
         drift_clk[ti]++;
     /* (chord-harp fork: Clipper 0.3's) the mod wheel's destination (P_MWDST; CC1, t->mw) and velocity to the cutoff
      * (P_VELF); VIB and TREM ride a vibrato LFO of their own (~5.5 Hz sine), WAH the sound's LFO. VINTAGE (P_VINT) */

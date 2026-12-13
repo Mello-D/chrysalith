@@ -161,7 +161,7 @@ points and shapes to the net, IMPURITY splits its colour.
 
 ![PRESETS](img/home-presets.png)
 
-One list over every engine, showing each preset's name, type and engine, with the total ("of 1056"). The list
+One list over every engine, showing each preset's name, type and engine, with the total ("of 1061"). The list
 moves as you turn PRESET.
 
 | Knob | Does |
@@ -347,7 +347,7 @@ continuous and reversible. A section keeps the seeds.
 
 ## 7. Engines and EDIT, ENV and LFO
 
-Any engine can go on any pitched track. **27 engines**, 1,056 presets in all (the README lists each engine's count).
+Any engine can go on any pitched track. **26 engines**, 1,061 presets in all (the README lists each engine's count).
 PRESET walks the selected track's engine, then on into the next.
 
 **EDIT**, **ENV** and **LFO** open the engine's own settings, in rows of four cards, three rows shown at a time, with the

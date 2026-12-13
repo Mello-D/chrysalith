@@ -17,7 +17,7 @@ ENGINE = os.environ.get("ENGINE", "JUNO")
 
 def rows():
     sys.path.insert(0, os.path.join(F.ROOT, "tools"))
-    import super_presets as S
+    import alloy_presets as S
     for s, rs in S.decode(os.path.join(F.ROOT, "app/yh/preset_pack.h")):
         if s == ENGINE: return [(r[0].decode(), list(r[1])) for r in rs]
 

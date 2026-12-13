@@ -178,7 +178,7 @@ def fit(engine, preset, evals=400, seed=1, name=None):
 
 def names(engine):
     sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import super_presets as S
+    import alloy_presets as S
     sym = {"MINI": "FMINI"}.get(engine, engine)
     for s, rows in S.decode(os.path.join(ROOT, "app/yh/preset_pack.h")):
         if s == sym: return [r[0].decode() for r in rows]

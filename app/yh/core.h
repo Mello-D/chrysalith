@@ -53,7 +53,7 @@
                                   * editor's FAV_GET / FAV_SET name NENGINES (was 15); favorites.c favorite_byte: engines
                                   * 16..30 in rows 0..14's upper half) */
 #define ENGI_DIGITAL 1u          /* (chord-harp fork, 2026-10-30: Clipper's DIGITAL, a plain engine again) */
-#define NENG_SHOWN (NENGINES - 5 - !YEHNAH_ANIMAL - !YEHNAH_NOISE)   /* the engines one can pick: PRESETS,
+#define NENG_SHOWN (NENGINES - 6 - !YEHNAH_ANIMAL - !YEHNAH_NOISE)   /* the engines one can pick: PRESETS,
                                                 * the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
                                                 * Yehnah SAMPLE 4, GRAIN 8, SLICE 13, the fork's
@@ -429,7 +429,7 @@ static __attribute__((noinline)) void fmx_seta(int16_t *p, uint32_t k, int32_t v
 #define ENGI_WSEQ 26u            /* (chord-harp fork) eng_wseq.c: wave sequencing, from Clipper via Optimist */
 #define ENGI_TERRAIN 27u         /* (chord-harp fork, 2026-11-02) eng_terrain.c: Clipper's wave terrain */
 #define ENGI_VECTOR 28u          /* (chord-harp fork, 2026-11-02) eng_vector.c: Clipper's vector synthesis */
-#define ENGI_SUPER 31u           /* (2026-12-08) eng_super.c: a seven-saw supersaw voice, our own (docs/ENGINE-PROPOSAL-SUPERSAW.md) */
+#define ENGI_SUPER 31u           /* (2026-12-08) a seven-saw supersaw voice; RETIRED 2026-12-13 (eng_gone): ALLOY's SAWS is the same oscillator, its 20 presets are ALLOY's now (docs/ENGINE-PROPOSAL-SUPERSAW.md) */
 #define ENGI_PROPHET 30u         /* (2026-12-02) eng_prophet.c: a Prophet-5, our own (ANALOG's oscillators and ladder) */
 #define ENGI_HYBRID 29u          /* (chord-harp fork, 2026-11-04) eng_hybrid.c: Clipper's HYBRID voice */
 #define ENGI_TRIO 6u             /* (0.4) folded into ANALOG (analog_from_trio) */
@@ -439,7 +439,7 @@ static __attribute__((noinline)) void fmx_seta(int16_t *p, uint32_t k, int32_t v
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_TRIO || e == ENGI_HYBRID ||
+    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_TRIO || e == ENGI_HYBRID || e == ENGI_SUPER ||
            (!YEHNAH_ANIMAL && e == ENGI_ANIMAL) || (!YEHNAH_NOISE && e == ENGI_NOISE) ||   /* (chord-harp fork: not built) */
            0;
 }
