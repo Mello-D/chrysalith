@@ -12,7 +12,7 @@ import fit_alloy as F
 import an_to_alloy as A
 SLOT, TUNE = F.SLOT, F.TUNE
 ENGINE = "ACID"
-CD = float(os.environ.get("CD", "0")); RF = float(os.environ.get("RF", "0.7")); ACD = float(os.environ.get("ACD", "0")); ACA = float(os.environ.get("ACA", "0.4"))
+CD = float(os.environ.get("CD", "0")); RF = float(os.environ.get("RF", "0.8")); ACD = float(os.environ.get("ACD", "-8")); ACA = float(os.environ.get("ACA", "0.5")); SF = float(os.environ.get("SF", "0"))
 
 
 def _rows():
@@ -42,7 +42,7 @@ def translate(idx, name, row, cur):
         L += ["par 0 %d 2" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d 127" % (SLOT(s_) + 2), "par 0 %d 0" % (SLOT(s_) + 3)]
     L += ["par 0 %d 0" % TUNE(s_), "par 0 %d 0" % (TUNE(s_) + 1), "par 0 %d 1" % (TUNE(s_) + 2)]
     s_ += 1
-    L += ["par 0 %d 11" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, max(0, min(127, int(cut + CD)))), "par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(res * RF)))), "par 0 %d 0" % (SLOT(s_) + 4)]
+    L += ["par 0 %d 11" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, max(0, min(127, int(cut + CD)))), "par 0 %d %d" % (SLOT(s_) + 3, max(0, min(127, int(res * RF)))), "par 0 %d 0" % (SLOT(s_) + 4), "par 0 %d %d" % (SLOT(s_) + 5, max(0, min(127, int(SF))))]
     s_ += 1
     if dist:
         L += ["par 0 %d 9" % SLOT(s_), "par 0 %d 0" % (SLOT(s_) + 1), "par 0 %d %d" % (SLOT(s_) + 2, dist)]
