@@ -51,6 +51,7 @@ static uint32_t syn_bench_run(uint32_t k, const float *amt, uint32_t mode_pat)  
 }
 /* engine e's chord (S4) on part 0: its first preset, C3 G3 C4 E4 held, 32 blocks to settle, the least of 6 runs
  * of 8 (part_block: the voices alone), in tenths of % */
+static uint32_t syn_bench_nv;
 static uint32_t syn_bench_chord(track_t *t);
 static uint32_t syn_bench_engine(uint32_t e)
 {
@@ -82,6 +83,9 @@ static uint32_t syn_bench_chord(track_t *t)                    /* the part's cho
                 best = acc;
         }
     }
+    syn_bench_nv = 0;                                        /* (the voices that were sounding: the cost cap sheds some) */
+    for (q = 0; q < NVOICE; q++)
+        syn_bench_nv += t->v[q].active && t->v[q].stage != 4u;
     trk_all_off(t);
     for (r = 0; r < 160u; r++) {                             /* (let go; all of it ~2 s at most: the watchdog, 8 s,
                                                               * is fed by the main loop) */

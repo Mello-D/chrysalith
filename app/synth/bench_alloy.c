@@ -31,6 +31,7 @@ uint32_t synth_devbench_alloy(const char **name, uint32_t *tenths, uint32_t max)
         {"FLT", {ALM_FILTER, 80, 60, 64, 0, 0}}, {"FLD", {ALM_FOLD, 60, 0, 0, 0, 0}}, {"LAD", {ALM_LADDER, 80, 60, 64, 0, 0}},
         {"TUB", {ALM_TUBE, 60, 60, 0, 0, 0}}, {"FOR", {ALM_FORMANT, 60, 60, 64, 0, 0}},
         {"PHA", {ALM_PHASER, 60, 40, 70, 0, 0}}};
+    static char nmb[16][5];
     static const char *const RN[9] = {"LX", "LA", "LC", "MX", "MA", "MC", "HX", "HA", "HC"};
     static const int8_t Z[6] = {0, 0, 0, 0, 0, 0}, SAW[6] = {ALM_SAW, 127, 0, 0, 0, 0};
     track_t *t = &trk[0];
@@ -45,8 +46,13 @@ uint32_t synth_devbench_alloy(const char **name, uint32_t *tenths, uint32_t max)
         syn_ba_slot(t, 0, i < 10u ? RW[i].v : SAW);
         if (i >= 10u)
             syn_ba_slot(t, 1, RW[i].v);
-        name[m] = RW[i].nm;
-        m = syn_ba_row(t, tenths, m);
+        tenths[m] = syn_bench_chord(t);
+        if (syn_bench_nv)                                    /* (a voice's share: the cost cap holds some of the four back; the count follows the name) */
+            tenths[m] /= syn_bench_nv;
+        for (s = 0; RW[i].nm[s]; s++)
+            nmb[i][s] = RW[i].nm[s];
+        nmb[i][s] = (char)('0' + syn_bench_nv);
+        name[m++] = nmb[i];
     }
 #endif
 #if CHRYS_DEVBENCH == 4
