@@ -705,7 +705,7 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         ss->w[4] = (int32_t)(lp + m2 * pinc);
         ss->w[5] = al_bits(yl);
     } else if (mod == ALM_HIPASS) {                                   /* the 12 dB high-pass at (AMOUNT / 64) x the note's frequency (SUPER's, TPT after Zavalishin) */
-        float fc0 = incf * 2.3283064e-10f * (float)amt * (1.0f / 64.0f), w = fc0 * 3.14159265f, gg, a1, a2, a3, ic1 = al_f(ss->w[0]), ic2 = al_f(ss->w[1]);
+        float fc0 = incf * 2.3283064e-10f * (float)amt * (1.0f / 64.0f) * (float)(1 << clamp(sv[2], 0, 3)),   /* RANGE: the top of AMOUNT at 2, 4, 8 or 16 x the note */ w = fc0 * 3.14159265f, gg, a1, a2, a3, ic1 = al_f(ss->w[0]), ic2 = al_f(ss->w[1]);
         if (w > 1.2f)
             w = 1.2f;
         gg = w * (1.0f + w * w * (0.33333334f + w * w * 0.13333334f));   /* tan(w) */
@@ -913,6 +913,7 @@ static const char *const N_ALLOY_BANK[] = {"BASIC", "VOCAL+"};
 static const char *const N_ALLOY_FMODE[] = {"LP", "BP", "HP", "NOTCH"};
 static const char *const N_ALLOY_SLOPE[] = {"12 dB", "6 dB"};
 static const char *const N_ALLOY_SLAVE[] = {"ABOVE", "BELOW"};
+static const char *const N_ALLOY_RANGE[] = {"2 x", "4 x", "8 x", "16 x"};
 static const param_desc_t AL_AMT[] = {   /* the AMOUNT cell by what the module does (AL_AMX: the entry each module takes) */
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0},
     {"FREQ", F_PCT, 0, 0, 127, 40, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0}, {"MIX", F_PCT, 0, 0, 127, 100, 0},
@@ -941,7 +942,7 @@ static const param_desc_t AL_F[] = {
     {"BANK", F_ENUM, 0, 0, 1, 0, N_ALLOY_BANK},   /* 32 (TABLE's, in the WAVE field) */
     {"WAVES", F_ENUM, 0, 0, 6, 4, N_ALLOY_WAVES}, {"BALANCE", F_INT, 0, -63, 63, 0, 0},   /* 33, 34 (MULTI's) */
     {"V", F_INT, 0, 0, 127, 32, 0}, {"V ENV", F_INT, 0, -63, 63, 0, 0},   /* 35, 36 (VPS's) */
-    {"SLAVE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLAVE}, {"SLOPE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLOPE}, {"BOOST", F_PCT, 0, 0, 127, 0, 0}, {"SOFT", F_PCT, 0, 0, 127, 0, 0},   /* 37 .. 40 (SYNC's slave, HIPASS's slope and boost, DRIVE's soft) */
+    {"SLAVE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLAVE}, {"SLOPE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLOPE}, {"BOOST", F_PCT, 0, 0, 127, 0, 0}, {"SOFT", F_PCT, 0, 0, 127, 0, 0}, {"RANGE", F_ENUM, 0, 0, 3, 0, N_ALLOY_RANGE},   /* 37 .. 41 (SYNC's slave, HIPASS's slope, boost and range, DRIVE's soft) */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -1309,7 +1310,7 @@ __attribute__((minsize)) static const param_desc_t *al_fdesc(const track_t *t, u
     if (m == ALM_PULSE || m == ALM_SYNC)
         return f == 0u ? &AL_F[m == ALM_PULSE ? 17 : 18] : f == 3u ? &AL_F[6] : f == 1u && m == ALM_SYNC ? &AL_F[37] : &AL_F[15];
     if (m == ALM_HIPASS)
-        return f == 0u ? &AL_F[38] : f == 1u ? &AL_F[39] : &AL_F[15];
+        return f == 0u ? &AL_F[38] : f == 1u ? &AL_F[39] : f == 2u ? &AL_F[41] : &AL_F[15];
     if (m == ALM_DRIVE)
         return f == 2u ? &AL_F[40] : &AL_F[15];
     if (m == ALM_MULTI)

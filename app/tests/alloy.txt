@@ -760,3 +760,12 @@ wait 300
 expect busy0 1
 key 0 up
 wait 200
+# HIPASS RANGE 16 x: a held note still plays
+par 0 4512 12
+par 0 4514 127
+par 0 4517 3
+key 0 down 100
+wait 300
+expect busy0 1
+key 0 up
+wait 200
