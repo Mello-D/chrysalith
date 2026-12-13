@@ -446,18 +446,25 @@ __attribute__((noinline)) static void al_src_mwave(al_ss_t *ss, const int16_t *s
 }
 
 /* ENS (2026-12-12, after eng_strings.c's ensemble): three saws (the taps) whose pitch two LFOs move, 120 degrees apart from tap to tap: a slow one (about 0.6 Hz, up to +-14 cents) and a fast one (6 Hz, +-4 cents) at
- * DEPTH 127; RATE scales both x 0.25 .. x 2; COLOR blends each toward a square (as STRINGS' SHP). The taps start together; the LFOs pull them apart. The LFOs are the slot's own (a voice each, from the note), not the part's. S4 OCT. */
-__attribute__((noinline)) static void al_src_ens(al_ss_t *ss, const int16_t *sv, float incf, uint32_t m2, float *yb, float g)
+ * DEPTH 127; RATE scales both x 0.25 .. x 2; COLOR blends each toward a square (as STRINGS' SHP). The taps start together; the LFOs pull them apart. The LFOs are the PART's (2026-12-13, as STRINGS'): they run free
+ * on the part's block clock (al_pclk), every voice of the part reads the same phases, so a chord sweeps together and a note joins a sweep already under way. S4 OCT. */
+static uint32_t al_pclk[NPART];                                       /* each part's blocks so far (al_block): the ensemble LFOs' clock */
+static void al_block(track_t *t)
+{
+    al_pclk[(uint32_t)(t - trk) % NPART]++;
+}
+__attribute__((noinline)) static void al_src_ens(al_ss_t *ss, const int16_t *sv, float incf, uint32_t m2, float *yb, float g, uint32_t clk)
 {
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const float f2 = incf * 0.5f * al_f((127 + clamp(sv[3], -2, 1)) << 23);
     const float ens = (float)clamp(sv[0], 0, 127) * (1.0f / 127.0f) * 5.776e-4f, shp = (float)clamp(sv[2], 0, 127) * (1.0f / 127.0f);
-    const float kr = 0.25f + 0.0138f * (float)clamp(sv[1], 0, 127), dl = kr * (float)m2 * 1.3605e-5f;   /* (0.6 Hz a block of m2 samples at 44.1 kHz, x the rate) */
-    float l0 = al_f(ss->w[3]), l1 = al_f(ss->w[4]);
+    const float kr = 0.25f + 0.0138f * (float)clamp(sv[1], 0, 127);   /* (0.6 Hz at 44.1 kHz, x the rate) */
+    const uint32_t d0 = (uint32_t)(kr * (float)CTL * 1.3605e-5f * 4294967296.0f);   /* the slow LFO's turn a block, 32 bits; the fast one's is ten times that */
+    const float l0 = (float)(uint32_t)(clk * d0) * 2.3283064e-10f, l1 = (float)(uint32_t)(clk * d0 * 10u) * 2.3283064e-10f;
     uint32_t k, j;
-    if (l0 < 0.0f) {                                                  /* the first block: the taps together, the LFOs at their start */
+    if (al_f(ss->w[3]) < 0.0f) {                                      /* the first block: the taps together */
         ss->w[1] = ss->w[2] = ss->w[0];
-        l0 = l1 = 0.0f;
+        ss->w[3] = 0;
     }
     for (k = 0; k < 3u; k++) {
         const float ph = (float)k * (1.0f / 3.0f), fk = f2 * (1.0f + (al_sinu(l0 + ph) * 14.0f + al_sinu(l1 + ph) * 4.0f) * ens), d = fk * 2.3283064e-10f;
@@ -474,10 +481,6 @@ __attribute__((noinline)) static void al_src_ens(al_ss_t *ss, const int16_t *sv,
         }
         ss->w[k] = (int32_t)((uint32_t)ss->w[k] + m2 * 2u * inc);
     }
-    l0 += dl;
-    l1 += dl * 10.0f;
-    ss->w[3] = al_bits(l0 - (float)(int32_t)l0);
-    ss->w[4] = al_bits(l1 - (float)(int32_t)l1);
 }
 
 /* VPS (2026-12-12, after eng_vps.c: vector phaseshaping): a sine read through a bent phase. The phase u goes by a line through (D, V): u < D to V u / D, then on to 1; the output is -cos of that. V below 1 a pulse-like wave, above 1 V
@@ -859,7 +862,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 else if (mo[s] == ALM_NOISE)
                     al_src_noise(&vs->ss[s], sve[s], m2, yb, jn[s] ? 1.0f : g[s]);
                 else if (mo[s] == ALM_ENS)
-                    al_src_ens(&vs->ss[s], sve[s], incs, m2, yb, jn[s] ? 1.0f : g[s]);
+                    al_src_ens(&vs->ss[s], sve[s], incs, m2, yb, jn[s] ? 1.0f : g[s], al_pclk[(uint32_t)(t - trk) % NPART]);
                 else if (mo[s] == ALM_VPS)
                     al_src_vps(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd);
                 else if (mo[s] == ALM_MULTI || mo[s] == ALM_PULSE)
@@ -1497,6 +1500,7 @@ static const engine_t ENG_ALLOY = {
     .ptype = ALLOY_PT,
     .trim = ALLOY_TRIM,
     .poly = 6,
+    .block = al_block,
     .note_on = al_note_on,
     .render = al_render,
     .knob = {P_E4, P_E5, P_E6, P_E7},
