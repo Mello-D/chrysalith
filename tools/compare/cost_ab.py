@@ -18,7 +18,7 @@ NOTE = "60"
 def max_voices(L, name):
     """the most VOICES (4 .. 1) the translation holds: pdump's VOICES after setting it"""
     for v in (4, 3, 2, 1):
-        _, out = F.run(["wav %s.wav" % name, "wait 600", "sound 0 ALLOY ALLOY INIT", "wait 300"] + L + ["par 0 %d %d" % (4096 + 501, v), "wait 100", "pdump 0"], name)
+        _, out = F.run(["wav %s.wav" % name, "wait 600", "sound 0 ALLOY ALLOY INIT", "wait 300"] + L + ["par 0 %d %d" % (4096 + 502, v), "wait 100", "pdump 0"], name)
         for ln in out.splitlines():
             if ln.startswith("PDUMP %d|" % 501) and int(ln.split("|")[4]) == v:
                 return v

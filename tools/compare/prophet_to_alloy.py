@@ -85,7 +85,7 @@ def translate(idx, name, row, cur, X):
     fenv = row[12] if row[12] < 128 else row[12] - 256
     model = cur.get(122, 2)
     notes = []
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     for i in A.PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     for nm_, v in zip(("DRIVE", "CHORUS", "DELAY", "REV"), [(v - 1 if v else 0) for v in row[14:18]]):

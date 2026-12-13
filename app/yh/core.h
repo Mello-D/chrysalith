@@ -186,7 +186,8 @@ enum {                          /* per-track parameters */
     /* (2026-12-09) ALLOY's slot bank: 8 slots x 3 words (eng_alloy.c; the packed fields FX_AL.. below) */
     P_AL0, P_AL23 = P_AL0 + 23, P_AL24, P_AL25,   /* (24, 25: the four modulation targets, 6 bits each) */
     P_ALSD, P_ALSZ,   /* ALLOY's RANDOM: the seed (0 off) and the number of slots a seed fills (eng_alloy.c al_gen) */
-    P_ALT0, P_ALT7 = P_ALT0 + 7,   /* ALLOY's per-source tuning: slot s's word = SEMI (5 bits) | FINE (7) | KEY SYNC (1) | WAVE (2), two's complement, zero = as before */
+    P_ALT0, P_ALT7 = P_ALT0 + 7, P_ALSH,   /* (2026-12-13) the seed's upper half: SEED 2, 0..32767, so a seed is 30 bits and a roll rarely repeats; 0 is the old seeds */
+       /* ALLOY's per-source tuning: slot s's word = SEMI (5 bits) | FINE (7) | KEY SYNC (1) | WAVE (2), two's complement, zero = as before */
     P_COUNT
 };
 #define P_CV(s, j) (P_CV0 + 9u * (s) + (j))   /* shape s: 0..3 LFO 1..4, 4..6 ENV 1..3 */

@@ -20,8 +20,8 @@ EDGES = 100 * 2 ** (np.arange(0, 7.4, 1 / 6.0)); EDGES = EDGES[EDGES < 16000]
 COPY = list(range(0, 17)) + [37, 38, 41, 44] + list(range(49, 61)) + [71, 112, 113, 114, 123]
 ALM = dict(OFF=0, SAWS=1, SAW=2, SQUARE=3, TRI=4, SINE=5, TABLE=6, FM=7, FILTER=8, DRIVE=9, FOLD=10, LADDER=11, HIPASS=12,
            NOISE=13, PULSE=14, SYNC=15, CRUSH=16, TUBE=17, FORMANT=18, PHASER=19, MULTI=20)
-SLOT = lambda s: 4096 + 409 + 7 * s                # MODULE ROUTE AMOUNT S1 S2 S3 S4 (an FX id: 4096 + the host dump's index)
-TUNE = lambda s: 4096 + 469 + 4 * s                # SEMI FINE RESET WAVE
+SLOT = lambda s: 4096 + 410 + 7 * s                # MODULE ROUTE AMOUNT S1 S2 S3 S4 (an FX id: 4096 + the host dump's index)
+TUNE = lambda s: 4096 + 470 + 4 * s                # SEMI FINE RESET WAVE
 # the four settings of a module: (lo, hi) or None
 SET = {1: [(1, 5), (0, 127), (0, 127), (0, 127)], 2: [(-2, 1)] + [None] * 3, 3: [(-2, 1)] + [None] * 3, 4: [(-2, 1)] + [None] * 3,
        5: [(-2, 1)] + [None] * 3, 6: [(0, 127), (0, 3), (0, 127), (-2, 1)], 7: [(0, 127), (0, 15), (0, 63), (-2, 1)],
@@ -132,7 +132,7 @@ def mutate(r, g):
     return g
 
 def lines_for(g, base):
-    L = ["par 0 %d 1" % (4096 + 501)] + ["par 0 %d %d" % (i, v) for i, v in sorted(base.items())]   # VOICES 1 first: ALLOY refuses a module that takes the part over its cost allowance (INIT is at it)
+    L = ["par 0 %d 1" % (4096 + 502)] + ["par 0 %d %d" % (i, v) for i, v in sorted(base.items())]   # VOICES 1 first: ALLOY refuses a module that takes the part over its cost allowance (INIT is at it)
     slots = [(g["src"][0], 0), (g["src"][1], 1)]
     s = 0
     for src, _ in slots:

@@ -30,7 +30,7 @@ def translate(idx, name, row, cur):
     g16, g8, g4, ens, cut, rate, shp, res = row[0:8]
     notes = ["approx: the ensemble's LFO-moved taps as a static spread and drift"]
     if shp: notes.append("approx: SHP %d (towards a square) not translated" % shp)
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     for i in A.PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     for nm_, v in zip(("DRIVE", "CHORUS", "DELAY", "REV"), [(v - 1 if v else 0) for v in row[14:18]]):

@@ -24,7 +24,7 @@ def _rows():
 
 def translate(idx, name, row, cur):
     wave, cut, res, env, dec, acc, dist, swp = row[0:8]
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     for i in A.PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     for nm_, x in zip(("DRIVE", "CHORUS", "DELAY", "REV"), [(x - 1 if x else 0) for x in row[14:18]]):

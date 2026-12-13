@@ -59,7 +59,7 @@ def translate(idx, name, row, cur, O2, X):
     rng = AN_RNG[o2 & 7]; wave2 = ((o2 >> 3) & 7) - 1 if (o2 >> 3) & 7 else wave
     model = cur.get(122, 1)
     notes = []
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     for i in PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     fx = [(v - 1 if v else 0) for v in row[14:18]]

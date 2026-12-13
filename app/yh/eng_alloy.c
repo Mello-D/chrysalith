@@ -1141,7 +1141,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM, ALM_MULTI, ALM_VPS};
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
-    const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 9999), size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
+    const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
     const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u;
     const al_ty_t *T = &AL_TY[ty];
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
@@ -1262,7 +1262,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     al_g_move(p, ty, ns, np, m);
 }
 uint32_t plat_ticks24(void);
-/* ROLL (2026-12-10): a new random sound: a seed (1..9999), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
+/* ROLL (2026-12-10): a new random sound: a seed (30 bits: SEED 1..32767 and SEED 2 0..32767; the old 1..9999 with SEED 2 at 0 are the old sounds), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
 __attribute__((minsize)) void alloy_roll(track_t *t)
 {
     uint32_t r = plat_ticks24() * 2654435761u ^ al_rng * 2246822519u;
@@ -1270,7 +1270,8 @@ __attribute__((minsize)) void alloy_roll(track_t *t)
     r *= 2246822519u;
     r ^= r >> 13;
     al_rng = r;
-    t->p[P_ALSD] = (int16_t)(1u + r % 9999u);
+    t->p[P_ALSD] = (int16_t)(1u + r % 32767u);
+    t->p[P_ALSH] = (int16_t)(((r * 2246822519u) ^ (r >> 11) ^ (plat_ticks24() * 40503u)) & 32767u);   /* (the seed's other 15 bits: 30 in all) */
     t->p[P_ALSZ] = (int16_t)(3u + (r >> 14) % 6u);
     {
         const al_ty_t *T = &AL_TY[(uint32_t)fmx_get(t->p, FX_ALY) & 7u];
@@ -1281,7 +1282,7 @@ __attribute__((minsize)) void alloy_roll(track_t *t)
 }
 __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 {
-    if (id == P_ALSD || id == P_ALSZ)
+    if (id == P_ALSD || id == P_ALSZ || id == P_ALSH)
         al_gen(t);
 }
 static const char *const N_ALLOY_XT[49] = {"OFF", "1 S1", "1 S2", "1 S3", "1 S4", "2 S1", "2 S2", "2 S3", "2 S4", "3 S1", "3 S2", "3 S3", "3 S4", "4 S1", "4 S2", "4 S3", "4 S4",
@@ -1472,6 +1473,7 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"RANDOM", {VF(FX_ALR), VF(FX_ALY), 0x100u + P_ALSD}, {0, 0, 0}},
     {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), VF(FX_ALC)}, {0, 0, 0}},
     {"RANDOM", {VF(FX_ALL), VF(FX_ALWT), VF(FX_ALMD)}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSH, 0xFF, 0xFF}, {0, 0, 0}},
     {"SLOT 1", {VF(FX_ALB + 0), VF(FX_ALB + 0 + 1), P_E0}, {"SLOT 1", 0, 0}},
     {"SLOT 1 SET", {VF(FX_ALB + 0 + 3), VF(FX_ALB + 0 + 4), VF(FX_ALB + 0 + 5)}, {0, 0, 0}},
     {"SLOT 1 SET", {VF(FX_ALB + 0 + 6), 0xFF, 0xFF}, {0, 0, 0}},

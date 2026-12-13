@@ -864,6 +864,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
         alloy_roll(t);                                                /* (ROLL) */
         ed_mark(k, P_ALSD, 1);                                        /* (the seed, the size and the VOICES word are the edits that bring the sound back from a saved section or user preset) */
         ed_mark(k, P_ALSZ, 1);
+        ed_mark(k, P_ALSH, 1);
         ed_mark(k, P_AL24, 1);
         ed_mark(k, P_AL25, 1);                                        /* (the TYPE word) */
         syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];   /* (a TYPE sets the part's voice mode) */
@@ -890,7 +891,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     t->p[id] = (int16_t)v;
     if (id >= P_ALSD && ENGINES[eng_idx(t->eng_req)]->onput) {      /* (ALLOY's RANDOM) */
         ENGINES[eng_idx(t->eng_req)]->onput(t, id);
-        if (id == P_ALSD || id == P_ALSZ)
+        if (id == P_ALSD || id == P_ALSZ || id == P_ALSH)
             syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
     }
     if (id == P_E7 && eng_idx(t->eng_req) == ENGI_JUNO)           /* (JUNO's CHOR: the 106's chorus, on the chorus layer) */
@@ -1731,11 +1732,11 @@ __attribute__((minsize)) static void ed_restore(uint32_t k, const uint16_t *ix, 
 {
     uint32_t i;
     for (i = 0; i < n && !ops; i++)                               /* (ALLOY's RANDOM first: it fills the slots, the edits made after it go over them) */
-        if (ix[i] == P_AL24 || ix[i] == P_AL25 || ix[i] == P_ALSD || ix[i] == P_ALSZ)    /* (the VOICES word goes in before the seed that builds inside it) */
+        if (ix[i] == P_AL24 || ix[i] == P_AL25 || ix[i] == P_ALSD || ix[i] == P_ALSZ || ix[i] == P_ALSH)    /* (the VOICES word goes in before the seed that builds inside it) */
             ed_put(k, ix[i], v[i]);
     for (i = 0; i < n; i++) {
         uint32_t kd = ed_kind(k, ix[i]);
-        if (ix[i] == P_ALSD || ix[i] == P_ALSZ)
+        if (ix[i] == P_ALSD || ix[i] == P_ALSZ || ix[i] == P_ALSH)
             continue;
         if (kd == EK_NONE || (kd != EK_PAR) != !!ops)
             continue;
@@ -1789,14 +1790,14 @@ __attribute__((minsize)) void synth_edit_unpack(uint32_t part, const uint8_t *bu
     synth_assist_forget(k);
     for (i = 0; i < n; i++) {                                     /* (ALLOY's RANDOM first, as ed_restore) */
         const uint32_t ix = buf[1u + 4u * i] | (uint32_t)buf[2u + 4u * i] << 8;
-        if (ix == P_ALSD || ix == P_ALSZ) {
+        if (ix == P_ALSD || ix == P_ALSZ || ix == P_ALSH) {
             ed_put(k, ix, (int16_t)(buf[3u + 4u * i] | buf[4u + 4u * i] << 8));
             ed_mark(k, ix, 1);
         }
     }
     for (i = 0; i < n; i++) {
         uint32_t ix = buf[1u + 4u * i] | (uint32_t)buf[2u + 4u * i] << 8, id;
-        if (ix == P_ALSD || ix == P_ALSZ)
+        if (ix == P_ALSD || ix == P_ALSZ || ix == P_ALSH)
             continue;
         int16_t v = (int16_t)(buf[3u + 4u * i] | buf[4u + 4u * i] << 8);
         if (ix >= ED_LM0 && ix < ED_LM0 + SYN_NLM / 2u) {         /* (two assist layer moves) */

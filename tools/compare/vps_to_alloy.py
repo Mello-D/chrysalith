@@ -22,7 +22,7 @@ def _rows():
 def translate(idx, name, row, cur):
     d, v, venv, osc2, cut, res, dtn, sub = row[0:8]
     venv = venv - 256 if venv > 127 else venv
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     for i in A.PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     for nm_, x in zip(("DRIVE", "CHORUS", "DELAY", "REV"), [(x - 1 if x else 0) for x in row[14:18]]):

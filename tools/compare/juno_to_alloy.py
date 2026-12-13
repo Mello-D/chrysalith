@@ -25,7 +25,7 @@ def rows():
 def translate(idx, name, row, cur):
     e = row[0:8]; wave, pw, sub, nois, hpf, cut, res, chor = e
     notes = []
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     pulse_used = wave in (1, 2)
     for i in A.PART:
         if i in cur:
@@ -89,7 +89,7 @@ def translate_drift(idx, name, row, cur):
     """DRIFT: six sine partials (ratios by PARTS), levels r^-tilt, a fixed detune spread; the random wanders of pitch and level, BLOOM and BREATH are not translated"""
     parts, tilt, dr, spd, flick, det, bloom, breath = row[0:8]
     notes = ["approx: the wanders (DRIFT, SPEED), BLOOM and BREATH not translated (a fixed spread only)"]
-    L = ["par 0 %d 1" % (4096 + 501)]
+    L = ["par 0 %d 1" % (4096 + 502)]
     for i in A.PART:
         if i in cur: L.append("par 0 %d %d" % (i, cur[i]))
     for nm_, v in zip(("DRIVE", "CHORUS", "DELAY", "REV"), [(v - 1 if v else 0) for v in row[14:18]]):

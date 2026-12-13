@@ -47,7 +47,7 @@ wait 600
 sound 0 ALLOY ALLOY INIT
 wait 200
 # VOICES and the allowance (2026-12-10): ALLOY holds VOICES notes (4 unless set); an edit that takes VOICES x a voice's cost over 24 is refused, one that lowers it is not. An FM in slot 3 is refused at 4 voices:
-par 0 4519 7
+par 0 4520 7
 wait 100
 midi 90 2d 64
 midi 90 34 64
@@ -65,9 +65,9 @@ midi 80 40 0
 midi 80 47 0
 wait 2500
 # VOICES 1 (ix 501 = 5): the part's allowance is the cost of one voice x 1: FM fits, and one note sounds
-par 0 4597 1
+par 0 4598 1
 wait 100
-par 0 4519 7
+par 0 4520 7
 wait 100
 midi 90 2d 64
 midi 90 34 64
@@ -85,7 +85,7 @@ midi 80 40 0
 midi 80 47 0
 wait 2500
 # back to 4 voices with the FM in: refused (24 left at 1 voice: cost 6 + FM 14+ x 4 is over)
-par 0 4597 4
+par 0 4598 4
 wait 100
 midi 90 2d 64
 midi 90 34 64
@@ -234,14 +234,14 @@ wait 300
 wait 500
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4597 2                              # (VOICES 2: the part's allowance of 24 holds a voice of 7 twice, 2026-12-10)
+par 0 4598 2                              # (VOICES 2: the part's allowance of 24 holds a voice of 7 twice, 2026-12-10)
 expect edits 0
-epar 0 4519 12
-epar 0 4520 1
+epar 0 4520 12
+epar 0 4521 1
 expect edits 1
 expect xp332 76
-epar 0 4522 40
-epar 0 4523 -3
+epar 0 4523 40
+epar 0 4524 -3
 expect edits 2
 expect xp333 32168
 # the list goes into a user preset slot and comes back on another load of the sound
@@ -261,7 +261,7 @@ wait 30
 turn K1 -1
 wait 30
 sound 0 ALLOY ALLOY INIT
-par 0 4597 2
+par 0 4598 2
 wait 200
 tap EDIT
 wait 30
@@ -283,21 +283,21 @@ expect edits 4         # (the two of the user preset above are still on the part
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4505 5
-par 0 4508 -1
-par 0 4507 127
-par 0 4512 5
-par 0 4513 2
-par 0 4514 127
-par 0 4515 5
+par 0 4506 5
+par 0 4509 -1
+par 0 4508 127
+par 0 4513 5
+par 0 4514 2
+par 0 4515 127
+par 0 4516 5
 midi 90 2d 64
 wait 400
 expect busy0 1
 midi 80 2d 0
 wait 3000
-par 0 4513 4
-par 0 4505 5
-par 0 4506 4
+par 0 4514 4
+par 0 4506 5
+par 0 4507 4
 midi 90 2d 64
 wait 400
 expect busy0 1
@@ -307,93 +307,93 @@ wait 200
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4508 -1
-par 0 4509 0
-par 0 4505 13
-par 0 4507 127
-par 0 4512 0
+par 0 4509 -1
+par 0 4510 0
+par 0 4506 13
+par 0 4508 127
+par 0 4513 0
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4505 14
-par 0 4507 127
-par 0 4512 0
+par 0 4506 14
+par 0 4508 127
+par 0 4513 0
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4505 15
-par 0 4507 127
-par 0 4512 0
+par 0 4506 15
+par 0 4508 127
+par 0 4513 0
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
 # MULTI (2026-12-12, module 20: S1 WIDTH, S2 WAVES, S4 OCT): a mix of saw, triangle and pulse in one slot; each of the waves' lists holds a note (and PULSE, 14, runs through the same loop)
-par 0 4505 20
-par 0 4507 127
-par 0 4508 64
-par 0 4509 6
-par 0 4511 0
+par 0 4506 20
+par 0 4508 127
+par 0 4509 64
+par 0 4510 6
 par 0 4512 0
+par 0 4513 0
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
 # S3 BALANCE (-63 .. 63, 0 the middle): SAW+P with the saw softened, then the pulse
-par 0 4509 4
-par 0 4510 -40
+par 0 4510 4
+par 0 4511 -40
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4510 50
+par 0 4511 50
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
+par 0 4511 0
 par 0 4510 0
-par 0 4509 0
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4509 3
-par 0 4508 10
+par 0 4510 3
+par 0 4509 10
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4505 5
-par 0 4507 127
-par 0 4512 16
-par 0 4514 80
+par 0 4506 5
+par 0 4508 127
+par 0 4513 16
+par 0 4515 80
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4505 5
-par 0 4507 127
-par 0 4512 17
-par 0 4514 80
+par 0 4506 5
+par 0 4508 127
+par 0 4513 17
+par 0 4515 80
 midi 90 2d 64
 wait 300
 expect busy0 1
 midi 80 2d 0
 wait 2500
-par 0 4512 8
-par 0 4514 64
-par 0 4517 1
+par 0 4513 8
+par 0 4515 64
+par 0 4518 1
 midi 90 2d 64
 wait 300
 expect busy0 1
@@ -404,11 +404,11 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4503 14
-par 0 4505 127
-par 0 4506 -1
-par 0 4507 0
-par 0 4561 1
+par 0 4504 14
+par 0 4506 127
+par 0 4507 -1
+par 0 4508 0
+par 0 4562 1
 par 0 4315 1
 par 0 4316 20
 par 0 4317 64
@@ -422,7 +422,7 @@ par 0 4317 0
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4561 41
+par 0 4562 41
 par 0 4315 1
 par 0 4316 20
 par 0 4317 40
@@ -457,11 +457,11 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4505 14
-par 0 4507 127
-par 0 4508 64
-par 0 4509 0
-par 0 4561 1
+par 0 4506 14
+par 0 4508 127
+par 0 4509 64
+par 0 4510 0
+par 0 4562 1
 par 0 4315 3
 par 0 4316 20
 par 0 4317 64
@@ -477,12 +477,12 @@ par 0 4317 0
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4505 2
-par 0 4507 127
-par 0 4512 18
-par 0 4514 64
+par 0 4506 2
+par 0 4508 127
+par 0 4513 18
 par 0 4515 64
 par 0 4516 64
+par 0 4517 64
 midi 90 3c 64
 wait 600
 expect busy0 1
@@ -493,13 +493,13 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4597 2
-par 0 4505 1
-par 0 4507 127
-par 0 4512 8
-par 0 4514 100
-par 0 4519 9
-par 0 4521 20
+par 0 4598 2
+par 0 4506 1
+par 0 4508 127
+par 0 4513 8
+par 0 4515 100
+par 0 4520 9
+par 0 4522 20
 expect xp139 100
 expect xp140 20
 assist 0 BRIGHT -10 apply
@@ -511,11 +511,11 @@ expect xp140 127
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4565 -5
-par 0 4566 -10
-par 0 4567 1
+par 0 4566 -5
+par 0 4567 -10
+par 0 4568 1
 expect xp354 7899
-par 0 4569 3
+par 0 4570 3
 midi 90 30 64
 midi 90 37 64
 wait 600
@@ -523,23 +523,23 @@ expect busy0 2
 midi 80 30 0
 midi 80 37 0
 wait 2500
-par 0 4565 0
 par 0 4566 0
 par 0 4567 0
 par 0 4568 0
 par 0 4569 0
+par 0 4570 0
 # PHASER (module 19, 2026-12-09): four all-passes swept by an LFO; a saw through it holds a note
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4505 2
-par 0 4507 127
-par 0 4512 19
-par 0 4514 127
-par 0 4515 40
-par 0 4516 70
-par 0 4517 64
-par 0 4518 40
+par 0 4506 2
+par 0 4508 127
+par 0 4513 19
+par 0 4515 127
+par 0 4516 40
+par 0 4517 70
+par 0 4518 64
+par 0 4519 40
 midi 90 30 64
 wait 600
 expect busy0 1
@@ -550,7 +550,7 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4597 2
+par 0 4598 2
 par 0 353 8
 par 0 352 23
 wait 100
@@ -572,7 +572,7 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4597 1
+par 0 4598 1
 par 0 353 8
 par 0 352 23
 wait 100
@@ -597,7 +597,7 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4600 51
+par 0 4601 51
 wait 150
 expect xp352 >0
 expect edits >2
@@ -622,7 +622,7 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4601 1
+par 0 4602 1
 par 0 353 5
 par 0 352 11
 wait 100
@@ -644,7 +644,7 @@ midi 80 47 0
 wait 2500
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4601 3
+par 0 4602 3
 par 0 353 5
 par 0 352 11
 wait 100
@@ -670,7 +670,7 @@ wait 2500
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4602 3
+par 0 4603 3
 par 0 4315 1
 par 0 4316 34
 par 0 4317 127
@@ -681,15 +681,15 @@ expect xp326 >1023
 midi 80 2d 0
 wait 2500
 par 0 4317 0
-par 0 4602 0
+par 0 4603 0
 
 # BANK (2026-12-11): a TABLE slot's WAVE field (FX_ALT + 3 = 4568 for slot 0) picks the table: 0 the key spectra, 1 VOCAL DIGITAL METAL SYNC (AL_TAB3..5): a note sounds in each
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4503 6
-par 0 4568 1
-par 0 4506 40
+par 0 4504 6
+par 0 4569 1
+par 0 4507 40
 midi 90 2d 64
 wait 600
 expect busy0 1
@@ -699,13 +699,13 @@ wait 2500
 # VPS (2026-12-12, module 21: S1 D, S2 V, S3 V ENV, S4 OCT): a sine read through a bent phase; a formant at V x the note
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4501 1
-par 0 4505 21
-par 0 4507 127
-par 0 4508 40
-par 0 4509 70
-par 0 4510 20
-par 0 4511 0
+par 0 4502 1
+par 0 4506 21
+par 0 4508 127
+par 0 4509 40
+par 0 4510 70
+par 0 4511 20
+par 0 4512 0
 midi 90 2d 64
 wait 300
 expect busy0 1
@@ -714,13 +714,13 @@ wait 2500
 # ENS (2026-12-12, module 22: S1 DEPTH, S2 RATE, S3 COLOR, S4 OCT): three saws whose pitch two LFOs move, 120 degrees apart (a string machine's ensemble)
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4501 1
-par 0 4505 22
-par 0 4507 127
-par 0 4508 90
-par 0 4509 50
-par 0 4510 30
-par 0 4511 0
+par 0 4502 1
+par 0 4506 22
+par 0 4508 127
+par 0 4509 90
+par 0 4510 50
+par 0 4511 30
+par 0 4512 0
 midi 90 2d 64
 wait 600
 expect busy0 1
@@ -730,40 +730,40 @@ wait 2500
 # (2026-12-13) the small DSP options: HIPASS SLOPE / BOOST, DRIVE SOFT, SYNC SLAVE BELOW. A held note still plays with each set (the sound itself is measured by renders)
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4512 12
-par 0 4514 100
-par 0 4515 1
-par 0 4516 100
+par 0 4513 12
+par 0 4515 100
+par 0 4516 1
+par 0 4517 100
 key 0 down 100
 wait 300
 expect busy0 1
 key 0 up
 wait 200
-par 0 4512 9
-par 0 4514 127
-par 0 4515 0
+par 0 4513 9
+par 0 4515 127
 par 0 4516 0
-par 0 4517 127
+par 0 4517 0
+par 0 4518 127
 key 0 down 100
 wait 300
 expect busy0 1
 key 0 up
 wait 200
+par 0 4513 0
+par 0 4506 15
+par 0 4508 127
+par 0 4509 64
+par 0 4510 1
 par 0 4512 0
-par 0 4505 15
-par 0 4507 127
-par 0 4508 64
-par 0 4509 1
-par 0 4511 0
 key 0 down 100
 wait 300
 expect busy0 1
 key 0 up
 wait 200
 # HIPASS RANGE 16 x: a held note still plays
-par 0 4512 12
-par 0 4514 127
-par 0 4517 3
+par 0 4513 12
+par 0 4515 127
+par 0 4518 3
 key 0 down 100
 wait 300
 expect busy0 1
@@ -773,15 +773,29 @@ wait 200
 wait 300
 sound 0 ALLOY ALLOY INIT
 wait 300
-par 0 4505 23
-par 0 4506 0
-par 0 4507 127
-par 0 4508 4
-par 0 4509 70
-par 0 4510 90
-par 0 4511 60
+par 0 4506 23
+par 0 4507 0
+par 0 4508 127
+par 0 4509 4
+par 0 4510 70
+par 0 4511 90
+par 0 4512 60
 midi 90 30 64
 wait 600
 expect busy0 1
 midi 80 30 0
+wait 2500
+# SEED 2 (2026-12-13): the seed's upper half (P_ALSH 362): 0 is the old seeds, any other number builds another chain from the same SEED; a roll sets both; a note holds
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 353 6
+par 0 352 17
+par 0 362 12345
+expect xp362 12345
+expect xp352 17
+midi 90 2d 64
+wait 600
+expect busy0 >0
+midi 80 2d 0
 wait 2500
