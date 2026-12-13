@@ -1,0 +1,22 @@
+wait 600
+sound 0 ALLOY ALLOY INIT
+par 0 4505 2
+par 0 4506 0
+par 0 4507 127
+par 0 4508 0
+par 0 4509 0
+par 0 4510 0
+par 0 4511 0
+par 0 4512 16
+par 0 4513 0
+par 0 4514 100
+par 0 4515 5
+par 0 4516 0
+par 0 4517 0
+par 0 4518 0
+wait 300
+wav id_o.wav
+midi 90 30 64
+wait 900
+midi 80 30 0
+wait 200

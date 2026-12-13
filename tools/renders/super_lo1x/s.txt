@@ -1,0 +1,25 @@
+wait 600
+sound 0 SUPER SUPER INIT
+par 0 1 0
+par 0 2 64
+par 0 3 127
+par 0 4 10
+par 0 138 100
+wait 300
+wav sl_sides1x.wav
+midi 90 24 64
+wait 1200
+midi 80 24 0
+wait 600
+midi 90 3c 64
+wait 1200
+midi 80 3c 0
+wait 600
+midi 90 54 64
+wait 1200
+midi 80 54 0
+wait 600
+midi 90 60 64
+wait 1200
+midi 80 60 0
+wait 600

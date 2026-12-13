@@ -111,3 +111,6 @@ Sampled 320 seeds (40 a type) on the host. **Settings and routes widened:** SAWS
 **HIPASS RANGE (2026-12-13, after the user could hear little of SLOPE and BOOST on a saw).** HIPASS S3 RANGE (2 x, 4 x, 8 x, 16 x; default 2 x, the old behaviour): the top of AMOUNT is that multiple of the note, so the corner can sit among a saw's harmonics.
 
 **RANDOM draws the new options (2026-12-13):** HIPASS SLOPE, BOOST (0..59) and RANGE, DRIVE SOFT (0..99), SYNC SLAVE. Seeds that draw a HIPASS, DRIVE or SYNC sound different from before; the others are as they were.
+
+### ADD (2026-12-13): DRIFT's additive voice, as an ALLOY source
+Module 23: six sine partials, settings PARTS (HARM, ODD, OCT, 5TH, BELL, GLASS, STRETCH), TILT, WANDER, SPEED. Beyond DRIFT: ODD and STRETCH sets, and TILT is a modulation target (the matrix's SHP moves it), so an envelope on TILT is a BLOOM of any length and an LFO a shimmer. BREATH is not in it: a NOISE source into a key-tracked band-pass FILTER does that with the existing modules. Cost 250 is an estimate (not a device reading): measure with the devbench before relying on it. DRIFT stays (cheaper per voice).

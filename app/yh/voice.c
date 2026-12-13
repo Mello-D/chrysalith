@@ -700,7 +700,7 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
  * ENS 249; a processor: FILTER 43, DRIVE 18, FOLD 76, LADDER 65, HIPASS 44, CRUSH 10, TUBE 43, FORMANT 54, PHASER 29 (DRIVE, HIPASS and CRUSH the host's too). One reading each, the photograph's: a figure is good to ~10 %. */
 __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
-    static const uint16_t TK[ALM_N] = {0, 0, 94, 133, 95, 89, 354, 300, 43, 18, 76, 65, 44, 133, 238, 271, 10, 43, 54, 29, 260, 195, 249};   /* (SAWS: below) */
+    static const uint16_t TK[ALM_N] = {0, 0, 94, 133, 95, 89, 354, 300, 43, 18, 76, 65, 44, 133, 238, 271, 10, 43, 54, 29, 260, 195, 249, 250};   /* (SAWS: below; ADD 250: six base-rate sines + the half-band, an ESTIMATE from SINE 89, not a device reading) */
     uint32_t k, c = 112u;
     for (k = 0; k < 8u; k++) {
         const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));

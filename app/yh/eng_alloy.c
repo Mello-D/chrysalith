@@ -154,7 +154,7 @@ static void al_ss_init(al_vs_t *vs, uint32_t s, uint32_t mod, uint32_t sync)
     ss->w[0] = (int32_t)al_rand();
     if (mod == ALM_NOISE)
         return;
-    if (mod == ALM_SAWS)
+    if (mod == ALM_SAWS || mod == ALM_ADD)
         for (i = 1; i < 7u; i++)
             ss->w[i] = (int32_t)al_rand();
     else {
@@ -551,6 +551,39 @@ static float al_pow2(float x)
     return y * c.f;
 }
 
+/* ADD (2026-12-13, after eng_drift.c): six sine partials, each wandering on its own. PARTS picks their ratios to the note (HARM 1 .. 6, ODD 1 3 .. 11, OCT, 5TH, BELL and GLASS: DRIFT's own sets, STRETCH: a stiff string's
+ * sharpened harmonics); TILT weighs them dark (the fundamental) to bright (the top ones) and, unlike DRIFT's, the matrix's SHP moves it: an envelope on TILT is a bloom (the upper partials arriving later) whatever time
+ * you give it, an LFO a slow shimmer between dark and bright, velocity a brighter hard note; WANDER is each partial's pitch (up to 40 cents) and level (a fade up to 85 %) drifting on its own random walk, SPEED how fast.
+ * The walks are stateless value noise (drift_noise on the voice's block clock, a stream a partial), so the state is the six phases. The sines are oversampled with the rest; a partial past the top is silent. */
+static const float AL_AR[7][6] = {{1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f}, {1.0f, 3.0f, 5.0f, 7.0f, 9.0f, 11.0f}, {0.5f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f}, {1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 6.0f},
+                                  {1.0f, 2.756f, 5.404f, 8.933f, 13.34f, 0.5f}, {1.0f, 2.32f, 4.25f, 6.63f, 9.38f, 2.0f}, {1.0f, 2.003f, 3.011f, 4.026f, 5.05f, 6.087f}};
+static const float AL_AL[7][6] = {{0.0f, 1.0f, 1.585f, 2.0f, 2.322f, 2.585f}, {0.0f, 1.585f, 2.322f, 2.807f, 3.17f, 3.459f}, {-1.0f, 0.0f, 1.0f, 2.0f, 3.0f, 4.0f}, {0.0f, 0.585f, 1.0f, 1.585f, 2.0f, 2.585f},
+                                  {0.0f, 1.462f, 2.435f, 3.159f, 3.738f, -1.0f}, {0.0f, 1.214f, 2.087f, 2.729f, 3.229f, 1.0f}, {0.0f, 1.002f, 1.589f, 2.009f, 2.336f, 2.605f}};   /* (log2 of the ratios) */
+__attribute__((noinline)) static void al_src_add(al_ss_t *ss, const int16_t *sv, const vmod_t *m, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g)
+{
+    const uint32_t ps = (uint32_t)clamp(sv[0], 0, 6), clk = (vs->tick * (16u + (uint32_t)clamp(sv[3], 0, 127))) >> 4, seed = (uint32_t)(uint16_t)v->mrnd * 7919u;
+    const float f2 = incf, tilt = 2.6f - 2.4f * (float)clamp(sv[1] * 256 + (m->shape - (64 << 8)), 0, 127 * 256) * (1.0f / (127.0f * 256.0f)), wd = (float)clamp(sv[2], 0, 127) * (1.0f / 127.0f);
+    float a[6], sum2 = 0.0f, k;
+    uint32_t inc[6], j, i;
+    for (j = 0; j < 6u; j++) {
+        const float fr = f2 * AL_AR[ps][j] * al_pow2((float)drift_noise(seed + j * 1013u, clk, 10u) * (wd * 40.0f / (1200.0f * 32768.0f)));
+        float b = al_pow2(-tilt * AL_AL[ps][j]);
+        b = b > 1.0f ? 1.0f : b;
+        sum2 += b * b;
+        a[j] = b * (1.0f - 0.85f * wd * (0.5f + (float)drift_noise(seed + j * 1013u + 0x5bd1u, clk, 10u) * (0.5f / 32768.0f)));
+        inc[j] = fr < 1.9e9f ? (uint32_t)fr : 0u;                     /* (past the top: silent) */
+    }
+    k = g * fm_sqrtf(1.0f / (sum2 + 1.0e-6f)) * 1.0f;
+    for (j = 0; j < 6u; j++) {
+        uint32_t q = (uint32_t)ss->w[j];
+        const float aj = a[j] * 2.0f * k;
+        if (inc[j])                                                   /* (sines need no oversampling: the base rate's sample goes where the half-band's centre tap reads it, the rest stay 0) */
+            for (i = 0; i < m2; i++, q += inc[j])
+                yb[2u * i + (AL_TAPS - 1u) / 2u] += aj * al_sinu((float)q * 2.3283064e-10f);
+        ss->w[j] = (int32_t)((uint32_t)ss->w[j] + m2 * inc[j]);
+    }
+}
+
 /* the processors, on a bus's block x[0..m2) */
 static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, const int16_t *sv, const vmod_t *m, const voice_t *v, float incf, uint32_t m2, float *x)
 {
@@ -742,7 +775,7 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
 
 /* each source's RMS squared per unit of peak (a saw 1/3, a square 1, a triangle 1/3, a sine 1/2, the table's frames 0.3^2), so the sources are matched by RMS; AL_OUTG brings the
  * whole voice down 5.2 dB (the wave with the most crest, the table's brightest frame, then stays under the knee; ANALOG and SUPER INIT are 6 dB under ALLOY's old level) */
-static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 0.5f, 1.0f / 3.0f};   /* (MULTI: made to a saw's power, al_src_mwave; VPS a sine's; ENS three saws made to one's) */
+static const float AL_RMS2[ALM_N] = {0.0f, 1.0f / 3.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.5f, 0.09f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 1.0f, 1.0f / 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f / 3.0f, 0.5f, 1.0f / 3.0f, 0.5f};   /* (MULTI: made to a saw's power, al_src_mwave; VPS a sine's; ENS three saws made to one's) */
 #define AL_OUTG 0.5476f
 static const param_desc_t *al_fdesc(const track_t *t, uint32_t k);
 typedef struct { int8_t s[8][4], semi[8], fine[8]; uint8_t mod[8], route[8], wave[8], sync[8], ok; } al_pc_t;   /* a part's slot settings, decoded once a block (al_modx k 4): every voice of the part reads them */
@@ -861,6 +894,8 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     al_src_saws(&vs->ss[s], sve[s], s, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s], wv, jn[s] || wv ? 0 : lo1);
                 else if (mo[s] == ALM_NOISE)
                     al_src_noise(&vs->ss[s], sve[s], m2, yb, jn[s] ? 1.0f : g[s]);
+                else if (mo[s] == ALM_ADD)
+                    al_src_add(&vs->ss[s], sve[s], m, vs, v, incs, m2, yb, jn[s] ? 1.0f : g[s]);
                 else if (mo[s] == ALM_ENS)
                     al_src_ens(&vs->ss[s], sve[s], incs, m2, yb, jn[s] ? 1.0f : g[s], al_pclk[(uint32_t)(t - trk) % NPART]);
                 else if (mo[s] == ALM_VPS)
@@ -904,7 +939,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 }
 
 /* the module names, and what a slot's AMOUNT and four settings are for each (the engine's desc and fdesc hooks) */
-static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE", "FORMANT", "PHASER", "MULTI", "VPS", "ENS"};
+static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE", "FORMANT", "PHASER", "MULTI", "VPS", "ENS", "ADD"};
 static const char *const N_ALLOY_BUS[] = {"A", "B", "A MULT", "B MULT", "A > FM", "B > FM"};
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
 static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
@@ -917,11 +952,12 @@ static const char *const N_ALLOY_FMODE[] = {"LP", "BP", "HP", "NOTCH"};
 static const char *const N_ALLOY_SLOPE[] = {"12 dB", "6 dB"};
 static const char *const N_ALLOY_SLAVE[] = {"ABOVE", "BELOW"};
 static const char *const N_ALLOY_RANGE[] = {"2 x", "4 x", "8 x", "16 x"};
+static const char *const N_ALLOY_PARTS[] = {"HARM", "ODD", "OCT", "5TH", "BELL", "GLASS", "STRETCH"};
 static const param_desc_t AL_AMT[] = {   /* the AMOUNT cell by what the module does (AL_AMX: the entry each module takes) */
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0},
     {"FREQ", F_PCT, 0, 0, 127, 40, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0}, {"MIX", F_PCT, 0, 0, 127, 100, 0},
 };
-static const uint8_t AL_AMX[ALM_N] = {0, 1, 1, 1, 1, 1, 1, 1, 2, 3, 4, 2, 5, 1, 1, 1, 6, 3, 7, 8, 1, 1, 1};
+static const uint8_t AL_AMX[ALM_N] = {0, 1, 1, 1, 1, 1, 1, 1, 2, 3, 4, 2, 5, 1, 1, 1, 6, 3, 7, 8, 1, 1, 1, 1};
 __attribute__((minsize)) static uint32_t al_mod_of(const track_t *t, uint32_t s)
 {
     const uint32_t m = (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_MOD));
@@ -946,6 +982,7 @@ static const param_desc_t AL_F[] = {
     {"WAVES", F_ENUM, 0, 0, 6, 4, N_ALLOY_WAVES}, {"BALANCE", F_INT, 0, -63, 63, 0, 0},   /* 33, 34 (MULTI's) */
     {"V", F_INT, 0, 0, 127, 32, 0}, {"V ENV", F_INT, 0, -63, 63, 0, 0},   /* 35, 36 (VPS's) */
     {"SLAVE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLAVE}, {"SLOPE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLOPE}, {"BOOST", F_PCT, 0, 0, 127, 0, 0}, {"SOFT", F_PCT, 0, 0, 127, 0, 0}, {"RANGE", F_ENUM, 0, 0, 3, 0, N_ALLOY_RANGE},   /* 37 .. 41 (SYNC's slave, HIPASS's slope, boost and range, DRIVE's soft) */
+    {"PARTS", F_ENUM, 0, 0, 6, 0, N_ALLOY_PARTS}, {"TILT", F_PCT, 0, 0, 127, 50, 0}, {"WANDER", F_PCT, 0, 0, 127, 40, 0}, {"SPEED", F_PCT, 0, 0, 127, 40, 0},   /* 42 .. 45 (ADD's) */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -986,7 +1023,7 @@ __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m
     static const int8_t GT[ALM_N][5][2] = {
         [ALM_SAWS] = {{127, 0}, {1, 7}, {20, 90}, {40, 70}, {0, 60}}, [ALM_SAW] = {{127, 0}, {-1, 3}}, [ALM_SQUARE] = {{127, 0}, {-1, 3}}, [ALM_TRI] = {{127, 0}, {-1, 3}}, [ALM_SINE] = {{127, 0}, {-1, 3}},
         [ALM_TABLE] = {{127, 0}, {0, 127}, {0, 4}, {0, 127}, {-1, 3}}, [ALM_FM] = {{127, 0}, {10, 80}, {0, 16}, {0, 40}, {-1, 3}}, [ALM_NOISE] = {{127, 0}, {0, 127}},
-        [ALM_MULTI] = {{127, 0}, {15, 100}, {0, 7}, {-20, 40}, {-1, 3}}, [ALM_VPS] = {{127, 0}, {10, 100}, {20, 80}, {-20, 60}, {-1, 3}}, [ALM_ENS] = {{127, 0}, {30, 90}, {20, 90}, {0, 60}, {-1, 3}},
+        [ALM_MULTI] = {{127, 0}, {15, 100}, {0, 7}, {-20, 40}, {-1, 3}}, [ALM_VPS] = {{127, 0}, {10, 100}, {20, 80}, {-20, 60}, {-1, 3}}, [ALM_ENS] = {{127, 0}, {30, 90}, {20, 90}, {0, 60}, {-1, 3}}, [ALM_ADD] = {{127, 0}, {0, 7}, {30, 80}, {20, 70}, {10, 80}},
         [ALM_PULSE] = {{127, 0}, {15, 100}, {0, 0}, {0, 0}, {-1, 3}}, [ALM_SYNC] = {{127, 0}, {10, 110}, {0, 2}, {0, 0}, {-1, 3}},
         [ALM_FILTER] = {{55, 60}, {20, 70}, {40, 50}}, [ALM_LADDER] = {{55, 55}, {20, 80}, {40, 50}}, [ALM_DRIVE] = {{20, 70}, {0, 0}, {0, 0}, {0, 100}}, [ALM_FOLD] = {{30, 70}},
         [ALM_TUBE] = {{25, 75}, {0, 127}, {0, 2}}, [ALM_CRUSH] = {{15, 75}, {0, 50}}, [ALM_HIPASS] = {{10, 50}, {0, 2}, {0, 60}, {0, 4}},
@@ -1318,6 +1355,8 @@ __attribute__((minsize)) static const param_desc_t *al_fdesc(const track_t *t, u
         return f == 2u ? &AL_F[40] : &AL_F[15];
     if (m == ALM_MULTI)
         return f == 0u ? &AL_F[17] : f == 1u ? &AL_F[33] : f == 2u ? &AL_F[34] : f == 3u ? &AL_F[6] : &AL_F[15];
+    if (m == ALM_ADD)
+        return &AL_F[42u + f];
     if (m == ALM_ENS)
         return f == 0u ? &AL_F[29] : f == 1u ? &AL_F[28] : f == 2u ? &AL_F[16] : &AL_F[6];
     if (m == ALM_VPS)
