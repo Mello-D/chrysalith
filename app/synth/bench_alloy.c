@@ -39,6 +39,13 @@ uint32_t synth_devbench_alloy(const char **name, uint32_t *tenths, uint32_t max)
     syn_bench_hold = 1;
     synth_sound(0u, SYN_ALLOY, 0u);
 #if CHRYS_DEVBENCH == 3
+    static const char *const DN[4] = {"PC0", "CAP0", "DYN0", "PC1"};   /* the load and the cost caps, before the rows and after: what held voices back */
+    uint32_t dv[4];
+    dv[0] = syn_dbg_pc * 10u;
+    dv[1] = ucap() * 10u;
+    dv[2] = (cap_dyn == ~0u ? 0u : cap_dyn) * 10u;
+#endif
+#if CHRYS_DEVBENCH == 3
     for (i = 0; i < sizeof RW / sizeof RW[0] && m < max; i++) {
         for (s = 0; s < 8u; s++)
             syn_ba_slot(t, s, Z);
@@ -79,6 +86,13 @@ uint32_t synth_devbench_alloy(const char **name, uint32_t *tenths, uint32_t max)
         tenths[m + 2u] = cs;
         for (i = 0; i < 3u; i++, m++)
             name[m] = RN[3u * w + i];
+    }
+#endif
+#if CHRYS_DEVBENCH == 3
+    dv[3] = syn_dbg_pc * 10u;
+    for (i = 0; i < 4u; i++, m++) {
+        name[m] = DN[i];
+        tenths[m] = dv[i];
     }
 #endif
     syn_bench_hold = 0;

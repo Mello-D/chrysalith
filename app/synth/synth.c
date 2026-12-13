@@ -1120,6 +1120,9 @@ void synth_load_reset(void)
     syn_shed0 = syn_shed_count;
 }
 
+#if CHRYS_DEVBENCH
+static volatile uint32_t syn_dbg_pc;                           /* (the bench shows the last half's load) */
+#endif
 void synth_load(uint32_t ticks, uint32_t frames)
 {
     const uint32_t T = frames * (24u * 10000000u / 44100u) / 10u;   /* the half's time: plat_ticks24's (24 a us) */
@@ -1151,6 +1154,9 @@ void synth_load(uint32_t ticks, uint32_t frames)
         syn_shed_req = 1;
     if (pc > load_diag.peak)
         load_diag.peak = pc;
+#if CHRYS_DEVBENCH
+    syn_dbg_pc = pc;
+#endif
 }
 
 void synth_overload(void)
