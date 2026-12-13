@@ -366,9 +366,11 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
                 sm = (ya * (1.0f - fpj) + yb2 * fpj) * (wn * (1.0f / 32768.0f));
                 if (wstep != 0.0f)
                     sm += wstep * al_blep(s0u, d);
-            } else if (mod == ALM_SYNC) {                             /* a saw at (1 .. 8) x the note, restarted by the note's own cycle (hard sync) */
-                const float rt = 1.0f + 7.0f * (tprev - dtf * tau1) * (1.0f / (float)(AL_TNF - 1u)), rv = u * rt, v = rv - (float)(int32_t)rv, fr = rt - (float)(int32_t)rt;
+            } else if (mod == ALM_SYNC) {                             /* a saw at (1 .. 8) x the note, restarted by the note's own cycle (hard sync); SLAVE BELOW: 1 down to 1/4 x, the saw cut off by each restart */
+                const float rx = (tprev - dtf * tau1) * (1.0f / (float)(AL_TNF - 1u)), rt = s2 > 0 ? 1.0f - 0.75f * rx : 1.0f + 7.0f * rx, rv = u * rt, v = rv - (float)(int32_t)rv, fr = rt - (float)(int32_t)rt;
                 sm = (u < d + d ? v + v - 1.0f : al_saw(v, d * rt)) - fr * al_blep(u, d);   /* (the step the restart makes: from the saw's phase at the cycle's end back to its start; just after it the saw has not wrapped, so it has no wrap's residual of its own) */
+                if (rt < 1.0f)
+                    sm = (sm + 1.0f - rt) * al_rcp(rt);              /* (SLAVE BELOW: the cut-off saw's mean taken out and its height made up: -1 .. 1) */
             } else if (mod == ALM_SQUARE) {                           /* a saw less the same saw half a cycle on */
                 float u2 = u + 0.5f;
                 if (u2 >= 1.0f)
@@ -596,10 +598,11 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         ss->w[2] = al_bits(st2);
         ss->w[3] = al_bits(st3);
     } else if (mod == ALM_DRIVE) {                                    /* a soft clip faded in over the dry signal: amount 0 is a bypass, amount 127 the full clip at 8.9 x */
-        const float da = (float)amt * (1.0f / 127.0f);
+        const float da = (float)amt * (1.0f / 127.0f), so = (float)clamp(sv[2], 0, 127) * (1.0f / 127.0f),   /* SOFT: less drive into a later, rounder knee (up to twice the level): fewer harmonics at the same amount, a little louder */
+                    pg = 1.0f + 7.9f * da * (1.0f - 0.55f * so), ik = 1.0f / (14000.0f * (1.0f + so));
         for (i = 0; i < m2; i++) {
-            float h = x[i], y = h * (1.0f + 7.9f * da);
-            y = y * al_rcp(1.0f + (y < 0.0f ? -y : y) * (1.0f / 14000.0f));
+            float h = x[i], y = h * pg;
+            y = y * al_rcp(1.0f + (y < 0.0f ? -y : y) * ik);
             x[i] = h + da * (y - h);
         }
     } else if (mod == ALM_FOLD) {                                     /* a triangle fold, its corners rounded; 12000 = 1. First-order antiderivative antialiasing: the average of the fold between the last sample and this one */
@@ -706,17 +709,31 @@ static void al_proc(uint32_t mod, al_ss_t *ss, const int16_t *p, uint32_t s, con
         if (w > 1.2f)
             w = 1.2f;
         gg = w * (1.0f + w * w * (0.33333334f + w * w * 0.13333334f));   /* tan(w) */
+        const float bst = (float)clamp(s2, 0, 127) * (2.0f / 127.0f), g1 = gg / (1.0f + gg);   /* BOOST: a one-pole low shelf at the corner in front of the high-pass (up to +9.5 dB below it): the pair is a bump at the corner, the high-pass with its bass boost */
+        float ic3 = al_f(ss->w[2]);
         a1 = 1.0f / (1.0f + gg * (gg + 1.41421356f));
         a2 = gg * a1;
         a3 = gg * a2;
-        for (i = 0; i < m2; i++) {
-            float h = x[i], v3 = h - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
-            ic1 = v1 + v1 - ic1;
-            ic2 = v2 + v2 - ic2;
-            x[i] = h - 1.41421356f * v1 - v2;
+        if (clamp(s1, 0, 1) == 1) {                                   /* SLOPE 6 dB: one pole */
+            for (i = 0; i < m2; i++) {
+                float h0 = x[i], vb = g1 * (h0 - ic3), lb = vb + ic3, h = h0 + bst * lb, v = g1 * (h - ic1), lp = v + ic1;
+                ic3 = lb + vb;
+                ic1 = lp + v;
+                x[i] = h - lp;
+            }
+        } else {
+            for (i = 0; i < m2; i++) {
+                float h0 = x[i], vb = g1 * (h0 - ic3), lb = vb + ic3, h = h0 + bst * lb, v3, v1, v2;
+                ic3 = lb + vb;
+                v3 = h - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
+                ic1 = v1 + v1 - ic1;
+                ic2 = v2 + v2 - ic2;
+                x[i] = h - 1.41421356f * v1 - v2;
+            }
         }
         ss->w[0] = al_bits(ic1);
         ss->w[1] = al_bits(ic2);
+        ss->w[2] = al_bits(ic3);
     }
 }
 
@@ -894,6 +911,8 @@ static const char *const N_ALLOY_RESET[] = {"FREE", "KEY"};
 static const char *const N_ALLOY_STACKW[] = {"SAW", "SQUARE", "TRI", "SINE"};
 static const char *const N_ALLOY_BANK[] = {"BASIC", "VOCAL+"};
 static const char *const N_ALLOY_FMODE[] = {"LP", "BP", "HP", "NOTCH"};
+static const char *const N_ALLOY_SLOPE[] = {"12 dB", "6 dB"};
+static const char *const N_ALLOY_SLAVE[] = {"ABOVE", "BELOW"};
 static const param_desc_t AL_AMT[] = {   /* the AMOUNT cell by what the module does (AL_AMX: the entry each module takes) */
     {"AMOUNT", F_PCT, 0, 0, 127, 0, 0}, {"LEVEL", F_PCT, 0, 0, 127, 127, 0}, {"CUT", F_PCT, 0, 0, 127, 64, 0}, {"DRIVE", F_PCT, 0, 0, 127, 0, 0}, {"FOLD", F_PCT, 0, 0, 127, 36, 0},
     {"FREQ", F_PCT, 0, 0, 127, 40, 0}, {"BITS", F_PCT, 0, 0, 127, 0, 0}, {"VOWEL", F_PCT, 0, 0, 127, 0, 0}, {"MIX", F_PCT, 0, 0, 127, 100, 0},
@@ -922,6 +941,7 @@ static const param_desc_t AL_F[] = {
     {"BANK", F_ENUM, 0, 0, 1, 0, N_ALLOY_BANK},   /* 32 (TABLE's, in the WAVE field) */
     {"WAVES", F_ENUM, 0, 0, 6, 4, N_ALLOY_WAVES}, {"BALANCE", F_INT, 0, -63, 63, 0, 0},   /* 33, 34 (MULTI's) */
     {"V", F_INT, 0, 0, 127, 32, 0}, {"V ENV", F_INT, 0, -63, 63, 0, 0},   /* 35, 36 (VPS's) */
+    {"SLAVE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLAVE}, {"SLOPE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLOPE}, {"BOOST", F_PCT, 0, 0, 127, 0, 0}, {"SOFT", F_PCT, 0, 0, 127, 0, 0},   /* 37 .. 40 (SYNC's slave, HIPASS's slope and boost, DRIVE's soft) */
 };
 /* the packed settings (core.h FX_ALB..): a slot's MODULE and BUS, and the four S settings named for the module */
 /* RANDOM (2026-12-09): a seed (1..127, 0 off) and a size (2..8 slots) fill the slot list with a chain that makes a sound: sources first (one to three: a stack of saws, a basic wave, the table, FM,
@@ -1287,7 +1307,11 @@ __attribute__((minsize)) static const param_desc_t *al_fdesc(const track_t *t, u
     if (m == ALM_NOISE || m == ALM_CRUSH)
         return f == 0u ? &AL_F[m == ALM_NOISE ? 16 : 19] : &AL_F[15];
     if (m == ALM_PULSE || m == ALM_SYNC)
-        return f == 0u ? &AL_F[m == ALM_PULSE ? 17 : 18] : f == 3u ? &AL_F[6] : &AL_F[15];
+        return f == 0u ? &AL_F[m == ALM_PULSE ? 17 : 18] : f == 3u ? &AL_F[6] : f == 1u && m == ALM_SYNC ? &AL_F[37] : &AL_F[15];
+    if (m == ALM_HIPASS)
+        return f == 0u ? &AL_F[38] : f == 1u ? &AL_F[39] : &AL_F[15];
+    if (m == ALM_DRIVE)
+        return f == 2u ? &AL_F[40] : &AL_F[15];
     if (m == ALM_MULTI)
         return f == 0u ? &AL_F[17] : f == 1u ? &AL_F[33] : f == 2u ? &AL_F[34] : f == 3u ? &AL_F[6] : &AL_F[15];
     if (m == ALM_ENS)
