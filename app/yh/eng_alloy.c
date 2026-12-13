@@ -1075,7 +1075,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
         uint32_t t1 = 0, f1 = 0;                                      /* the target's setting (S1 .. S4 = 0 .. 3) or the slot's amount */
         if (nc >= 14u)
             break;
-        if (md == ALM_TABLE || md == ALM_PULSE || md == ALM_SYNC || md == ALM_FM || md == ALM_MULTI || md == ALM_VPS || md == ALM_ENS)
+        if (md == ALM_TABLE || md == ALM_PULSE || md == ALM_SYNC || md == ALM_FM || md == ALM_MULTI || md == ALM_VPS || md == ALM_ENS || md == ALM_ADD)
             t1 = 1;
         else if (md == ALM_SAWS)
             t1 = 1, f1 = 1;
@@ -1137,7 +1137,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
 }
 __attribute__((minsize)) static void al_gen(track_t *t)
 {
-    static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE, ALM_MULTI, ALM_MULTI, ALM_MULTI, ALM_VPS, ALM_ENS};
+    static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE, ALM_MULTI, ALM_MULTI, ALM_MULTI, ALM_VPS, ALM_ENS, ALM_ADD};
     static const uint8_t BASICS[] = {ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_SINE, ALM_TABLE, ALM_PULSE, ALM_FM, ALM_MULTI, ALM_VPS};
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
@@ -1217,7 +1217,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
                 }
             for (c = 0; c < 8u && !done; c++) {
                 md = (uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD));
-                if (md == ALM_LADDER || md == ALM_FORMANT || md == ALM_FM || md == ALM_TABLE || md == ALM_PULSE || md == ALM_SYNC || md == ALM_VPS || md == ALM_ENS) {
+                if (md == ALM_LADDER || md == ALM_FORMANT || md == ALM_FM || md == ALM_TABLE || md == ALM_PULSE || md == ALM_SYNC || md == ALM_VPS || md == ALM_ENS || md == ALM_ADD) {
                     al_g_set(p, c, md == ALM_LADDER || md == ALM_FORMANT ? ALM_FILTER : md == ALM_FM ? ALM_SINE : ALM_SAW);
                     done = 1;
                 }
