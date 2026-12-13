@@ -694,19 +694,19 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
         }
     return c < VCOST_ANALOG ? VCOST_ANALOG : c;
 }
-/* ALLOY's voice weight from the modules' measured cost (2026-12-12, re-measured on the host bench, one note, ticks a sample; each module's increment x 4 for a chord, then / 1.2 so a typical patch (five saws and a filter,
- * 8.5 units) keeps the units it had: the unit's allowance was set against those, not re-measured on the unit). ~50 ticks a unit. The voice's own setup and mix 112; a source: SAWS 118 + 17 each saw after the first (33 when its
- * WAVE is not the saw), SAW 94, SQUARE 133, TRI 95, SINE 89, NOISE 133, PULSE 173, SYNC 207, TABLE 376 (+60 with a warp amount), FM 678, MULTI 185, VPS 379, ENS 203; a processor: FILTER 131, DRIVE 18, FOLD 71,
- * LADDER 163, HIPASS 44, CRUSH 10, TUBE 39, FORMANT 130, PHASER 107. (alloy_cost above is RANDOM's old budget.) */
+/* ALLOY's voice weight from the modules' cost ON THE DEVICE (2026-12-13, tools/bench/devbench.sh --alloy: a chord of four notes, each row a voice's share of a core; the saw's 5.7 % = 206 below, 50 below = a unit = ~1.4 % of a
+ * core a voice; the host's bench had FM, VPS, LADDER, FILTER, FORMANT and PHASER dearer and PULSE, SYNC, MULTI and ENS cheaper than the unit shows). The voice's own setup and mix 112; a source: SAWS 133 + 20 each saw after the
+ * first (39 when its WAVE is not the saw), SAW 94, SQUARE 133, TRI 95, SINE 89 (these four and NOISE not measured on the unit: the host's), NOISE 133, PULSE 238, SYNC 271, TABLE 354 (+60 with a warp amount), FM 300, MULTI 260, VPS 195,
+ * ENS 249; a processor: FILTER 43, DRIVE 18, FOLD 76, LADDER 65, HIPASS 44, CRUSH 10, TUBE 43, FORMANT 54, PHASER 29 (DRIVE, HIPASS and CRUSH the host's too). One reading each, the photograph's: a figure is good to ~10 %. */
 __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
-    static const uint16_t TK[ALM_N] = {0, 0, 94, 133, 95, 89, 376, 678, 131, 18, 71, 163, 44, 133, 173, 207, 10, 39, 130, 107, 185, 379, 203};   /* (SAWS: below) */
+    static const uint16_t TK[ALM_N] = {0, 0, 94, 133, 95, 89, 354, 300, 43, 18, 76, 65, 44, 133, 238, 271, 10, 43, 54, 29, 260, 195, 249};   /* (SAWS: below) */
     uint32_t k, c = 112u;
     for (k = 0; k < 8u; k++) {
         const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));
         if (m == ALM_SAWS) {
             const uint32_t n = (uint32_t)clamp(fmx_get(p, AL_FLD(k, ALF_S1)), 0, 7);
-            c += n ? 118u + (n - 1u) * (fmx_get(p, AL_TUN(k, ALT_WAVE)) ? 33u : 17u) : 0u;
+            c += n ? 133u + (n - 1u) * (fmx_get(p, AL_TUN(k, ALT_WAVE)) ? 39u : 20u) : 0u;
         } else if (m < ALM_N) {
             c += TK[m];
             if (m == ALM_TABLE && fmx_get(p, AL_FLD(k, ALF_S3)) > 0)
