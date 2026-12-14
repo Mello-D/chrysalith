@@ -37,8 +37,8 @@ static const uint8_t ROLE_VOICES[CR_NROLES] = {6, 2, 3, 8, 6};   /* each role's 
 /* power-on (§2; the user, 2026-11-29: an electric piano, a plucked kalimba, a smooth bass): CHORDS DIGITAL's RHODES
  * CALCITE, BASS OMNI's SOFT BASS AMETHYST GEODE, LEAD KALIMBA's KALIMBA BLACK OPAL; DRUMS DRUM's SMPL STUDIO KIT
  * OBSIDIAN (until 2026-11-29 FM6's TINE EP, ROUND BASS, FM KALIMBA) */
-static const uint8_t INST0[NT] = {IN_DIGITAL, IN_OMNI, IN_KALIMBA, IN_DRUM};
-static const char *const PRESET0[NT] = {"RHODES", "SOFT BASS", "KALIMBA", "STUDIO KIT"};
+static const uint8_t INST0[NT] = {IN_ALLOY, IN_OMNI, IN_KALIMBA, IN_DRUM};
+static const char *const PRESET0[NT] = {"SUPER KEYS", "SOFT BASS", "KALIMBA", "STUDIO KIT"};
 static const char *const DRUM_KIT0 = "STUDIO KIT";
 static const uint8_t CRYSTAL0[NT] = {CRY_CALCITE, CRY_AMETHYST, CRY_OPAL, CRY_OBSIDIAN};
 #define TEMPO0 90u

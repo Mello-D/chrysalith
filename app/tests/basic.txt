@@ -7,9 +7,9 @@ kmode 1 0
 kmode 2 0
 shot boot.png
 expect track 0
-# power-on's sounds (the user, 2026-11-29): DIGITAL's RHODES, OMNI's SOFT BASS, KALIMBA's KALIMBA, DRUM's STUDIO KIT
+# power-on's sounds (the user, 2026-11-29; track 1 an ALLOY patch, 2026-12-14): ALLOY's SUPER KEYS, OMNI's SOFT BASS, KALIMBA's KALIMBA, DRUM's STUDIO KIT
 # (expect inst: inst.h's IN_x). The tests below were written over FM6's TINE EP, ROUND BASS, FM KALIMBA: put back
-expect inst 3
+expect inst 25
 sound 0 FM6 TINE EP
 sound 1 FM6 ROUND BASS
 sound 2 FM6 FM KALIMBA
@@ -1149,16 +1149,16 @@ expect page 50
 expect epages >3
 turn SELECT 1
 wait 30
+expect epage 0                                     # (SELECT stays in the page group: FM6's first, ALGO, is one row)
+turn SELECT -1
+wait 30
+expect epage 0
+tap EDIT
+wait 30
+expect page 50                                     # (EDIT again is the next group, not HOME)
 expect epage 1
-turn SELECT -1
 wait 30
-expect epage 0
-turn SELECT -1
-wait 30
-expect epage 18
-turn SELECT 1
-wait 30
-expect epage 0
+epage 0 0
 ecur 1
 turn K2 3
 wait 30

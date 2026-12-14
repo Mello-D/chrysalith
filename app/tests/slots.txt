@@ -135,3 +135,18 @@ expect gdt 1
 # ENV: the same grid, all rows (no EDIT cycle there)
 epage 1 0
 expect gdon 1
+
+# ENV and LFO: the button again is the next page group (round), not HOME; SELECT stays in the group (2026-12-14)
+tap ENV
+wait 30
+expect page 60
+tap ENV
+wait 30
+expect page 60
+expect epage >0
+tap LFO
+wait 30
+expect page 70
+tap LFO
+wait 30
+expect page 70

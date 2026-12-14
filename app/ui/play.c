@@ -1078,26 +1078,29 @@ static int sl_same(const char *a, const char *b)
         a++, b++;
     return *a == *b;
 }
-static void sl_cycle(uint32_t tr)                   /* EDIT again on an ALLOY part: the next group of pages (SLOTS is the first) */
+static void sl_cycle(uint32_t tr)                   /* EDIT ENV LFO again: the next group of pages (ALLOY's EDIT: SLOTS is the first), round; never HOME (the HOME button is) */
 {
-    const uint32_t n = ge_pages(tr, 0), p = ed_page(tr, 0);
-    const char *cur = ge_page_name(tr, 0, p);
+    const uint32_t pg = ui.sec - S_EDIT, n = ge_pages(tr, pg), p = ed_page(tr, pg);
+    const char *cur = ge_page_name(tr, pg, p);
     uint32_t q = p + 1u;
-    if (ui.sl_on) {
+    if (sl_on(tr)) {
         ui.sl_on = 0;
         ui.epg[0] = 0;
     } else {
-        while (q < n && sl_same(ge_page_name(tr, 0, q), cur))
+        while (q < n && sl_same(ge_page_name(tr, pg, q), cur))
             q++;
-        if (q >= n)
+        if (q < n) {
+            ui.epg[pg] = (uint8_t)q;
+        } else if (pg == SYN_EP_SOUND && sl_alloy(tr)) {
             ui.sl_on = 1;
-        else
-            ui.epg[0] = (uint8_t)q;
+        } else {
+            ui.epg[pg] = 0;
+        }
     }
-    ui.gd_t[0] = 0;
+    ui.gd_t[pg] = 0;
     ui.redraw = 1;
     view_mark_head();
-    app_say(ui.sl_on ? "SLOTS" : ge_page_name(tr, 0, ed_page(tr, 0)), "");
+    app_say(ui.sl_on ? "SLOTS" : ge_page_name(tr, pg, ed_page(tr, pg)), "");
 }
 /* ALLOY's other pages (MOD TO, PART, RANDOM on EDIT; ENV, LFO) drawn and moved as the SLOTS grid: the rows of the page group (EDIT: the group EDIT is on; ENV LFO: all) four at a time, SELECT the
  * row lit (round, the window moving only at its edge), K1 the setting along the row, K2 its value, K3 K4 nothing */
@@ -1105,15 +1108,11 @@ static int gd_on(uint32_t tr) { return ED_SEC(ui.sec) && !sl_on(tr); }   /* (eve
 static void gd_range(uint32_t tr, uint32_t pg, uint32_t *r0, uint32_t *r1)
 {
     const uint32_t n = ge_pages(tr, pg), p = ed_page(tr, pg);
-    *r0 = 0;
-    *r1 = n;
-    if (pg == SYN_EP_SOUND && sl_alloy(tr)) {         /* (ALLOY's EDIT: the rows of the group on, the same name: EDIT cycles the groups) */
-        const char *cur = ge_page_name(tr, pg, p);
-        for (*r0 = p; *r0 > 0u && sl_same(ge_page_name(tr, pg, *r0 - 1u), cur); (*r0)--)
-            ;
-        for (*r1 = p + 1u; *r1 < n && sl_same(ge_page_name(tr, pg, *r1), cur); (*r1)++)
-            ;
-    }
+    const char *cur = ge_page_name(tr, pg, p);       /* (the rows of the group on, the same name: the section's button again cycles the groups) */
+    for (*r0 = p; *r0 > 0u && sl_same(ge_page_name(tr, pg, *r0 - 1u), cur); (*r0)--)
+        ;
+    for (*r1 = p + 1u; *r1 < n && sl_same(ge_page_name(tr, pg, *r1), cur); (*r1)++)
+        ;
 }
 static void gd_fix(uint32_t tr)                       /* the lit setting inside the row, the lit row inside the window */
 {
@@ -1941,15 +1940,22 @@ static void input(void)
         else if (k == B_FX)
             ui.redraw = 1;                            /* (held: K3 K4 the effects, the cards show them; a tap nothing) */
         else if (k == B_EDIT) {
-            if (ui.sec == S_EDIT && sl_alloy(set.sel))
-                sl_cycle(set.sel);                    /* (ALLOY: EDIT again is the next page group, not HOME) */
+            if (ui.sec == S_EDIT)
+                sl_cycle(set.sel);                    /* (EDIT again is the next page group, not HOME) */
             else
                 section_go(S_EDIT);
         }
-        else if (k == B_ENV)
-            section_go(S_ENV);
-        else if (k == B_LFO)
-            section_go(S_LFO);
+        else if (k == B_ENV) {
+            if (ui.sec == S_ENV)
+                sl_cycle(set.sel);
+            else
+                section_go(S_ENV);
+        } else if (k == B_LFO) {
+            if (ui.sec == S_LFO)
+                sl_cycle(set.sel);
+            else
+                section_go(S_LFO);
+        }
         else if (k == B_SEQ)
             sq_ui.t = now ? now : 1u;                 /* a tap on release (its pages); held, the clears */
         else if (k == B_PLAY) {
