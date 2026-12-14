@@ -1049,7 +1049,7 @@ __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m
  * source tuned a fifth or an octave off, the table's bank, and the sends. Drawn after the chain, so the chain of a seed is as it was. By type: mv bit 0 LFO routes allowed, bit 1 envelope and velocity routes; the LFO's RATE range; CHORUS DELAY REVERB. */
 static const uint8_t AL_TX[8][6] = {{3, 40, 75, 15, 10, 20}, {2, 0, 0, 0, 0, 0}, {3, 55, 75, 10, 25, 20}, {1, 15, 42, 45, 15, 45},
                                     {3, 40, 60, 25, 10, 25}, {2, 0, 0, 10, 25, 20}, {3, 30, 90, 15, 30, 45}, {3, 45, 70, 0, 30, 15}};
-__attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t ns, uint32_t np, const uint32_t *m)
+__attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t ns, uint32_t np, const uint32_t *m, uint32_t kmin)
 {
     static const int8_t SEMI[10] = {0, 0, 7, 12, -12, 5, 3, 4, -5, -7};
     const uint8_t *X = AL_TX[ty];
@@ -1096,6 +1096,8 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
     k = 1u + al_g_r(3);                                               /* one to three of them */
     if (ty == 0u && k < 2u)
         k = 2u;
+    if (k < kmin)
+        k = kmin;
     while (k-- && nc && nm < 8u) {
         const uint32_t j = al_g_r(nc), b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
         uint32_t d = cd[j];
@@ -1137,18 +1139,18 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
 }
 /* the GENRES (2026-12-14): a recipe on top of the TYPE: the sources and processors a roll draws from (the genre's, in place of the type's), the offsets its settings take (filter CUT and RES, the drive-like amounts, the SPREAD of a stack
  * and a least number of saws), the envelope (the base for ANY; a change to the type's for the others) and the CHORUS and REVERB sends. The type keeps the voice mode and the voices. */
-typedef struct { uint8_t src[6], proc[5], env[4]; int8_t denv[4], cut, res, hot, wide; uint8_t saws, chor, rev; } al_gn_t;
+typedef struct { uint8_t src[6], proc[5], env[4]; int8_t denv[4], cut, res, hot, wide; uint8_t saws, chor, rev, mv; } al_gn_t;   /* (mv: the least number of movement routes a roll adds) */
 static const al_gn_t AL_GN[10] = {
-    {{ALM_SAWS, ALM_SAWS, ALM_PULSE, ALM_SAW, ALM_SAWS, ALM_MULTI}, {ALM_FILTER, ALM_LADDER, ALM_PHASER, ALM_PHASER, ALM_DRIVE}, {5, 60, 85, 40}, {0, 0, 0, 0}, -10, 15, 0, 25, 3, 30, 10},       /* FR HOUSE */
-    {{ALM_SINE, ALM_TRI, ALM_SAW, ALM_SINE, ALM_SQUARE, ALM_TRI}, {ALM_FILTER, ALM_FILTER, ALM_TUBE, ALM_HIPASS, ALM_PHASER}, {0, 45, 35, 25}, {0, -20, -30, -20}, 15, -5, 0, 0, 0, 20, 8},    /* DISCO */
-    {{ALM_ENS, ALM_ADD, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_ENS}, {ALM_FILTER, ALM_PHASER, ALM_FORMANT, ALM_FILTER, ALM_HIPASS}, {95, 90, 100, 110}, {50, 10, 20, 50}, -15, 0, -20, 30, 0, 40, 60}, /* AMBIENT */
-    {{ALM_PULSE, ALM_SYNC, ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM}, {ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_FILTER}, {0, 55, 30, 20}, {-10, -15, -30, -20}, -5, 35, 35, 0, 0, 0, 10}, /* TECHNO */
-    {{ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_ENS, ALM_SAWS, ALM_SQUARE}, {ALM_FILTER, ALM_FILTER, ALM_PHASER, ALM_TUBE, ALM_PHASER}, {15, 70, 80, 60}, {5, 0, 0, 10}, 0, 5, 0, 25, 3, 45, 35},       /* SYNTHWAVE */
-    {{ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SQUARE, ALM_SAW}, {ALM_FILTER, ALM_LADDER, ALM_HIPASS, ALM_FILTER, ALM_PHASER}, {5, 80, 90, 70}, {0, 5, 5, 15}, 15, 10, 0, 40, 5, 25, 40},    /* TRANCE */
-    {{ALM_FM, ALM_SYNC, ALM_SAWS, ALM_VPS, ALM_PULSE, ALM_MULTI}, {ALM_LADDER, ALM_FOLD, ALM_DRIVE, ALM_CRUSH, ALM_LADDER}, {0, 60, 70, 25}, {0, 0, 0, -10}, -10, 40, 45, 0, 0, 10, 5},        /* DUBSTEP */
-    {{ALM_SINE, ALM_TRI, ALM_TABLE, ALM_SAW, ALM_SQUARE, ALM_MULTI}, {ALM_FILTER, ALM_TUBE, ALM_CRUSH, ALM_FILTER, ALM_HIPASS}, {0, 65, 45, 40}, {0, -5, -10, 0}, -25, 0, 15, 0, 0, 10, 20},   /* HIP-HOP */
-    {{ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM, ALM_SYNC, ALM_SQUARE}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_CRUSH}, {0, 50, 50, 25}, {0, -10, -5, -15}, 5, 25, 20, 0, 0, 5, 10},    /* ELECTRO */
-    {{ALM_SAWS, ALM_MULTI, ALM_SAW, ALM_SQUARE, ALM_SAWS, ALM_VPS}, {ALM_LADDER, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_TUBE}, {0, 70, 70, 30}, {0, 0, 0, -5}, -5, 20, 25, 0, 0, 0, 0},         /* DNB */
+    {{ALM_SAWS, ALM_SAWS, ALM_PULSE, ALM_SAW, ALM_SAWS, ALM_MULTI}, {ALM_FILTER, ALM_LADDER, ALM_PHASER, ALM_PHASER, ALM_DRIVE}, {5, 60, 85, 40}, {0, 0, 0, 0}, -10, 15, 0, 25, 3, 30, 10, 2},       /* FR HOUSE */
+    {{ALM_SINE, ALM_TRI, ALM_SAW, ALM_SINE, ALM_SQUARE, ALM_TRI}, {ALM_FILTER, ALM_FILTER, ALM_TUBE, ALM_HIPASS, ALM_PHASER}, {0, 45, 35, 25}, {0, -20, -30, -20}, -15, -20, 0, 0, 0, 20, 8, 0},  /* DISCO */
+    {{ALM_ENS, ALM_ADD, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_ENS}, {ALM_FILTER, ALM_PHASER, ALM_FORMANT, ALM_FILTER, ALM_HIPASS}, {110, 90, 100, 115}, {50, 10, 20, 50}, -15, 0, -20, 30, 0, 40, 60, 2},  /* AMBIENT */
+    {{ALM_PULSE, ALM_SYNC, ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM}, {ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_FILTER}, {0, 55, 30, 20}, {-10, -15, -30, -20}, 15, 35, 50, 0, 0, 0, 10, 1},  /* TECHNO */
+    {{ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_ENS, ALM_SAWS, ALM_SQUARE}, {ALM_FILTER, ALM_FILTER, ALM_PHASER, ALM_TUBE, ALM_PHASER}, {15, 70, 80, 60}, {5, 0, 0, 10}, 0, 5, 0, 25, 3, 45, 35, 1},       /* SYNTHWAVE */
+    {{ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SQUARE, ALM_SAW}, {ALM_FILTER, ALM_HIPASS, ALM_LADDER, ALM_FILTER, ALM_PHASER}, {5, 80, 90, 70}, {0, 5, 5, 15}, 15, 10, 0, 40, 5, 25, 40, 1},    /* TRANCE */
+    {{ALM_FM, ALM_SYNC, ALM_SAWS, ALM_VPS, ALM_PULSE, ALM_MULTI}, {ALM_LADDER, ALM_LADDER, ALM_FOLD, ALM_DRIVE, ALM_CRUSH}, {0, 60, 70, 25}, {0, 0, 0, -10}, 10, 40, 60, 0, 0, 10, 5, 3},  /* DUBSTEP */
+    {{ALM_SINE, ALM_TRI, ALM_TABLE, ALM_SAW, ALM_SQUARE, ALM_MULTI}, {ALM_FILTER, ALM_FILTER, ALM_TUBE, ALM_FILTER, ALM_CRUSH}, {0, 65, 45, 40}, {0, -5, -10, 0}, -45, -15, 15, 0, 0, 10, 20, 1},  /* HIP-HOP */
+    {{ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM, ALM_SYNC, ALM_SQUARE}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_CRUSH}, {0, 50, 50, 25}, {0, -10, -5, -15}, 5, 25, 20, 0, 0, 5, 10, 1},    /* ELECTRO */
+    {{ALM_SAWS, ALM_MULTI, ALM_SAW, ALM_SQUARE, ALM_SAWS, ALM_VPS}, {ALM_LADDER, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_TUBE}, {0, 70, 70, 30}, {0, 0, 0, -5}, -5, 20, 25, 0, 0, 0, 0, 2},         /* DNB */
 };
 __attribute__((minsize)) static int32_t al_g_off(int16_t *w, int32_t d)                         /* a setting moved by the genre, kept in 0..127 */
 {
@@ -1300,7 +1302,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
         p[P_VOICE] = fmx_get(p, FX_ALMD) == 1 ? V_MONO : V_POLY;
     else if (ty)
         p[P_VOICE] = T->mono;
-    al_g_move(p, ty, ns, np, m);
+    al_g_move(p, ty, ns, np, m, G ? G->mv : 0u);
     if (G) {                                                          /* (the genre's sends: no reverb on a bass) */
         p[P_CHOR] = (int16_t)(G->chor ? G->chor + al_g_r(15) : 0);
         p[P_REV] = (int16_t)(G->rev && ty != 1u ? G->rev + al_g_r(15) : 0);

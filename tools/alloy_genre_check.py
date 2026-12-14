@@ -18,9 +18,9 @@ TARGETS = {
     "AMBIENT": {"bright": (0, 2600), "attack": (120, 9999), "move": (0.05, 9), "tail": (-12, 9)},
     "TECHNO":  {"bright": (700, 6000), "attack": (0, 25), "harsh": (0.06, 1)},
     "SYNTH":   {"bright": (700, 3800), "attack": (0, 150)},
-    "TRANCE":  {"bright": (1500, 7000), "attack": (0, 80)},
-    "DUBSTEP": {"bright": (1200, 9000), "harsh": (0.12, 1), "move": (0.08, 9)},
-    "HIP-HOP": {"bright": (0, 2000), "harsh": (0, 0.05), "attack": (0, 50)},
+    "TRANCE":  {"bright": (1500, 7000), "attack": (0, 120), "low": (0, 0.22)},
+    "DUBSTEP": {"bright": (1200, 9000), "harsh": (0.07, 1), "move": (0.08, 9)},
+    "HIP-HOP": {"bright": (0, 3200), "harsh": (0, 0.05), "attack": (0, 50)},
     "ELECTRO": {"bright": (900, 6000), "attack": (0, 25), "harsh": (0.05, 1)},
     "DNB":     {"bright": (300, 4500), "attack": (0, 40), "low": (0.12, 1)},
 }
