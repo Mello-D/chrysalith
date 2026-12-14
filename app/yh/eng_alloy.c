@@ -1442,6 +1442,21 @@ __attribute__((minsize)) uint32_t alloy_hidden(const track_t *t, uint32_t id)
     }
     return (f >= ALF_S1 && al_mod_of(t, s) == ALM_OFF) || (f >= ALF_S1 && al_fdesc(t, FX_ALB + 7u * s + f) == &AL_F[15]);   /* (an empty slot keeps its MODULE, ROUTE and AMOUNT: its page is always there) */
 }
+/* the SLOTS grid's view of slot s (docs/ALLOY-SLOTS-PAGE-SPEC.md), packed: bits 0..1 the kind (0 empty, 1 a source, 2 a processor), bit 2 the bus (0 A, 1 B), bits 3..4 a source's join (0 ADD,
+ * 1 MULT, 2 FM), bit 5 DEAD: a processor with no source before it on its bus (it changes only its own bus and only what slots before it put there, so it does nothing) */
+__attribute__((minsize)) uint32_t alloy_slot_info(const track_t *t, uint32_t s)
+{
+    const uint32_t m = al_mod_of(t, s), r = (uint32_t)fmx_get(t->p, AL_FLD(s, ALF_ROUTE)), b = r & 1u;
+    uint32_t i, dead = 1;
+    if (!m)
+        return 0;
+    if (AL_SRC(m))
+        return 1u | b << 2 | (((r >> 1) & 3u) % 3u) << 3;
+    for (i = 0; i < s; i++)
+        if (AL_SRC(al_mod_of(t, i)) && ((uint32_t)fmx_get(t->p, AL_FLD(i, ALF_ROUTE)) & 1u) == b)
+            dead = 0;
+    return 2u | b << 2 | dead << 5;
+}
 /* the sound assistant's slot-aware moves (tools/assistant/words.json, "AL_*"; edit.c as_run): code 0 the first filter's cutoff (a FILTER or LADDER; with none the part's filter), 1 its RES (else the
  * part's), 2 the first DRIVE, FOLD or TUBE amount (else the part's drive), 3 the first SAWS' SPREAD, 4 its SIDES, 5 its DRIFT, 6 the first FM's INDEX, 7 the first HIPASS's frequency, 8 the first CRUSH's bits */
 __attribute__((minsize)) uint32_t alloy_target(const track_t *t, uint32_t code)

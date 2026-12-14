@@ -769,6 +769,21 @@ __attribute__((minsize)) static void ed_pg_need(uint32_t part, uint32_t sec)
         ed_pg_build(part, sec);
     }
 }
+__attribute__((minsize)) uint32_t synth_edit_slotcell(uint32_t part, uint32_t s, uint32_t c, const char **label)
+{
+    const track_t *t = &trk[part % NTRK];
+    const uint32_t id = c == 2u ? (uint32_t)P_E0 + s : c < 7u ? (uint32_t)VF(FX_ALB + 7u * s + c) : (uint32_t)VF(FX_ALT + 4u * s + c - 7u);
+    *label = 0;
+    if (eng_idx(t->eng_req) != ENGI_ALLOY || s >= 8u || c >= SYN_SLOT_COLS || ed_eng_skip(t, id))
+        return SYN_EDIT_NONE;
+    *label = track_desc_ix(t, ed_ix(id))->label;
+    return ed_ix(id);
+}
+__attribute__((minsize)) uint32_t synth_edit_slotinfo(uint32_t part, uint32_t s)
+{
+    const track_t *t = &trk[part % NTRK];
+    return eng_idx(t->eng_req) == ENGI_ALLOY ? alloy_slot_info(t, s) : 0u;
+}
 __attribute__((minsize)) uint32_t synth_edit_four(uint32_t part, uint32_t sec) { (void)part, (void)sec; return 1; }
 /* a group of more than four columns is shown as rows of four, shared out evenly (5: 3 + 2, 9: 3 + 3 + 3, 13: 4 + 3 + 3 + 3); the page numbers count the rows */
 __attribute__((minsize)) static int ed_row(uint32_t pg, uint32_t *c0, uint32_t *n)

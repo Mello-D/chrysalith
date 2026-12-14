@@ -2536,6 +2536,11 @@ int app_expect(const char *what, int *got)
             *got = ix == SYN_EDIT_NONE ? -1 : (int)ix;
         }
     }
+    else if (!strcmp(what, "gridix") || !strcmp(what, "gridlab") || !strcmp(what, "gridinfo")) {   /* ALLOY's SLOTS grid (epg 0 SLOT COL): the setting's index (-1 an X), its label's first letter, the slot's info */
+        const char *l;
+        const uint32_t ix = synth_edit_slotcell(0, app_epg[1], app_epg[2], &l);
+        *got = what[5] == 'x' ? (ix == SYN_EDIT_NONE ? -1 : (int)ix) : what[5] == 'a' ? (l ? l[0] : -1) : (int)synth_edit_slotinfo(0, app_epg[1]);
+    }
     else if (!strcmp(what, "edits"))                  /* the selected track's edits (EDIT ENV LFO) */
         *got = (int)synth_edit_count(set.sel);
     else if (!strcmp(what, "erow"))                   /* .. the row lit on the page shown (GLO, ARP) */

@@ -368,6 +368,7 @@ enum { ALT_SEMI, ALT_FINE, ALT_SYNC, ALT_WAVE };
 /* ALLOY's slot s: word 0 = MODULE (6 bits) | ROUTE (3); AMOUNT is the engine setting P_E0 + s (so the matrix's E1..E8 and the knobs reach it); words 1, 2 = S1 S2 / S3 S4, eight bits each, biased by 128 */
 uint32_t alloy_hidden(const struct track *t, uint32_t id);   /* eng_alloy.c: the EDIT page leaves this id out (an empty slot's settings) */
 uint32_t alloy_sig(const struct track *t);
+uint32_t alloy_slot_info(const struct track *t, uint32_t s);   /* eng_alloy.c: slot s for the SLOTS grid: kind (bits 0..1), bus (2), join (3..4), DEAD (5) */
 uint32_t alloy_target(const struct track *t, uint32_t code);   /* the sound assistant's slot-aware moves: the parameter ix of what code names in the first slot that has it (0xFFFF none) */
 uint32_t alloy_vcost(const int16_t *p);   /* voice.c: a voice's weight in units (ALLOY's patch, from the modules' measured cost) */
 void alloy_roll(struct track *t);          /* eng_alloy.c: a random seed, size and VOICES, the chain built (ROLL) */

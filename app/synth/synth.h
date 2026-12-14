@@ -142,6 +142,10 @@ enum { SYN_EP_SOUND, SYN_EP_ENV, SYN_EP_LFO, SYN_NEP };
 uint32_t synth_edit_rows(uint32_t part, uint32_t page);
 uint32_t synth_edit_cell(uint32_t part, uint32_t page, uint32_t row, uint32_t k, const char **label);
 void synth_edit_row_name(uint32_t part, uint32_t page, uint32_t row, char *buf);   /* buf: 24 bytes */
+/* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): setting c (0 MODULE, 1 ROUTE, 2 AMOUNT, 3..6 S1..S4, 7..10 SEMI FINE SYNC WAVE) of slot s as an index, its label; SYN_EDIT_NONE: not for this slot (an X) */
+#define SYN_SLOT_COLS 11u
+uint32_t synth_edit_slotcell(uint32_t part, uint32_t s, uint32_t c, const char **label);
+uint32_t synth_edit_slotinfo(uint32_t part, uint32_t s);   /* alloy_slot_info (core.h); 0 for another engine */
 uint32_t synth_edit_four(uint32_t part, uint32_t sec);                             /* 1: the pages are rows of four, K1..K4 their cells, no scroll (ALLOY's sound pages) */
 uint32_t synth_edit_pages(uint32_t part, uint32_t sec);                            /* the section's pages (SYN_EP_*) */
 const char *synth_edit_page_name(uint32_t part, uint32_t sec, uint32_t pg);
