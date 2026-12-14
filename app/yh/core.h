@@ -348,9 +348,7 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        /* ALLOY's X5..X8 (2026-12-11), after the rest so no stored id moves; they live in the spare high bits of slots 1..4's first word */
        FX_ALX5, FX_ALX8 = FX_ALX5 + 3,
        /* RANDOM's WEIGHT (0 MID, 1 LITE, 2 HEAVY) and MODE (0 AUTO, 1 MONO, 2 POLY) (2026-12-12): slot 5's first word, bits 9..10 and 11..12 */
-       FX_ALWT, FX_ALMD,
-       /* RANDOM's CHARACTER (2026-12-14: 0 ANY, 1..10 the characters): slot 6's first word, bits 9..12 */
-       FX_ALCH, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
+       FX_ALWT, FX_ALMD, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
@@ -398,7 +396,7 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     ALT_SLOT(0), ALT_SLOT(1), ALT_SLOT(2), ALT_SLOT(3), ALT_SLOT(4), ALT_SLOT(5), ALT_SLOT(6), ALT_SLOT(7),
     {P_AL24, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0},
     {P_AL0, 9, 6, 0}, {P_AL0 + 3, 9, 6, 0}, {P_AL0 + 6, 9, 6, 0}, {P_AL0 + 9, 9, 6, 0},
-    {P_AL0 + 12, 9, 2, 0}, {P_AL0 + 12, 11, 2, 0}, {P_AL0 + 18, 9, 4, 0}};   /* (FX_ALY, the TYPE, stores in P_AL25's top four bits) */   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
+    {P_AL0 + 12, 9, 2, 0}, {P_AL0 + 12, 11, 2, 0}};   /* (FX_ALY, the TYPE, stores in P_AL25's top four bits) */   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
     return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;
