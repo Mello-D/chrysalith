@@ -1,8 +1,8 @@
 # ALLOY SLOTS page: a one-page grid for the eight slots (SPEC, a proposal)
 
 Status: **proposed, not built.** The layout was worked out with the user (2026-12-14) through mock-ups (docs/img/slots-*.png, pictures
-only, values invented). No screen code has changed. Nothing here is built until the user says so; section 9 lists the decisions still
-theirs.
+only, values invented). No screen code has changed. Nothing here is built until the user says so. The user's answers of 2026-12-14
+are in (section 9): EDIT cycles SLOTS, MOD TO, RANDOM and back; K3 and K4 have no role; an unused cell is crossed with an X; SELECT wraps.
 
 ## 1. Why
 
@@ -44,23 +44,23 @@ Mock-ups: docs/img/slots-a.png (start of the row) and slots-b.png (scrolled righ
   processor changes only its own bus and only what slots before it put there; core.h / HANDOFF). Rings of slots off the screen are
   simply not drawn.
 - Cells: MODULE is coloured green (source), yellow (processor), grey (OFF); ROUTE shows the bus and the join ("A +", "B", the + being
-  ADD; ring-mod and FM as their own short marks), coloured by bus; a setting a module does not use is an **empty cell** (not
-  selectable, drawn as a dashed outline or left blank: decide at the screen).
+  ADD; ring-mod and FM as their own short marks), coloured by bus; a setting that does not apply to that slot or module is an **X
+  cell**: the card's outline with two diagonals drawn corner to corner, no label, no value, not selectable (the user's idea).
 - "<" and ">" show columns off to the side; a small marker shows the lit slot is n of 8 (the lit slot number is already pink on the left).
 
 ## 4. Controls
 
 | Control | On the SLOTS page |
 |---|---|
-| SELECT | moves the lit slot down or up, one at a time; the four-row window follows; **stops at slot 1 and 8** (a long list: wrapping would lose the place; RANDOM / MOD TO have rows that wrap, this page does not) |
-| K1 | moves the lit cell along the slot's columns, one a detent (fast turn: three, as `ed_scroll`), stopping at either end; the column window follows; it **skips empty cells** |
+| SELECT | moves the lit slot down or up, one at a time; the four-row window follows; **wraps** from slot 8 to slot 1 and back (the user's answer) |
+| K1 | moves the lit cell along the slot's columns, one a detent (fast turn: three, as `ed_scroll`), stopping at either end; the column window follows; it **skips the X cells** |
 | K2 | changes the lit cell's value (`synth_edit_turn`, as `ed_knob` does); the text shown is `synth_edit_text` |
-| K3, K4 | unused in this version (free for slot actions or coarse/fine later: section 9) |
-| EDIT | **cycles the ALLOY pages: SLOTS, RANDOM, MOD TO, then HOME** (see section 9; today a second press goes HOME) |
+| K3, K4 | **no role** (the user: not needed at this stage) |
+| EDIT | **cycles the ALLOY pages: SLOTS, MOD TO, RANDOM, then back to SLOTS.** It no longer goes HOME for ALLOY (today a second press goes HOME); HOME is reached by the HOME button |
 | HOME held + K2 | RESET K2: the lit setting back to the preset's (as the reset layer today); RESET PAGE resets the lit slot's row; RESET ALL as today. K1, K3, K4 say "K1 SCROLLS" / nothing, as `home_key` does |
 | ENV, LFO | unchanged (their own sections) |
 
-When SELECT moves to a slot whose lit column is empty, the cursor goes to the nearest filled cell to the left (MODULE is never empty).
+When SELECT moves to a slot whose lit column is an X cell, the cursor goes to the nearest filled cell to the left (MODULE is never empty).
 A module change (K2 on MODULE) redraws the row at once: the labels, the empty cells and the lanes follow.
 
 ## 5. Order and chain rules the page must keep true
@@ -100,13 +100,22 @@ A module change (K2 on MODULE) redraws the row at once: the labels, the empty ce
 
 ## 9. Decisions that are the user's
 
-1. **EDIT again today goes HOME; this spec has it cycle SLOTS, RANDOM, MOD TO, then HOME, for ALLOY only.** The user chose "hit EDIT
-   again to cycle pages" (2026-12-14); confirm that HOME is then only reached by its own button or after the last page, and that
-   the first press lands on SLOTS.
-2. **K3 and K4 are unused.** Candidates: slot actions (MOVE UP / DOWN, COPY, CLEAR, SOLO, MUTE, applied with OCT+), or coarse /
-   fine for K2. Not designed.
-3. **Empty cells:** dashed outline, blank, or a dash; whether K1 should rest on them.
-4. **SELECT stops at the ends** (this spec) rather than wrapping.
-5. **Four slots a screen**: five would fit without the bottom area; the user asked for 4 x 4 as the maximum.
-6. The sentence "LADDER filters 1 2 on bus A" is dropped (the rings replace it); say if it should come back as one thin line.
-7. **Settings do not mean the same in every module** (S1..S4 differ): left as it is. Making them uniform would change the instrument.
+Decided by the user, 2026-12-14:
+
+1. **EDIT cycles SLOTS, then MOD TO, then RANDOM, then back to SLOTS** (the page bar in the mock-ups is in that order). EDIT's second
+   press no longer goes HOME for ALLOY.
+2. **K3 and K4 need no role at this stage.**
+3. **A setting that does not apply to a row or column is drawn as an X** from corner to corner of its card.
+4. **SELECT wraps.**
+5. The old status sentence ("LADDER filters 1 2 on bus A") was asked about, not decided: see below.
+
+Still open:
+
+6. **That sentence.** It says which sources the lit processor works on: here the LADDER in slot 4 filters the sources in slots 1 and 2,
+   because they are before it on bus A (it ignores slot 3's ADD, which is on bus B). Today the page shows no such thing. The mock-ups
+   show it with the pink rings on the dots in the left strip; the sentence would repeat it in words on a line of its own, which the
+   user asked to remove along with the bottom area. Default: leave it out and judge the rings on the unit.
+7. **Four slots a screen**: five would fit without the bottom area; the user asked for 4 x 4 as the maximum.
+8. **Settings do not mean the same in every module** (S1..S4 differ): left as it is. Making them uniform would change the instrument.
+9. SELECT onto a slot whose lit column is an X cell: the cursor goes to the nearest filled cell to the left
+   (section 4); say if another rule is wanted.
