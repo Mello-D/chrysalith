@@ -792,6 +792,11 @@ __attribute__((minsize)) uint32_t synth_edit_slotcell(uint32_t part, uint32_t s,
     *label = track_desc_ix(t, ed_ix(id))->label;
     return ed_ix(id);
 }
+__attribute__((minsize)) uint32_t synth_edit_voices(uint32_t part)
+{
+    const track_t *t = &trk[part % NTRK];
+    return eng_idx(t->eng_req) == ENGI_ALLOY ? alloy_vnow(t->p) : 0u;
+}
 __attribute__((minsize)) uint32_t synth_edit_slotinfo(uint32_t part, uint32_t s)
 {
     const track_t *t = &trk[part % NTRK];
@@ -873,7 +878,7 @@ __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
     if (id == P_COUNT + FX_ALR)
         return 50;                                                          /* (ROLL: always in the middle, so a turn either way rolls) */
     if (id == P_COUNT + FX_ALL)
-        return ALLOY_ALLOW - (int32_t)(alloy_vcost(t->p) * alloy_voices(t->p));
+        return ALLOY_ALLOW - (int32_t)(alloy_vcost(t->p) * alloy_vnow(t->p));
     if (id >= P_COUNT)
         return fmx_geta(t->p, id - P_COUNT);
     if (syn_ch_on[k])
@@ -901,10 +906,10 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if (id >= P_COUNT) {
         const uint32_t fk = id - P_COUNT, f = (fk - FX_ALB) % 7u;
         if (eng_idx(t->eng_req) == ENGI_ALLOY && (fk == FX_ALV || (fk >= FX_ALB && fk <= FX_ALEND && (f == ALF_MOD || f == ALF_S1 || f == ALF_S1 + 2u)))) {
-            const uint32_t before = alloy_vcost(t->p) * alloy_voices(t->p);   /* (ALLOY: an edit that takes the part over its allowance is refused; one that lowers the cost is not) */
+            const uint32_t before = alloy_vcost(t->p);   /* (ALLOY: the voices follow the patch, alloy_vnow; an edit is refused only when ONE voice of the patch would pass the allowance, and not if it lowers the cost) */
             const int32_t old = fmx_geta(t->p, fk);
             fmx_seta(t->p, fk, v);
-            const uint32_t after = alloy_vcost(t->p) * alloy_voices(t->p);
+            const uint32_t after = alloy_vcost(t->p);
             if (after > ALLOY_ALLOW && after > before)
                 fmx_seta(t->p, fk, old);
             return;

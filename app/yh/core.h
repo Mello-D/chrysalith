@@ -372,7 +372,8 @@ uint32_t alloy_slot_info(const struct track *t, uint32_t s);   /* eng_alloy.c: s
 uint32_t alloy_target(const struct track *t, uint32_t code);   /* the sound assistant's slot-aware moves: the parameter ix of what code names in the first slot that has it (0xFFFF none) */
 uint32_t alloy_vcost(const int16_t *p);   /* voice.c: a voice's weight in units (ALLOY's patch, from the modules' measured cost) */
 void alloy_roll(struct track *t);          /* eng_alloy.c: a random seed, size and VOICES, the chain built (ROLL) */
-uint32_t alloy_voices(const int16_t *p);  /* the part's VOICES: 1..8 */
+uint32_t alloy_voices(const int16_t *p);  /* the part's VOICES as set: 1..8 */
+uint32_t alloy_vnow(const int16_t *p);    /* voice.c: the voices it plays now: VOICES, or fewer when VOICES x COST would pass ALLOY_ALLOW (at least 1) */
 #define ALLOY_ALLOW 24                    /* the units one ALLOY part may spend: VOICES x COST */
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \

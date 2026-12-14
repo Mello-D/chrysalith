@@ -1030,6 +1030,15 @@ static void sl_fix(uint32_t tr)                     /* the cursor on a setting t
     if (ui.sl_r > ui.sl_t + 3u)
         ui.sl_t = (uint8_t)(ui.sl_r - 3u);
 }
+static void ed_voices_say(uint32_t tr)              /* ALLOY: the patch now affords this many voices */
+{
+    char w[12], n[4];
+    w[0] = 0;
+    text_cat(w, "NOW ");
+    int_text((int32_t)synth_edit_voices(tr), n);
+    text_cat(w, n);
+    app_say("VOICES", w);
+}
 static void sl_say(uint32_t tr)
 {
     char w[12], n[4];
@@ -1128,6 +1137,7 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
         if (i == 0u) {
             sl_scroll(tr, e);
         } else if (i == 1u) {
+            const uint32_t vb = synth_edit_voices(tr);
             ix = synth_edit_slotcell(tr, ui.sl_r, ui.sl_c, &l);
             if (ix != SYN_EDIT_NONE) {
                 if (ge_turn(tr, ix, e, fast) < 0) {
@@ -1135,7 +1145,10 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
                     return;
                 }
                 sl_fix(tr);
-                sl_say(tr);
+                if (synth_edit_voices(tr) != vb)         /* (the voices follow the patch: say so) */
+                    ed_voices_say(tr);
+                else
+                    sl_say(tr);
             }
         }
         return;
@@ -1147,9 +1160,14 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
     ix = ed_col(tr, pg) + i - ED_K0(tr, pg) < ge_cols(tr, pg, p) ? ge_col(tr, pg, p, ed_col(tr, pg) + i - ED_K0(tr, pg), &l) : SYN_EDIT_NONE;
     if (ix == SYN_EDIT_NONE)
         return;
+    const uint32_t vb = synth_edit_voices(tr);
     r = ge_turn(tr, ix, e, fast);
     if (r < 0) {
         app_say("EDITS FULL", "HOLD HOME TO RESET");
+        return;
+    }
+    if (synth_edit_voices(tr) != vb) {                /* (ALLOY: the voices follow the patch) */
+        ed_voices_say(tr);
         return;
     }
     ge_text(tr, ix, t);

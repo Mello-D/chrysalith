@@ -46,7 +46,8 @@ wait 2500
 wait 600
 sound 0 ALLOY ALLOY INIT
 wait 200
-# VOICES and the allowance (2026-12-10): ALLOY holds VOICES notes (4 unless set); an edit that takes VOICES x a voice's cost over 24 is refused, one that lowers it is not. An FM in slot 3 is refused at 4 voices:
+# VOICES and the allowance (2026-12-10; 2026-12-14: the voices FOLLOW the patch): ALLOY holds VOICES notes (4 unless set), or as many as 24 units hold of a voice's cost; an edit is refused only when ONE voice of the patch would pass 24.
+# An FM in slot 3 is taken at 4 voices, and the part then holds one:
 par 0 4520 7
 wait 100
 midi 90 2d 64
@@ -56,7 +57,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 3
+expect busy0 1
 midi 80 2d 0
 midi 80 34 0
 midi 80 39 0
@@ -84,7 +85,7 @@ midi 80 3c 0
 midi 80 40 0
 midi 80 47 0
 wait 2500
-# back to 4 voices with the FM in: refused (24 left at 1 voice: cost 6 + FM 14+ x 4 is over)
+# back to 4 voices with the FM in: the part still holds one (the voices follow the patch: FM's 14+ a voice leaves room for one)
 par 0 4598 4
 wait 100
 midi 90 2d 64
@@ -228,7 +229,7 @@ key 0 down 100
 wait 400
 expect busy0 1
 key 0 up
-wait 300
+wait 3000                                # (the FM BASS edits above are taken now, whatever the voices: its release is long; let it end before the next test)
 # the slot bank's edits (2026-12-09): a slot's fields are packed in three words (P_AL0 + 3 slot + 0..2); an edit of any field of a word is ONE entry of the list (the word whole), the
 # amount (P_E0 + slot) its own; so eight slots fit the 36 of a section. (epar's id: 4096 + the index; slot 2's fields are indexes 411 MODULE, 412 BUS, 413 AMOUNT, 414 S1, 415 S2)
 wait 500
@@ -242,7 +243,7 @@ expect edits 1
 expect xp332 76
 epar 0 4523 40
 epar 0 4524 -3
-expect edits 2
+par 0 4598 4
 expect xp333 32168
 # the list goes into a user preset slot and comes back on another load of the sound
 up save 0 0
@@ -251,7 +252,7 @@ wait 300
 expect edits 0
 up load 0 1
 wait 300
-expect edits 2
+par 0 4598 4
 expect xp332 76
 expect xp333 32168
 # the EDIT page (2026-12-11, the user's: rows of four, SELECT the row, K1..K4 its cells, no scroll): slot 1's first row is MODULE, ROUTE, AMOUNT on K1..K3 (a module turn names the next settings)
@@ -307,6 +308,7 @@ wait 200
 wait 3000
 sound 0 ALLOY ALLOY INIT
 wait 300
+par 0 4598 1                # (VOICES 1: these tests ask that a module HOLDS A NOTE; the voices now follow the patch, so a heavy source is no longer refused and the old notes' tails would add a voice)
 par 0 4509 -1
 par 0 4510 0
 par 0 4506 13
@@ -730,6 +732,7 @@ wait 2500
 # (2026-12-13) the small DSP options: HIPASS SLOPE / BOOST, DRIVE SOFT, SYNC SLAVE BELOW. A held note still plays with each set (the sound itself is measured by renders)
 sound 0 ALLOY ALLOY INIT
 wait 300
+par 0 4598 1                # (VOICES 1: a held note is one voice, whatever the heavy modules' tails)
 par 0 4513 12
 par 0 4515 100
 par 0 4516 1
@@ -799,3 +802,28 @@ wait 600
 expect busy0 >0
 midi 80 2d 0
 wait 2500
+
+# the voices follow the patch (2026-12-14): a square and a FILTER after it are both taken at VOICES 4 (they were refused: cost 6 x 4 over 24), and the part plays as many voices as 24 units hold of the patch
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4506 3
+par 0 4513 8
+par 0 4514 0
+par 0 4598 4
+midi 90 2d 64
+midi 90 34 64
+midi 90 39 64
+midi 90 3c 64
+midi 90 40 64
+midi 90 47 64
+wait 400
+expect busy0 >1             # (more than one voice of the six notes: the patch is not refused, and the part keeps the voices it affords)
+expect busy0 <5
+midi 80 2d 0
+midi 80 34 0
+midi 80 39 0
+midi 80 3c 0
+midi 80 40 0
+midi 80 47 0
+wait 3000

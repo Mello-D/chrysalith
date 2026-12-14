@@ -623,7 +623,7 @@ static uint32_t trk_nvoice(const track_t *t)
 {
     uint32_t c = ENGINES[t->engine]->poly;
     if (t->engine == ENGI_ALLOY)
-        c = alloy_voices(t->p);                         /* (ALLOY: the part's VOICES) */
+        c = alloy_vnow(t->p);                           /* (ALLOY: the part's VOICES, as many as the patch affords) */
     if (sys_load && t->engine == ENGI_FM6 && c > LITE_FM6_POLY)
         c = LITE_FM6_POLY;
     if (sys_load == LOAD_ECO && !ENGINES[t->engine]->oneshot && (!c || c > ECO_POLY))
@@ -720,6 +720,12 @@ __attribute__((minsize)) uint32_t alloy_voices(const int16_t *p)
 {
     const int32_t w = fmx_get(p, FX_ALV);
     return w == 0 ? 4u : w > 8 ? 8u : (uint32_t)w;
+}
+/* the voices the part plays NOW (2026-12-14, the user: "let the voices follow the patch"): VOICES as set, or as many as the allowance holds when the patch is dearer (VOICES x COST at most 24); never fewer than one */
+__attribute__((minsize)) uint32_t alloy_vnow(const int16_t *p)
+{
+    const uint32_t v = alloy_voices(p), fit = (uint32_t)ALLOY_ALLOW / alloy_vcost(p);
+    return v < fit ? v : fit ? fit : 1u;
 }
 static uint32_t vcost(const track_t *t)
 {
