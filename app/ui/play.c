@@ -106,6 +106,7 @@ static struct {
     uint8_t as_c;                        /* ASSIST: the first lit word, K2 (K1 scrolls it; the amounts live in edit.c: synth_assist_q) */
     uint8_t epg[SYN_NEP];                /* EDIT ENV LFO: the page (SELECT turns it) */
     uint8_t ecol[SYN_NEP][8];            /* .. each page's first lit column, K2 (K1 scrolls it): kept for every page */
+    uint8_t gd_c, gd_t[SYN_NEP];            /* ALLOY's other pages as the same grid: the lit setting of the row, the first row on screen (counted from the group's first) */
     uint8_t sl_on, sl_r, sl_c, sl_f, sl_t;   /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): shown (EDIT's first page), the lit slot and setting, the first setting and the first slot on screen */
     uint8_t sec, page[NSEC];             /* the section (S_HOME ..) and each one's page */
     uint8_t touched;                     /* CRYSTAL: the knob last turned (its card lit a moment) */
@@ -978,8 +979,8 @@ static uint32_t ed_page(uint32_t tr, uint32_t pg)   /* the page shown, inside th
         ui.epg[pg] = (uint8_t)(n ? n - 1u : 0u);
     return ui.epg[pg];
 }
-#define ED_LIT(tr, pg) (synth_edit_four(tr, pg) ? 4u : 3u)   /* the columns lit at once: K2 K3 K4 (K1..K4 on a page of four: ALLOY's) */
-#define ED_K0(tr, pg) (synth_edit_four(tr, pg) ? 0u : 1u)    /* the knob before the first lit column's: K1 scrolls unless the page is of four */
+#define ED_LIT(tr, pg) 4u   /* the columns lit at once: every engine's pages are rows of four (synth_edit_four is 1 for all; the pages of three, with K1 scrolling, are gone) */
+#define ED_K0(tr, pg) 0u     /* the knob before the first lit column's: none (K1 is the first cell, or on ALLOY's grids the cursor) */
 static uint32_t ed_col(uint32_t tr, uint32_t pg)    /* the page's first lit column */
 {
     uint32_t p = ed_page(tr, pg), n = ge_cols(tr, pg, p), top = n > ED_LIT(tr, pg) ? n - ED_LIT(tr, pg) : 0u;
@@ -1104,9 +1105,75 @@ static void sl_cycle(uint32_t tr)                   /* EDIT again on an ALLOY pa
         else
             ui.epg[0] = (uint8_t)q;
     }
+    ui.gd_t[0] = 0;
     ui.redraw = 1;
     view_mark_head();
     app_say(ui.sl_on ? "SLOTS" : ge_page_name(tr, 0, ed_page(tr, 0)), "");
+}
+/* ALLOY's other pages (MOD TO, PART, RANDOM on EDIT; ENV, LFO) drawn and moved as the SLOTS grid: the rows of the page group (EDIT: the group EDIT is on; ENV LFO: all) four at a time, SELECT the
+ * row lit (round, the window moving only at its edge), K1 the setting along the row, K2 its value, K3 K4 nothing */
+static int gd_on(uint32_t tr) { return ED_SEC(ui.sec) && sl_alloy(tr) && !sl_on(tr); }
+static void gd_range(uint32_t tr, uint32_t pg, uint32_t *r0, uint32_t *r1)
+{
+    const uint32_t n = ge_pages(tr, pg), p = ed_page(tr, pg);
+    *r0 = 0;
+    *r1 = n;
+    if (pg == SYN_EP_SOUND) {                         /* (EDIT: the rows of the group on, the same name) */
+        const char *cur = ge_page_name(tr, pg, p);
+        for (*r0 = p; *r0 > 0u && sl_same(ge_page_name(tr, pg, *r0 - 1u), cur); (*r0)--)
+            ;
+        for (*r1 = p + 1u; *r1 < n && sl_same(ge_page_name(tr, pg, *r1), cur); (*r1)++)
+            ;
+    }
+}
+static void gd_fix(uint32_t tr)                       /* the lit setting inside the row, the lit row inside the window */
+{
+    const uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg), n = ge_cols(tr, pg, p);
+    uint32_t r0, r1, idx;
+    gd_range(tr, pg, &r0, &r1);
+    idx = p - r0;
+    if (n && ui.gd_c >= n)
+        ui.gd_c = (uint8_t)(n - 1u);
+    if (ui.gd_t[pg] > idx)
+        ui.gd_t[pg] = (uint8_t)idx;
+    if (idx > (uint32_t)ui.gd_t[pg] + 3u)
+        ui.gd_t[pg] = (uint8_t)(idx - 3u);
+    if (r1 - r0 <= 4u)
+        ui.gd_t[pg] = 0;
+}
+static void gd_say(uint32_t tr)
+{
+    const uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg);
+    const char *l = 0;
+    const uint32_t ix = ge_col(tr, pg, p, ui.gd_c, &l);
+    char t[16];
+    if (ix == SYN_EDIT_NONE) {
+        app_say(ge_page_name(tr, pg, p), "");
+        return;
+    }
+    ge_text(tr, ix, t);
+    app_say(l ? l : "", t);
+}
+static void gd_select(uint32_t tr, int32_t e)
+{
+    const uint32_t pg = ui.sec - S_EDIT;
+    uint32_t r0, r1;
+    int32_t n, idx;
+    gd_range(tr, pg, &r0, &r1);
+    n = (int32_t)(r1 - r0);
+    idx = (int32_t)(ed_page(tr, pg) - r0);
+    if (n)
+        ui.epg[pg] = (uint8_t)(r0 + (uint32_t)((((idx + e) % n) + n) % n));
+    gd_fix(tr);
+    view_mark_head();
+    gd_say(tr);
+}
+static void gd_scroll(uint32_t tr, int32_t e)
+{
+    const uint32_t pg = ui.sec - S_EDIT, n = ge_cols(tr, pg, ed_page(tr, pg));
+    ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, n ? (int32_t)n - 1 : 0);
+    view_mark_head();
+    gd_say(tr);
 }
 static void ed_scroll(uint32_t tr, int32_t e)       /* K1: the columns, one a detent, stopping at either end */
 {
@@ -1153,11 +1220,22 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
         }
         return;
     }
-    if (i == 0u && ED_K0(tr, pg)) {
-        ed_scroll(tr, e);
-        return;
+    if (gd_on(tr)) {                                  /* ALLOY's other pages as a grid: K1 the setting along the row, K2 its value, K3 K4 nothing */
+        if (i == 0u) {
+            gd_scroll(tr, e);
+            return;
+        }
+        if (i != 1u)
+            return;
+        gd_fix(tr);
+        ix = ge_col(tr, pg, p, ui.gd_c, &l);
+    } else {
+        if (i == 0u && ED_K0(tr, pg)) {
+            ed_scroll(tr, e);
+            return;
+        }
+        ix = ed_col(tr, pg) + i - ED_K0(tr, pg) < ge_cols(tr, pg, p) ? ge_col(tr, pg, p, ed_col(tr, pg) + i - ED_K0(tr, pg), &l) : SYN_EDIT_NONE;
     }
-    ix = ed_col(tr, pg) + i - ED_K0(tr, pg) < ge_cols(tr, pg, p) ? ge_col(tr, pg, p, ed_col(tr, pg) + i - ED_K0(tr, pg), &l) : SYN_EDIT_NONE;
     if (ix == SYN_EDIT_NONE)
         return;
     const uint32_t vb = synth_edit_voices(tr);
@@ -1216,6 +1294,24 @@ static void home_key(uint32_t k)
         if (n)
             sound_again(tr);
         app_say(k == H_PAGE ? "RESET SLOT" : "RESET K2", n ? "AS THE PRESET" : "NOT EDITED");
+    } else if (gd_on(tr)) {                           /* ALLOY's other pages as a grid: K2 the lit setting, PAGE the lit row's */
+        const uint32_t gp = ui.sec - S_EDIT, gc = ge_cols(tr, gp, ed_page(tr, gp));
+        const char *li = 0;
+        if (kk != 1 && k != H_PAGE) {
+            app_say(kk == 0 ? "K1 SCROLLS" : "K3 K4 NOTHING", "K2 RESETS");
+            return;
+        }
+        gd_fix(tr);
+        for (r = 0; r < gc; r++) {
+            ix = ge_col(tr, gp, ed_page(tr, gp), r, &li);
+            if ((k == H_PAGE || r == ui.gd_c) && ix != SYN_EDIT_NONE && ge_touched(tr, ix)) {
+                ge_forget(tr, ix);
+                n++;
+            }
+        }
+        if (n)
+            sound_again(tr);
+        app_say(k == H_PAGE ? "RESET ROW" : "RESET K2", n ? "AS THE PRESET" : "NOT EDITED");
     } else if (ED_SEC(ui.sec)) {
         pg = ui.sec - S_EDIT;
         if (kk == 0 && ED_K0(tr, pg)) {               /* (K1 scrolls: nothing of its own to reset) */
@@ -2011,6 +2107,8 @@ static void input(void)
             track_select((uint32_t)((((int32_t)set.sel + e) % NT + NT) % NT));
         } else if (k == EN_SELECT && sl_on(set.sel)) {   /* ALLOY's SLOTS grid: the slot lit */
             sl_select(set.sel, e);
+        } else if (k == EN_SELECT && ED_SEC(ui.sec) && gd_on(set.sel)) {   /* ALLOY's other pages: the row lit, round the group */
+            gd_select(set.sel, e);
         } else if (k == EN_SELECT && ED_SEC(ui.sec)) {   /* EDIT ENV LFO: the row lit */
             ed_select(set.sel, e);
         } else if (k == EN_SELECT && ui.sec == S_GLO) {   /* GLO: the row lit */
@@ -2689,6 +2787,12 @@ int app_expect(const char *what, int *got)
         const uint32_t ix = synth_edit_slotcell(0, app_epg[1], app_epg[2], &l);
         *got = what[5] == 'x' ? (ix == SYN_EDIT_NONE ? -1 : (int)ix) : what[5] == 'a' ? (l ? l[0] : -1) : (int)synth_edit_slotinfo(0, app_epg[1]);
     }
+    else if (!strcmp(what, "gdon"))                   /* ALLOY's other pages as a grid: on, the lit setting, the first row on screen */
+        *got = ED_SEC(ui.sec) && gd_on(set.sel);
+    else if (!strcmp(what, "gdc"))
+        *got = ui.gd_c;
+    else if (!strcmp(what, "gdt"))
+        *got = ui.gd_t[ED_SEC(ui.sec) ? ui.sec - S_EDIT : 0];
     else if (!strcmp(what, "slleft"))                 /* the LEFT shown in the SLOTS head */
         *got = synth_edit_left(set.sel);
     else if (!strcmp(what, "slon"))                   /* ALLOY's SLOTS grid: shown, the slot lit, the setting lit, the first setting and slot on screen */
@@ -2721,6 +2825,8 @@ int app_expect(const char *what, int *got)
     else if (!strncmp(what, "edk", 3)) {              /* edkK: the setting under K (2..4), its value (K1 scrolls: -999) */
         const char *l;
         uint32_t pg = ui.sec - S_EDIT, k = (uint32_t)atoi(what + 3) - 1u, c = ED_SEC(ui.sec) ? ed_col(set.sel, pg) + k - ED_K0(set.sel, pg) : 0u;
+        if (ED_SEC(ui.sec) && gd_on(set.sel))                     /* (the grid: K2 is the lit setting, the others nothing) */
+            c = k == 1u ? ui.gd_c : 99u, k = k == 1u ? ED_K0(set.sel, pg) : 4u;
         uint32_t ix = ED_SEC(ui.sec) && k >= ED_K0(set.sel, pg) && k < 4u && c < ge_cols(set.sel, pg, ed_page(set.sel, pg)) ?
                           ge_col(set.sel, pg, ed_page(set.sel, pg), c, &l) : SYN_EDIT_NONE;
         *got = ix == SYN_EDIT_NONE ? -999 : (int)ge_value(set.sel, ix);

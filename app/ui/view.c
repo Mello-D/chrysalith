@@ -1317,11 +1317,38 @@ static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page na
     for (i = a; i < b; i++)
         x = cv_text(x, y + 1, &FONT_XS, vw_tabname(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
 }
+/* a card of the grids: x, the strip's y (the card 13 below, 34 high, 50 wide), the setting (SYN_EDIT_NONE: crossed out corner to corner), its label over it, lit, a red card (a processor with no source), the value's colour */
+static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y, uint32_t ix, const char *l, int lit, uint32_t dead, uint16_t vcol)
+{
+    static const felucca_font_t *const BIG[3] = {&FONT_M, &FONT_B, &FONT_T};
+    const cr_crystal_t *c = CRYSTAL(tr);
+    const int32_t w = 50, ch = 34, cy = y + 13;
+    char t[40];
+    uint32_t f;
+    if (ix == SYN_EDIT_NONE) {
+        int32_t i;
+        vw_ed_box(x, cy, w, ch, RGB(50, 54, 80));
+        for (i = 2; i < w - 3; i += 2) {
+            cv_rect(x + i, cy + 2 + i * (ch - 6) / (w - 4), 2, 1, RGB(50, 54, 80));
+            cv_rect(x + w - 2 - i, cy + 2 + i * (ch - 6) / (w - 4), 2, 1, RGB(50, 54, 80));
+        }
+        return;
+    }
+    ge_text(tr, ix, t);
+    if (dead)
+        cv_rect(x + 1, cy + 1, w - 2, ch - 2, RGB(58, 22, 30));
+    vw_ed_box(x, cy, w, ch, lit ? c->hi : dead ? RGB(225, 70, 80) : RGB(60, 66, 100));
+    if (lit)
+        vw_ed_box(x + 1, cy + 1, w - 2, ch - 2, c->hi);
+    cv_text(x + (w - text_w(&FONT_T, l ? l : "")) / 2, y, &FONT_T, l ? l : "", lit ? c->hi : RGB(110, 120, 170));
+    for (f = 0; f < 2u && text_w(BIG[f], t) > w - 4; f++)
+        ;
+    cv_text(x + (w - text_w(BIG[f], t)) / 2, cy + ch / 2 - (int32_t)BIG[f]->h / 2, BIG[f], t, vcol);
+}
 /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): four slots of 48 px, each a label strip over four cells; the slot number and the A / B lanes on the left, a processor with no source before it on its bus in red,
  * a setting the slot has no use for crossed out */
 static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
 {
-    static const felucca_font_t *const BIG[3] = {&FONT_M, &FONT_B, &FONT_T};
     static const uint16_t LANE[2] = {RGB(60, 90, 170), RGB(170, 110, 50)}, BUS[2] = {RGB(130, 150, 230), RGB(255, 170, 80)};
     const cr_crystal_t *c = CRYSTAL(tr);
     uint32_t r, k, b, lo[2] = {8, 8}, hi[2] = {0, 0}, inf[8];
@@ -1356,32 +1383,35 @@ static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
         }
         for (k = 0; k < 4u; k++) {
             const uint32_t col = (uint32_t)ui.sl_f + k;
-            const int32_t x = 32 + (int32_t)k * 52, w = 50;
+            const int32_t x = 32 + (int32_t)k * 52;
             const int lit = s == ui.sl_r && col == ui.sl_c;
             const char *l = 0;
             const uint32_t ix = synth_edit_slotcell(tr, s, col, &l);
-            char t[16];
-            uint32_t f;
-            if (ix == SYN_EDIT_NONE) {                                    /* (an X: the card crossed corner to corner) */
-                int32_t i;
-                vw_ed_box(x, cy, w, ch, RGB(50, 54, 80));
-                for (i = 2; i < w - 3; i += 2) {
-                    cv_rect(x + i, cy + 2 + i * (ch - 6) / (w - 4), 2, 1, RGB(50, 54, 80));
-                    cv_rect(x + w - 2 - i, cy + 2 + i * (ch - 6) / (w - 4), 2, 1, RGB(50, 54, 80));
-                }
-                continue;
-            }
-            ge_text(tr, ix, t);
-            if (dead)
-                cv_rect(x + 1, cy + 1, w - 2, ch - 2, RGB(58, 22, 30));
-            vw_ed_box(x, cy, w, ch, lit ? c->hi : dead ? RGB(225, 70, 80) : RGB(60, 66, 100));
-            if (lit)
-                vw_ed_box(x + 1, cy + 1, w - 2, ch - 2, c->hi);
-            cv_text(x + (w - text_w(&FONT_T, l ? l : "")) / 2, y, &FONT_T, l ? l : "", lit ? c->hi : RGB(110, 120, 170));
-            for (f = 0; f < 2u && text_w(BIG[f], t) > w - 4; f++)
-                ;
-            cv_text(x + (w - text_w(BIG[f], t)) / 2, my - (int32_t)BIG[f]->h / 2, BIG[f], t,
-                    col == 0u ? (kind == 1u ? RGB(110, 230, 140) : kind == 2u ? RGB(255, 226, 122) : RGB(120, 128, 170)) : col == 1u ? BUS[inf[s] >> 2 & 1u] : C_WHITE);
+            vw_gcard(tr, x, y, ix, l, lit, dead,
+                     col == 0u ? (kind == 1u ? RGB(110, 230, 140) : kind == 2u ? RGB(255, 226, 122) : RGB(120, 128, 170)) : col == 1u ? BUS[inf[s] >> 2 & 1u] : C_WHITE);
+        }
+    }
+}
+/* ALLOY's other pages as the same grid: the page group's rows four at a time, each a label strip over its cells; the row number on the left (pink if lit); a cell the row has not is crossed out */
+static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
+{
+    const cr_crystal_t *c = CRYSTAL(tr);
+    const uint32_t cur = ed_page(tr, pg);
+    uint32_t r0, r1, r, k;
+    gd_range(tr, pg, &r0, &r1);
+    for (r = 0; r < 4u && r0 + ui.gd_t[pg] + r < r1; r++) {
+        const uint32_t pi = r0 + ui.gd_t[pg] + r, n = ge_cols(tr, pg, pi), me = pi == cur;
+        const int32_t y = ES_Y + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
+        uint16_t cix[4];
+        const char *clab[4];
+        char nb[4];
+        int_text((int32_t)(pi - r0) + 1, nb);
+        cv_text(1, my - 8, &FONT_B, nb, me ? c->hi : RGB(110, 120, 170));
+        if (n > 4u)
+            continue;
+        ge_cols_at(tr, pg, pi, 0, 4, cix, clab);
+        for (k = 0; k < 4u; k++) {
+            vw_gcard(tr, 32 + (int32_t)k * 52, y, k < n ? cix[k] : SYN_EDIT_NONE, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
     }
 }
@@ -1491,6 +1521,8 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
     if (lit4 == 4u) {
         if (sl_on(tr))
             vw_sl_grid(tr);
+        else if (sl_alloy(tr))
+            gd_fix(tr), vw_gd_grid(tr, pg);
         else
             vw_ed_rows(tr, pg);
         return;
@@ -1590,7 +1622,7 @@ static void view_ed_tick(void)
     ed_tick_ms = now;
     h = (h ^ (uint32_t)fx_held() << 5 ^ set.fx[tr][0] << 6 ^ set.fx[tr][1] << 12 ^ (uint32_t)set.ctl[tr][1] << 18 ^ (uint32_t)set.ctl[tr][2] << 24) * 0x01000193u;
     h = ((((synth_edit_sig() ^ h) * 0x01000193u ^ set.gtr[tr][0]) * 0x01000193u ^ set.gtr[tr][1]) * 0x01000193u ^ set.gtr[tr][2]) * 0x01000193u ^
-        (uint32_t)to << 24 ^ (uint32_t)ui.sec ^ (uint32_t)ui.sl_on << 8 ^ (uint32_t)ui.sl_r << 9 ^ (uint32_t)ui.sl_c << 12 ^ (uint32_t)ui.sl_f << 16 ^ (uint32_t)ui.sl_t << 20;
+        (uint32_t)to << 24 ^ (uint32_t)ui.sec ^ (uint32_t)ui.sl_on << 8 ^ (uint32_t)ui.sl_r << 9 ^ (uint32_t)ui.sl_c << 12 ^ (uint32_t)ui.sl_f << 16 ^ (uint32_t)ui.sl_t << 20 ^ (uint32_t)ui.gd_c << 3 ^ (uint32_t)ui.gd_t[0] << 26 ^ (uint32_t)ui.gd_t[1] << 28 ^ (uint32_t)ui.gd_t[2] << 30;
     if (h != ed_seen) {                                   /* (a value, the preset, the edits, the page: the strip and head again) */
         ed_seen = h;
         vw_mark(ES_Y - 3, 240 - ES_Y + 3);
