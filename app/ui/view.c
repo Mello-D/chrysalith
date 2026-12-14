@@ -1098,7 +1098,7 @@ static int vw_fx_card(uint32_t tr, uint32_t k, const char **name, char *w, int32
 /* EDIT ENV LFO: the sound's own pages (the user's redesign, 2026-12-08). SELECT turns the page; K1 scrolls its columns; K2 K3 K4 are
  * the three lit ones, big cards under a summary row of nine boxes (the lit three centred, outlined: each its tag and how far its
  * value is along its range). The band under the head names the page */
-#define ES_Y 46                                          /* the summary row: its boxes' top, height */
+#define ES_Y 32                                          /* the summary row: its boxes' top, height */
 #define ES_H 38
 #define ES_P 26                                          /* .. up to nine boxes, 26 apart, the row centred; the lit three moves along it */
 #define EC_Y 92                                          /* the lit cards */
@@ -1168,74 +1168,6 @@ static float vw_ed_start(uint32_t n)                      /* the first box of th
 {
     float s = ed_pos - 3.0f, mx = n > 9u ? (float)(n - 9u) : 0.0f;
     return s < 0.0f ? 0.0f : s > mx ? mx : s;
-}
-/* ALLOY's page groups for the band: 0 SLOTS, then each run of pages with one name; the group lit, and the name of group `want` */
-static uint32_t sl_groups(uint32_t tr, uint32_t *act, uint32_t want, const char **name)
-{
-    const uint32_t n = ge_pages(tr, 0), cur = ed_page(tr, 0);
-    uint32_t p, g = 0;
-    const char *prev = 0;
-    *act = ui.sl_on ? 0u : 0xFFFFu;
-    *name = "SLOTS";
-    for (p = 0; p < n; p++) {
-        const char *nm = ge_page_name(tr, 0, p);
-        if (!prev || !sl_same(nm, prev)) {
-            g++;
-            if (g == want)
-                *name = nm;
-        }
-        prev = nm;
-        if (p == cur && !ui.sl_on)
-            *act = g;
-    }
-    return g + 1u;
-}
-static const char *vw_tabname(uint32_t tr, uint32_t pg, uint32_t i)
-{
-    const char *nm;
-    uint32_t a;
-    if (pg == 0xFFu)
-        return GROW_N[i];
-    if (pg == 0xFEu)
-        return AROW_N[i];
-    if (pg == 0u && sl_alloy(tr)) {
-        (void)sl_groups(tr, &a, i, &nm);
-        return nm;
-    }
-    return ge_page_name(tr, pg, i);
-}
-static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page names as HOME's band: five at most, the one shown lit, the row following it */
-{
-    const cr_crystal_t *c = CRYSTAL(tr);
-    uint32_t glo = pg >= 0xFEu, np = pg == 0xFFu ? NGROW : pg == 0xFEu ? NAROW : ge_pages(tr, pg), act = pg == 0xFFu ? ui.grow : pg == 0xFEu ? ui.arow : ed_page(tr, pg), a, b, i;
-    int32_t w = 0, x, avail = 196;
-    if (pg == 0u && sl_alloy(tr)) {                                   /* (ALLOY: its groups, SLOTS first) */
-        const char *nm;
-        np = sl_groups(tr, &act, 0xFFFFu, &nm);
-    }
-    cv_rect(0, y, 240, 16, RGB(38, 38, 42));
-    a = act > 2u ? act - 2u : 0u;
-    b = a + 5u > np ? np : a + 5u;
-    while (b - a < 5u && a > 0u)
-        a--;
-    for (;;) {
-        w = 0;
-        for (i = a; i < b; i++)
-            w += text_w(&FONT_XS, vw_tabname(tr, pg, i)) + 10;
-        if (w - 10 <= avail || b - a <= 1u)
-            break;
-        if (act - a > b - 1u - act)
-            a++;
-        else
-            b--;
-    }
-    x = 120 - (w - 10) / 2;
-    if (a > 0u)
-        cv_text(5, y + 1, &FONT_XS, "<", c->hi);
-    if (b < np)
-        cv_text(230, y + 1, &FONT_XS, ">", c->hi);
-    for (i = a; i < b; i++)
-        x = cv_text(x, y + 1, &FONT_XS, vw_tabname(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
 }
 /* a row's name on the grids' left strip: the spaces left out ("ENV 1" is ENV1), cut to fit the 30 px, the lit row bright */
 static void vw_rowname(const char *nm, int32_t my, uint16_t col)
@@ -1343,7 +1275,8 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
         const int32_t y = ES_Y + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
         uint16_t cix[4];
         const char *clab[4];
-        vw_rowname(ge_page_name(tr, pg, pi), my, me ? c->hi : RGB(110, 120, 170));
+        if (pi == r0 || r == 0u)                          /* (the group's name on its first row; the top row shown, scrolled) */
+            vw_rowname(ge_page_name(tr, pg, pi), my, me ? c->hi : RGB(110, 120, 170));
         if (n > 4u)
             continue;
         ge_cols_at(tr, pg, pi, 0, 4, cix, clab);
@@ -1407,7 +1340,6 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
         }
         pw = text_w(pf, sn);
         cv_text(120 - pw / 2 < x ? x : 120 - pw / 2 + pw > ex ? ex - pw : 120 - pw / 2, pf == &FONT_XS ? 3 : 5, pf, sn, C_WHITE);   /* (centred, if the title and edits leave room) */
-        vw_ed_tabs(tr, pg, 22);
     }
     if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
         return;
@@ -1543,7 +1475,6 @@ static __attribute__((noinline)) void vw_glo_over(uint32_t tr)
         } else {
             cv_text(120 - text_w(&FONT_XS, "ALL TRACKS") / 2, 3, &FONT_XS, "ALL TRACKS", C_WHITE);
         }
-        vw_ed_tabs(tr, arp ? 0xFEu : 0xFFu, 22);
     }
     if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
         return;
