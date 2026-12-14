@@ -1135,6 +1135,43 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
     p[P_DLY] = (int16_t)(X[4] ? X[4] + (int32_t)al_g_r(15) : 0);
     p[P_REV] = (int16_t)(X[5] ? X[5] + (int32_t)al_g_r(20) : 0);
 }
+/* the GENRES (2026-12-14): a recipe on top of the TYPE: the sources and processors a roll draws from (the genre's, in place of the type's), the offsets its settings take (filter CUT and RES, the drive-like amounts, the SPREAD of a stack
+ * and a least number of saws), the envelope (the base for ANY; a change to the type's for the others) and the CHORUS and REVERB sends. The type keeps the voice mode and the voices. */
+typedef struct { uint8_t src[6], proc[5], env[4]; int8_t denv[4], cut, res, hot, wide; uint8_t saws, chor, rev; } al_gn_t;
+static const al_gn_t AL_GN[10] = {
+    {{ALM_SAWS, ALM_SAWS, ALM_PULSE, ALM_SAW, ALM_SAWS, ALM_MULTI}, {ALM_FILTER, ALM_LADDER, ALM_PHASER, ALM_PHASER, ALM_DRIVE}, {5, 60, 85, 40}, {0, 0, 0, 0}, -10, 15, 0, 25, 3, 30, 10},       /* FR HOUSE */
+    {{ALM_SINE, ALM_TRI, ALM_SAW, ALM_SINE, ALM_SQUARE, ALM_TRI}, {ALM_FILTER, ALM_FILTER, ALM_TUBE, ALM_HIPASS, ALM_PHASER}, {0, 45, 35, 25}, {0, -20, -30, -20}, 15, -5, 0, 0, 0, 20, 8},    /* DISCO */
+    {{ALM_ENS, ALM_ADD, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_ENS}, {ALM_FILTER, ALM_PHASER, ALM_FORMANT, ALM_FILTER, ALM_HIPASS}, {95, 90, 100, 110}, {50, 10, 20, 50}, -15, 0, -20, 30, 0, 40, 60}, /* AMBIENT */
+    {{ALM_PULSE, ALM_SYNC, ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM}, {ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_FILTER}, {0, 55, 30, 20}, {-10, -15, -30, -20}, -5, 35, 35, 0, 0, 0, 10}, /* TECHNO */
+    {{ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_ENS, ALM_SAWS, ALM_SQUARE}, {ALM_FILTER, ALM_FILTER, ALM_PHASER, ALM_TUBE, ALM_PHASER}, {15, 70, 80, 60}, {5, 0, 0, 10}, 0, 5, 0, 25, 3, 45, 35},       /* SYNTHWAVE */
+    {{ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SQUARE, ALM_SAW}, {ALM_FILTER, ALM_LADDER, ALM_HIPASS, ALM_FILTER, ALM_PHASER}, {5, 80, 90, 70}, {0, 5, 5, 15}, 15, 10, 0, 40, 5, 25, 40},    /* TRANCE */
+    {{ALM_FM, ALM_SYNC, ALM_SAWS, ALM_VPS, ALM_PULSE, ALM_MULTI}, {ALM_LADDER, ALM_FOLD, ALM_DRIVE, ALM_CRUSH, ALM_LADDER}, {0, 60, 70, 25}, {0, 0, 0, -10}, -10, 40, 45, 0, 0, 10, 5},        /* DUBSTEP */
+    {{ALM_SINE, ALM_TRI, ALM_TABLE, ALM_SAW, ALM_SQUARE, ALM_MULTI}, {ALM_FILTER, ALM_TUBE, ALM_CRUSH, ALM_FILTER, ALM_HIPASS}, {0, 65, 45, 40}, {0, -5, -10, 0}, -25, 0, 15, 0, 0, 10, 20},   /* HIP-HOP */
+    {{ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM, ALM_SYNC, ALM_SQUARE}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_CRUSH}, {0, 50, 50, 25}, {0, -10, -5, -15}, 5, 25, 20, 0, 0, 5, 10},    /* ELECTRO */
+    {{ALM_SAWS, ALM_MULTI, ALM_SAW, ALM_SQUARE, ALM_SAWS, ALM_VPS}, {ALM_LADDER, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_TUBE}, {0, 70, 70, 30}, {0, 0, 0, -5}, -5, 20, 25, 0, 0, 0, 0},         /* DNB */
+};
+__attribute__((minsize)) static int32_t al_g_off(int16_t *w, int32_t d)                         /* a setting moved by the genre, kept in 0..127 */
+{
+    *w = (int16_t)clamp(*w + d, 0, 127);
+    return *w;
+}
+__attribute__((minsize)) static void al_g_tint(int16_t *p, const al_gn_t *G, uint32_t n)
+{
+    uint32_t s;
+    for (s = 0; s < n; s++) {
+        const uint32_t md = (uint32_t)fmx_get(p, AL_FLD(s, ALF_MOD));
+        if (md == ALM_FILTER || md == ALM_LADDER) {
+            al_g_off(&p[P_E0 + s], G->cut);
+            fmx_set(p, AL_FLD(s, ALF_S1), clamp(fmx_get(p, AL_FLD(s, ALF_S1)) + G->res, 0, 127));
+        } else if (md == ALM_DRIVE || md == ALM_FOLD || md == ALM_TUBE || md == ALM_CRUSH) {
+            al_g_off(&p[P_E0 + s], G->hot);
+        } else if (md == ALM_SAWS) {
+            const int32_t c = fmx_get(p, AL_FLD(s, ALF_S1));
+            fmx_set(p, AL_FLD(s, ALF_S1), clamp(c < (int32_t)G->saws ? (int32_t)G->saws : c, 0, AL_MAXSAWS));
+            fmx_set(p, AL_FLD(s, ALF_S1 + 1), clamp(fmx_get(p, AL_FLD(s, ALF_S2)) + G->wide, 0, 127));
+        }
+    }
+}
 __attribute__((minsize)) static void al_gen(track_t *t)
 {
     static const uint8_t SRCS[] = {ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_SAW, ALM_SQUARE, ALM_TRI, ALM_SINE, ALM_TABLE, ALM_TABLE, ALM_FM, ALM_FM, ALM_PULSE, ALM_PULSE, ALM_SYNC, ALM_NOISE, ALM_MULTI, ALM_MULTI, ALM_MULTI, ALM_VPS, ALM_ENS, ALM_ADD};
@@ -1142,8 +1179,9 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
-    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u;
+    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u, gn = (uint32_t)fmx_get(p, FX_ALGN);
     const al_ty_t *T = &AL_TY[ty];
+    const al_gn_t *G = gn >= 1u && gn <= 10u ? &AL_GN[gn - 1u] : 0;
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
     if (!seed)
         return;
@@ -1157,7 +1195,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     for (s = 0; s < 8u; s++)
         m[s] = bus[s] = join[s] = 0;
     for (s = 0; s < ns; s++)
-        m[s] = ty ? T->src[al_g_r(7)] : al_g_pick(SRCS, sizeof SRCS);
+        m[s] = G ? G->src[al_g_r(6)] : ty ? T->src[al_g_r(7)] : al_g_pick(SRCS, sizeof SRCS);
     if (ns >= 2u) {
         const uint32_t roll = al_g_r(10), t = 1u + al_g_r(ns - 1u);   /* the source the roll acts on: any but the first */
         if (roll < 3u) {                                              /* the one before it moves its phase (FM): both basic */
@@ -1174,7 +1212,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
         }
     }
     for (s = ns; s < ns + np; s++)
-        m[s] = ty ? T->proc[s == ns ? al_g_r(3) : al_g_r(7)] : s == ns ? (al_g_r(10) < 7u ? ALM_FILTER : ALM_LADDER) : al_g_pick(PROCS, sizeof PROCS);
+        m[s] = G ? G->proc[s == ns ? al_g_r(2) : al_g_r(5)] : ty ? T->proc[s == ns ? al_g_r(3) : al_g_r(7)] : s == ns ? (al_g_r(10) < 7u ? ALM_FILTER : ALM_LADDER) : al_g_pick(PROCS, sizeof PROCS);
     if (np >= 2u && al_g_r(10) < 2u) {                                /* now and then a processor before the last source: it works on the sources before it only */
         const uint32_t last = ns - 1u, pr = ns;
         if (join[last] == 0u && bus[last] == 0u) {
@@ -1192,6 +1230,8 @@ __attribute__((minsize)) static void al_gen(track_t *t)
         if (join[s] == 2u)
             p[P_E0 + s] = (int16_t)(25 + al_g_r(55));                 /* (an FM index: not the whole range) */
     }
+    if (G)
+        al_g_tint(p, G, ns + np);
     for (s = 1, i = 0; s < ns; s++)
         i |= bus[s];
     if (i) {
@@ -1208,7 +1248,8 @@ __attribute__((minsize)) static void al_gen(track_t *t)
                                                                        * to a saw, the last extra processor off, a filter or fold to a drive, then the stack down to one saw */
         const uint32_t vc = alloy_voices(p), wt = (uint32_t)fmx_get(p, FX_ALWT), md0 = (uint32_t)fmx_get(p, FX_ALMD),
                        mono = md0 == 1u || (md0 == 0u && ty && T->mono == V_MONO), vmin = wt == 1u ? 3u : wt == 2u ? 1u : mono ? 1u : ty && T->vlo > 2u ? T->vlo : 2u, bud = (uint32_t)ALLOY_ALLOW / (vc < vmin ? vc : vmin);   /* (the budget is for the type's fewest voices, two for a poly type and one for a mono one: a rich sound holds fewer notes rather than being thinned) */
-        for (guard = 0; alloy_vcost(p) > bud && guard < 40u; guard++) {
+        const uint32_t bud2 = vmin == 2u && vc >= 2u ? (uint32_t)ALLOY_ALLOW * 2u / 3u : bud;   /* (2026-12-14: a poly sound may cost up to two thirds of the allowance, so a rich source stays and holds one voice, not a saw) */
+        for (guard = 0; alloy_vcost(p) > bud2 && guard < 40u; guard++) {
             uint32_t c, done = 0, md;
             for (c = 0; c < 8u && !done; c++)
                 if ((uint32_t)fmx_get(p, AL_FLD(c, ALF_MOD)) == ALM_SAWS && fmx_get(p, AL_FLD(c, ALF_S1)) > 2) {
@@ -1251,15 +1292,24 @@ __attribute__((minsize)) static void al_gen(track_t *t)
             fmx_set(p, FX_ALV, (int32_t)(n < vc ? (n < 1u ? 1u : n) : vc));
         }
     }
-    if (ty) {                                                         /* (the type's amp envelope) */
-        for (i = 0; i < 4u; i++)                                      /* (the type's envelope, each time a little different) */
-            p[P_ATK + i] = (int16_t)clamp((int32_t)T->env[i] + (int32_t)al_g_r(21) - 10, 0, 127);
+    if (ty || G) {                                                    /* (the type's amp envelope, moved by the genre's; ANY with a genre: the genre's own) */
+        for (i = 0; i < 4u; i++)                                      /* (each time a little different) */
+            p[P_ATK + i] = (int16_t)clamp((int32_t)(ty ? T->env[i] + (G ? G->denv[i] : 0) : G->env[i]) + (int32_t)al_g_r(21) - 10, 0, 127);
     }
     if (fmx_get(p, FX_ALMD))                                          /* (the voice mode: the type's, or the one asked for) */
         p[P_VOICE] = fmx_get(p, FX_ALMD) == 1 ? V_MONO : V_POLY;
     else if (ty)
         p[P_VOICE] = T->mono;
     al_g_move(p, ty, ns, np, m);
+    if (G) {                                                          /* (the genre's sends: no reverb on a bass) */
+        p[P_CHOR] = (int16_t)(G->chor ? G->chor + al_g_r(15) : 0);
+        p[P_REV] = (int16_t)(G->rev && ty != 1u ? G->rev + al_g_r(15) : 0);
+    } else if (!ty) {                                                 /* (ANY: an envelope of its own, so a roll is not always an instant attack) */
+        p[P_ATK] = (int16_t)(al_g_r(4) ? al_g_r(12) : 30 + al_g_r(60));
+        p[P_ATK + 1] = (int16_t)(40 + al_g_r(60));
+        p[P_ATK + 2] = (int16_t)(30 + al_g_r(97));
+        p[P_ATK + 3] = (int16_t)(20 + al_g_r(70));
+    }
 }
 uint32_t plat_ticks24(void);
 /* ROLL (2026-12-10): a new random sound: a seed (30 bits: SEED 1..32767 and SEED 2 0..32767; the old 1..9999 with SEED 2 at 0 are the old sounds), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
@@ -1493,7 +1543,7 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"RANDOM", {VF(FX_ALR), VF(FX_ALY), 0x100u + P_ALSD}, {0, 0, 0}},
     {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), VF(FX_ALC)}, {0, 0, 0}},
     {"RANDOM", {VF(FX_ALL), VF(FX_ALWT), VF(FX_ALMD)}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSH, 0xFF, 0xFF}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSH, VF(FX_ALGN), 0xFF}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {

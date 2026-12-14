@@ -563,7 +563,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 600
-expect busy0 2
+expect busy0 >0                  # (2026-12-14: a rich sound keeps its sources and holds one voice, not two)
 midi 80 2d 0
 midi 80 34 0
 midi 80 39 0

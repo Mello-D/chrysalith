@@ -1769,7 +1769,7 @@ __attribute__((minsize)) static void ed_restore(uint32_t k, const uint16_t *ix, 
 {
     uint32_t i;
     for (i = 0; i < n && !ops; i++)                               /* (ALLOY's RANDOM first: it fills the slots, the edits made after it go over them) */
-        if (ix[i] == P_AL24 || ix[i] == P_AL25 || ix[i] == P_ALSD || ix[i] == P_ALSZ || ix[i] == P_ALSH)    /* (the VOICES word goes in before the seed that builds inside it) */
+        if (ix[i] == P_AL24 || ix[i] == P_AL25 || ix[i] == P_AL0 + 18 || ix[i] == P_ALSD || ix[i] == P_ALSZ || ix[i] == P_ALSH)    /* (the VOICES word goes in before the seed that builds inside it) */
             ed_put(k, ix[i], v[i]);
     for (i = 0; i < n; i++) {
         uint32_t kd = ed_kind(k, ix[i]);
