@@ -1676,6 +1676,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     if (!strcmp(cmd, "epage")) {                /* epage SEC PAGE [COL]: EDIT (0) ENV (1) LFO (2) on that page, scrolled to that column (the tests) */
         uint32_t f = plat_lock(), sec = (uint32_t)atoi(a) % SYN_NEP;
         ui.epg[sec] = (uint8_t)atoi(b);
+        ui.sl_on = 0;                           /* (ALLOY's SLOTS grid is not a numbered page) */
         ui.ecol[sec][(uint32_t)atoi(b) % 16u] = (uint8_t)atoi(c);
         view_mark_head();
         plat_unlock(f);
