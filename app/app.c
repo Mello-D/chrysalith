@@ -1682,6 +1682,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         plat_unlock(f);
         return 1;
     }
+    if (!strcmp(cmd, "ecur")) {                 /* ecur N: the lit setting of the grids' row, 1..4 (the tests: K2 then changes cell N) */
+        uint32_t f = plat_lock();
+        ui.gd_c = (uint8_t)((uint32_t)atoi(a) - 1u);
+        plat_unlock(f);
+        return 1;
+    }
     if (!strcmp(cmd, "epg")) {                  /* epg SEC PAGE COL: what expect epgn / epgcols / epgix answer for */
         app_epg[0] = (uint32_t)atoi(a), app_epg[1] = (uint32_t)atoi(b), app_epg[2] = (uint32_t)atoi(c);
         return 1;

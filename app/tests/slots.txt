@@ -117,12 +117,12 @@ expect epage 18
 # K2 changes the lit setting; K1 on the row of VOICES COST LEFT WEIGHT: VOICES is the first
 turn SELECT -1
 expect epage 17
-expect edk2 4
+expect edk1 4
 turn K2 -2
-expect edk2 2
-expect edk3 -999              # (K3 is nothing)
-turn K3 3
-expect edk2 2
+expect edk1 2
+turn K3 3                     # (K3 is nothing)
+expect edk1 2
+expect edk2 7
 # PART: nine rows or more, the window moves only at its edge
 epage 0 2
 expect gdt 0
