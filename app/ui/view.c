@@ -1456,6 +1456,16 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
             cv_text(ex, 5, &FONT_T, t, c->hi);
             ex -= 8;
         }
+        if (sl_on(tr)) {                                  /* (ALLOY's SLOTS: what is left of the part's 24 units, red at none; the voices playing) */
+            const int32_t lf = synth_edit_left(tr);
+            char lt[16];
+            lt[0] = 0;
+            text_cat(lt, "LEFT ");
+            int_text(lf, lt + 5);
+            ex -= text_w(&FONT_T, lt);
+            cv_text(ex, 5, &FONT_T, lt, lf <= 0 ? RGB(225, 70, 80) : lf < 6 ? RGB(255, 226, 122) : RGB(150, 160, 210));
+            ex -= 8;
+        }
         x = cv_text(8, 2, &FONT_B, TITLE[pg], c->hi) + 8;
         if (pg == SYN_EP_SOUND)
             x = cv_text(x, 5, &FONT_T, INST(tr)->name, RGB(150, 160, 210)) + 8;

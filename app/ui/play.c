@@ -2689,6 +2689,8 @@ int app_expect(const char *what, int *got)
         const uint32_t ix = synth_edit_slotcell(0, app_epg[1], app_epg[2], &l);
         *got = what[5] == 'x' ? (ix == SYN_EDIT_NONE ? -1 : (int)ix) : what[5] == 'a' ? (l ? l[0] : -1) : (int)synth_edit_slotinfo(0, app_epg[1]);
     }
+    else if (!strcmp(what, "slleft"))                 /* the LEFT shown in the SLOTS head */
+        *got = synth_edit_left(set.sel);
     else if (!strcmp(what, "slon"))                   /* ALLOY's SLOTS grid: shown, the slot lit, the setting lit, the first setting and slot on screen */
         *got = sl_on(set.sel);
     else if (!strcmp(what, "slv")) {                  /* .. the lit setting's value (-999: an X) */

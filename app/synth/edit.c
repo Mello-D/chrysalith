@@ -887,6 +887,10 @@ __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
                 return syn_ch_base[k][i];
     return t->p[id];
 }
+__attribute__((minsize)) int32_t synth_edit_left(uint32_t part)
+{
+    return ed_get(part % NTRK, P_COUNT + FX_ALL);
+}
 __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
 {
     track_t *t = &trk[k];

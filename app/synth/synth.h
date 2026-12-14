@@ -145,6 +145,7 @@ void synth_edit_row_name(uint32_t part, uint32_t page, uint32_t row, char *buf);
 /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): setting c (0 MODULE, 1 ROUTE, 2 AMOUNT, 3..6 S1..S4, 7..10 SEMI FINE SYNC WAVE) of slot s as an index, its label; SYN_EDIT_NONE: not for this slot (an X) */
 #define SYN_SLOT_COLS 11u
 uint32_t synth_edit_slotcell(uint32_t part, uint32_t s, uint32_t c, const char **label);
+int32_t synth_edit_left(uint32_t part);      /* ALLOY: what is left of the 24 units (the RANDOM page LEFT) */
 uint32_t synth_edit_voices(uint32_t part);   /* ALLOY: the voices playing now (they follow the patch); 0 for another engine */
 uint32_t synth_edit_slotinfo(uint32_t part, uint32_t s);   /* alloy_slot_info (core.h); 0 for another engine */
 uint32_t synth_edit_four(uint32_t part, uint32_t sec);                             /* 1: the pages are rows of four, K1..K4 their cells, no scroll (ALLOY's sound pages) */
