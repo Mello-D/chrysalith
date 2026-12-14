@@ -1,0 +1,5 @@
+# ALLOY RANDOM's keep-this-seed list: the rolls judged by ear (tools/alloy_keepers.py renders and measures them). One a line:
+#   RATING GENRE TYPE SEED SEED2 SIZE VOICES WEIGHT MODE  # note
+# RATING + a good one for its genre, - wrong for it. The names and numbers are as the RANDOM page shows them. Examples (not judged, only the format):
+# + FRENCH BASS 1234 5678 5 1 MID AUTO   # (the filter sweep is right)
+# - DISCO PAD 77 0 6 2 MID AUTO          # (too bright)

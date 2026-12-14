@@ -32,8 +32,10 @@ def measure(ty, gn, seed, note, hold=2400):
     with tempfile.TemporaryDirectory() as d:
         open(d + "/s.txt", "w").write("\n".join(L) + "\n")
         subprocess.run([H + "/chrysalith_host", d + "/s.txt", H], capture_output=True, timeout=180)
-    w = wave.open(H + "/" + name); n = w.getnframes(); ch = w.getnchannels()
-    x = np.array(struct.unpack("<%dh" % (n * ch), w.readframes(n)), float).reshape(-1, ch); w.close(); os.remove(H + "/" + name)
+    return analyse(H + "/" + name, hold, note)
+def analyse(path, hold, note):
+    w = wave.open(path); n = w.getnframes(); ch = w.getnchannels()
+    x = np.array(struct.unpack("<%dh" % (n * ch), w.readframes(n)), float).reshape(-1, ch); w.close(); os.remove(path)
     l = x[:, 0]; r = x[:, 1] if ch > 1 else x[:, 0]
     m = (l + r) / 2; sd = (l - r) / 2
     on = int(0.1 * SR)                                                # (the clip starts at the wav command: the key goes down 0 ms in)
