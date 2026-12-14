@@ -21,8 +21,7 @@ PY=base/.venv/bin/python
     "$PY" tools/site_extras.py build/site   # the test builds in build/devbench-fw (tools/bench/devbench_pkgs.sh)
     pkill -f "tools/serve.py (app/build/emu|build/site) " || true
     sleep 1
-    nohup python3 tools/serve.py app/build/emu 8000 > build/serve-emu.log 2>&1 9>&- &
-    nohup python3 tools/serve.py build/site 8001 install/ > build/serve-site.log 2>&1 9>&- &
+    tools/detach.sh tools/serve_both.sh 9>&-   # (the two servers, in a session of their own so they outlive this one; not holding the lock)
     echo "== emulator http://localhost:8000/   installer http://localhost:8001/install/"
 } > build/refresh.log 2>&1
 tail -1 build/refresh.log

@@ -3,5 +3,5 @@
 # After every commit: rebuild and restart the emulator (:8000) and the installer site (:8001) in the background
 # (tools/refresh.sh; log in build/refresh.log). Switched on by tools/setup_hooks.sh.
 cd "$(git rev-parse --show-toplevel)" || exit 0
-nohup tools/refresh.sh > /dev/null 2>&1 &
+tools/detach.sh tools/refresh.sh      # (in a session of its own: under WSL a plain background job dies with the commit's shell, and with it the rebuild and the servers)
 exit 0
