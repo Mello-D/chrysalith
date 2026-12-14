@@ -40,9 +40,11 @@ Mock-ups: docs/img/slots-a.png (start of the row) and slots-b.png (scrolled righ
 - A **left strip** (outside the grid) per slot: the slot number (pink when lit), and two thin vertical **bus lanes**, A (blue) and B
   (orange): a green dot on its lane for a source, a yellow square for a processor. A lane runs from the first slot that uses it to the
   last, through the visible rows only.
-- **Which sources a processor filters:** with a processor lit, the sources before it on its bus get a pink ring round their dot (a
-  processor changes only its own bus and only what slots before it put there; core.h / HANDOFF). Rings of slots off the screen are
-  simply not drawn.
+- **A processor that does nothing is red** (the user's idea, 2026-12-14): a processor changes only its own bus and only what slots
+  before it put there (core.h / HANDOFF), so a processor with **no source before it on its bus** has all four of its cards drawn with a
+  dark red fill and a red border (the lit cell keeps its pink border). The test is the slot's module and bus against the slots before
+  it, including slots scrolled off the screen. It is not drawn for AMOUNT 0 or any other reason. There are no rings and no status
+  sentence ("LADDER filters 1 2 on bus A" is not shown).
 - Cells: MODULE is coloured green (source), yellow (processor), grey (OFF); ROUTE shows the bus and the join ("A +", "B", the + being
   ADD; ring-mod and FM as their own short marks), coloured by bus; a setting that does not apply to that slot or module is an **X
   cell**: the card's outline with two diagonals drawn corner to corner, no label, no value, not selectable (the user's idea).
@@ -67,7 +69,7 @@ A module change (K2 on MODULE) redraws the row at once: the labels, the empty ce
 
 - Slots run in list order. The slot number is the order. (There is no slot move, copy or insert in this version: section 9.)
 - A processor changes only its own bus and only what slots before it put there; a source with ROUTE "> FM" modulates the next source.
-- The lane and ring drawing reads `al_mod_of` and ROUTE only; the page never writes anything the old pages did not.
+- The lane and red-card drawing reads `al_mod_of` and ROUTE only; the page never writes anything the old pages did not.
 - All edits go through the same ids as today (`FX_ALB`, `P_E0 + s`, `FX_ALT`), so presets, saves, the assistant (`alloy_target`)
   and the matrix (X1..X8 targets) are untouched, and the old rows' behaviour for them is identical.
 
@@ -92,7 +94,7 @@ A module change (K2 on MODULE) redraws the row at once: the labels, the empty ce
 1. The page model in `edit.c` / `synth.h`: the slot and column lists for a slot (the 11 settings, hidden rules, labels), host tests
    with `epg`-style expects (cell index, label and hidden state for several modules).
 2. The cursor and the knobs (`play.c`): SELECT, K1 (skip empty), K2, edges, the cursor rule of section 4; host tests.
-3. The drawing (`view.c`): grid, strips, lanes and rings; **checked on the host simulator's screenshots**
+3. The drawing (`view.c`): grid, strips, lanes and red cards; **checked on the host simulator's screenshots**
    (app/build/host/*.png) for a source, a processor with feeds, a NOISE slot, an OFF slot, a full row of edits.
 4. The EDIT cycling (once decided) and the reset layer.
 5. Remove the old rows; MANUAL.md; the tests that name the old rows are changed to the new indexes.
@@ -107,15 +109,11 @@ Decided by the user, 2026-12-14:
 2. **K3 and K4 need no role at this stage.**
 3. **A setting that does not apply to a row or column is drawn as an X** from corner to corner of its card.
 4. **SELECT wraps.**
-5. The old status sentence ("LADDER filters 1 2 on bus A") was asked about, not decided: see below.
+5. **Red cards for a processor with no source before it on its bus; the rings and the status sentence are dropped.**
 
 Still open:
 
-6. **That sentence.** It says which sources the lit processor works on: here the LADDER in slot 4 filters the sources in slots 1 and 2,
-   because they are before it on bus A (it ignores slot 3's ADD, which is on bus B). Today the page shows no such thing. The mock-ups
-   show it with the pink rings on the dots in the left strip; the sentence would repeat it in words on a line of its own, which the
-   user asked to remove along with the bottom area. Default: leave it out and judge the rings on the unit.
-7. **Four slots a screen**: five would fit without the bottom area; the user asked for 4 x 4 as the maximum.
-8. **Settings do not mean the same in every module** (S1..S4 differ): left as it is. Making them uniform would change the instrument.
-9. SELECT onto a slot whose lit column is an X cell: the cursor goes to the nearest filled cell to the left
+6. **Four slots a screen**: five would fit without the bottom area; the user asked for 4 x 4 as the maximum.
+7. **Settings do not mean the same in every module** (S1..S4 differ): left as it is. Making them uniform would change the instrument.
+8. SELECT onto a slot whose lit column is an X cell: the cursor goes to the nearest filled cell to the left
    (section 4); say if another rule is wanted.
