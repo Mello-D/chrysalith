@@ -106,6 +106,7 @@ static struct {
     uint8_t as_c;                        /* ASSIST: the first lit word, K2 (K1 scrolls it; the amounts live in edit.c: synth_assist_q) */
     uint8_t epg[SYN_NEP];                /* EDIT ENV LFO: the page (SELECT turns it) */
     uint8_t ecol[SYN_NEP][8];            /* .. each page's first lit column, K2 (K1 scrolls it): kept for every page */
+    uint8_t gl_t;                           /* GLO as the same grid: the first row on screen (the lit setting is gd_c) */
     uint8_t gd_c, gd_t[SYN_NEP];            /* ALLOY's other pages as the same grid: the lit setting of the row, the first row on screen (counted from the group's first) */
     uint8_t sl_on, sl_r, sl_c, sl_f, sl_t;   /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): shown (EDIT's first page), the lit slot and setting, the first setting and the first slot on screen */
     uint8_t sec, page[NSEC];             /* the section (S_HOME ..) and each one's page */
@@ -1470,16 +1471,29 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
     glo_cell(row, k, t, &(int32_t){0});
     app_say(GLO_N[row][k], t);
 }
+/* GLO as the EDIT grid: SELECT the row (round; the window of four moves at its edge), K1 the setting along the row, K2 its value, K3 K4 nothing */
+static uint32_t glo_n(uint32_t row) { return row == GR_PLAY ? 3u : 4u; }   /* (PLAY has three settings) */
+static void glo_fix(void)
+{
+    if (ui.gd_c >= glo_n(ui.grow))
+        ui.gd_c = (uint8_t)(glo_n(ui.grow) - 1u);
+    if (ui.grow < ui.gl_t)
+        ui.gl_t = ui.grow;
+    if (ui.grow > ui.gl_t + 3u)
+        ui.gl_t = (uint8_t)(ui.grow - 3u);
+}
+static void glo_say(void)
+{
+    char t[24];
+    glo_cell(ui.grow, ui.gd_c, t, &(int32_t){0});
+    app_say(GLO_N[ui.grow][ui.gd_c], t);
+}
 static void glo_select(int32_t e)                 /* SELECT: the row lit, round */
 {
-    char w[8], n[4];
     ui.grow = (uint8_t)((((int32_t)ui.grow + e) % NGROW + NGROW) % NGROW);
-    w[0] = 0;
-    int_text((int32_t)ui.grow + 1, w);
-    text_cat(w, "/");
-    int_text(NGROW, n);
-    text_cat(w, n);
-    app_say(GROW_N[ui.grow], w);
+    glo_fix();
+    view_mark_head();
+    glo_say();
 }
 
 /* ------------------------------------------------------------------- the SAVE pages (song/song.c) --- */
@@ -1824,7 +1838,13 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
         else
             base_step(tr, e);
     } else if (ui.sec == S_GLO) {
-        glo_turn(ui.grow, i, e);
+        if (i == 0u) {
+            ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, (int32_t)glo_n(ui.grow) - 1);
+            glo_say();
+        } else if (i == 1u) {
+            glo_fix();
+            glo_turn(ui.grow, ui.gd_c, e);
+        }
     } else if (ui.page[S_HOME] == P_PRESETS) {
         pr_knob(tr, i, e);
     } else if (ui.page[S_HOME] == P_TRACKS) {         /* TRACKS (Yehnah's): ROLE, MUTE, LENGTH, the tempo */

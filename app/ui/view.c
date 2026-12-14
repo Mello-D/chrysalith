@@ -1318,14 +1318,14 @@ static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page na
         x = cv_text(x, y + 1, &FONT_XS, vw_tabname(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
 }
 /* a card of the grids: x, the strip's y (the card 13 below, 34 high, 50 wide), the setting (SYN_EDIT_NONE: crossed out corner to corner), its label over it, lit, a red card (a processor with no source), the value's colour */
-static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y, uint32_t ix, const char *l, int lit, uint32_t dead, uint16_t vcol)
+static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y, uint32_t ix, const char *txt, const char *l, int lit, uint32_t dead, uint16_t vcol)
 {
     static const felucca_font_t *const BIG[3] = {&FONT_M, &FONT_B, &FONT_T};
     const cr_crystal_t *c = CRYSTAL(tr);
     const int32_t w = 50, ch = 34, cy = y + 13;
     char t[40];
     uint32_t f;
-    if (ix == SYN_EDIT_NONE) {
+    if (ix == SYN_EDIT_NONE && !txt) {
         int32_t i;
         vw_ed_box(x, cy, w, ch, RGB(50, 54, 80));
         for (i = 2; i < w - 3; i += 2) {
@@ -1334,7 +1334,12 @@ static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y
         }
         return;
     }
-    ge_text(tr, ix, t);
+    if (txt) {                                        /* (GLO's: the word as it is) */
+        t[0] = 0;
+        text_cat(t, txt);
+    } else {
+        ge_text(tr, ix, t);
+    }
     if (dead)
         cv_rect(x + 1, cy + 1, w - 2, ch - 2, RGB(58, 22, 30));
     vw_ed_box(x, cy, w, ch, lit ? c->hi : dead ? RGB(225, 70, 80) : RGB(60, 66, 100));
@@ -1387,7 +1392,7 @@ static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
             const int lit = s == ui.sl_r && col == ui.sl_c;
             const char *l = 0;
             const uint32_t ix = synth_edit_slotcell(tr, s, col, &l);
-            vw_gcard(tr, x, y, ix, l, lit, dead,
+            vw_gcard(tr, x, y, ix, 0, l, lit, dead,
                      col == 0u ? (kind == 1u ? RGB(110, 230, 140) : kind == 2u ? RGB(255, 226, 122) : RGB(120, 128, 170)) : col == 1u ? BUS[inf[s] >> 2 & 1u] : C_WHITE);
         }
     }
@@ -1411,7 +1416,7 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
             continue;
         ge_cols_at(tr, pg, pi, 0, 4, cix, clab);
         for (k = 0; k < 4u; k++) {
-            vw_gcard(tr, 32 + (int32_t)k * 52, y, k < n ? cix[k] : SYN_EDIT_NONE, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
+            vw_gcard(tr, 32 + (int32_t)k * 52, y, k < n ? cix[k] : SYN_EDIT_NONE, 0, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
     }
 }
@@ -1584,62 +1589,49 @@ static void view_ed_tick(void)
     }
 }
 
-/* GLO: its five rows as pages (play.c GLO_N, glo_cell), the band under the head as EDIT's, K1..K4 four direct cards (no scrolling) */
-#define GC_Y 48
-#define GC_H 150
+/* GLO: its five rows (play.c GLO_N, glo_cell) as the EDIT grid: four rows at a time, the band under the head names the lit row, SELECT the row, K1 along it, K2 the value */
 static __attribute__((noinline)) void vw_glo_over(uint32_t tr)
 {
-    static const felucca_font_t *const BIG[4] = {&FONT_L, &FONT_M, &FONT_B, &FONT_T};
     const cr_crystal_t *c = CRYSTAL(tr);
-    uint32_t k, f, row = ui.grow;
-    char w[32], t[8];
+    uint32_t k, r;
+    char w[32], nb[4];
     int32_t b;
     if (vw_in(0, VW_HEAD - VW_TABS_H)) {                  /* the head: GLO, all the tracks; no gem */
         cv_text(8, 2, &FONT_B, "GLO", c->hi);
         cv_text(120 - text_w(&FONT_XS, "ALL TRACKS") / 2, 3, &FONT_XS, "ALL TRACKS", C_WHITE);
         vw_ed_tabs(tr, 0xFFu, 22);
     }
-    if (!vw_in(GC_Y - 2, GC_H + 4))
+    if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
         return;
-    for (k = 0; k < 4u; k++) {
-        int32_t cx = 4 + (int32_t)k * 58, cw = 56;
-        const char *l = GLO_N[row][k];
-        if (row == GR_PLAY && k > 2u && !fx_held())       /* (PLAY: MODE, SHUFFLE and LOAD) */
-            continue;
-        glo_cell(row, k, w, &b);
-        if (vw_fx_card(tr, k, &l, w, &b))                 /* (FX held: K3 K4 are AGE and IMPURITY) */
-            ;
-        vw_ed_box(cx, GC_Y, cw, GC_H, c->main);
-        t[0] = 'K';
-        t[1] = (char)('1' + k);
-        t[2] = 0;
-        cv_text(cx + 5, GC_Y + 5, &FONT_XS, t, c->hi);
-        {
-            const felucca_font_t *lf = text_w(&FONT_XS, l) > cw - 4 ? &FONT_T : &FONT_XS;
-            cv_text(cx + (cw - text_w(lf, l)) / 2, GC_Y + (lf == &FONT_T ? 24 : 22), lf, l, c->main);
+    glo_fix();
+    for (r = 0; r < 4u && ui.gl_t + r < NGROW; r++) {
+        const uint32_t row = ui.gl_t + r, me = row == ui.grow;
+        const int32_t y = ES_Y + (int32_t)r * 48;
+        int_text((int32_t)row + 1, nb);
+        cv_text(1, y + 13 + 17 - 8, &FONT_B, nb, me ? c->hi : RGB(110, 120, 170));
+        for (k = 0; k < 4u; k++) {
+            glo_cell(row, k, w, &b);
+            vw_gcard(tr, 32 + (int32_t)k * 52, y, k < glo_n(row) ? 0u : SYN_EDIT_NONE, k < glo_n(row) ? w : 0, GLO_N[row][k], me && k == ui.gd_c, 0,
+                     me ? C_WHITE : RGB(160, 168, 210));
         }
-        for (f = 0; f < 3u && text_w(BIG[f], w) > cw - 6; f++)
-            ;
-        cv_text(cx + (cw - text_w(BIG[f], w)) / 2, GC_Y + GC_H / 2 - (int32_t)BIG[f]->h / 2 - 2, BIG[f], w, C_WHITE);
-        if (b >= 0)
-            vw_ed_meter(cx + 6, GC_Y + GC_H - 10, cw - 12, (float)b / 127.0f, c->hi, RGB(40, 42, 62));
     }
 }
 static void view_glo_tick(void)                           /* the words shown (CPU is live): drawn again when one changes */
 {
-    uint32_t h = ui.grow * 0x9E3779B1u, k, i;
+    uint32_t h = (ui.grow | (uint32_t)ui.gd_c << 4 | (uint32_t)ui.gl_t << 8) * 0x9E3779B1u, k, i, r;
     char w[32];
     int32_t b;
     static uint32_t seen;
     if (vw_page() != PG_GLO || ui.ask || ui.layer)
         return;
-    for (k = 0; k < 4u; k++) {
-        glo_cell(ui.grow, k, w, &b);
-        for (i = 0; w[i]; i++)
-            h = (h ^ (uint8_t)w[i]) * 0x01000193u;
-        h = (h ^ (uint32_t)(b + 1)) * 0x01000193u;
-    }
-    h = (h ^ set.sel ^ (uint32_t)fx_held() << 4 ^ set.ctl[set.sel][1] << 8 ^ set.ctl[set.sel][2] << 16) * 0x01000193u;
+    for (r = 0; r < NGROW; r++)
+        for (k = 0; k < 4u; k++) {
+            glo_cell(r, k, w, &b);
+            for (i = 0; w[i]; i++)
+                h = (h ^ (uint8_t)w[i]) * 0x01000193u;
+            h = (h ^ (uint32_t)(b + 1)) * 0x01000193u;
+        }
+    h = (h ^ set.sel) * 0x01000193u;
     if (h != seen) {
         seen = h;
         vw_mark(0, 240);

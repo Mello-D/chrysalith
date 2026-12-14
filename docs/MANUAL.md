@@ -112,8 +112,8 @@ its value.
 | EDIT, ENV, LFO | the engine's own rows (they differ by engine, §7) |
 | SEQ | STEP, NOTE, SPICE, IDEA |
 
-On GLO and ARP, **one page is a list of rows of four**: SELECT moves the lit row and K1 to K4 are its four settings. EDIT, ENV and
-LFO are a grid instead: SELECT the row, K1 along it, K2 the value.
+On ARP, **one page is a list of rows of four**: SELECT moves the lit row and K1 to K4 are its four settings. EDIT, ENV, LFO and GLO are a grid
+instead: SELECT the row, K1 along it, K2 the value.
 
 ---
 
@@ -611,7 +611,7 @@ AGE's and IMPURITY's effects, and the gem (§6).
 
 ## 13. GLO
 
-The GLO button, one row of four settings per page; SELECT walks TIME, SPACE, KEYS, PLAY and CPU.
+The GLO button opens one grid of rows: TIME, SPACE, KEYS, PLAY and CPU, four rows on the screen at once. SELECT moves the lit row (it wraps), K1 moves along the row, K2 changes the lit setting, K3 and K4 do nothing. The band under the head names the lit row. (The pictures below show the older one-row-per-page screens.)
 
 ![GLO TIME](img/glo-time.png)
 

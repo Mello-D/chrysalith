@@ -150,3 +150,20 @@ expect page 70
 tap LFO
 wait 30
 expect page 70
+
+# GLO as the same grid (2026-12-14): SELECT the row (round, five rows, a window of four), K1 along the row, K2 the value, K3 K4 nothing
+tap GLO
+wait 30
+expect erow 0
+turn K1 9
+expect gdc 3                  # (TIME has four settings: stops at the end)
+turn SELECT 3
+expect erow 3
+expect gdc 2                  # (PLAY has three: the cursor comes back)
+turn SELECT 1
+turn SELECT 1
+expect erow 0                 # (wraps round the five rows)
+turn SELECT -1
+expect erow 4
+shot glo-grid.png
+tap HOME
