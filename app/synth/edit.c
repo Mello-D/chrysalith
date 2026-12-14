@@ -748,8 +748,21 @@ __attribute__((minsize)) static void ed_pg_build(uint32_t part, uint32_t sec)
             base += nk;
         }
         for (i = 0; i < sizeof ED_SHPG / sizeof ED_SHPG[0]; i++)
-            ed_pg_add(part, sec, ED_SHPG[i].name, 0, 0, base + ED_SHPG[i].r0, ED_SHPG[i].rn,
+            ed_pg_add(part, sec, al ? "PART" : ED_SHPG[i].name, 0, 0, base + ED_SHPG[i].r0, ED_SHPG[i].rn,   /* (ALLOY: the shared settings are one group, PART) */
                       ED_SHPG[i].rx == 0xFFu ? 0xFFu : base + ED_SHPG[i].rx);
+        if (al) {                                               /* (ALLOY: RANDOM is the last group: SLOTS, MOD TO, PART, RANDOM) */
+            uint32_t moved;
+            do {                                                /* (RANDOM's groups, in their order, to the end: a swap with each group after them) */
+                moved = 0;
+                for (i = 0; i + 1u < ed_pg_n; i++)
+                    if (ed_same(ed_pg[i].name, "RANDOM") && !ed_same(ed_pg[i + 1u].name, "RANDOM")) {
+                        const ed_pg_t q = ed_pg[i];
+                        ed_pg[i] = ed_pg[i + 1u];
+                        ed_pg[i + 1u] = q;
+                        moved = 1;
+                    }
+            } while (moved);
+        }
     } else {
         const ed_spg_t *tab = sec == SYN_EP_ENV ? ED_ENVPG : ED_LFOPG;
         uint32_t n = sec == SYN_EP_ENV ? sizeof ED_ENVPG / sizeof ED_ENVPG[0] : sizeof ED_LFOPG / sizeof ED_LFOPG[0];

@@ -69,7 +69,7 @@ turn SELECT -3
 wait 100
 expect slr 0
 expect slc 2
-# EDIT again is the next group of pages, not HOME: SLOTS, MOD TO, RANDOM, FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER, then SLOTS again
+# EDIT again is the next group of pages, not HOME: SLOTS, MOD TO, PART (the shared settings), RANDOM last, then SLOTS again
 tap EDIT
 wait 100
 expect slon 0
@@ -79,16 +79,7 @@ wait 100
 expect epage 2
 tap EDIT
 wait 100
-expect epage 5
-tap EDIT
-tap EDIT
-tap EDIT
-tap EDIT
-tap EDIT
-tap EDIT
-tap EDIT
-wait 100
-expect slon 0
+expect epage 16
 tap EDIT
 wait 100
 expect slon 1

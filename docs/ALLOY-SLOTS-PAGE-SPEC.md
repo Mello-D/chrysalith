@@ -2,8 +2,8 @@
 
 Status: **BUILT 2026-12-14 (commits 74a9545, 56b4b2c, 325871d), not yet seen on the unit.** Built as an overlay on the existing page machinery:
 the grid is `ui.sl_on` (play.c) with its own cursor; the old SLOT rows are gone from `ALLOY_ROWS[]`; EDIT cycles the page groups SLOTS, MOD TO,
-RANDOM and then **the shared groups too** (FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER, which the three-page cycle in
-section 9 left out; they stay reachable: the user has not been asked). On those pages SELECT still walks the rows as before. Below is the
+PART and RANDOM (the user's decision, 2026-12-14: the shared settings FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON and FX ORDER are one
+group, PART, before RANDOM; RANDOM is always last). On those pages SELECT still walks the rows as before. Below is the
 original proposal.
 
 (Original status: proposed, not built.) The layout was worked out with the user (2026-12-14) through mock-ups (docs/img/slots-*.png, pictures
