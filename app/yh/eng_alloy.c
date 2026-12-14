@@ -1124,7 +1124,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
                 const uint32_t b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
                 p[b] = 1;
                 p[b + 1u] = (int16_t)(12u + s);
-                p[b + 2u] = 60;
+                p[b + 2u] = 40;
                 nm++;
                 lfo = 1;
                 break;
@@ -1159,7 +1159,7 @@ static const al_gn_t AL_GN[10] = {
     {{ALM_PULSE, ALM_SYNC, ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM}, {ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_FILTER}, {0, 55, 30, 20}, {-10, -15, -30, -20}, 15, 35, 50, 0, 0, 0, 10, 1},  /* TECHNO */
     {{ALM_SAWS, ALM_SAWS, ALM_SAW, ALM_ENS, ALM_SAWS, ALM_SQUARE}, {ALM_FILTER, ALM_FILTER, ALM_PHASER, ALM_TUBE, ALM_PHASER}, {15, 70, 80, 60}, {5, 0, 0, 10}, 0, 5, 0, 25, 3, 45, 35, 1},       /* SYNTHWAVE */
     {{ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SAWS, ALM_SQUARE, ALM_SAW}, {ALM_FILTER, ALM_HIPASS, ALM_LADDER, ALM_FILTER, ALM_PHASER}, {5, 80, 90, 70}, {0, 5, 5, 15}, 15, 10, 0, 40, 5, 25, 40, 1},    /* TRANCE */
-    {{ALM_FM, ALM_SYNC, ALM_SAWS, ALM_VPS, ALM_PULSE, ALM_MULTI}, {ALM_LADDER, ALM_LADDER, ALM_FOLD, ALM_DRIVE, ALM_CRUSH}, {0, 60, 70, 25}, {0, 0, 0, -10}, 10, 40, 60, 0, 0, 10, 5, 0x13},  /* DUBSTEP */
+    {{ALM_FM, ALM_SYNC, ALM_SAWS, ALM_VPS, ALM_PULSE, ALM_MULTI}, {ALM_LADDER, ALM_LADDER, ALM_FOLD, ALM_DRIVE, ALM_FOLD}, {0, 60, 70, 25}, {0, 0, 0, -10}, 20, 40, 80, 0, 0, 10, 5, 0x13},  /* DUBSTEP */
     {{ALM_SINE, ALM_TRI, ALM_TABLE, ALM_SAW, ALM_SQUARE, ALM_MULTI}, {ALM_FILTER, ALM_FILTER, ALM_TUBE, ALM_FILTER, ALM_CRUSH}, {0, 65, 45, 40}, {0, -5, -10, 0}, -45, -15, 15, 0, 0, 10, 20, 1},  /* HIP-HOP */
     {{ALM_SQUARE, ALM_PULSE, ALM_SAW, ALM_FM, ALM_SYNC, ALM_SQUARE}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_CRUSH}, {0, 50, 50, 25}, {0, -10, -5, -15}, 5, 25, 20, 0, 0, 5, 10, 1},    /* ELECTRO */
     {{ALM_SAWS, ALM_MULTI, ALM_SAW, ALM_SQUARE, ALM_SAWS, ALM_VPS}, {ALM_LADDER, ALM_FILTER, ALM_DRIVE, ALM_FOLD, ALM_TUBE}, {0, 70, 70, 30}, {0, 0, 0, -5}, -5, 20, 25, 0, 0, 0, 0, 2},         /* DNB */
