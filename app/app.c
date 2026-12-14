@@ -1635,8 +1635,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             synth_assist_revert();
             printf("assist: reverted\n");
         } else if (w) {
+            int32_t rest = synth_assist_q(t, w - 1u);          /* where the word rests on this sound (the knob is absolute: 0 is not the sound as it is) */
             n = synth_assist_set(t, w - 1u, atoi(c));          /* live: the word at position C (-10..10) */
-            printf("assist %s %s: %u changes\n", b, c, n);
+            printf("assist %s %s: %u changes (rest %d)\n", b, c, n, (int)rest);
             n = synth_assist_changes(ln, 8u);
             for (i = 0; i < n && i < 8u; i++)
                 printf("   %s\n", ln[i]);
