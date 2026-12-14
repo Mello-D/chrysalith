@@ -1237,6 +1237,20 @@ static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page na
     for (i = a; i < b; i++)
         x = cv_text(x, y + 1, &FONT_XS, vw_tabname(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
 }
+/* a row's name on the grids' left strip: the spaces left out ("ENV 1" is ENV1), cut to fit the 30 px, the lit row bright */
+static void vw_rowname(const char *nm, int32_t my, uint16_t col)
+{
+    char t[12];
+    uint32_t n = 0;
+    for (; *nm && n < 10u; nm++)
+        if (*nm != ' ')
+            t[n++] = *nm;
+    t[n] = 0;
+    while (n > 1u && text_w(&FONT_T, t) > 30) {
+        t[--n] = 0;
+    }
+    cv_text(1, my - 6, &FONT_T, t, col);
+}
 /* a card of the grids: x, the strip's y (the card 13 below, 34 high, 50 wide), the setting (SYN_EDIT_NONE: crossed out corner to corner), its label over it, lit, a red card (a processor with no source), the value's colour */
 static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y, uint32_t ix, const char *txt, const char *l, int lit, uint32_t dead, uint16_t vcol)
 {
@@ -1329,9 +1343,7 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
         const int32_t y = ES_Y + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
         uint16_t cix[4];
         const char *clab[4];
-        char nb[4];
-        int_text((int32_t)(pi - r0) + 1, nb);
-        cv_text(1, my - 8, &FONT_B, nb, me ? c->hi : RGB(110, 120, 170));
+        vw_rowname(ge_page_name(tr, pg, pi), my, me ? c->hi : RGB(110, 120, 170));
         if (n > 4u)
             continue;
         ge_cols_at(tr, pg, pi, 0, 4, cix, clab);
@@ -1540,8 +1552,7 @@ static __attribute__((noinline)) void vw_glo_over(uint32_t tr)
     for (r = 0; r < 4u && (arp ? 0u : ui.gl_t) + r < nrow; r++) {
         const uint32_t row = (arp ? 0u : ui.gl_t) + r, me = row == lit;
         const int32_t y = ES_Y + (int32_t)r * 48;
-        int_text((int32_t)row + 1, nb);
-        cv_text(1, y + 13 + 17 - 8, &FONT_B, nb, me ? c->hi : RGB(110, 120, 170));
+        vw_rowname(arp ? AROW_N[row] : GROW_N[row], y + 13 + 17, me ? c->hi : RGB(110, 120, 170));
         for (k = 0; k < 4u; k++) {
             const int ok = arp || k < glo_n(row);
             const char *l = arp ? ARP_KNOB_N[row & 1u][k] : GLO_N[row][k];

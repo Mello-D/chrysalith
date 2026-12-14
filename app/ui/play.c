@@ -1906,6 +1906,8 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
 
 static void section_go(uint32_t s)                /* a section's button: its page; again, HOME's */
 {
+    if (ui.sec == s && (s == S_GLO || s == S_ARP))
+        return;                                       /* (one page each: the button again does nothing, the HOME button leaves) */
     if (ui.sec == s && s != S_HOME)
         s = S_HOME;
     ui.sec = (uint8_t)s;

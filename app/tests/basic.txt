@@ -428,6 +428,9 @@ wait 30
 expect swing 54
 tap GLO
 wait 30
+expect page 20                                     # (GLO again does nothing: one page, HOME is the way out)
+tap HOME
+wait 30
 expect page 0
 # Step 3, the track model; step 5, the layers. CHORDS (CALCITE) with every control at 0 is the preset as designed:
 # no layers. The CRYSTAL page (DESIGN §1.5): K1 GEM, K2 PATTERN (ctl0), K3 AGE (ctl1), K4 IMPURITY (ctl2)
@@ -884,6 +887,9 @@ turn K2 -1
 wait 30
 expect arpon 0
 tap ARP
+wait 80
+expect page 30                                     # (ARP again does nothing)
+tap HOME
 wait 80
 expect page 2
 # THE SONG (DESIGN.md §4.1, song/song.c). The music at 120 BPM (TRACKS' K4); SAVE opens PROJECT, ARRANGE, TRIM.
