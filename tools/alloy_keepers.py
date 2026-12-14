@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """ALLOY RANDOM's keep-this-seed list (2026-12-14): the rolls the user listened to and judged, kept in tools/alloy_keepers.txt, one a line:
-    RATING GENRE TYPE SEED SEED2 SIZE VOICES WEIGHT MODE  [note]
-RATING: + (a good one for the genre), - (wrong for it). GENRE, TYPE, WEIGHT and MODE are the names the RANDOM page shows (WEIGHT MID/LITE/HEAVY, MODE AUTO/MONO/POLY); SEED, SEED 2, SIZE and VOICES are the numbers it shows.
-usage: tools/alloy_keepers.py        renders each entry (the same seeds always give the same sound), measures it as tools/alloy_genre_check.py does, and for each genre and type lists the good ones' numbers
-                                     beside the wrong ones' and the genre's targets: what the good ones have in common is what the recipe should aim at."""
+    RATING CHARACTER TYPE SEED SEED2 SIZE VOICES WEIGHT MODE  [note]
+RATING: + (a good one for the genre), - (wrong for it). CHARACTER, TYPE, WEIGHT and MODE are the names the RANDOM page shows (WEIGHT MID/LITE/HEAVY, MODE AUTO/MONO/POLY); SEED, SEED 2, SIZE and VOICES are the numbers it shows.
+usage: tools/alloy_keepers.py        renders each entry (the same seeds always give the same sound), measures it as tools/alloy_char_check.py does, and for each character and type lists the good ones' numbers
+                                     beside the wrong ones' and the character's targets: what the good ones have in common is what the recipe should aim at."""
 import os, subprocess, sys, tempfile
 import numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = R + "/app/build/host"
 sys.path.insert(0, R + "/tools")
-import alloy_genre_check as gc
+import alloy_char_check as gc
 TYPES = ["ANY", "BASS", "LEAD", "PAD", "KEYS", "PLUCK", "FX", "ARP"]; WT = ["MID", "LITE", "HEAVY"]; MD = ["AUTO", "MONO", "POLY"]
 def entries():
     out = []
@@ -49,6 +49,6 @@ def main():
         if good:
             print("   good ones' medians: " + ", ".join("%s %.3g" % (k, float(np.median([m[k] for m in good]))) for k in keys))
         T = gc.TARGETS.get(gc.GN[g])
-        if T: print("   the genre's targets: " + ", ".join("%s %s-%s" % (k, *lim) for k, lim in T.items()))
+        if T: print("   the character's targets: " + ", ".join("%s %s-%s" % (k, *lim) for k, lim in T.items()))
 if __name__ == "__main__":
     main()

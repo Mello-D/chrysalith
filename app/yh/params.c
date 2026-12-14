@@ -419,8 +419,8 @@ static const char *const N_AL_TYPE[] = {"ANY", "BASS", "LEAD", "PAD", "KEYS", "P
 static const char *const N_AL_VOICES[] = {"4", "1", "2", "3", "4", "5", "6", "7", "8"};
 static const char *const N_AL_WEIGHT[] = {"MID", "LITE", "HEAVY"};
 static const char *const N_AL_MODE[] = {"AUTO", "MONO", "POLY"};
-static const char *const N_AL_GENRE[] = {"ANY", "FRENCH", "DISCO", "AMBIENT", "TECHNO", "SYNTH", "TRANCE", "DUBSTEP", "HIP-HOP", "ELECTRO", "DNB"};
-static const param_desc_t FMX_ALWT_D[3] = {{"WEIGHT", F_ENUM, 0, 0, 2, 0, N_AL_WEIGHT}, {"MODE", F_ENUM, 0, 0, 2, 0, N_AL_MODE}, {"GENRE", F_ENUM, 0, 0, 10, 0, N_AL_GENRE}};
+static const char *const N_AL_CHAR[] = {"ANY", "SOFT", "DARK", "WARM", "AIRY", "GLASSY", "THICK", "HARSH", "GRITTY", "LUSH", "PUNCHY"};
+static const param_desc_t FMX_ALWT_D[3] = {{"WEIGHT", F_ENUM, 0, 0, 2, 0, N_AL_WEIGHT}, {"MODE", F_ENUM, 0, 0, 2, 0, N_AL_MODE}, {"CHAR", F_ENUM, 0, 0, 10, 0, N_AL_CHAR}};
 static const param_desc_t FMX_ALV_D[5] = {{"VOICES", F_ENUM, 0, 0, 8, 0, N_AL_VOICES}, {"COST", F_INT, 0, 0, 99, 0, 0}, {"LEFT", F_INT, 0, -99, 99, 0, 0}, {"ROLL", F_INT, 0, 0, 99, 50, 0}, {"TYPE", F_ENUM, 0, 0, 7, 0, N_AL_TYPE}};
 static const param_desc_t *fmx_desc(uint32_t k)
 {

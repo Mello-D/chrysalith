@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""ALLOY RANDOM's GENRE check (2026-12-14): roll seeds of a GENRE on the host, hold a note, measure what comes out and compare it with the genre's targets.
+"""ALLOY RANDOM's CHARACTER check (2026-12-14): roll seeds of a CHARACTER on the host, hold a note, measure what comes out and compare it with the genre's targets.
 Measured per roll: BRIGHT (spectral centroid, Hz, the held note), HARSH (the share of the energy above 4 kHz), LOW (the share below 250 Hz), ATTACK (ms to 90 % of the peak level),
-TAIL (dB of the level 300 ms after the key is let go against the held level), MOVE (std of the centroid over 200 ms windows / its mean). (Not measured: WIDTH, since the host renders the same signal left and right, so a genre's stereo spread is for the unit.)
-The TARGETS are conventions of the genres written down here as ranges: they are a starting point to argue with, not a truth (edit them below, or say which are wrong); the listening is the user's.
-usage: tools/alloy_genre_check.py [N seeds per genre, default 24] [TYPE 0..7, default 0 = ANY] [GENRE 0..10 only]"""
+TAIL (dB of the level 300 ms after the key is let go against the held level), MOVE (std of the centroid over 200 ms windows / its mean). (Not measured: WIDTH, since the host renders the same signal left and right, so a character's stereo spread is for the unit.)
+The TARGETS are the acoustic correlates of each character word, written down here as ranges: they are a starting point to argue with, not a truth (edit them below, or say which are wrong); the listening is the user's.
+usage: tools/alloy_char_check.py [N seeds per character, default 24] [TYPE 0..7, default 0 = ANY] [CHARACTER 0..10 only]"""
 import os, subprocess, sys, wave, struct, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = R + "/app/build/host"
 SR = 44100
-GN = ["ANY", "FRENCH", "DISCO", "AMBIENT", "TECHNO", "SYNTH", "TRANCE", "DUBSTEP", "HIP-HOP", "ELECTRO", "DNB"]
-# genre: {metric: (lo, hi)}; a missing side is open. The ids: TYPE 4602, GENRE 4609 (P_COUNT + FX_ALY, FX_ALGN).
+GN = ["ANY", "SOFT", "DARK", "WARM", "AIRY", "GLASSY", "THICK", "HARSH", "GRITTY", "LUSH", "PUNCHY"]
+# character: {metric: (lo, hi)}; a missing side is open. The ids: TYPE 4602, CHARACTER 4609 (P_COUNT + FX_ALY, FX_ALCH).
 TARGETS = {
-    "FRENCH":  {"bright": (500, 3500), "attack": (0, 80), "move": (0.04, 9)},
-    "DISCO":   {"bright": (400, 2800), "attack": (0, 50), "harsh": (0, 0.08)},
-    "AMBIENT": {"bright": (0, 2600), "attack": (120, 9999), "move": (0.05, 9), "tail": (-12, 9)},
-    "TECHNO":  {"bright": (700, 6000), "attack": (0, 25), "harsh": (0.06, 1)},
-    "SYNTH":   {"bright": (700, 3800), "attack": (0, 150)},
-    "TRANCE":  {"bright": (1500, 7000), "attack": (0, 120), "low": (0, 0.22)},
-    "DUBSTEP": {"bright": (1200, 9000), "harsh": (0.07, 1), "move": (0.08, 9)},
-    "HIP-HOP": {"bright": (0, 3200), "harsh": (0, 0.05), "attack": (0, 50)},
-    "ELECTRO": {"bright": (900, 6000), "attack": (0, 25), "harsh": (0.05, 1)},
-    "DNB":     {"bright": (300, 4500), "attack": (0, 40), "low": (0.12, 1)},
+    "SOFT":   {"bright": (0, 2500), "harsh": (0, 0.02), "attack": (30, 9999)},
+    "DARK":   {"bright": (0, 1800), "harsh": (0, 0.01)},
+    "WARM":   {"bright": (400, 2600), "harsh": (0, 0.02), "low": (0.1, 1)},
+    "AIRY":   {"bright": (1800, 9999), "harsh": (0.01, 1), "attack": (40, 9999)},
+    "GLASSY": {"bright": (2500, 9999), "low": (0, 0.3), "harsh": (0.005, 1)},
+    "THICK":  {"bright": (600, 4000), "low": (0.12, 1)},
+    "HARSH":  {"bright": (2500, 9999), "harsh": (0.07, 1)},
+    "GRITTY": {"bright": (1200, 8000), "harsh": (0.03, 1)},
+    "LUSH":   {"attack": (40, 9999), "move": (0.08, 9), "tail": (-20, 9)},
+    "PUNCHY": {"bright": (800, 6000), "attack": (0, 25)},
 }
 def measure(ty, gn, seed, note, hold=2400):
     size = 3 + seed * 7 % 6
@@ -63,8 +63,8 @@ def main():
     note = 0x2d if ty == 1 else 0x39
     gl = [only] if only is not None else range(11)
     keys = ["bright", "harsh", "low", "attack", "tail", "move"]
-    print("TYPE %s, note %02x, %d seeds a genre.  medians; then, for the genre's targets, the share of rolls inside each (and all of them)" % (["ANY", "BASS", "LEAD", "PAD", "KEYS", "PLUCK", "FX", "ARP"][ty], note, n))
-    print("%-8s %7s %6s %6s %7s %6s %6s" % ("GENRE", "BRIGHT", "HARSH", "LOW", "ATTACK", "TAIL", "MOVE"))
+    print("TYPE %s, note %02x, %d seeds a character.  medians; then, for the character's targets, the share of rolls inside each (and all of them)" % (["ANY", "BASS", "LEAD", "PAD", "KEYS", "PLUCK", "FX", "ARP"][ty], note, n))
+    print("%-8s %7s %6s %6s %7s %6s %6s" % ("CHAR", "BRIGHT", "HARSH", "LOW", "ATTACK", "TAIL", "MOVE"))
     for g in gl:
         with ThreadPoolExecutor(4) as ex:
             rs = [r for r in ex.map(lambda s: measure(ty, g, s, note), range(1, n + 1)) if r]
@@ -75,10 +75,9 @@ def main():
         T = TARGETS.get(GN[g])
         if T:
             T = dict(T)
-            if ty == 3:                                                   # (a pad's envelope is the type's: only a slow attack is asked of any genre)
+            if ty == 3:                                                   # (a pad's envelope is the type's: only a slow attack is asked, and not of PUNCHY)
                 T["attack"] = (100, 9999)
-            if ty == 1 and GN[g] == "AMBIENT":                            # (a long drone)
-                T["attack"] = (60, 9999); T["tail"] = (-15, 9)
+                if GN[g] == "PUNCHY": T.pop("attack")
             parts = []
             for k, lim in T.items():
                 parts.append("%s %d%%" % (k, 100 * sum(ok(r[k], lim) for r in rs) // len(rs)))

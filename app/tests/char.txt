@@ -1,4 +1,4 @@
-# GENRE (2026-12-14): a RANDOM setting beside TYPE; it lives in slot 6's first word (bits 9..12, P_AL0 + 18 = 344) and a roll keeps it
+# CHARACTER (2026-12-14): a RANDOM setting beside TYPE; it lives in slot 6's first word (bits 9..12, P_AL0 + 18 = 344) and a roll keeps it
 wait 600
 sound 0 ALLOY ALLOY INIT
 wait 300

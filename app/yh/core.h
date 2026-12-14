@@ -349,8 +349,8 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        FX_ALX5, FX_ALX8 = FX_ALX5 + 3,
        /* RANDOM's WEIGHT (0 MID, 1 LITE, 2 HEAVY) and MODE (0 AUTO, 1 MONO, 2 POLY) (2026-12-12): slot 5's first word, bits 9..10 and 11..12 */
        FX_ALWT, FX_ALMD,
-       /* RANDOM's GENRE (2026-12-14: 0 ANY, 1..10 the genres): slot 6's first word, bits 9..12 */
-       FX_ALGN, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
+       /* RANDOM's CHARACTER (2026-12-14: 0 ANY, 1..10 the characters): slot 6's first word, bits 9..12 */
+       FX_ALCH, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
