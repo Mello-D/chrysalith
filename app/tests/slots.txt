@@ -167,3 +167,16 @@ turn SELECT -1
 expect erow 4
 shot glo-grid.png
 tap HOME
+
+# ARP as the same grid (2026-12-14): two rows (ARP, FEEL); SELECT the row (round), K1 along it, K2 the value
+tap ARP
+wait 30
+expect erow 0
+turn SELECT 1
+expect erow 1
+turn SELECT 1
+expect erow 0
+turn K1 9
+expect gdc 3
+shot arp-grid.png
+tap HOME

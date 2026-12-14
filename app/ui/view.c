@@ -1082,19 +1082,6 @@ static void vw_pr_over(uint32_t tr)
  * shown, each card as the page bar's (its label "K2 RATIO", its word, a bar): a row's name and its place ("3/8") over
  * it; the lit row bright (K1..K4 turn it; SELECT moves it, the rows scrolling to keep it second where they can); an
  * edit (EDIT ENV LFO) its label in the gem's colour and a mark */
-#define RW_Y0 62                                     /* the first row's top; a row's height; rows shown */
-#define RW_RH 57
-#define RW_N 3u
-#define RW_CY 13                                     /* (a row's cards, under its name) */
-typedef int (*vw_cell_fn)(uint32_t tr, uint32_t row, uint32_t k, const char **name, char *w, int32_t *bar, int *ed);
-typedef void (*vw_rname_fn)(uint32_t tr, uint32_t row, char *t);
-static uint32_t vw_rows_top(uint32_t n, uint32_t lit)   /* the first row shown */
-{
-    int32_t t = (int32_t)lit - 1;
-    if (t > (int32_t)n - (int32_t)RW_N)
-        t = (int32_t)n - (int32_t)RW_N;
-    return t < 0 ? 0u : (uint32_t)t;
-}
 /* FX held (DESIGN.md §1.5.4): K3 K4's cards, on any page of cards or rows, AGE's and IMPURITY's effect and amount */
 static int vw_fx_card(uint32_t tr, uint32_t k, const char **name, char *w, int32_t *bar)
 {
@@ -1106,75 +1093,6 @@ static int vw_fx_card(uint32_t tr, uint32_t k, const char **name, char *w, int32
     text_cat(w, ctl_word(tr, k));
     *bar = set.ctl[tr][(k - 1u) % CR_NCTL];          /* (K2..K4 are ctl[0..2]) */
     return 1;
-}
-
-static __attribute__((noinline)) void vw_rows_panels(uint32_t tr, uint32_t n, uint32_t lit, vw_cell_fn cell)
-{
-    uint32_t top = vw_rows_top(n, lit), r, k;
-    char w[32];
-    const char *nm;
-    int32_t b;
-    int ed;
-    g_origin(0.0f, (float)-vw_y0);
-    g_mode(G_MAX);
-    vw_dim(0, VW_HEAD, 240, 240 - VW_HEAD, 52u);          /* the rows: the lattice dim behind them */
-    for (r = 0; r < RW_N && top + r < n; r++) {
-        int32_t y = RW_Y0 + (int32_t)r * RW_RH + RW_CY;
-        float on = top + r == lit ? 1.0f : 0.0f;
-        if (!vw_in(y, VW_RCARD_H + 1))
-            continue;
-        for (k = 0; k < 4u; k++) {
-            float cx = 4.5f + (float)k * 58.0f, cy = (float)y + 0.5f, by = cy + (float)VW_RCARD_H - 5.5f,
-                  bw = (float)VW_CARD_W - 13.0f;
-            ed = 0;
-            if (!(top + r == lit && vw_fx_card(tr, k, &nm, w, &b)) && !cell(tr, top + r, k, &nm, w, &b, &ed))
-                continue;
-            vw_dim(4 + (int32_t)k * 58, y, VW_CARD_W, VW_RCARD_H, 70u);
-            vw_rrect(cx, cy, VW_CARD_W - 1.0f, VW_RCARD_H - 1.0f, 4.0f, 0.24f + 0.38f * on);
-            vw_cardword(cx + 4.0f, cy + 16.0f, (float)VW_CARD_W - 9.0f, w, 0.5f + 0.47f * on);
-            if (b >= 0) {
-                g_line(cx + 6.0f, by, cx + 6.0f + bw, by, 2.6f, 0.14f + 0.06f * on);
-                if (b)
-                    g_line(cx + 6.0f, by, cx + 6.0f + bw * (float)b / 127.0f, by, 2.6f, 0.36f + 0.3f * on);
-            }
-        }
-    }
-    if (vw_in(VW_TABS, VW_TABS_H))
-        vw_dim(0, VW_TABS, 240, VW_TABS_H, 40u);
-    g_origin(0.0f, 0.0f);
-}
-static __attribute__((noinline)) void vw_rows_over(uint32_t tr, uint32_t n, uint32_t lit, vw_cell_fn cell,
-                                                   vw_rname_fn rname)
-{
-    const cr_crystal_t *c = CRYSTAL(tr);
-    uint32_t top = vw_rows_top(n, lit), r, k;
-    char t[40], w[32];
-    const char *nm;
-    int32_t b;
-    int ed;
-    for (r = 0; r < RW_N && top + r < n; r++) {
-        int32_t y = RW_Y0 + (int32_t)r * RW_RH, on = top + r == lit;
-        uint16_t dim = RGB(110, 120, 170);
-        if (!vw_in(y, RW_RH))
-            continue;
-        rname(tr, top + r, t);                            /* the row's name; its place, "3/8" */
-        cv_text(8, y + 1, &FONT_T, t, on ? c->hi : dim);
-        t[0] = 0;
-        int_text((int32_t)(top + r) + 1, t);
-        text_cat(t, "/");
-        int_text((int32_t)n, w);
-        text_cat(t, w);
-        cv_text(232 - text_w(&FONT_T, t), y + 1, &FONT_T, t, on ? c->hi : dim);
-        for (k = 0; k < 4u; k++) {
-            int32_t cx = 4 + (int32_t)k * 58, cy = y + RW_CY;
-            ed = 0;
-            if (!(on && vw_fx_card(tr, k, &nm, w, &b)) && !cell(tr, top + r, k, &nm, w, &b, &ed))
-                continue;
-            vw_klabel(cx, cy + 2, k, nm, ed ? c->hi : on ? c->main : dim);
-            if (ed)                                       /* (an edit: a mark in the card's corner) */
-                cv_rect(cx + VW_CARD_W - 7, cy + 4, 3, 3, c->hi);
-        }
-    }
 }
 
 /* EDIT ENV LFO: the sound's own pages (the user's redesign, 2026-12-08). SELECT turns the page; K1 scrolls its columns; K2 K3 K4 are
@@ -1278,6 +1196,8 @@ static const char *vw_tabname(uint32_t tr, uint32_t pg, uint32_t i)
     uint32_t a;
     if (pg == 0xFFu)
         return GROW_N[i];
+    if (pg == 0xFEu)
+        return AROW_N[i];
     if (pg == 0u && sl_alloy(tr)) {
         (void)sl_groups(tr, &a, i, &nm);
         return nm;
@@ -1287,7 +1207,7 @@ static const char *vw_tabname(uint32_t tr, uint32_t pg, uint32_t i)
 static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page names as HOME's band: five at most, the one shown lit, the row following it */
 {
     const cr_crystal_t *c = CRYSTAL(tr);
-    uint32_t glo = pg == 0xFFu, np = glo ? NGROW : ge_pages(tr, pg), act = glo ? ui.grow : ed_page(tr, pg), a, b, i;
+    uint32_t glo = pg >= 0xFEu, np = pg == 0xFFu ? NGROW : pg == 0xFEu ? NAROW : ge_pages(tr, pg), act = pg == 0xFFu ? ui.grow : pg == 0xFEu ? ui.arow : ed_page(tr, pg), a, b, i;
     int32_t w = 0, x, avail = 196;
     if (pg == 0u && sl_alloy(tr)) {                                   /* (ALLOY: its groups, SLOTS first) */
         const char *nm;
@@ -1589,44 +1509,65 @@ static void view_ed_tick(void)
     }
 }
 
-/* GLO: its five rows (play.c GLO_N, glo_cell) as the EDIT grid: four rows at a time, the band under the head names the lit row, SELECT the row, K1 along it, K2 the value */
+/* GLO and ARP: their rows (play.c GLO_N / ARP_KNOB_N, glo_cell / arp_text) as the EDIT grid: four rows at a time, the band under the head names the lit row, SELECT the row, K1 along it, K2 the value */
 static __attribute__((noinline)) void vw_glo_over(uint32_t tr)
 {
     const cr_crystal_t *c = CRYSTAL(tr);
+    const int arp = vw_page() == PG_ARP;
+    const uint32_t nrow = arp ? NAROW : NGROW, lit = arp ? ui.arow : ui.grow;
     uint32_t k, r;
     char w[32], nb[4];
     int32_t b;
-    if (vw_in(0, VW_HEAD - VW_TABS_H)) {                  /* the head: GLO, all the tracks; no gem */
-        cv_text(8, 2, &FONT_B, "GLO", c->hi);
-        cv_text(120 - text_w(&FONT_XS, "ALL TRACKS") / 2, 3, &FONT_XS, "ALL TRACKS", C_WHITE);
-        vw_ed_tabs(tr, 0xFFu, 22);
+    if (vw_in(0, VW_HEAD - VW_TABS_H)) {                  /* the head: GLO, all the tracks, no gem; ARP, this track and its preset */
+        cv_text(8, 2, &FONT_B, arp ? "ARP" : "GLO", c->hi);
+        if (arp) {
+            const char *pn = synth_preset_name(INST(tr)->engine, set.preset[tr]);
+            int32_t x;
+            nb[0] = 'T';
+            nb[1] = (char)('1' + tr);
+            nb[2] = 0;
+            x = cv_text(52, 3, &FONT_XS, nb, TR_RGB[tr]) + 8;
+            cv_text(x, 3, text_w(&FONT_XS, pn) + x <= 230 ? &FONT_XS : &FONT_T, pn, C_WHITE);
+        } else {
+            cv_text(120 - text_w(&FONT_XS, "ALL TRACKS") / 2, 3, &FONT_XS, "ALL TRACKS", C_WHITE);
+        }
+        vw_ed_tabs(tr, arp ? 0xFEu : 0xFFu, 22);
     }
     if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
         return;
-    glo_fix();
-    for (r = 0; r < 4u && ui.gl_t + r < NGROW; r++) {
-        const uint32_t row = ui.gl_t + r, me = row == ui.grow;
+    if (!arp)
+        glo_fix();
+    for (r = 0; r < 4u && (arp ? 0u : ui.gl_t) + r < nrow; r++) {
+        const uint32_t row = (arp ? 0u : ui.gl_t) + r, me = row == lit;
         const int32_t y = ES_Y + (int32_t)r * 48;
         int_text((int32_t)row + 1, nb);
         cv_text(1, y + 13 + 17 - 8, &FONT_B, nb, me ? c->hi : RGB(110, 120, 170));
         for (k = 0; k < 4u; k++) {
-            glo_cell(row, k, w, &b);
-            vw_gcard(tr, 32 + (int32_t)k * 52, y, k < glo_n(row) ? 0u : SYN_EDIT_NONE, k < glo_n(row) ? w : 0, GLO_N[row][k], me && k == ui.gd_c, 0,
-                     me ? C_WHITE : RGB(160, 168, 210));
+            const int ok = arp || k < glo_n(row);
+            const char *l = arp ? ARP_KNOB_N[row & 1u][k] : GLO_N[row][k];
+            if (arp)
+                arp_text(tr, row, k, w, &b);
+            else
+                glo_cell(row, k, w, &b);
+            vw_gcard(tr, 32 + (int32_t)k * 52, y, ok ? 0u : SYN_EDIT_NONE, ok ? w : 0, l, me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
     }
 }
 static void view_glo_tick(void)                           /* the words shown (CPU is live): drawn again when one changes */
 {
-    uint32_t h = (ui.grow | (uint32_t)ui.gd_c << 4 | (uint32_t)ui.gl_t << 8) * 0x9E3779B1u, k, i, r;
+    const int arp = vw_page() == PG_ARP;
+    uint32_t h = ((arp ? ui.arow : ui.grow) | (uint32_t)ui.gd_c << 4 | (uint32_t)ui.gl_t << 8) * 0x9E3779B1u, k, i, r;
     char w[32];
     int32_t b;
     static uint32_t seen;
-    if (vw_page() != PG_GLO || ui.ask || ui.layer)
+    if ((vw_page() != PG_GLO && !arp) || ui.ask || ui.layer)
         return;
-    for (r = 0; r < NGROW; r++)
+    for (r = 0; r < (arp ? NAROW : NGROW); r++)
         for (k = 0; k < 4u; k++) {
-            glo_cell(r, k, w, &b);
+            if (arp)
+                arp_text(set.sel, r, k, w, &b);
+            else
+                glo_cell(r, k, w, &b);
             for (i = 0; w[i]; i++)
                 h = (h ^ (uint8_t)w[i]) * 0x01000193u;
             h = (h ^ (uint32_t)(b + 1)) * 0x01000193u;
@@ -1636,37 +1577,6 @@ static void view_glo_tick(void)                           /* the words shown (CP
         seen = h;
         vw_mark(0, 240);
     }
-}
-
-/* ARP: its two rows, ARP and FEEL (play.c ARP_KNOB_N, arp_text), as GLO's */
-static int vw_arp_cell(uint32_t tr, uint32_t row, uint32_t k, const char **name, char *w, int32_t *bar, int *ed)
-{
-    *name = ARP_KNOB_N[row & 1u][k & 3u];
-    arp_text(tr, row & 1u, k & 3u, w, bar);
-    *ed = 0;
-    return 1;
-}
-static void vw_arp_rname(uint32_t tr, uint32_t row, char *t)
-{
-    (void)tr;
-    t[0] = 0;
-    text_cat(t, AROW_N[row & 1u]);
-}
-static uint32_t vw_arp_sig(uint32_t tr)               /* what ARP's ink shows: the lit row, the words */
-{
-    uint32_t s = ui.arow * 0x9E3779B1u, r, k, i;
-    char w[32];
-    const char *n;
-    int32_t b;
-    int ed;
-    for (r = 0; r < NAROW; r++)
-        for (k = 0; k < 4u; k++) {
-            vw_arp_cell(tr, r, k, &n, w, &b, &ed);
-            for (i = 0; w[i]; i++)
-                s = (s ^ (uint8_t)w[i]) * 0x01000193u;
-            s = (s ^ (uint32_t)(b + 1)) * 0x01000193u;
-        }
-    return s;
 }
 
 /* ---------------------------------------------------------------------------------------- the other pages --- */
@@ -1763,10 +1673,8 @@ static uint32_t pg_signature(uint32_t tr, uint32_t pg)   /* what a page's ink sh
     int32_t b;
     if (pg == PG_MIXER || pg == PG_TRACKS)                /* (the strips, rows: every track's) */
         s ^= tr ^ (uint32_t)set.mute << 8 ^ (uint32_t)set.solo << 12;
-    if (pg == PG_GLO)
+    if (pg == PG_GLO || pg == PG_ARP)
         return s;
-    if (pg == PG_ARP)
-        return s ^ vw_arp_sig(tr);
     if (!vw_cards_page(pg) || pg == PG_CRYSTAL)
         return s;
     for (k = 0; k < 4u; k++) {
@@ -2578,7 +2486,7 @@ static void vw_pg_over(uint32_t tr, uint32_t pg)
         return;
     }
     if (pg == PG_ARP) {
-        vw_rows_over(tr, NAROW, ui.arow, vw_arp_cell, vw_arp_rname);
+        vw_glo_over(tr);
         return;
     }
     if (vw_cards_page(pg)) {
@@ -2650,16 +2558,12 @@ static void vw_panels(uint32_t tr)
         vw_ed_panels(tr);
         return;
     }
-    if (vw_page() == PG_GLO) {
+    if (vw_page() == PG_GLO || vw_page() == PG_ARP) {
         vw_ed_panels(tr);
         return;
     }
     if (vw_page() == PG_ASSIST) {
         vw_as_panels();
-        return;
-    }
-    if (vw_page() == PG_ARP) {
-        vw_rows_panels(tr, NAROW, ui.arow, vw_arp_cell);
         return;
     }
     if (vw_page() != PG_CRYSTAL) {
@@ -2975,7 +2879,7 @@ static void vw_head_preset(uint32_t tr, int32_t room)
 
 /* the settings pages' own heads (the user, 2026-11-30: where it makes sense): the page's name, its place on the right,
  * under the name the track and its preset (GLO: all the tracks) */
-static int vw_own_head(uint32_t pg) { return pg == PG_SCALE || pg == PG_ARP || vw_seq_page(pg) || vw_song_page(pg); }
+static int vw_own_head(uint32_t pg) { return pg == PG_SCALE || vw_seq_page(pg) || vw_song_page(pg); }
 static void vw_head_own(uint32_t tr, uint32_t pg)
 {
     const cr_crystal_t *c = CRYSTAL(tr);
@@ -2993,9 +2897,9 @@ static void vw_head_own(uint32_t tr, uint32_t pg)
     if (pg == PG_SCALE) {                                 /* the root, and the chord set */
         text_cat(m, PC_N[set.root]);
         synth_chord_set_name(set.chord_set, s);
-    } else if (pg == PG_GLO || pg == PG_ARP) {            /* the row: 3 OF 5 */
-        uint32_t n = pg == PG_GLO ? NGROW : NAROW;
-        int_text((int32_t)(pg == PG_GLO ? ui.grow : ui.arow) + 1, m);
+    } else if (pg == PG_GLO) {                            /* the row: 3 OF 5 */
+        const uint32_t n = NGROW;
+        int_text((int32_t)ui.grow + 1, m);
         text_cat(s, "OF ");
         int_text((int32_t)n, s + 3);
     } else if (vw_seq_page(pg)) {                         /* the step under the cursor: 5 OF 16 */
@@ -3027,11 +2931,11 @@ static void vw_over(uint32_t tr)
     uint32_t i, k;
     char t[32], s[24];
     int32_t x, sw;
-    if (vw_in(0, VW_HEAD - VW_TABS_H) && vw_page() != PG_EDIT && vw_page() != PG_GLO)
+    if (vw_in(0, VW_HEAD - VW_TABS_H) && vw_page() != PG_EDIT && vw_page() != PG_GLO && vw_page() != PG_ARP)
         vw_icon(set.crystal[tr], 4, 40);                  /* the gem, left of the head's text (not on EDIT ENV LFO: the page names have the room) */
     if (vw_own_head(vw_page()) && vw_in(0, VW_HEAD - VW_TABS_H))
         vw_head_own(tr, vw_page());
-    else if (!vw_pr_mode() && vw_page() != PG_EDIT && vw_page() != PG_GLO && vw_in(0, VW_HEAD - VW_TABS_H)) {   /* the head, the same on CRYSTAL, TRACKS, MIXER (and the pages without their own) (the user, 2026-11-30): the
+    else if (!vw_pr_mode() && vw_page() != PG_EDIT && vw_page() != PG_GLO && vw_page() != PG_ARP && vw_in(0, VW_HEAD - VW_TABS_H)) {   /* the head, the same on CRYSTAL, TRACKS, MIXER (and the pages without their own) (the user, 2026-11-30): the
                                                            * preset and the chord (or the note held), under them the track,
                                                            * the tempo, the chord set. No page's title, no messages */
         s[0] = 0;
@@ -3103,7 +3007,7 @@ tabs:
         goto stats;
     {                                                     /* the pages, centred under the head */
         int32_t w = 0, gap = 10;
-        if (ED_SEC(ui.sec) || vw_page() == PG_GLO)        /* (EDIT ENV LFO GLO: the band is in the head, vw_ed_tabs) */
+        if (ED_SEC(ui.sec) || vw_page() == PG_GLO || vw_page() == PG_ARP)   /* (EDIT ENV LFO GLO ARP: the band is in the head, vw_ed_tabs) */
             goto stats;
         for (i = 0; i < SEC_NP[ui.sec]; i++)
             w += text_w(&FONT_XS, PAGE_N[ui.sec][i]) + gap;

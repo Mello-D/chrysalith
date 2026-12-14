@@ -1362,6 +1362,14 @@ static void arp_knob(uint32_t tr, uint32_t pg, uint32_t k, int32_t e)
     app_say(ARP_KNOB_N[pg & 1u][k & 3u], w);
 }
 
+static void arp_say(uint32_t tr)                  /* the lit setting: its label and word */
+{
+    char w[24];
+    int32_t bar;
+    arp_text(tr, ui.arow, ui.gd_c, w, &bar);
+    app_say(ARP_KNOB_N[ui.arow & 1u][ui.gd_c & 3u], w);
+}
+
 /* GLO (the user, 2026-11-29: one page, was GLO SPACE MENU): rows of four as EDIT's, SELECT the row lit, K1..K4 its
  * four. TIME; SPACE; KEYS (the keys' velocity as played or fixed, its curve, the fixed level; LEDS, Yehnah's MENU >
  * LEDS); CPU (the audio's CPU now, the worst half, the dropouts, the voices cut: any knob resets them) */
@@ -1826,8 +1834,13 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
         sp_knob(tr, ui.page[S_SEQ], i, e);
     } else if (ui.sec == S_SONG) {
         song_knob(ui.page[S_SONG], i, e);
-    } else if (ui.sec == S_ARP) {
-        arp_knob(tr, ui.arow, i, e);
+    } else if (ui.sec == S_ARP) {                     /* ARP as the grid: K1 along the row, K2 the value */
+        if (i == 0u) {
+            ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, 3);
+            arp_say(tr);
+        } else if (i == 1u) {
+            arp_knob(tr, ui.arow, ui.gd_c, e);
+        }
     } else if (ui.sec == S_SCL) {
         if (i == 0u)
             set_step(e);
@@ -2085,8 +2098,8 @@ static void input(void)
         } else if (k == EN_SELECT && ui.sec == S_GLO) {   /* GLO: the row lit */
             glo_select(e);
         } else if (k == EN_SELECT && ui.sec == S_ARP) {   /* ARP: the row lit */
-            ui.arow = (uint8_t)clamp((int32_t)ui.arow + e, 0, (int32_t)NAROW - 1);
-            app_say(AROW_N[ui.arow], ui.arow ? "2/2" : "1/2");
+            ui.arow = (uint8_t)((((int32_t)ui.arow + e) % (int32_t)NAROW + (int32_t)NAROW) % (int32_t)NAROW);
+            arp_say(set.sel);
         } else if (k == EN_SELECT) {                  /* the section's pages, round */
             int32_t np = SEC_NP[ui.sec];
             if (np > 1) {

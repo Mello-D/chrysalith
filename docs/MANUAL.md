@@ -112,8 +112,7 @@ its value.
 | EDIT, ENV, LFO | the engine's own rows (they differ by engine, §7) |
 | SEQ | STEP, NOTE, SPICE, IDEA |
 
-On ARP, **one page is a list of rows of four**: SELECT moves the lit row and K1 to K4 are its four settings. EDIT, ENV, LFO and GLO are a grid
-instead: SELECT the row, K1 along it, K2 the value.
+EDIT, ENV, LFO, GLO and ARP are a grid: SELECT the row, K1 along it, K2 the value.
 
 ---
 

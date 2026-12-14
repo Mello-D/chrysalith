@@ -842,14 +842,17 @@ wait 80
 expect page 30
 expect arp0 0
 expect arpon 0
-turn K1 1
+ecur 1
+turn K2 1
 wait 30
 expect arp0 1
 expect arpon 1
+ecur 2
 turn K2 -1
 wait 30
 expect arp1 12
-turn K4 1
+ecur 4
+turn K2 1
 wait 30
 expect arp3 68
 key 0 down 100
@@ -861,18 +864,23 @@ turn SELECT 1
 wait 80
 expect page 30
 expect erow 1
-turn K3 1
+ecur 3
+turn K2 1
 wait 30
 expect arp6 1
-turn K4 1
+ecur 4
+turn K2 1
 wait 30
 expect arp7 1
 shot arp-feel.png
-turn K3 -1
-turn K4 -1
+ecur 3
+turn K2 -1
+ecur 4
+turn K2 -1
 turn SELECT -1
 wait 30
-turn K1 -1
+ecur 1
+turn K2 -1
 wait 30
 expect arpon 0
 tap ARP
