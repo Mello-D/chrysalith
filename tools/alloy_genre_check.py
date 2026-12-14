@@ -72,6 +72,11 @@ def main():
         print("%-8s %7.0f %6.3f %6.3f %7.0f %6.1f %6.3f" % (GN[g], med["bright"], med["harsh"], med["low"], med["attack"], med["tail"], med["move"]))
         T = TARGETS.get(GN[g])
         if T:
+            T = dict(T)
+            if ty == 3:                                                   # (a pad's envelope is the type's: only a slow attack is asked of any genre)
+                T["attack"] = (100, 9999)
+            if ty == 1 and GN[g] == "AMBIENT":                            # (a long drone)
+                T["attack"] = (60, 9999); T["tail"] = (-15, 9)
             parts = []
             for k, lim in T.items():
                 parts.append("%s %d%%" % (k, 100 * sum(ok(r[k], lim) for r in rs) // len(rs)))
