@@ -2673,6 +2673,11 @@ int app_expect(const char *what, int *got)
     }
     else if (!strcmp(what, "slon"))                   /* ALLOY's SLOTS grid: shown, the slot lit, the setting lit, the first setting and slot on screen */
         *got = sl_on(set.sel);
+    else if (!strcmp(what, "slv")) {                  /* .. the lit setting's value (-999: an X) */
+        const char *l;
+        const uint32_t ix = synth_edit_slotcell(set.sel, ui.sl_r, ui.sl_c, &l);
+        *got = ix == SYN_EDIT_NONE ? -999 : (int)ge_value(set.sel, ix);
+    }
     else if (!strcmp(what, "slr"))
         *got = ui.sl_r;
     else if (!strcmp(what, "slc"))

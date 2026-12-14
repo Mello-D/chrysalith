@@ -1251,11 +1251,48 @@ static float vw_ed_start(uint32_t n)                      /* the first box of th
     float s = ed_pos - 3.0f, mx = n > 9u ? (float)(n - 9u) : 0.0f;
     return s < 0.0f ? 0.0f : s > mx ? mx : s;
 }
+/* ALLOY's page groups for the band: 0 SLOTS, then each run of pages with one name; the group lit, and the name of group `want` */
+static uint32_t sl_groups(uint32_t tr, uint32_t *act, uint32_t want, const char **name)
+{
+    const uint32_t n = ge_pages(tr, 0), cur = ed_page(tr, 0);
+    uint32_t p, g = 0;
+    const char *prev = 0;
+    *act = ui.sl_on ? 0u : 0xFFFFu;
+    *name = "SLOTS";
+    for (p = 0; p < n; p++) {
+        const char *nm = ge_page_name(tr, 0, p);
+        if (!prev || !sl_same(nm, prev)) {
+            g++;
+            if (g == want)
+                *name = nm;
+        }
+        prev = nm;
+        if (p == cur && !ui.sl_on)
+            *act = g;
+    }
+    return g + 1u;
+}
+static const char *vw_tabname(uint32_t tr, uint32_t pg, uint32_t i)
+{
+    const char *nm;
+    uint32_t a;
+    if (pg == 0xFFu)
+        return GROW_N[i];
+    if (pg == 0u && sl_alloy(tr)) {
+        (void)sl_groups(tr, &a, i, &nm);
+        return nm;
+    }
+    return ge_page_name(tr, pg, i);
+}
 static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page names as HOME's band: five at most, the one shown lit, the row following it */
 {
     const cr_crystal_t *c = CRYSTAL(tr);
     uint32_t glo = pg == 0xFFu, np = glo ? NGROW : ge_pages(tr, pg), act = glo ? ui.grow : ed_page(tr, pg), a, b, i;
     int32_t w = 0, x, avail = 196;
+    if (pg == 0u && sl_alloy(tr)) {                                   /* (ALLOY: its groups, SLOTS first) */
+        const char *nm;
+        np = sl_groups(tr, &act, 0xFFFFu, &nm);
+    }
     cv_rect(0, y, 240, 16, RGB(38, 38, 42));
     a = act > 2u ? act - 2u : 0u;
     b = a + 5u > np ? np : a + 5u;
@@ -1264,7 +1301,7 @@ static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page na
     for (;;) {
         w = 0;
         for (i = a; i < b; i++)
-            w += text_w(&FONT_XS, glo ? GROW_N[i] : ge_page_name(tr, pg, i)) + 10;
+            w += text_w(&FONT_XS, vw_tabname(tr, pg, i)) + 10;
         if (w - 10 <= avail || b - a <= 1u)
             break;
         if (act - a > b - 1u - act)
@@ -1278,7 +1315,75 @@ static void vw_ed_tabs(uint32_t tr, uint32_t pg, int32_t y)       /* the page na
     if (b < np)
         cv_text(230, y + 1, &FONT_XS, ">", c->hi);
     for (i = a; i < b; i++)
-        x = cv_text(x, y + 1, &FONT_XS, glo ? GROW_N[i] : ge_page_name(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
+        x = cv_text(x, y + 1, &FONT_XS, vw_tabname(tr, pg, i), i == act ? RGB(255, 226, 122) : RGB(130, 145, 200)) + 10;
+}
+/* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): four slots of 48 px, each a label strip over four cells; the slot number and the A / B lanes on the left, a processor with no source before it on its bus in red,
+ * a setting the slot has no use for crossed out */
+static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
+{
+    static const felucca_font_t *const BIG[3] = {&FONT_M, &FONT_B, &FONT_T};
+    static const uint16_t LANE[2] = {RGB(60, 90, 170), RGB(170, 110, 50)}, BUS[2] = {RGB(130, 150, 230), RGB(255, 170, 80)};
+    const cr_crystal_t *c = CRYSTAL(tr);
+    uint32_t r, k, b, lo[2] = {8, 8}, hi[2] = {0, 0}, inf[8];
+    for (r = 0; r < 8u; r++) {
+        inf[r] = synth_edit_slotinfo(tr, r);
+        if (inf[r] & 3u) {
+            b = inf[r] >> 2 & 1u;
+            lo[b] = r < lo[b] ? r : lo[b];
+            hi[b] = r;
+        }
+    }
+    for (r = 0; r < 4u; r++) {
+        const uint32_t s = (uint32_t)ui.sl_t + r, kind = inf[s] & 3u, dead = inf[s] >> 5 & 1u;
+        const int32_t y = ES_Y + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
+        char nb[4];
+        int_text((int32_t)s + 1, nb);
+        cv_text(1, my - 8, &FONT_B, nb, s == ui.sl_r ? c->hi : RGB(110, 120, 170));
+        for (b = 0; b < 2u; b++) {
+            const int32_t lx = 20 + 9 * (int32_t)b;
+            if (lo[b] <= s && s <= hi[b] && lo[b] != hi[b]) {
+                const int32_t top = s == lo[b] ? my : y, bot = s == hi[b] ? my : y + 48;
+                cv_rect(lx, top, 2, bot - top, LANE[b]);
+            }
+            if (kind && (inf[s] >> 2 & 1u) == b) {
+                if (kind == 1u) {
+                    cv_rect(lx - 3, my - 1, 8, 3, RGB(110, 230, 140));
+                    cv_rect(lx - 1, my - 3, 4, 7, RGB(110, 230, 140));
+                } else {
+                    cv_rect(lx - 4, my - 3, 10, 7, RGB(255, 226, 122));
+                }
+            }
+        }
+        for (k = 0; k < 4u; k++) {
+            const uint32_t col = (uint32_t)ui.sl_f + k;
+            const int32_t x = 32 + (int32_t)k * 52, w = 50;
+            const int lit = s == ui.sl_r && col == ui.sl_c;
+            const char *l = 0;
+            const uint32_t ix = synth_edit_slotcell(tr, s, col, &l);
+            char t[16];
+            uint32_t f;
+            if (ix == SYN_EDIT_NONE) {                                    /* (an X: the card crossed corner to corner) */
+                int32_t i;
+                vw_ed_box(x, cy, w, ch, RGB(50, 54, 80));
+                for (i = 2; i < w - 3; i += 2) {
+                    cv_rect(x + i, cy + 2 + i * (ch - 6) / (w - 4), 2, 1, RGB(50, 54, 80));
+                    cv_rect(x + w - 2 - i, cy + 2 + i * (ch - 6) / (w - 4), 2, 1, RGB(50, 54, 80));
+                }
+                continue;
+            }
+            ge_text(tr, ix, t);
+            if (dead)
+                cv_rect(x + 1, cy + 1, w - 2, ch - 2, RGB(58, 22, 30));
+            vw_ed_box(x, cy, w, ch, lit ? c->hi : dead ? RGB(225, 70, 80) : RGB(60, 66, 100));
+            if (lit)
+                vw_ed_box(x + 1, cy + 1, w - 2, ch - 2, c->hi);
+            cv_text(x + (w - text_w(&FONT_T, l ? l : "")) / 2, y, &FONT_T, l ? l : "", lit ? c->hi : RGB(110, 120, 170));
+            for (f = 0; f < 2u && text_w(BIG[f], t) > w - 4; f++)
+                ;
+            cv_text(x + (w - text_w(BIG[f], t)) / 2, my - (int32_t)BIG[f]->h / 2, BIG[f], t,
+                    col == 0u ? (kind == 1u ? RGB(110, 230, 140) : kind == 2u ? RGB(255, 226, 122) : RGB(120, 128, 170)) : col == 1u ? BUS[inf[s] >> 2 & 1u] : C_WHITE);
+        }
+    }
 }
 /* ALLOY's rows of four (2026-12-11): three rows at once, the page SELECT stopped on in the middle (at the ends, the first or last three); K1..K4 are its four cells */
 static void vw_ed_rows(uint32_t tr, uint32_t pg)
@@ -1374,7 +1479,10 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
     if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
         return;
     if (lit4 == 4u) {
-        vw_ed_rows(tr, pg);
+        if (sl_on(tr))
+            vw_sl_grid(tr);
+        else
+            vw_ed_rows(tr, pg);
         return;
     }
     if (cn)
@@ -1472,7 +1580,7 @@ static void view_ed_tick(void)
     ed_tick_ms = now;
     h = (h ^ (uint32_t)fx_held() << 5 ^ set.fx[tr][0] << 6 ^ set.fx[tr][1] << 12 ^ (uint32_t)set.ctl[tr][1] << 18 ^ (uint32_t)set.ctl[tr][2] << 24) * 0x01000193u;
     h = ((((synth_edit_sig() ^ h) * 0x01000193u ^ set.gtr[tr][0]) * 0x01000193u ^ set.gtr[tr][1]) * 0x01000193u ^ set.gtr[tr][2]) * 0x01000193u ^
-        (uint32_t)to << 24 ^ (uint32_t)ui.sec;
+        (uint32_t)to << 24 ^ (uint32_t)ui.sec ^ (uint32_t)ui.sl_on << 8 ^ (uint32_t)ui.sl_r << 9 ^ (uint32_t)ui.sl_c << 12 ^ (uint32_t)ui.sl_f << 16 ^ (uint32_t)ui.sl_t << 20;
     if (h != ed_seen) {                                   /* (a value, the preset, the edits, the page: the strip and head again) */
         ed_seen = h;
         vw_mark(ES_Y - 3, 240 - ES_Y + 3);

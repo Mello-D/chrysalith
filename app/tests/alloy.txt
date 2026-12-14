@@ -265,18 +265,18 @@ par 0 4598 2
 wait 200
 tap EDIT
 wait 30
-epage 0 3
+expect slon 1                                    # (the SLOTS grid: slot 1, K1 the setting, K2 its value; slv the lit setting's value)
+expect slv 1
+turn K2 3
 wait 30
-expect edk1 1
-expect edk2 0
-expect edk3 127
-turn K1 3
-wait 30
-expect edk1 4
+expect slv 4
 expect edits >2
-turn K3 -7
+turn K1 2
 wait 30
-expect edk3 120
+expect slv 127
+turn K2 -7
+wait 30
+expect slv 120
 expect edits 4         # (the two of the user preset above are still on the part: word 0 and 1 of slot 2)
 # the join modes (stage B, 2026-12-09): a slot's ROUTE is its bus (A B) and, for a source, how it joins: added, MULT (the bus times the source: a ring modulator), > FM (its signal moves the next
 # basic source's phase). Slot 0 a sine, slot 1 a sine joined by MULT (ROUTE 2) or FM (ROUTE 4): each holds a note (the sidebands are measured by hand: 165 and 275 Hz for the ring of 55 and 220)
