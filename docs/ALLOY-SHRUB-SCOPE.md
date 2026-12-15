@@ -127,4 +127,5 @@ there.
   unison voice ~6.2 % (a third of a TABLE voice, as the host's ratio said). The model is now TABLE 538 units (was 354) and 227 a unison voice. TABLE is dearer than before the
   mip copies: NOT so. Bench readings of TABLE: before the mips (bf6e566) 13.1, with them (4018020) 13.5, with warps and curves (8166fdf) 13.4, with unison (e6ee690) 18.0, and FM and SYNC 1 to 1.5 dearer
   too: the unison loop inside al_src_basic's sample loop (and its phase arrays) cost every basic source. Now al_src_basic is as at 8166fdf and unison is al_src_uni, which calls it once a voice
-  (each extra voice a full cubic read, its own phase in the state's words 1, 2, 5, 6, level 1 / sqrt(n)): one voice costs what it did. The model: TABLE 372 units, 260 an extra voice (a guess: bench TU2 TU3 TU5).
+  (each extra voice a full cubic read, its own phase in the state's words 1, 2, 5, 6, level 1 / sqrt(n)): one voice costs what it did. The model: TABLE 372 units, 335 an extra voice. **Unit, 288edb9 (one voice playing each): TAB 13.3, TU2 23.4, TU3 32.2, TU5 49.9, FM 11.4, SYNC 11.0: the penalty is gone; an extra voice costs 9.3 %**
+  (the in-loop copies cost 6.2 % but taxed every source 1 to 5 points). Unison 5 is ~50 % of a core for one voice: more than ALLOY's allowance (24 units, ~33 %): a cheaper extra voice (a lighter read) is the open option.

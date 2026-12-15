@@ -696,7 +696,7 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
 }
 /* ALLOY's voice weight from the modules' cost ON THE DEVICE (2026-12-13, tools/bench/devbench.sh --alloy: a chord of four notes, each row a voice's share of a core; the saw's 5.7 % = 206 below, 50 below = a unit = ~1.4 % of a
  * core a voice; the host's bench had FM, VPS, LADDER, FILTER, FORMANT and PHASER dearer and PULSE, SYNC, MULTI and ENS cheaper than the unit shows). The voice's own setup and mix 112; a source: SAWS 133 + 20 each saw after the
- * first (39 when its WAVE is not the saw), SAW 94, SQUARE 133, TRI 95, SINE 89 (these four and NOISE not measured on the unit: the host's), NOISE 133, PULSE 238, SYNC 271, TABLE 372 (+60 with a warp amount; 13.4 % a voice on the unit 2026-12-15, SAW 5.7) + 260 for each extra UNISON voice (a guess from the TABLE figure: the bench rows TU2 TU3 TU5 give it), FM 300, MULTI 260, VPS 195,
+ * first (39 when its WAVE is not the saw), SAW 94, SQUARE 133, TRI 95, SINE 89 (these four and NOISE not measured on the unit: the host's), NOISE 133, PULSE 238, SYNC 271, TABLE 372 (+60 with a warp amount; 13.4 % a voice on the unit 2026-12-15, SAW 5.7) + 335 for each extra UNISON voice (288edb9 on the unit: TAB 13.3, TU2 23.4, TU3 32.2, TU5 49.9 %, one voice playing: 9.3 % an extra voice), FM 300, MULTI 260, VPS 195,
  * ENS 249; a processor: FILTER 43, DRIVE 18, FOLD 76, LADDER 65, HIPASS 44, CRUSH 10, TUBE 43, FORMANT 54, PHASER 29 (DRIVE, HIPASS and CRUSH the host's too). One reading each, the photograph's: a figure is good to ~10 %. */
 __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
@@ -712,7 +712,7 @@ __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
             if (m == ALM_TABLE && fmx_get(p, AL_FLD(k, ALF_S3)) > 0)
                 c += 60u;
             if (m == ALM_TABLE)
-                c += (uint32_t)(fmx_get(p, FX_ALUN + k) == 3 ? 4 : fmx_get(p, FX_ALUN + k)) * 260u;   /* (UNISON: each extra voice is the table read again, cubic: a guess until the bench reads TU2 TU3 TU5) */
+                c += (uint32_t)(fmx_get(p, FX_ALUN + k) == 3 ? 4 : fmx_get(p, FX_ALUN + k)) * 335u;   /* (UNISON: each extra voice is the table read again, cubic: 9.3 % a voice on the unit) */
         }
     }
     c = (c + 49u) / 50u;
