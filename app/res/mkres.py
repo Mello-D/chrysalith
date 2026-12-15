@@ -89,7 +89,7 @@ TABLES = [
     ("prophet_data.h", ["PROPHET_XB", "PROPHET_XT"]),   # (2026-12-12) PROPHET's presets' packed extras: 5.7 KB, tools/prophet_presets.py; XT (2026-12-15)
     ("harp_j6.h", ["J6_TY", "J6_CH"]),          # (2026-12-15) the J-6 chord sets: 4 KB out of the image
     ("harp_gtr.h", ["GT_NOTES"]),               # (2026-12-15) GUITAR's chord shapes: 1.5 KB
-    ("alloy_table.h", ["AL_TAB0", "AL_TAB1", "AL_TAB2", "AL_TAB6", "AL_TAB3", "AL_TAB4", "AL_TAB5"]),   # (2026-12-09) ALLOY's wavetable: 7 KB, tools/alloy_tables.py
+    ("alloy_table.h", ["AL_TAB0", "AL_TAB1", "AL_TAB2", "AL_TAB6", "AL_TAB7", "AL_TAB3", "AL_TAB4", "AL_TAB5"]),   # (2026-12-09) ALLOY's wavetable: 7 KB, tools/alloy_tables.py
 ]
 CTYPES = {"char": "<b", "int8_t": "<b", "uint8_t": "<B", "int16_t": "<h", "uint16_t": "<H", "uint32_t": "<I"}
 

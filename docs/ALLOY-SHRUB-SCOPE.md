@@ -102,3 +102,7 @@ there.
   182,672 of 184,288 B (1.6 KB spare); app slot 564,848 B.
 - **A, still to do:** bank 1 (needs its recipes widened past 24 harmonics, the SYNC frames only gain much) and a 1024-sample, 96-harmonic copy under
   220 Hz (16 KB a bank): both need flash from an engine retirement (TERRAIN and VECTOR give 19 KB of region).
+- TERRAIN and VECTOR retired (commit bd7bd53): region 20.5 KB spare, app slot 20.5 KB spare.
+- **A, step 2 done:** bank 0 also has a 1024-sample, 96-harmonic copy (AL_TAB7, 16 KB) under 219 Hz. Measured (brightest frame, vs the 512-only
+  build): A2 110 Hz 6-10 kHz share -42.4 -> -9.4 dB, centroid 1291 -> 2293 Hz; C2 65 Hz centroid 768 -> 1365 Hz. Region 180,104 of
+  184,288 B (4.2 KB spare). Bank 1 still has only its 24-harmonic recipes (its SYNC frames would gain from a wider copy: 8 KB, not yet done).
