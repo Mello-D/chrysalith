@@ -1157,8 +1157,9 @@ __attribute__((minsize)) static void al_g_c(uint32_t mv, uint32_t d, uint32_t t,
     a = a * sc / 100;
     al_g_add(src, d, t, (src == 1u || src == 15u ? al_g_r(2) : al_g_r(4) == 0u) ? -a : a);
 }
+#define AL_MV(p) (fmx_get(p, FX_ALMA) ? (uint32_t)fmx_get(p, FX_ALMV) % 10u : 0u)   /* the kind of motion asked for; AMOUNT 0 asks for none */
 /* MOVE (2026-12-16): the kind of motion a roll is asked for. Per kind: the LFOs' rate range and waves (a bit each of SIN TRI SAW SQR S&H), a low-pass starting closed (base, range) with a resonance, ENV 2's attack and decay ranges and sustain top, the amp attack, and up to four routes
- * (source, destination, chance of four, depth range; the first always). AMOUNT (0..15) scales the depths (a third at 0, the draw at 8, a half more at 15) and the chance of each route. */
+ * (source, destination, chance of four, depth range; the first always). AMOUNT (0..15) scales the depths (none at 0, the draw at 8, 1.6 times at 13 and up) and the chance of each route. */
 enum { GD_CUT, GD_RES, GD_S0, GD_S1, GD_PR, GD_L1, GD_PIT, GD_AMP, GD_PAN };
 typedef struct { uint8_t src, dst, ch; int8_t lo, hi; } al_mr_t;
 typedef struct { uint8_t lr0, lr1, wm, cb, cbw, rs, rsw, a0, a1, d0, d1, sh, aa; al_mr_t r[4]; } al_mg_t;
@@ -1176,7 +1177,7 @@ static const al_mg_t AL_MG[9] = {
 __attribute__((minsize)) static void al_g_gest(int16_t *p, uint32_t mv, uint32_t am, uint32_t ns, uint32_t np, const uint32_t *m)   /* the kind's routes (flagged: always drawn) and its low-pass base */
 {
     const al_mg_t *G = &AL_MG[mv - 1u];
-    const int32_t sc = (4 + (int32_t)am) * 100 / 12;
+    const int32_t sc = (int32_t)am < 13 ? (int32_t)am * 100 / 8 : 160;   /* (AMOUNT 8 is the draw, 0 is none: AL_MV) */
     uint32_t fs = 0xFFu, s, i, f0, f1, s1 = 0;
     for (s = ns; s < ns + np && fs == 0xFFu; s++)
         if (m[s] == ALM_FILTER || m[s] == ALM_LADDER)
@@ -1244,7 +1245,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
 {
     static const int8_t SEMI[16] = {0, 0, 7, 12, -12, 5, 3, 4, -5, -7, 19, -24, 2, 10, -3, 24};
     const uint8_t *X = AL_TX[ty];
-    const uint32_t mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;
+    const uint32_t mv = AL_MV(p);
     uint32_t s, i, k, nx = 0, nm = 0, lfo = 0, lf2 = 0, e2 = 0, mc;
     al_cs_t C;
     al_cp = &C;
@@ -1356,7 +1357,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
-    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u, mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;
+    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u, mv = AL_MV(p);
     const al_ty_t *T = &AL_TY[ty];
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
     if (!seed)
@@ -1623,6 +1624,8 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
         p[i] = 0;
     for (i = 0; i < 8u; i++)
         fmx_set(p, FX_ALUS + i, 6);
+    fmx_set(p, FX_ALMV, 0);
+    fmx_set(p, FX_ALMA, 8);                                           /* (RANDOM's MOVE AMOUNT: the draw; 0 is none) */
     for (i = 0; i < 8u; i++)
         p[P_E0 + i] = 0;
     if (pi < ALLOY_NP)
