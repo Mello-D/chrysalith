@@ -49,8 +49,7 @@ enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_SONGS, OBJ_LIVE, OBJ_LIVE0, OBJ_SEC
     {0xFC000u, 0xDC000u, 0xDE000u, APP_POOL_AT(0), APP_POOL_AT(1), APP_POOL_AT(2), APP_POOL_AT(3), APP_POOL_AT(4),   \
      APP_POOL_AT(5), APP_POOL_AT(6), APP_POOL_AT(7), APP_POOL_AT(8), APP_POOL_AT(9), APP_POOL_AT(10), APP_POOL_AT(11),   \
      APP_POOL_AT(12), APP_POOL_AT(13), APP_POOL_AT(14), APP_POOL_AT(15), APP_POOL_AT(16), APP_POOL_AT(17),               \
-     APP_POOL_AT(18), APP_POOL_AT(19), APP_POOL_AT(20), APP_POOL_AT(21), APP_POOL_AT(22), APP_POOL_AT(23),               \
-     APP_POOL_AT(24), APP_POOL_AT(25)}
+     APP_POOL_AT(18), APP_POOL_AT(19), APP_POOL_AT(20), APP_POOL_AT(21)}
 
 /* the resource region (app/res; fm1.toml resources): 0x97000 .. 0xC3FFF (45 sectors, 180 KB; 2026-12-15 four sectors from the songs' pool, the fifth section gone: the SMPL samples, the
  * engines' presets and wave tables (2026-11-25), room for the samples DESIGN.md §10 plans); the store's pool above it

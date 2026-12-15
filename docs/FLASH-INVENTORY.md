@@ -113,3 +113,5 @@ Not counted: the radio program, boot and flash-writer code, which the platform n
   generators would have to write binary), the gem icons (9.9 KB: a little more than the region's spare).
 - App slot: 572,208 of 581,564 B (9,356 B spare). Resource region: 174,472 of 184,288 B (about 9.8 KB spare, which is
   also what ALLOY's tables would grow into).
+- ANIMAL retired (2026-12-15, the user): engine 14 reserved (plays as ANALOG's first), 25 engines, 1,036 presets. App slot
+  564,636 of 581,564 B (16,928 B spare, 7.6 KB freed). Its 361-byte preset pack stays in the resource region unused.

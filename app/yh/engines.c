@@ -264,7 +264,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #endif
     ENGI_OMNI, ENGI_PHASE, ENGI_PLAITS, ENGI_PROPHET, ENGI_STRINGS, ENGI_TERRAIN, ENGI_VECTOR, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_ALLOY,
 };
-/* (0.9.9) PROGRAM CHANGE n loads the n + 1-th sound of the PRESETS list in the order of 0.9.8 (ANIMAL last: 0.8.3's
+/* (0.9.9) PROGRAM CHANGE n loads the n + 1-th sound of the PRESETS list in the order of 0.9.8 (ANIMAL, retired 2026-12-15, was last: 0.8.3's
  * numbers kept), so a MIDI rig's program numbers name the sounds they named before the display order changed; the
  * PRESETS list itself follows ENGINE_ORDER (ui.c preset_all_at_in) */
 static const uint8_t ENGINE_PC_ORDER[NENG_SHOWN] = {

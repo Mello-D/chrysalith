@@ -9,12 +9,12 @@ shot boot.png
 expect track 0
 # power-on's sounds (the user, 2026-11-29; track 1 an ALLOY patch, 2026-12-14): ALLOY's SUPER KEYS, OMNI's SOFT BASS, KALIMBA's KALIMBA, DRUM's STUDIO KIT
 # (expect inst: inst.h's IN_x). The tests below were written over FM6's TINE EP, ROUND BASS, FM KALIMBA: put back
-expect inst 25
+expect inst 24
 sound 0 FM6 TINE EP
 sound 1 FM6 ROUND BASS
 sound 2 FM6 FM KALIMBA
 wait 30
-expect inst 6
+expect inst 5
 expect set 0
 # HARP MAJ1's scale is C major (C D E F G A B: bits 0 2 4 5 7 9 11)
 expect scale 2741
@@ -693,7 +693,7 @@ turn ALGO 1
 wait 30
 expect track 3
 expect role 3
-expect inst 5
+expect inst 4
 expect preset 13
 # DRUMS' lights (re-baselined 2026-12-08: since 2026-12-02 all 27 keys are drums, none dark: key 1 is the second kick, lit)
 expect kl7 3
@@ -766,7 +766,7 @@ wait 4000
 # MIDI's GM notes, the kit's last presets: PRESET walks on from DRUM's last kit to its first (DRUMS: DRUM only)
 turn PRESET 35
 wait 30
-expect inst 5
+expect inst 4
 expect preset 0
 turn PRESET -35
 wait 30
@@ -777,12 +777,12 @@ expect preset 13
 turn ALGO -1
 wait 30
 expect track 2
-expect inst 6
+expect inst 5
 expect preset 17
 expect arp 0
 turn PRESET 212
 wait 80
-expect inst 11
+expect inst 10
 expect preset 14
 expect arp 1
 key 7 down 100
@@ -808,17 +808,17 @@ expect prsort 0
 turn K4 1
 wait 30
 expect prsort 1
-expect inst 6
+expect inst 5
 expect preset 17
 turn K4 -1
 wait 30
 expect prsort 0
 turn K2 1
 wait 80
-expect inst 7
+expect inst 6
 turn K2 -2
 wait 80
-expect inst 4
+expect inst 3
 turn K1 1
 wait 80
 expect prtype 16
@@ -1248,7 +1248,7 @@ expect page 2
 # FM6's operators on EDIT (2026-11-25, Yehnah's ui_fm6op.c; pages 2026-12-08): the pages OPERATOR (OP RATIO FINE LEVEL MODE
 # DETUNE VEL) and OP ENV (OP STAGE RATE LEVEL) after FM6's own; OP / STAGE a choice, the rest an edit of the patch's byte,
 # kept over the preset, reset by the HOME layer, saved with the section
-expect inst 6
+expect inst 5
 tap EDIT
 wait 30
 epage 0 2 0
@@ -1330,7 +1330,7 @@ wait 30
 turn ALGO 3
 wait 30
 expect track 3
-expect inst 5
+expect inst 4
 expect preset 13
 tap EDIT
 wait 30

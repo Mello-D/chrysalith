@@ -121,7 +121,7 @@ HOME is a row of five pages, walked with SELECT.
   that dirties it, and sets how much. At 0 the preset plays exactly as designed.
 - **Seeds.** Each track has a seed that fixes the dice of its generated patterns, its humanise, its echoes and the
   crystal's picture, so an idea comes out the same each time and is saved with the section.
-- **Sounds.** 1,061 presets over 26 engines, in one list. User presets can be saved from PRESETS.
+- **Sounds.** 1,036 presets over 25 engines, in one list. User presets can be saved from PRESETS.
 
 ### The sound assistant (ASSIST)
 
@@ -196,14 +196,13 @@ over the preset.
 
 ## Engines
 
-Any engine can go on any pitched track; DRUM goes on the DRUMS track. **26 engines**, with **1,061 presets** in all
+Any engine can go on any pitched track; DRUM goes on the DRUMS track. **25 engines**, with **1,036 presets** in all
 (from the build; `docs/PRESET-DUMP.md` lists the sounds of an earlier build):
 
 | Engine | Presets | What it is |
 | --- | ---: | --- |
 | **ACID** | 11 | a TB-303-style mono bass line |
 | **ANALOG** | 47 | two oscillators into a per-voice filter |
-| **ANIMAL** | 25 | bird, mammal and insect calls from four physical primitives |
 | **DIGITAL** | 34 | a four-operator FM voice |
 | **DRIFT** | 15 | an ambient voice: six sine partials, each wandering on its own |
 | **DRUM** | 48 | kits: SMPL samples, DRUM-X, LCD-4 and HORT machines |
@@ -264,7 +263,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | | |
 | --- | --- |
 | Tracks | 4, one of them at most DRUMS |
-| Sounds | 26 engines, 1,061 presets, user presets |
+| Sounds | 25 engines, 1,036 presets, user presets |
 | Keyboard | 27 keys; roles CHORDS, BASS, LEAD, DRUMS, GUITAR |
 | Gems | 9, each with its timing and two default effects |
 | Effects | AGE: 14, IMPURITY: 15, plate reverb |

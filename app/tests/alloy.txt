@@ -6,7 +6,7 @@ kmode 1 0
 kmode 2 0
 sound 0 ALLOY ALLOY FLT-FOLD
 wait 300
-expect inst 25
+expect inst 24
 expect preset 1
 key 0 down 100
 wait 200

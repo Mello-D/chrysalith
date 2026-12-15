@@ -39,7 +39,7 @@
 #endif
 #define YEHNAH_FM4CONV 0        /* (chord-harp fork, 2026-10-30) no conversion of DIGITAL's sounds to FM6: DIGITAL is back */
 #ifndef YEHNAH_ANIMAL
-#define YEHNAH_ANIMAL 1         /* (chord-harp fork) ANIMAL (eng_animal.c): built again (2026-10-25, ~7.6 KB, room from the
+#define YEHNAH_ANIMAL 0         /* RETIRED 2026-12-15 (the user: 7.4 KB of flash; no other engine overlaps it): engine 14 reserved, its sounds play as ANALOG's first. Was: ANIMAL (eng_animal.c): built again (2026-10-25, ~7.6 KB, room from the
                                   * slimmed English dictionary); 0 leaves it out: engine 14 reserved, its sounds play as
                                   * ANALOG's first (eng_gone). It needs NOISE (noise_inc) */
 #endif
