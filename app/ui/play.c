@@ -954,6 +954,73 @@ static void ge_forget(uint32_t tr, uint32_t ix)
         set_dirty = 1;
     }
 }
+/* RANDOM's OCT+ and OCT- (2026-12-16): ENGINE THIS rolls the track as it is; ANY or an instrument by name takes the track to one (a drums track stays DRUM) with the preset
+ * its second seed picks, so the seed brings the same sound back; OCT- goes back to the roll before, its instrument too */
+static void roll_inst(uint32_t tr, uint32_t in, uint32_t sh)
+{
+    const uint32_t np = synth_npresets(INSTS[in]->engine);
+    set.inst[tr] = (uint8_t)in;
+    set.preset[tr] = (uint8_t)(np ? sh % np : 0u);
+    track_sound(tr);
+    ctl_apply_all();
+    {                                                     /* (the new engine's pages: the screen stays on its RANDOM page, the first row) */
+        uint32_t pg = ge_pages(tr, 0);
+        while (pg > 0u && synth_edit_on_random(tr, 0, pg - 1u))
+            pg--;
+        ui.epg[0] = (uint8_t)pg;
+        ui.sl_on = 0;
+        ui.gd_c = 0;
+        view_mark_head();
+    }
+}
+static void roll_new(uint32_t tr)
+{
+    const uint32_t ch = synth_roll_choice(tr), cur = set.inst[tr];
+    uint32_t in = cur, i, n = 0, cand[IN_N];
+    roll_snap_t st;
+    for (i = 0; i < IN_N; i++)
+        if (inst_fits(ROLE(tr), i) && (ch == 1u || (ch >= 2u && in_name_eq(INSTS[i]->name, synth_roll_name(ch)))))
+            cand[n++] = i;
+    if (ch >= 1u && n)
+        in = cand[ch == 1u ? ia_rng() % n : 0u];
+    synth_roll_mark(tr, cur);
+    synth_roll_save(tr, &st);
+    if (in != cur) {
+        roll_inst(tr, in, 0);
+        synth_roll_load(tr, &st, 0);
+    }
+    if (!synth_edit_roll(tr)) {
+        app_say("ROLL", "NO ROLL HERE");
+        return;
+    }
+    if (in != cur) {                                      /* (the preset the new second seed picks) */
+        const uint32_t sh = synth_roll_sh(tr);
+        synth_roll_save(tr, &st);
+        roll_inst(tr, in, sh);
+        synth_roll_load(tr, &st, 1);
+    }
+    arp_from_roll(tr);
+    app_say("ROLL", INSTS[set.inst[tr]]->name);
+}
+static void roll_back(uint32_t tr)
+{
+    uint32_t pin;
+    const int32_t sh = synth_roll_prev(tr, &pin);
+    roll_snap_t st;
+    if (sh < 0 || pin >= IN_N || !inst_fits(ROLE(tr), pin)) {
+        app_say("ROLL BACK", "NOTHING BEFORE");
+        return;
+    }
+    synth_roll_save(tr, &st);
+    if (pin != set.inst[tr]) {
+        roll_inst(tr, pin, (uint32_t)sh);
+        synth_roll_load(tr, &st, 0);
+    }
+    if (synth_edit_unroll(tr)) {
+        arp_from_roll(tr);
+        app_say("ROLL BACK", INSTS[set.inst[tr]]->name);
+    }
+}
 static int32_t ge_turn(uint32_t tr, uint32_t ix, int32_t e, int fast)
 {
     uint32_t f;
@@ -1294,11 +1361,11 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
 
 /* the HOME layer (HOME held): resets. K1..K4 and the page: on EDIT ENV LFO the lit row's settings (the page's) back to
  * the preset's; on CRYSTAL the knobs to 0. ALL: the track's edits and its four knobs */
-enum { H_K1 = 0, H_K2 = 2, H_K3 = 4, H_K4 = 6, H_PAGE = 7, H_ALL = 9, H_ROLL = 11 };   /* F3 G3 A3 B3, C4, D4, E4 */
-#define NHLAYER 7u
-static const uint8_t HLAYER_K[NHLAYER] = {H_K1, H_K2, H_K3, H_K4, H_PAGE, H_ALL, H_ROLL};
-static const char *const HLAYER_N[NHLAYER] = {"RESET K1", "RESET K2", "RESET K3", "RESET K4", "RESET PAGE", "RESET ALL", "ROLL"};
-static const char *const HLAYER_KEY[NHLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4", "E4"};
+enum { H_K1 = 0, H_K2 = 2, H_K3 = 4, H_K4 = 6, H_PAGE = 7, H_ALL = 9 };   /* F3 G3 A3 B3, C4, D4 */
+#define NHLAYER 6u
+static const uint8_t HLAYER_K[NHLAYER] = {H_K1, H_K2, H_K3, H_K4, H_PAGE, H_ALL};
+static const char *const HLAYER_N[NHLAYER] = {"RESET K1", "RESET K2", "RESET K3", "RESET K4", "RESET PAGE", "RESET ALL"};
+static const char *const HLAYER_KEY[NHLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4"};
 static void sound_again(uint32_t tr)                /* the preset again under the edits left */
 {
     track_sound(tr);
@@ -1309,15 +1376,6 @@ static void home_key(uint32_t k)
     uint32_t tr = set.sel, i, r, n = 0, pg, ix;
     int32_t kk = k == H_K1 ? 0 : k == H_K2 ? 1 : k == H_K3 ? 2 : k == H_K4 ? 3 : -1;
     const char *l = 0;
-    if (k == H_ROLL) {                                /* (2026-12-16: a new random sound from any section: the RANDOM page's ROLL, without going there) */
-        if (synth_edit_roll(tr)) {
-            arp_from_roll(tr);
-            app_say("ROLL", ROLE_NAME[ROLE(tr)]);
-        }
-        else
-            app_say("ROLL", "NO ROLL HERE");
-        return;
-    }
     if (k == H_ALL) {
         ge_forget(tr, SYN_EDIT_NONE);
         for (i = 0; i < CR_NCTL; i++)
@@ -2089,15 +2147,10 @@ static void input(void)
                 ui.ask = 0;
                 ask_answer(a, k == B_OCTUP);
             } else if (ED_SEC(ui.sec) && synth_edit_on_random(set.sel, ui.sec - S_EDIT, ed_page(set.sel, ui.sec - S_EDIT)) && !((btn >> B_OCTUP & 1u) && (btn >> B_OCTDN & 1u))) {
-                if (k == B_OCTUP) {                   /* (the RANDOM page: OCT+ rolls, OCT- goes back to the roll before, as IDEA's throw and back) */
-                    if (synth_edit_roll(set.sel)) {
-                        arp_from_roll(set.sel);
-                        app_say("ROLL", ROLE_NAME[ROLE(set.sel)]);
-                    }
-                } else {
-                    app_say("ROLL BACK", synth_edit_unroll(set.sel) ? "THE ROLL BEFORE" : "NOTHING BEFORE");
-                    arp_from_roll(set.sel);
-                }
+                if (k == B_OCTUP)                     /* (the RANDOM page: OCT+ rolls, OCT- goes back to the roll before, as IDEA's throw and back) */
+                    roll_new(set.sel);
+                else
+                    roll_back(set.sel);
             } else if (ui.sec == S_SEQ && ui.page[S_SEQ] == P_IDEA && !((btn >> B_OCTUP & 1u) && (btn >> B_OCTDN & 1u))) {
                 if (k == B_OCTUP)
                     ia_throw();

@@ -69,6 +69,10 @@ A then B then C is the build order: each is useful alone and each reuses the one
 
 The roll now draws the sound as well as the movement. ANALOG has a written table (`gen_analog`: knobs, OSC 2, poly mod, ring, sub, filter envelope, filter model). Every other rolling engine (DIGITAL PHASE LOFI VOICE WHEEL NOISE JUNO OMNI KALIMBA GUITAR ACID DRIFT PLAITS STRINGS VPS MODAL PROPHET) goes through `gen_auto`: each of its eight knobs drawn over its range (a level knob left alone, one in four kept near the preset's), the cutoff, resonance, drive and the first two other knobs found by their labels for the movement to aim at. `gen_common` gives all of them the amplitude ADSR, voice mode, glide, drift, unison detune and the sends by TYPE. Left out: DRUM, WSEQ, FM6, FMINI (each needs its own rule). Host calibration (10 rolls each, TYPE ANY): none silent, none clipping; level spread about 10 dB either side of the preset (ANALOG's quietest -66 dB against -37). The engines' own further settings (the rows past the eight knobs) are not rolled yet.
 
+## 4d. Built (2026-12-16, latest): the ENGINE card and OCT+
+
+OCT+ on the RANDOM page rolls and OCT- goes back (no ROLL card, no HOME key). ENGINE (THIS, ANY, or an instrument by name; `FX_ALEG`, slot 7's first word) is read by `roll_new` in `play.c`: a change of instrument loads a preset the second seed picks, then the roll's settings and seeds are put back (`synth_roll_save` / `synth_roll_load`). The page's summary lines (`synth_edit_roll_text`) name the engine, TYPE and MOVE, the sound, the routes and the arp.
+
 ## 5. Phases
 
 | Phase | What | Result |

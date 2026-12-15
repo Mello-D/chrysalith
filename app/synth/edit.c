@@ -145,7 +145,7 @@ static const ed_row_t ED_SHARED[] = {
     {"TUNING", {X(P_TEMPER), 0xFF, 0xFF, 0xFF}},                    /* (the microtuning gap) temperament, tonic = SCL ROOT */
     {"FX ORDER", {X(P_FXS0), X(P_FXS1), X(P_FXS2), X(P_FXS3)}},      /* (reorderable: PHASER EQ COMP FLANGER, each once) */
     {"FILTER +", {X(P_FSLP), X(P_FDRV), 0xFF, 0xFF}},      /* (the filter gap) the part's filter: hidden where the engine filters itself */
-    {"RANDOM", {VF(FX_ALY), VF(FX_ALMV), VF(FX_ALMA), VF(FX_ALR)}},   /* (2026-12-16: the roll of the engines that have one, alloy_roll_ok: TYPE MOVE AMOUNT ROLL) */
+    {"RANDOM", {VF(FX_ALEG), VF(FX_ALY), VF(FX_ALMV), VF(FX_ALMA)}},   /* (2026-12-16: the roll of the engines that have one, alloy_roll_ok: ENGINE TYPE MOVE AMOUNT; OCT+ rolls) */
     {"RANDOM 2", {X(P_ALSD), X(P_ALSH), 0xFF, 0xFF}},
 };
 #define ENV_ROWS(n, e) \
@@ -930,7 +930,7 @@ __attribute__((minsize)) static void ed_roll_arp(uint32_t k)
     }
     synth_part_arp_set(k, a);
 }
-static struct { uint16_t sd, sh; uint8_t sz, v; } roll_prev[NTRK];   /* the seeds, size and VOICES a part had before its last roll (SEED 0: none) */
+static struct { uint16_t sd, sh; uint8_t szv, inst; } roll_prev[NTRK];   /* the seeds, size, VOICES (size + 16 * voices) and instrument a part had before its last roll (SEED 0: none) */
 /* a parameter's value: MINI's packed settings; ENGINE CHAOS wandering: the value it wanders round */
 __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
 {
@@ -961,7 +961,6 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if (id == P_COUNT + FX_ALC || id == P_COUNT + FX_ALL)
         return;                                                       /* (read-only) */
     if (id == P_COUNT + FX_ALR) {
-        roll_prev[k].sd = (uint16_t)t->p[P_ALSD], roll_prev[k].sh = (uint16_t)t->p[P_ALSH], roll_prev[k].sz = (uint8_t)t->p[P_ALSZ], roll_prev[k].v = (uint8_t)fmx_get(t->p, FX_ALV);   /* (OCT- on the RANDOM page: the roll before) */
         alloy_roll(t);                                                /* (ROLL) */
         if (eng_idx(t->eng_req) != ENGI_ALLOY)
             ed_gen_other(t);
@@ -1783,6 +1782,13 @@ __attribute__((minsize)) void synth_edit_roll_text(uint32_t part, uint32_t line,
     uint32_t i;
     b[0] = 0;
     if (line == 0u) {
+        ed_cat(b, n, "ENGINE ");
+        ed_cat(b, n, e->name);
+        ed_cat(b, n, "  TYPE ");
+        ed_cat(b, n, track_desc_ix(t, ed_ix(VF(FX_ALY)))->names[fmx_get(t->p, FX_ALY) & 7]);
+        ed_cat(b, n, "  MOVE ");
+        ed_cat(b, n, track_desc_ix(t, ed_ix(VF(FX_ALMV)))->names[fmx_get(t->p, FX_ALMV) % 10]);
+    } else if (line == 1u) {
         if (!t->p[P_ALSD]) {
             ed_cat(b, n, "NO ROLL YET");
         } else if (al) {
@@ -1811,7 +1817,7 @@ __attribute__((minsize)) void synth_edit_roll_text(uint32_t part, uint32_t line,
                     ed_catn(b, n, v);
             }
         }
-    } else if (line == 1u) {
+    } else if (line == 2u) {
         const param_desc_t *ds = track_desc_ix(t, P_M1SRC), *dd = track_desc_ix(t, P_M1DST);
         uint32_t k, shown = 0;
         for (k = 0; k < 8u && shown < 3u; k++) {
@@ -1843,6 +1849,59 @@ __attribute__((minsize)) int synth_edit_on_random(uint32_t part, uint32_t sec, u
 {
     return ed_same(synth_edit_page_name(part, sec, pg), "RANDOM");
 }
+/* RANDOM's ENGINE (play.c roll_new / roll_back): the card's value, the roll's settings and seeds kept across a change of instrument, the roll before */
+__attribute__((minsize)) uint32_t synth_roll_choice(uint32_t part)
+{
+    return (uint32_t)fmx_get(trk[part % NTRK].p, FX_ALEG);
+}
+__attribute__((minsize)) const char *synth_roll_name(uint32_t v)   /* an ENGINE card value's name: THIS ANY ALLOY .. */
+{
+    const param_desc_t *d = track_desc_ix(&trk[0], ed_ix(VF(FX_ALEG)));
+    return d->names && v <= (uint32_t)d->max ? d->names[v] : "";
+}
+__attribute__((minsize)) void synth_roll_mark(uint32_t part, uint32_t inst)   /* the seeds now are the roll before the next one (of this instrument) */
+{
+    const uint32_t k = part % NTRK;
+    const int16_t *p = trk[k].p;
+    roll_prev[k].sd = (uint16_t)p[P_ALSD], roll_prev[k].sh = (uint16_t)p[P_ALSH];
+    roll_prev[k].szv = (uint8_t)((uint32_t)p[P_ALSZ] & 15u | (uint32_t)fmx_get(p, FX_ALV) << 4);
+    roll_prev[k].inst = (uint8_t)inst;
+}
+__attribute__((minsize)) int32_t synth_roll_prev(uint32_t part, uint32_t *inst)   /* the roll before: its second seed (-1: none), the instrument */
+{
+    const uint32_t k = part % NTRK;
+    *inst = roll_prev[k].inst;
+    return roll_prev[k].sd ? (int32_t)roll_prev[k].sh : -1;
+}
+__attribute__((minsize)) void synth_roll_save(uint32_t part, roll_snap_t *s)
+{
+    const int16_t *p = trk[part % NTRK].p;
+    s->st = (uint32_t)fmx_get(p, FX_ALY) & 7u | (uint32_t)fmx_get(p, FX_ALMV) << 3 | (uint32_t)fmx_get(p, FX_ALMA) << 7 | (uint32_t)fmx_get(p, FX_ALEG) << 12 |
+            (uint32_t)fmx_get(p, FX_ALMD) << 17 | (uint32_t)fmx_get(p, FX_ALWT) << 19;
+    s->sd = (uint16_t)p[P_ALSD], s->sh = (uint16_t)p[P_ALSH], s->sz = (uint8_t)p[P_ALSZ], s->v = (uint8_t)fmx_get(p, FX_ALV);
+}
+__attribute__((minsize)) void synth_roll_load(uint32_t part, const roll_snap_t *s, int seeds)   /* the settings back (a new instrument took them to their defaults); the seeds too, and what they build */
+{
+    const uint32_t k = part % NTRK;
+    int16_t *p = trk[k].p;
+    fmx_set(p, FX_ALY, (int32_t)(s->st & 7u)), fmx_set(p, FX_ALMV, (int32_t)(s->st >> 3 & 15u)), fmx_set(p, FX_ALMA, (int32_t)(s->st >> 7 & 31u));
+    fmx_set(p, FX_ALEG, (int32_t)(s->st >> 12 & 31u)), fmx_set(p, FX_ALMD, (int32_t)(s->st >> 17 & 3u)), fmx_set(p, FX_ALWT, (int32_t)(s->st >> 19 & 3u));
+    if (!seeds)
+        return;
+    p[P_ALSZ] = s->sz;
+    p[P_ALSH] = (int16_t)s->sh;
+    fmx_set(p, FX_ALV, s->v);
+    ed_put(k, P_ALSD, (int32_t)s->sd);                                /* (the seed put again: the sound and its arp built) */
+    ed_mark(k, P_ALSD, 1);
+    ed_mark(k, P_ALSZ, 1);
+    ed_mark(k, P_ALSH, 1);
+    ed_mark(k, P_AL24, 1);
+    ed_mark(k, P_AL25, 1);
+}
+__attribute__((minsize)) uint32_t synth_roll_sh(uint32_t part)
+{
+    return (uint32_t)trk[part % NTRK].p[P_ALSH];
+}
 __attribute__((minsize)) int synth_edit_unroll(uint32_t part)   /* the roll before this one back (1), or nothing to go back to (0) */
 {
     const uint32_t k = part % NTRK;
@@ -1851,8 +1910,8 @@ __attribute__((minsize)) int synth_edit_unroll(uint32_t part)   /* the roll befo
         return 0;
     t->p[P_ALSD] = (int16_t)roll_prev[k].sd;
     t->p[P_ALSH] = (int16_t)roll_prev[k].sh;
-    t->p[P_ALSZ] = (int16_t)roll_prev[k].sz;
-    fmx_set(t->p, FX_ALV, roll_prev[k].v);
+    t->p[P_ALSZ] = (int16_t)(roll_prev[k].szv & 15u);
+    fmx_set(t->p, FX_ALV, roll_prev[k].szv >> 4);
     roll_prev[k].sd = 0;
     ed_put(k, P_ALSD, t->p[P_ALSD]);                                  /* (the seed put again: the sound and its arp built) */
     return 1;

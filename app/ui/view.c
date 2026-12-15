@@ -1331,9 +1331,9 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
         char t[48];
         uint32_t l;
         const int32_t y0 = GYE + (int32_t)(r1 - r0 < 4u ? r1 - r0 : 4u) * 48 + 2;
-        for (l = 0; l < 3u; l++) {
+        for (l = 0; l < 4u; l++) {
             synth_edit_roll_text(tr, l, t, sizeof t);
-            cv_text(TX0, y0 + (int32_t)l * 13, &FONT_T, t, l == 2u ? RGB(150, 200, 255) : C_WHITE);
+            cv_text(TX0, y0 + (int32_t)l * 12, &FONT_T, t, l == 3u ? RGB(150, 200, 255) : C_WHITE);
         }
     }
 }

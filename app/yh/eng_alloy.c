@@ -1945,10 +1945,10 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"MOD TO", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX5), VF(FX_ALX5 + 1), VF(FX_ALX5 + 2)}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX5 + 3), 0xFF, 0xFF}, {0, 0, 0}},
-    {"RANDOM", {VF(FX_ALY), VF(FX_ALMV), VF(FX_ALMD)}, {0, 0, 0}},                /* (2026-12-16: what is turned most, together: TYPE MOVE MODE AMOUNT; then ROLL WEIGHT SIZE VOICES; then SEED SEED 2 COST LEFT) */
-    {"RANDOM", {VF(FX_ALMA), VF(FX_ALR), VF(FX_ALWT)}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), 0x100u + P_ALSD}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSH, VF(FX_ALC), VF(FX_ALL)}, {0, 0, 0}},
+    {"RANDOM", {VF(FX_ALEG), VF(FX_ALY), VF(FX_ALMV)}, {0, 0, 0}},                /* (2026-12-16: what is turned most, together: ENGINE TYPE MOVE MODE; then AMOUNT WEIGHT SIZE VOICES; then COST LEFT SEED SEED 2. OCT+ on this page rolls) */
+    {"RANDOM", {VF(FX_ALMD), VF(FX_ALMA), VF(FX_ALWT)}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), VF(FX_ALC)}, {0, 0, 0}},
+    {"RANDOM", {VF(FX_ALL), 0x100u + P_ALSD, 0x100u + P_ALSH}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {

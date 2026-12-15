@@ -159,6 +159,14 @@ uint32_t synth_edit_col(uint32_t part, uint32_t sec, uint32_t pg, uint32_t col, 
 void synth_edit_text(uint32_t part, uint32_t ix, char *buf);                       /* buf: 16 bytes, "1/16T", "64 %" */
 int32_t synth_edit_value(uint32_t part, uint32_t ix);
 float synth_edit_norm(uint32_t part, uint32_t ix);   /* 0 .. 1 over its range */
+typedef struct { uint32_t st; uint16_t sd, sh; uint8_t sz, v; } roll_snap_t;   /* RANDOM's settings and seeds, kept across a change of instrument */
+uint32_t synth_roll_choice(uint32_t part);   /* the ENGINE card: 0 THIS, 1 ANY, 2.. an instrument by synth_roll_name */
+const char *synth_roll_name(uint32_t v);
+void synth_roll_mark(uint32_t part, uint32_t inst);   /* the seeds now: the roll before the next, with the instrument */
+int32_t synth_roll_prev(uint32_t part, uint32_t *inst);   /* the roll before: its second seed (-1 none) and instrument */
+void synth_roll_save(uint32_t part, roll_snap_t *s);
+void synth_roll_load(uint32_t part, const roll_snap_t *s, int seeds);
+uint32_t synth_roll_sh(uint32_t part);
 void synth_edit_roll_text(uint32_t part, uint32_t line, char *b, uint32_t n);   /* the RANDOM page's summary: line 0 the sound, 1 the movement, 2 the arp and the keys */
 int synth_edit_on_random(uint32_t part, uint32_t sec, uint32_t pg);   /* the lit page is the RANDOM group */
 int synth_edit_unroll(uint32_t part);   /* the roll before the last one back: 1 done, 0 none to go back to */
