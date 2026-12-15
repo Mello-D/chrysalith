@@ -60,6 +60,8 @@ static uint32_t ed_ix(uint32_t id) { return IS_VF(id) ? P_COUNT + VFK(id) : id >
  * entry of the list (the word, its value whole): the index of a bank field in the editor is the word's, so eight slots fit the list of SYN_EDIT_MAX */
 __attribute__((minsize)) static uint32_t ed_cx(uint32_t ix)
 {
+    if (ix >= P_COUNT + FX_ALCV && ix < P_COUNT + NFMX)
+        return P_LN7;
     if (ix >= P_COUNT + FX_ALX5 && ix < P_COUNT + NFMX)
         return P_AL0 + 3u * (ix - P_COUNT - FX_ALX5);
     if (ix >= P_COUNT + FX_ALV && ix < P_COUNT + NFMX)
@@ -785,7 +787,7 @@ __attribute__((minsize)) static void ed_pg_need(uint32_t part, uint32_t sec)
 __attribute__((minsize)) uint32_t synth_edit_slotcell(uint32_t part, uint32_t s, uint32_t c, const char **label)
 {
     const track_t *t = &trk[part % NTRK];
-    const uint32_t id = c == 2u ? (uint32_t)P_E0 + s : c < 7u ? (uint32_t)VF(FX_ALB + 7u * s + c) : (uint32_t)VF(FX_ALT + 4u * s + c - 7u);
+    const uint32_t id = c == 2u ? (uint32_t)P_E0 + s : c < 7u ? (uint32_t)VF(FX_ALB + 7u * s + c) : c < 11u ? (uint32_t)VF(FX_ALT + 4u * s + c - 7u) : (uint32_t)VF(FX_ALCV + s);
     *label = 0;
     if (eng_idx(t->eng_req) != ENGI_ALLOY || s >= 8u || c >= SYN_SLOT_COLS || ed_eng_skip(t, id))
         return SYN_EDIT_NONE;

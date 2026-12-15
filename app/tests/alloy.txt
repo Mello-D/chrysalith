@@ -199,6 +199,14 @@ par 0 420 6
 wait 300
 par 0 420 7
 wait 300
+par 0 420 0
+par 0 513 1
+wait 300
+par 0 513 2
+wait 300
+par 0 513 3
+wait 300
+par 0 513 0
 expect busy0 3
 key 0 up
 wait 200

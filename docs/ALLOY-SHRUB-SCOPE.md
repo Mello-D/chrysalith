@@ -114,3 +114,6 @@ there.
   step at its end; the mip choice allows for each one's steepest slope. Host renders at A3 and A4 show no blow-ups; PWM at full amount is the most aliased
   (-39 dB inharmonic share at 440 Hz, as MIRROR is). App slot 569,632 B (11.9 KB spare). **Not done: E (position curves)**: a TABLE slot has no free
   field (POS, WARP, WARP AMT, OCT; SEMI, FINE, RESET, BANK), so a curve needs a fifth field or a combined entry: the user's choice.
+- **E done (2026-12-15):** each slot has a CURVE (LIN, EXP, LOG, S) on the position of a TABLE: two bits a slot in P_LN7 (the DRUM's eighth lane
+  level; ALLOY's pset clears it), the SLOTS grid has a twelfth column, hidden on every module but TABLE. Host check (A3, brightest-ish frames): the
+  spectral centroid differs by curve at POS 32 / 64 / 96 (469 / 222 / 963 / 238 Hz at 32). App slot 569,752 B (11.8 KB spare).
