@@ -1327,6 +1327,15 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
             vw_gcard(tr, TX0 + (int32_t)k * TPT, y, TW, k < n ? cix[k] : SYN_EDIT_NONE, 0, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
     }
+    if (synth_edit_on_random(tr, pg, cur)) {              /* (2026-12-16) RANDOM: what the roll made, under its rows, and the keys */
+        char t[48];
+        uint32_t l;
+        const int32_t y0 = GYE + (int32_t)(r1 - r0 < 4u ? r1 - r0 : 4u) * 48 + 2;
+        for (l = 0; l < 3u; l++) {
+            synth_edit_roll_text(tr, l, t, sizeof t);
+            cv_text(TX0, y0 + (int32_t)l * 13, &FONT_T, t, l == 2u ? RGB(150, 200, 255) : C_WHITE);
+        }
+    }
 }
 static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
 {

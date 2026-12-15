@@ -1752,6 +1752,93 @@ __attribute__((minsize)) uint32_t synth_edit_count(uint32_t part)
     return n;
 }
 
+/* the RANDOM page's summary under its cards (2026-12-16, the user): line 0 what the roll made (ALLOY: its chain; the others: their first knobs), line 1 its movement
+ * (the matrix routes: source > destination amount), line 2 the arp and the keys' use (OCT+ a new roll, OCT- the one before) */
+static void ed_cat(char *b, uint32_t n, const char *s)
+{
+    const uint32_t l = ed_len(b);
+    if (l + 1u < n)
+        str_cpy(b + l, s, n - l);
+}
+static void ed_catn(char *b, uint32_t n, int32_t v)
+{
+    char t[8];
+    uint32_t i = 0, j;
+    if (v < 0)
+        ed_cat(b, n, "-"), v = -v;
+    do
+        t[i++] = (char)('0' + v % 10);
+    while ((v /= 10) && i < 7u);
+    for (j = 0; j < i; j++) {
+        char c[2];
+        c[0] = t[i - 1u - j], c[1] = 0;
+        ed_cat(b, n, c);
+    }
+}
+__attribute__((minsize)) void synth_edit_roll_text(uint32_t part, uint32_t line, char *b, uint32_t n)
+{
+    const track_t *t = &trk[part % NTRK];
+    const engine_t *e = ENGINES[eng_idx(t->eng_req)];
+    const int al = eng_idx(t->eng_req) == ENGI_ALLOY;
+    uint32_t i;
+    b[0] = 0;
+    if (line == 0u) {
+        if (!t->p[P_ALSD]) {
+            ed_cat(b, n, "NO ROLL YET");
+        } else if (al) {
+            for (i = 0; i < 8u; i++) {
+                const uint32_t m = (uint32_t)fmx_geta(t->p, FX_ALB + 7u * i + ALF_MOD);
+                const char *const *nm = track_desc_ix(t, ed_ix(VF(FX_ALB + 7u * i + ALF_MOD)))->names;
+                if (m && nm) {
+                    if (b[0])
+                        ed_cat(b, n, ">");
+                    ed_cat(b, n, nm[m]);
+                }
+            }
+        } else {
+            for (i = 0; i < 4u; i++) {
+                const param_desc_t *d = &e->edit[i];
+                const int32_t v = t->p[P_E0 + i];
+                if (!d->label || !d->label[0])
+                    continue;
+                if (b[0])
+                    ed_cat(b, n, " ");
+                ed_cat(b, n, d->label);
+                ed_cat(b, n, " ");
+                if (d->fmt == F_ENUM && d->names)
+                    ed_cat(b, n, d->names[v]);
+                else
+                    ed_catn(b, n, v);
+            }
+        }
+    } else if (line == 1u) {
+        const param_desc_t *ds = track_desc_ix(t, P_M1SRC), *dd = track_desc_ix(t, P_M1DST);
+        uint32_t k, shown = 0;
+        for (k = 0; k < 8u && shown < 3u; k++) {
+            const uint32_t o = k < 4u ? P_M1SRC + 3u * k : P_M5SRC + 3u * (k - 4u);
+            const int32_t s = t->p[o], d = t->p[o + 1u], a = t->p[o + 2u];
+            if (!s || !d || !ds->names || !dd->names)
+                continue;
+            if (shown)
+                ed_cat(b, n, "  ");
+            ed_cat(b, n, ds->names[s]);
+            ed_cat(b, n, ">");
+            ed_cat(b, n, !al && d >= 12 && d < 20 && e->edit[d - 12].label ? e->edit[d - 12].label : dd->names[d]);
+            ed_cat(b, n, " ");
+            ed_catn(b, n, a);
+            shown++;
+        }
+        if (!shown)
+            ed_cat(b, n, "NO MOVEMENT");
+    } else {
+        int16_t a[8];
+        const param_desc_t *dm = track_desc_ix(t, P_AMODE);
+        synth_part_arp(part % NTRK, a);
+        ed_cat(b, n, "ARP ");
+        ed_cat(b, n, a[0] > 0 && dm->names ? dm->names[a[0]] : "OFF");
+        ed_cat(b, n, "   OCT+ NEW   OCT- BACK");
+    }
+}
 __attribute__((minsize)) int synth_edit_on_random(uint32_t part, uint32_t sec, uint32_t pg)
 {
     return ed_same(synth_edit_page_name(part, sec, pg), "RANDOM");
