@@ -29,18 +29,18 @@ int template_ble_off(void);
 /* the store: the app's objects, the panel calibration (the platform's) and Bluetooth's address and pairing among
  * them, and their flash offsets. The song's (DESIGN.md §4.1) share a pool (base/device/storage.c): the index of the
  * four projects' arrangements (OBJ_SONGS), the music kept while a song plays (what comes back when it ends: OBJ_LIVE
- * its settings, OBJ_LIVE0 + track its patterns) and the four projects' five sections each (OBJ_SEC0 +
+ * its settings, OBJ_LIVE0 + track its patterns) and the four projects' four sections each (OBJ_SEC0 +
  * project * 5 + section), a sector a copy */
 #define APP_NPROJ 4u
-#define APP_NSECT 5u
+#define APP_NSECT 4u
 enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_SONGS, OBJ_LIVE, OBJ_LIVE0, OBJ_SEC0 = OBJ_LIVE0 + 4,
        OBJ_NOBJ = OBJ_SEC0 + APP_NPROJ * APP_NSECT };
 #define APP_STORE_POOL
-#define APP_STORE_POOL_BASE 0xC0000u     /* 28 sectors, 0xC0000 .. 0xDBFFF: the pooled objects' 26 and two spare (a
+#define APP_STORE_POOL_BASE 0xC4000u     /* 24 sectors, 0xC4000 .. 0xDBFFF: the pooled objects' 22 and two spare (a
                                           * save keeps the copy before it). (Was 0xAF000 until 2026-11-25: the region
                                           * grew; SNG2 / SEC5 so the old copies left in it load as defaults) */
-#define APP_STORE_POOL_N 28u
-#define APP_STORE_POOL_OLD 28u           /* (no layout before the pool) */
+#define APP_STORE_POOL_N 24u
+#define APP_STORE_POOL_OLD 24u           /* (no layout before the pool) */
 #define APP_STORE_POOL_OBJ0 OBJ_SONGS
 #define APP_STORE_POOL_OBJN (OBJ_NOBJ - OBJ_SONGS)
 /* (a pooled object's offset here is not used on the device; the simulator's flash_dump writes it there) */
@@ -52,11 +52,11 @@ enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_SONGS, OBJ_LIVE, OBJ_LIVE0, OBJ_SEC
      APP_POOL_AT(18), APP_POOL_AT(19), APP_POOL_AT(20), APP_POOL_AT(21), APP_POOL_AT(22), APP_POOL_AT(23),               \
      APP_POOL_AT(24), APP_POOL_AT(25)}
 
-/* the resource region (app/res; fm1.toml resources): 0x97000 .. 0xBFFFF (41 sectors, 164 KB: the SMPL samples, the
+/* the resource region (app/res; fm1.toml resources): 0x97000 .. 0xC3FFF (45 sectors, 180 KB; 2026-12-15 four sectors from the songs' pool, the fifth section gone: the SMPL samples, the
  * engines' presets and wave tables (2026-11-25), room for the samples DESIGN.md §10 plans); the store's pool above it
  * to 0xDBFFF, then the store's two pairs */
 #define APP_RES_BASE 0x97000u
-#define APP_RES_SECTORS 41u
+#define APP_RES_SECTORS 45u
 
 /* backup and restore over USB (fm1.toml backup = true, needed by the resource region's transfer): the settings and
  * the four projects (their arrangements and sections; 2026-11-27: the CPU's test sections are a backup,
@@ -65,10 +65,10 @@ enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_SONGS, OBJ_LIVE, OBJ_LIVE0, OBJ_SEC
 #define APP_BACKUP_OBJS                                                                                               \
     {OBJ_SETTINGS, OBJ_SONGS, OBJ_SEC0 + 0, OBJ_SEC0 + 1, OBJ_SEC0 + 2, OBJ_SEC0 + 3, OBJ_SEC0 + 4, OBJ_SEC0 + 5,      \
      OBJ_SEC0 + 6, OBJ_SEC0 + 7, OBJ_SEC0 + 8, OBJ_SEC0 + 9, OBJ_SEC0 + 10, OBJ_SEC0 + 11, OBJ_SEC0 + 12,             \
-     OBJ_SEC0 + 13, OBJ_SEC0 + 14, OBJ_SEC0 + 15, OBJ_SEC0 + 16, OBJ_SEC0 + 17, OBJ_SEC0 + 18, OBJ_SEC0 + 19}
-_Static_assert(APP_NPROJ * APP_NSECT == 20u, "APP_BACKUP_OBJS lists every section");
+     OBJ_SEC0 + 13, OBJ_SEC0 + 14, OBJ_SEC0 + 15}
+_Static_assert(APP_NPROJ * APP_NSECT == 16u, "APP_BACKUP_OBJS lists every section");
 #define APP_BACKUP_MAGIC 0x53524843u     /* "CHRS" */
-#define APP_BACKUP_VERSION 2u            /* (2: the projects too; a version-1 backup, the settings alone, refused) */
+#define APP_BACKUP_VERSION 3u            /* (2: the projects too; a version-1 backup, the settings alone, refused) */
 #define APP_BACKUP_WHAT "replaces the settings and the four projects"
 #define APP_BACKUP_BUF seq_scratch    /* UNDO's patterns (app/seq/seq.c, 4112 B; the song's stage too, never while
                                        * stopped): lent, the undo forgotten */

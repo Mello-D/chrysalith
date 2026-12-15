@@ -167,9 +167,9 @@ voices, 48 kit presets, and eight sounds on the keys with a hit grid on SEQ > ST
 
 ### Songs
 
-SAVE opens **PROJECT**, **ARRANGE** and **TRIM**: 4 projects of 5 sections each (A to E). A section is a snapshot of the
+SAVE opens **PROJECT**, **ARRANGE** and **TRIM**: 4 projects of 4 sections each (A to D). A section is a snapshot of the
 whole music, saved to flash. ARRANGE chains sections into a song, TRIM cuts bars out of a track in a row. In the REC
-layer, the keys F4 G4 A4 B4 C5 play sections A to E, a quick chain of sections, LOOP / SONG and **SONG REC**.
+layer, the keys F4 G4 A4 B4 play sections A to D, a quick chain of sections, LOOP / SONG and **SONG REC**.
 
 ### Effects
 
@@ -237,7 +237,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 
 | Hold | The keys do |
 | --- | --- |
-| **REC** | MODE (one pass / loop), TAP tempo, UNDO, RESTART, FOLLOW, Bluetooth, DEVICE, sections A to E, LOOP / SONG, SONG REC |
+| **REC** | MODE (one pass / loop), TAP tempo, UNDO, RESTART, FOLLOW, Bluetooth, DEVICE, sections A to D, LOOP / SONG, SONG REC |
 | **SEQ** | the clear tools: CLR STEP, CLR LANE, CLR TRACK, CLR ALL |
 | **HOME** | reset K1..K4, the page, or ALL (the track's edits and its four knobs) |
 | **FX** | with K3 / K4: AGE's and IMPURITY's effect on the CRYSTAL page; with K1: the gem |
@@ -269,7 +269,7 @@ Hold a button and the keys change job. Tap it and its pages open.
 | Gems | 9, each with its timing and two default effects |
 | Effects | AGE: 14, IMPURITY: 15, plate reverb |
 | Sequencer | up to 128 steps a track (64 to start), events free in time, ratchets, IDEA with 37 genres |
-| Songs | 4 projects × 5 sections (A to E), an arrangement, TRIM, SONG REC |
+| Songs | 4 projects × 4 sections (A to D), an arrangement, TRIM, SONG REC |
 | Load | FULL, LITE, ECO (GLO > PLAY > LOAD); a second core renders some parts |
 | MIDI | USB, TRS and Bluetooth in; no out yet |
 | Update | from the browser or a command line; Bluetooth is fm1-base's own stack |

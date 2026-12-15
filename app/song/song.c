@@ -4,8 +4,8 @@
  * song_main.c, song_play.c: after SLOOP 2.4.1's arranger, isod89/sloop-fm1, GPL-3.0), rewritten small for this
  * firmware's sequencer and store. Part of app.c's unity build (included at its end, before the UI).
  *
- *   project     APP_NPROJ (4), each APP_NSECT (5) sections A..E and an arrangement
- *   section     a store object (OBJ_SEC0 + project * 5 + section): the music as it was saved, its settings (every
+ *   project     APP_NPROJ (4), each APP_NSECT (4) sections A..D and an arrangement
+ *   section     a store object (OBJ_SEC0 + project * 4 + section): the music as it was saved, its settings (every
  *               track's role, sound, crystal, controls, arp, key, level, mute, seed; the set and ROOT, tempo, swing, the
  *               space) and its four patterns, packed (seq_pack). Not the instrument's own settings (globals_from):
  *               the music is not kept over a power-off (it starts from the defaults, as Yehnah's with RESTORE LAST
@@ -26,8 +26,8 @@
 #define SONG_ROWS 16u
 #define SONG_BARS 64u
 #define SONG_FOREVER 255u                        /* END: LOOP */
-#define SONG_MAGIC 0x32474E53u                   /* "SNG2" (2026-11-25: the pool moved): the index */
-#define SEC_MAGIC 0x39434553u                    /* "SEC9" (2026-12-03: the edits as a list as long as they are, after the head; SEC8, 2026-12-03: an event's at / len 13 bits, its val 12; SEC7, 2026-12-02: the edits' index 16 bits; SEC6, 2026-11-29: the spiced events, SEQ's pages): a section, or the
+#define SONG_MAGIC 0x33474E53u                   /* "SNG3" (2026-12-15: four sections a project; SNG2 2026-11-25: the pool moved): the index */
+#define SEC_MAGIC 0x41434553u                    /* "SECA" (2026-12-15: four sections a project, the ids moved); "SEC9" (2026-12-03: the edits as a list as long as they are, after the head; SEC8, 2026-12-03: an event's at / len 13 bits, its val 12; SEC7, 2026-12-02: the edits' index 16 bits; SEC6, 2026-11-29: the spiced events, SEQ's pages): a section, or the
                                                     * music kept */
 #define SEC_LIVE 0xFEu                           /* sg.row: a live jump, not a row */
 #define SONG_EARLY_MS 60u                        /* a section's settings go in this long before its bar, at most */

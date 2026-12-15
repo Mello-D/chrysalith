@@ -70,7 +70,7 @@ static const char *const LAYER_N[NLAYER] = {"MODE", "TAP", "UNDO", "RESTART", "F
                                             "PLAY A", "PLAY B", "PLAY C", "PLAY D", "PLAY E", "LOOP/SONG", "SONG REC"};
 static const char *const LAYER_KEY[NLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4", "E4", "F4", "G4", "A4",
                                               "B4", "C5", "D5", "E5"};
-static const uint8_t SEC_K[APP_NSECT] = {L_SECA, L_SECB, L_SECC, L_SECD, L_SECE};
+static const uint8_t SEC_K[APP_NSECT] = {L_SECA, L_SECB, L_SECC, L_SECD};   /* (the E key is no section: the pool gave the fifth up, 2026-12-15) */
 #define LAYER_SEC0 7u                    /* (LAYER_K's first section key) */
 
 /* the sections and their pages (SELECT walks them) */

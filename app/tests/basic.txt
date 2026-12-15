@@ -1003,16 +1003,10 @@ expect playing 0
 expect srow -1
 expect scur 3
 expect tempo 120
-# an idea of the player's into E (PROJECT: K2 one on from D, K4 to SAVE, OCT+): saved, and E is the music now
+# (the fifth section, E, is gone: four sections a project, 2026-12-15)
 turn SELECT -1
 wait 30
 expect page 40
-turn K2 1
-turn K4 1
-tap OCT+
-wait 100
-expect sused 31
-expect scur 4
 # the REC layer: F4 (section A) stopped: in at once; playing, G4 (B) on the next bar
 tap HOME
 wait 30
@@ -1077,7 +1071,7 @@ turn K3 6
 tap OCT+
 wait 30
 expect srows 3
-expect srow2 408
+expect srow2 8                    # (K2 3 from B wraps to A with four sections: A x8)
 turn K3 -7
 turn K3 -1
 wait 30
@@ -1138,7 +1132,7 @@ expect tempo 90
 expect nev0 0
 expect scur -1
 expect proj 0
-expect sused 31
+expect sused 15
 expect srows 2
 # a section brings the music back: G4 in the REC layer (B), stopped: at once
 press REC

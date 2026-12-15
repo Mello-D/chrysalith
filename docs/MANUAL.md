@@ -532,14 +532,14 @@ CHORD or TURING. The arpeggiator plays the notes you hold; with HOLD on, it keep
 ## 11. Songs: SAVE
 
 A **section** is a stored snapshot of the music: every track's role, sound, gem and controls, edits, key mode, level,
-mute and seed; the chord set, root, tempo, swing and the space; and the four patterns. There are **4 projects of 5 sections
-(A to E)**. SAVE opens three pages; SELECT walks them.
+mute and seed; the chord set, root, tempo, swing and the space; and the four patterns. There are **4 projects of 4 sections
+(A to D)**. SAVE opens three pages; SELECT walks them.
 
 ![PROJECT](img/song-project.png)
 
 ### PROJECT
 
-K1 PROJECT (1 to 4), K2 SECT (A to E: EMPTY, USED or NOW), K3 the action (LOAD, CLEAR, ERASE), K4 SAVE. Turn K3 or K4 to
+K1 PROJECT (1 to 4), K2 SECT (A to D: EMPTY, USED or NOW), K3 the action (LOAD, CLEAR, ERASE), K4 SAVE. Turn K3 or K4 to
 the action and press **OCT+**; CLEAR and ERASE ask first. PLAY here plays the picked section alone, round and round, and the
 music before comes back when you stop. The flash is written only while stopped.
 
@@ -586,7 +586,7 @@ In every layer (REC, SEQ and HOME held) the keys are the white keys from the low
 | C4 | FOLLOW |
 | D4 | Bluetooth on / off |
 | E4 | DEVICE (connect to a Bluetooth MIDI controller) |
-| F4 G4 A4 B4 C5 | play sections A to E (stopped: at once; playing: on the next bar); two or more in one hold: a quick chain |
+| F4 G4 A4 B4 | play sections A to D (stopped: at once; playing: on the next bar); two or more in one hold: a quick chain |
 | D5 | LOOP / SONG: what PLAY plays |
 | E5 | SONG REC: record the sections you play as the song's rows |
 
