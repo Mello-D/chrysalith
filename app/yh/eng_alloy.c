@@ -1663,6 +1663,8 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
     else
         gen_auto(p, e, KA), K = KA;
     gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 7u, ei);
+    if (ei == ENGI_DRUM)                                              /* hits: a route does nothing over a hit (the kit is the roll: play.c roll_new) */
+        return;
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
         return;
     mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;

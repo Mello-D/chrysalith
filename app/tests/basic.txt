@@ -1337,7 +1337,7 @@ wait 30
 epage 0 0 0
 wait 30
 shot edit-kit-smpl.png
-expect epages 8
+expect epages 10
 epage 0 2 0
 wait 30
 expect edk1 0
@@ -1347,7 +1347,7 @@ shot edit-kit-smpl-s4.png
 turn PRESET -13
 wait 80
 expect preset 0
-expect epages 10
+expect epages 12
 epage 0 0 0
 wait 30
 expect edk1 64

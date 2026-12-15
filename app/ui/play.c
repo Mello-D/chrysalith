@@ -993,7 +993,7 @@ static void roll_new(uint32_t tr)
         app_say("ROLL", "NO ROLL HERE");
         return;
     }
-    if (in != cur) {                                      /* (the preset the new second seed picks) */
+    if (in != cur || INSTS[in]->engine == SYN_DRUM) {      /* (the preset the new second seed picks: a DRUM roll is a kit too) */
         const uint32_t sh = synth_roll_sh(tr);
         synth_roll_save(tr, &st);
         roll_inst(tr, in, sh);
@@ -1012,7 +1012,7 @@ static void roll_back(uint32_t tr)
         return;
     }
     synth_roll_save(tr, &st);
-    if (pin != set.inst[tr]) {
+    if (pin != set.inst[tr] || INSTS[pin]->engine == SYN_DRUM) {
         roll_inst(tr, pin, (uint32_t)sh);
         synth_roll_load(tr, &st, 0);
     }

@@ -50,7 +50,7 @@ expect epgcols 2
 sound 0 DRUM STUDIO KIT
 wait 100
 epg 0 0 0
-expect epgn 8
+expect epgn 10
 epg 0 7 0
 expect epgcols 4
 # a track on another engine: the table follows it

@@ -517,7 +517,7 @@ __attribute__((minsize)) static uint32_t ed_cell(const track_t *t, uint32_t page
         return id;
     }
     row -= er + (ed_fm6(t) ? 3u : 0u) + ed_kit_n(t);
-    if (row >= ed_shared_n(t))
+    if (row >= ed_shared_n(t) && !(syn_is_drum(t) && row >= 15u && row < ED_NROWS(ED_SHARED)))   /* (a kit: its filter, and the RANDOM rows) */
         return 0xFFu;
     r = &ED_SHARED[row];
     *grp = r->name;
@@ -1802,6 +1802,11 @@ __attribute__((minsize)) void synth_edit_roll_text(uint32_t part, uint32_t line,
                 }
             }
         } else {
+            if (eng_idx(t->eng_req) == ENGI_DRUM) {                    /* (a kit: its name, then the macros) */
+                ed_cat(b, n, "KIT ");
+                ed_cat(b, n, eng_pname(e, t->preset));
+                return;
+            }
             for (i = 0; i < 4u; i++) {
                 const param_desc_t *d = &e->edit[i];
                 const int32_t v = t->p[P_E0 + i];
@@ -1834,8 +1839,16 @@ __attribute__((minsize)) void synth_edit_roll_text(uint32_t part, uint32_t line,
             ed_catn(b, n, a);
             shown++;
         }
-        if (!shown)
+        if (!shown && eng_idx(t->eng_req) == ENGI_DRUM) {
+            for (i = 0; i < 4u; i++) {
+                ed_cat(b, n, i ? " " : "");
+                ed_cat(b, n, e->edit[i].label);
+                ed_cat(b, n, " ");
+                ed_catn(b, n, t->p[P_E0 + i]);
+            }
+        } else if (!shown) {
             ed_cat(b, n, "NO MOVEMENT");
+        }
     } else {
         int16_t a[8];
         const param_desc_t *dm = track_desc_ix(t, P_AMODE);
