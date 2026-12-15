@@ -132,10 +132,13 @@ def px_text():
     names = [p[0] for p in PRESETS]; rows = []
     for nm, lst in PX.items():
         for (kind, k), v in lst:
-            rows.append("{%d, %s, %d}" % (names.index(nm), ("ALPX_VF | %d" % k) if kind == "vf" else k, v))
+            if kind == "vf" and v == 0:      # (a packed setting left at 0 is what a new patch holds)
+                continue
+            assert -128 <= v <= 127
+            rows.append("{%s, %d, %d}" % (("ALPX_VF | %d" % k) if kind == "vf" else k, v, names.index(nm)))
     return ("/* settings a preset sets past the legacy layout (PX in tools/alloy_presets.py): a packed slot setting (ALPX_VF | its FX id, fmx_seta) or a plain parameter, after al_pset's conversion */\n"
             "#define ALPX_VF 0x8000u\n_Static_assert(FX_ALB == 47 && FX_ALT == 107, \"alloy_presets.py's PX uses these FX ids\");\n"
-            "typedef struct { uint8_t pi; uint16_t k; int16_t v; } alloy_px_t;\nstatic const alloy_px_t ALLOY_PX[%d] = {%s};\n" % (len(rows), ", ".join(rows)))
+            "typedef struct { uint16_t k; int8_t v; uint8_t pi; } alloy_px_t;\nstatic const alloy_px_t ALLOY_PX[%d] = {%s};\n" % (len(rows), ", ".join(rows)))
 def main():
     hdr = os.path.join(YH, "preset_pack.h")
     recs = [r for r in decode(hdr) if r[0] not in ("ALLOY", "ANIMAL", "TERRAIN", "VECTOR")]   # (the retired engines' packs are dropped: 1 KB of the resource region)

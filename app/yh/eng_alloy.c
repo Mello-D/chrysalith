@@ -1133,8 +1133,18 @@ __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m
  * source tuned a fifth or an octave off, the table's bank, and the sends. Drawn after the chain, so the chain of a seed is as it was. By type: mv bit 0 LFO routes allowed, bit 1 envelope and velocity routes; the LFO's RATE range; CHORUS DELAY REVERB. */
 static const uint8_t AL_TX[8][6] = {{3, 40, 75, 15, 10, 20}, {2, 0, 0, 0, 0, 0}, {3, 55, 75, 10, 25, 20}, {1, 15, 42, 45, 15, 45},
                                     {3, 40, 60, 25, 10, 25}, {2, 0, 0, 10, 25, 20}, {3, 30, 90, 15, 30, 45}, {3, 45, 70, 0, 30, 15}};
-static uint8_t al_c_s[32], al_c_d[32], al_c_t[32], al_c_n;
+static uint8_t al_c_s[32], al_c_d[32], al_c_t[32], al_c_f[32], al_c_n;
 static int8_t al_c_a[32];
+__attribute__((minsize)) static void al_g_add(uint32_t src, uint32_t d, uint32_t t, int32_t a)   /* a candidate route */
+{
+    if (al_c_n >= 30u)
+        return;
+    al_c_s[al_c_n] = (uint8_t)src;
+    al_c_d[al_c_n] = (uint8_t)d;
+    al_c_t[al_c_n] = (uint8_t)t;
+    al_c_f[al_c_n] = 0;
+    al_c_a[al_c_n++] = (int8_t)a;
+}
 __attribute__((minsize)) static void al_g_c(uint32_t mv, uint32_t d, uint32_t t, int32_t sc)   /* a route the chain offers, to destination d (0xFF: an X on setting t) at sc percent of a drawn depth: a source of the classes the type allows (LFO 1 or 2; the second envelope, the amp one, velocity, a value per note, the key) */
 {
     static const uint8_t ES[6] = {18, 18, 2, 3, 5, 4};
@@ -1145,16 +1155,97 @@ __attribute__((minsize)) static void al_g_c(uint32_t mv, uint32_t d, uint32_t t,
         return;
     src = l && (!e || al_g_r(2)) ? (al_g_r(3) ? 1u : 15u) : ES[al_g_r(6)];
     a = a * sc / 100;
-    al_c_s[al_c_n] = (uint8_t)src;
-    al_c_d[al_c_n] = (uint8_t)d;
-    al_c_t[al_c_n] = (uint8_t)t;
-    al_c_a[al_c_n++] = (int8_t)((src == 1u || src == 15u ? al_g_r(2) : al_g_r(4) == 0u) ? -a : a);
+    al_g_add(src, d, t, (src == 1u || src == 15u ? al_g_r(2) : al_g_r(4) == 0u) ? -a : a);
+}
+/* MOVE (2026-12-16): the kind of motion a roll is asked for. Per kind: the LFOs' rate range and waves (a bit each of SIN TRI SAW SQR S&H), a low-pass starting closed (base, range) with a resonance, ENV 2's attack and decay ranges and sustain top, the amp attack, and up to four routes
+ * (source, destination, chance of four, depth range; the first always). AMOUNT (0..15) scales the depths (a third at 0, the draw at 8, a half more at 15) and the chance of each route. */
+enum { GD_CUT, GD_RES, GD_S0, GD_S1, GD_PR, GD_L1, GD_PIT, GD_AMP, GD_PAN };
+typedef struct { uint8_t src, dst, ch; int8_t lo, hi; } al_mr_t;
+typedef struct { uint8_t lr0, lr1, wm, cb, cbw, rs, rsw, a0, a1, d0, d1, sh, aa; al_mr_t r[4]; } al_mg_t;
+static const al_mg_t AL_MG[9] = {
+    {8, 40, 3, 0, 0, 0, 0, 0, 30, 30, 80, 100, 0, {{1, GD_CUT, 4, 10, 28}, {15, GD_S0, 3, 10, 35}, {15, GD_PIT, 2, 2, 4}, {1, GD_S1, 2, 10, 30}}},               /* DRIFT */
+    {50, 80, 3, 8, 24, 55, 40, 15, 60, 60, 100, 30, 0, {{18, GD_CUT, 4, 55, 100}, {18, GD_S0, 2, 15, 45}, {1, GD_CUT, 1, 10, 30}, {18, GD_PR, 1, 10, 30}}},    /* WAH */
+    {20, 50, 3, 8, 20, 30, 40, 85, 120, 70, 120, 100, 60, {{18, GD_CUT, 4, 60, 110}, {18, GD_L1, 3, 30, 90}, {1, GD_CUT, 1, 8, 20}, {18, GD_S0, 2, 15, 40}}}, /* SWELL */
+    {55, 95, 3, 0, 0, 0, 0, 0, 5, 35, 75, 0, 0, {{1, GD_PIT, 4, 3, 9}, {18, GD_PIT, 3, 15, 50}, {15, GD_PIT, 1, 2, 5}, {18, GD_CUT, 1, 15, 40}}},             /* PITCH */
+    {70, 105, 11, 0, 0, 0, 0, 0, 30, 40, 90, 100, 0, {{1, GD_AMP, 4, 25, 65}, {15, GD_AMP, 1, 10, 30}, {1, GD_CUT, 2, 10, 30}, {15, GD_PAN, 1, 15, 40}}},    /* TREM */
+    {35, 75, 3, 0, 0, 0, 0, 0, 30, 40, 90, 100, 0, {{1, GD_PAN, 4, 40, 100}, {15, GD_PAN, 2, 20, 60}, {15, GD_S0, 2, 10, 30}, {15, GD_PIT, 2, 2, 3}}},      /* WIDE */
+    {25, 75, 7, 0, 0, 0, 0, 0, 60, 50, 110, 70, 0, {{18, GD_S0, 3, 40, 100}, {1, GD_S0, 2, 30, 90}, {15, GD_S1, 3, 20, 70}, {18, GD_S1, 1, 20, 60}}},       /* MORPH */
+    {40, 85, 3, 0, 0, 70, 40, 0, 40, 40, 90, 70, 0, {{1, GD_PR, 4, 20, 60}, {18, GD_CUT, 3, 20, 60}, {15, GD_PR, 2, 10, 40}, {1, GD_RES, 1, 10, 30}}},      /* GRIT */
+    {55, 95, 16, 0, 0, 0, 0, 0, 30, 40, 90, 100, 0, {{1, GD_CUT, 4, 30, 80}, {15, GD_S0, 3, 20, 60}, {5, GD_CUT, 2, 20, 60}, {15, GD_PR, 1, 15, 40}}},      /* STEPS */
+};
+__attribute__((minsize)) static void al_g_gest(int16_t *p, uint32_t mv, uint32_t am, uint32_t ns, uint32_t np, const uint32_t *m)   /* the kind's routes (flagged: always drawn) and its low-pass base */
+{
+    const al_mg_t *G = &AL_MG[mv - 1u];
+    const int32_t sc = (4 + (int32_t)am) * 100 / 12;
+    uint32_t fs = 0xFFu, s, i, f0, f1, s1 = 0;
+    for (s = ns; s < ns + np && fs == 0xFFu; s++)
+        if (m[s] == ALM_FILTER || m[s] == ALM_LADDER)
+            fs = s;
+    for (f0 = 1; f0 < 5u && GT[m[0]][f0][1] < 30; f0++)
+        ;
+    for (f1 = f0 + 1u; f1 < 5u && GT[m[0]][f1][1] < 30; f1++)
+        ;
+    if (f1 >= 5u && ns >= 2u) {
+        s1 = 1;
+        for (f1 = 1; f1 < 5u && GT[m[1]][f1][1] < 30; f1++)
+            ;
+    }
+    if (G->cb && fs != 0xFFu) {
+        p[P_E0 + fs] = (int16_t)(G->cb + al_g_r(G->cbw + 1u));
+        if (m[fs] == ALM_FILTER)
+            fmx_set(p, AL_FLD(fs, ALF_S3), 0);
+    }
+    if (G->rs && fs != 0xFFu)
+        fmx_set(p, AL_FLD(fs, ALF_S1), (int32_t)(G->rs + al_g_r(G->rsw + 1u)));
+    for (i = 0; i < 4u; i++) {
+        const al_mr_t *R = &G->r[i];
+        uint32_t d = 0xFFu, t = 0;
+        int32_t a;
+        if (i && (int32_t)al_g_r(4) >= (int32_t)R->ch + (int32_t)(am >> 2) - 1)
+            continue;
+        switch (R->dst) {
+        case GD_CUT: d = fs == 0xFFu ? 0u : 12u + fs; break;
+        case GD_RES: t = fs == 0xFFu ? 0u : 1u + 4u * fs; break;
+        case GD_S0: t = f0 >= 5u ? 0u : f0; break;
+        case GD_S1: t = f1 >= 5u ? 0u : 1u + 4u * s1 + f1 - 1u; break;
+        case GD_PR: d = 12u + ns + (np > 1u); break;
+        case GD_L1: d = ns < 2u ? 0u : 13u; break;
+        default: d = R->dst == GD_PIT ? 1u : R->dst == GD_AMP ? 4u : 5u;
+        }
+        if (d == 0u || (d == 0xFFu && t == 0u))
+            continue;
+        a = (R->lo + (int32_t)al_g_r((uint32_t)(R->hi - R->lo + 1))) * sc / 100;
+        al_g_add(R->src, d, t, a > 127 ? 127 : a);
+        al_c_f[al_c_n - 1u] = 1;
+    }
+}
+__attribute__((minsize)) static void al_g_gpar(int16_t *p, uint32_t mv)   /* the kind's LFO rates and waves, ENV 2 and amp attack, over what the roll drew */
+{
+    const al_mg_t *G = &AL_MG[mv - 1u];
+    uint32_t w;
+    p[P_LRATE] = (int16_t)(G->lr0 + al_g_r(G->lr1 - G->lr0 + 1u));
+    p[P_LF2_RATE] = (int16_t)(G->lr0 + al_g_r(G->lr1 - G->lr0 + 1u));
+    do
+        w = al_g_r(5);
+    while (!(G->wm >> w & 1u));
+    p[P_LWAVE] = (int16_t)w;
+    do
+        w = al_g_r(5);
+    while (!(G->wm >> w & 1u));
+    p[P_LF2_WAVE] = (int16_t)w;
+    p[P_EN2_ATK] = (int16_t)(G->a0 + al_g_r(G->a1 - G->a0 + 1u));
+    p[P_EN2_DEC] = (int16_t)(G->d0 + al_g_r(G->d1 - G->d0 + 1u));
+    p[P_EN2_SUS] = (int16_t)al_g_r(G->sh + 1u);
+    p[P_EN2_REL] = (int16_t)(20 + al_g_r(60));
+    if (G->aa)
+        p[P_ATK] = (int16_t)(G->aa + al_g_r(20));
 }
 __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t ns, uint32_t np, const uint32_t *m)
 {
     static const int8_t SEMI[16] = {0, 0, 7, 12, -12, 5, 3, 4, -5, -7, 19, -24, 2, 10, -3, 24};
     const uint8_t *X = AL_TX[ty];
-    uint32_t s, i, k, nx = 0, nm = 0, lfo = 0, lf2 = 0, e2 = 0, force = 0xFFu;
+    const uint32_t mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;
+    uint32_t s, i, k, nx = 0, nm = 0, lfo = 0, lf2 = 0, e2 = 0, mc;
     al_c_n = 0;
     for (i = 0; i < 8u; i++) {                                        /* the matrix and the targets are the roll's */
         const uint32_t b = i < 4u ? P_M1SRC + 3u * i : P_M5SRC + 3u * (i - 4u);
@@ -1169,6 +1260,8 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
             fmx_seta(p, AL_TUN(s, ALT_FINE), fn);
         }
     }
+    if (mv)
+        al_g_gest(p, mv, (uint32_t)fmx_get(p, FX_ALMA), ns, np, m);
     for (s = 0; s < ns + np; s++) {                                   /* the routes this chain offers: per slot its cutoff or first setting, another setting, its amount; from the first slot also pitch, amp and pan */
         const uint32_t md = m[s], mv = X[0], before = al_c_n;
         uint32_t f, g;
@@ -1178,10 +1271,10 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
             al_g_c(mv, 12u + s, 0, 100);
         else if (f < 5u)
             al_g_c(mv, 0xFFu, 1u + 4u * s + f - 1u, 100);
-        if (al_c_n > before && p[P_E0 + s] < 45 && (md == ALM_FILTER || md == ALM_LADDER)) {   /* a nearly closed low-pass: an envelope opens it, whatever the type allows */
+        if (!mv && al_c_n > before && p[P_E0 + s] < 45 && (md == ALM_FILTER || md == ALM_LADDER)) {   /* a nearly closed low-pass: an envelope opens it, whatever the type allows */
             al_c_s[before] = al_g_r(4) ? 18u : 2u;
             al_c_a[before] = (int8_t)(45 + (int32_t)al_g_r(55));
-            force = before;
+            al_c_f[before] = 1;
         }
         for (g = 1u + al_g_r(4); g < 5u && GT[md][g][1] < 30; g++)   /* another setting of the slot, if it has one that sounds moving */
             ;
@@ -1194,23 +1287,30 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
             al_g_c(mv, 5, 0, 100);
         }
     }
-    k = 1u + al_g_r(ns + np >= 6u ? 4u : 3u);                          /* one to three of them (four for a long chain) */
-    if (ty == 0u && k < 2u)
+    for (i = 0, mc = 0; i < al_c_n; i++)
+        mc += al_c_f[i];
+    k = mv ? mc + al_g_r(2) : 1u + al_g_r(ns + np >= 6u ? 4u : 3u);   /* one to three of them (four for a long chain); a kind of motion: its routes, and one more now and then */
+    if (ty == 0u && k < 2u && !mv)
         k = 2u;
     while (k-- && al_c_n && nm < 8u) {
-        const uint32_t j = force < al_c_n ? force : al_g_r(al_c_n), b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
-        uint32_t d = al_c_d[j];
+        uint32_t j = 0;
+        const uint32_t b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
+        uint32_t d;
+        while (j < al_c_n && !al_c_f[j])
+            j++;
+        if (j >= al_c_n)
+            j = al_g_r(al_c_n);
+        d = al_c_d[j];
         if (d == 0xFFu) {
             if (nx >= 8u) {
                 al_c_n--;
-                al_c_s[j] = al_c_s[al_c_n], al_c_d[j] = al_c_d[al_c_n], al_c_t[j] = al_c_t[al_c_n], al_c_a[j] = al_c_a[al_c_n];
+                al_c_s[j] = al_c_s[al_c_n], al_c_d[j] = al_c_d[al_c_n], al_c_t[j] = al_c_t[al_c_n], al_c_a[j] = al_c_a[al_c_n], al_c_f[j] = al_c_f[al_c_n];
                 continue;
             }
             fmx_set(p, nx < 4u ? FX_ALX + nx : FX_ALX5 + nx - 4u, (int32_t)al_c_t[j]);
             d = nx < 4u ? 20u + nx : 34u + nx - 4u;
             nx++;
         }
-        force = 0xFFu;
         p[b] = al_c_s[j];
         p[b + 1u] = (int16_t)d;
         p[b + 2u] = al_c_a[j];
@@ -1219,7 +1319,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
         e2 |= al_c_s[j] == 18u;
         nm++;
         al_c_n--;
-        al_c_s[j] = al_c_s[al_c_n], al_c_d[j] = al_c_d[al_c_n], al_c_t[j] = al_c_t[al_c_n], al_c_a[j] = al_c_a[al_c_n];
+        al_c_s[j] = al_c_s[al_c_n], al_c_d[j] = al_c_d[al_c_n], al_c_t[j] = al_c_t[al_c_n], al_c_a[j] = al_c_a[al_c_n], al_c_f[j] = al_c_f[al_c_n];
     }
     if (lfo | lf2) {                                                  /* the LFOs: rates wider than the type's own, any wave */
         const uint32_t lo = X[1] > 20u ? X[1] - 18u : 5u, hi = X[2] ? X[2] + 22u : 100u;
@@ -1254,7 +1354,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
-    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u;
+    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u, mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;
     const al_ty_t *T = &AL_TY[ty];
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
     if (!seed)
@@ -1287,7 +1387,16 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     }
     for (s = ns; s < ns + np; s++)
         m[s] = ty ? T->proc[s == ns ? al_g_r(3) : al_g_r(7)] : s == ns ? (al_g_r(10) < 7u ? ALM_FILTER : ALM_LADDER) : al_g_pick(PROCS, sizeof PROCS);
-    if (np >= 2u && al_g_r(10) < 2u) {                                /* now and then a processor before the last source: it works on the sources before it only */
+    if (mv) {                                                         /* a kind of motion wants a filter first, a source that morphs, a fold or drive to grit */
+        static const uint8_t MS[4] = {ALM_TABLE, ALM_VPS, ALM_MULTI, ALM_FM};
+        if (m[ns] != ALM_FILTER && m[ns] != ALM_LADDER)
+            m[ns] = al_g_r(3) ? ALM_FILTER : ALM_LADDER;
+        if (mv == 7u && GT[m[0]][1][1] < 30 && m[0] != ALM_SAWS)
+            m[0] = MS[al_g_r(4)];
+        if (mv == 8u && np >= 2u)
+            m[ns + 1u] = al_g_r(2) ? ALM_DRIVE : ALM_FOLD;
+    }
+    if (np >= 2u && !mv && al_g_r(10) < 2u) {                         /* now and then a processor before the last source: it works on the sources before it only */
         const uint32_t last = ns - 1u, pr = ns;
         if (join[last] == 0u && bus[last] == 0u) {
             const uint32_t tm = m[last];
@@ -1379,6 +1488,8 @@ __attribute__((minsize)) static void al_gen(track_t *t)
         p[P_ATK + 2] = (int16_t)(30 + al_g_r(97));
         p[P_ATK + 3] = (int16_t)(20 + al_g_r(70));
     }
+    if (mv)
+        al_g_gpar(p, mv);
 }
 uint32_t plat_ticks24(void);
 /* ROLL (2026-12-10): a new random sound: a seed (30 bits: SEED 1..32767 and SEED 2 0..32767; the old 1..9999 with SEED 2 at 0 are the old sounds), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
@@ -1635,7 +1746,7 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"RANDOM", {VF(FX_ALR), VF(FX_ALY), 0x100u + P_ALSD}, {0, 0, 0}},
     {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), VF(FX_ALC)}, {0, 0, 0}},
     {"RANDOM", {VF(FX_ALL), VF(FX_ALWT), VF(FX_ALMD)}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSH, 0xFF, 0xFF}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSH, VF(FX_ALMV), VF(FX_ALMA)}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {
