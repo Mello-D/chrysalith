@@ -28,9 +28,6 @@ expect xp37 3
 sound 0 STRINGS ENSEMBLE
 wait 100
 expect xp37 4
-sound 0 VECTOR VS PAD
-wait 100
-expect xp37 4
 sound 0 ANALOG FAT LEAD
 wait 100
 expect xp37 3

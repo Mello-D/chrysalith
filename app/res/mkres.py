@@ -85,8 +85,6 @@ TABLES = [
     ("preset_pack.h", None),                    # every `static const ... NAME[` in it: the presets' rows and name pools
     ("eng_fmini_pack.h", ["FMINI_G_D", "FMINI_XP_D"]),
     ("tables/yehnah_fm6.h", ["FM6V_PK"]),
-    ("vector_tables.h", ["VEC_WAVE"]),
-    ("terrain_tables.h", ["TERRAIN"]),
     ("plaits_tables.h", ["PL_WS"]),
     ("prophet_data.h", ["PROPHET_XB", "PROPHET_XT"]),   # (2026-12-12) PROPHET's presets' packed extras: 5.7 KB, tools/prophet_presets.py; XT (2026-12-15)
     ("harp_j6.h", ["J6_TY", "J6_CH"]),          # (2026-12-15) the J-6 chord sets: 4 KB out of the image

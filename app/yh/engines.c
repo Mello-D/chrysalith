@@ -61,8 +61,6 @@ static uint32_t hy_inc(int32_t pitch16, int32_t fine, int32_t off)
 #include "eng_vps.c"            /* (chord-harp fork) VPS: Clipper's vector phaseshaping (GPL-3.0, via Optimist) */
 #include "eng_modal.c"          /* (chord-harp fork) MODAL: struck tines and bars on KALIMBA's resonators */
 #include "eng_wseq.c"           /* (chord-harp fork) WSEQ: Clipper's wave sequencing (GPL-3.0, via Optimist) */
-#include "eng_terrain.c"        /* (chord-harp fork) TERRAIN: Clipper's wave terrain (GPL-3.0, fbd8434) */
-#include "eng_vector.c"         /* (chord-harp fork) VECTOR: Clipper's vector synthesis (GPL-3.0, fbd8434) */
 #include "eng_prophet.c"       /* (2026-12-02) PROPHET: a Prophet-5 on ANALOG's oscillators and ladder (our own) */
 #include "eng_alloy.c"         /* (2026-12-09) ALLOY: a chained voice (our own) */
 #include "eng_digital.c"        /* DIGITAL: four-operator FM (chord-harp fork, 2026-10-30: Clipper's again, GPL-3.0) */
@@ -129,8 +127,8 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_VPS,                    /* 24 (ENGI_VPS, chord-harp fork) */
     &ENG_MODAL,                  /* 25 (ENGI_MODAL, chord-harp fork) */
     &ENG_WSEQ,                   /* 26 (ENGI_WSEQ, chord-harp fork) */
-    &ENG_TERRAIN,                /* 27 (ENGI_TERRAIN, chord-harp fork) */
-    &ENG_VECTOR,                 /* 28 (ENGI_VECTOR, chord-harp fork) */
+    &ENG_GONE,                   /* 27: reserved (TERRAIN, retired 2026-12-15: ALLOY's TABLE replaces it; its sounds play as ANALOG's first) */
+    &ENG_GONE,                   /* 28: reserved (VECTOR, retired 2026-12-15: the same) */
     &ENG_GONE,                   /* 29: reserved (HYBRID, retired 2026-12-09: ALLOY replaces it; its sounds play as ANALOG's first) */
     &ENG_PROPHET,                /* 30 (ENGI_PROPHET, 2026-12-02) */
     &ENG_GONE,                   /* 31: reserved (SUPER, retired 2026-12-13: ALLOY replaces it; its sounds play as ANALOG's first) */
@@ -213,7 +211,6 @@ static const struct { const engine_t *e; const char *name; uint8_t scene; } PRES
     SC(GUITAR, "TAPE ECHO GTR", 7),
     SC(KALIMBA, "WIND CHIMES", 4), SC(KALIMBA, "GLASS HARP", 4),
     SC(OMNI, "DREAM HARP", 4),
-    SC(VECTOR, "SPACE DRONE", 5),
     SC(PLAITS, "RAIN GLASS", 5),
     SC(ANALOG, "ATMOS PAD", 2),
     SC(JUNO, "DREAM PAD", 2),
@@ -262,7 +259,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #if YEHNAH_NOISE
     ENGI_NOISE,
 #endif
-    ENGI_OMNI, ENGI_PHASE, ENGI_PLAITS, ENGI_PROPHET, ENGI_STRINGS, ENGI_TERRAIN, ENGI_VECTOR, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_ALLOY,
+    ENGI_OMNI, ENGI_PHASE, ENGI_PLAITS, ENGI_PROPHET, ENGI_STRINGS, ENGI_VOICE, ENGI_VPS, ENGI_WHEEL, ENGI_WSEQ, ENGI_ALLOY,
 };
 /* (0.9.9) PROGRAM CHANGE n loads the n + 1-th sound of the PRESETS list in the order of 0.9.8 (ANIMAL, retired 2026-12-15, was last: 0.8.3's
  * numbers kept), so a MIDI rig's program numbers name the sounds they named before the display order changed; the
@@ -278,7 +275,7 @@ static const uint8_t ENGINE_PC_ORDER[NENG_SHOWN] = {
     ENGI_ANIMAL,
 #endif
     ENGI_JUNO, ENGI_OMNI, ENGI_KALIMBA, ENGI_GUITAR, ENGI_ACID, ENGI_DRIFT,   /* (chord-harp fork: after the rest) */
-    ENGI_PLAITS, ENGI_STRINGS, ENGI_VPS, ENGI_MODAL, ENGI_WSEQ, ENGI_TERRAIN, ENGI_VECTOR, ENGI_MINI, ENGI_PROPHET, ENGI_ALLOY,
+    ENGI_PLAITS, ENGI_STRINGS, ENGI_VPS, ENGI_MODAL, ENGI_WSEQ, ENGI_MINI, ENGI_PROPHET, ENGI_ALLOY,
 };
 
 /* the engines one can pick, in ENGINE_ORDER: eng_ok(e), the n-th of them

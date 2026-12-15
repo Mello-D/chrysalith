@@ -115,3 +115,6 @@ Not counted: the radio program, boot and flash-writer code, which the platform n
   also what ALLOY's tables would grow into).
 - ANIMAL retired (2026-12-15, the user): engine 14 reserved (plays as ANALOG's first), 25 engines, 1,036 presets. App slot
   564,636 of 581,564 B (16,928 B spare, 7.6 KB freed). Its 361-byte preset pack stays in the resource region unused.
+- TERRAIN and VECTOR retired (2026-12-15, the user: to give ALLOY's wavetable the room): engines 27 and 28 reserved (play as
+  ANALOG's first), 23 engines, 1,006 presets, the idea tables lose their picks. App slot 561,032 of 581,564 B (20.5 KB spare);
+  resource region 163,712 of 184,288 B (20.5 KB spare).

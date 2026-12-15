@@ -9,7 +9,7 @@ shot boot.png
 expect track 0
 # power-on's sounds (the user, 2026-11-29; track 1 an ALLOY patch, 2026-12-14): ALLOY's SUPER KEYS, OMNI's SOFT BASS, KALIMBA's KALIMBA, DRUM's STUDIO KIT
 # (expect inst: inst.h's IN_x). The tests below were written over FM6's TINE EP, ROUND BASS, FM KALIMBA: put back
-expect inst 24
+expect inst 22
 sound 0 FM6 TINE EP
 sound 1 FM6 ROUND BASS
 sound 2 FM6 FM KALIMBA
