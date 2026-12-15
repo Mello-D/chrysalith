@@ -125,5 +125,6 @@ there.
   holds fewer voices (ALLOY's allowance of 24 units). App slot 571,164 B (10.4 KB spare); SRAM free is 8,228 B against 8,192 kept spare: little room left in RAM.
 - **Unison on the unit (2026-12-15, devbench --alloy at e6ee690, a voice's share of a core):** SAW 5.8, TABLE 18.0 (the model had 13), TU2 23.8, TU3 31.3, TU5 43.3: each extra
   unison voice ~6.2 % (a third of a TABLE voice, as the host's ratio said). The model is now TABLE 538 units (was 354) and 227 a unison voice. TABLE is dearer than before the
-  mip copies (bank 0 512 and 1024, bank 1 512: tables of 8 and 16 KB read in flash, a cache line a phase): a baseline package at bf6e566 (before them) is built to confirm it.
-  With the new figure a TABLE patch at VOICES 8 holds about 1 voice (ALLOW 24 / 13 units): a cost to weigh against the bandwidth gain.
+  mip copies: NOT so. Bench readings of TABLE: before the mips (bf6e566) 13.1, with them (4018020) 13.5, with warps and curves (8166fdf) 13.4, with unison (e6ee690) 18.0, and FM and SYNC 1 to 1.5 dearer
+  too: the unison loop inside al_src_basic's sample loop (and its phase arrays) cost every basic source. Now al_src_basic is as at 8166fdf and unison is al_src_uni, which calls it once a voice
+  (each extra voice a full cubic read, its own phase in the state's words 1, 2, 5, 6, level 1 / sqrt(n)): one voice costs what it did. The model: TABLE 372 units, 260 an extra voice (a guess: bench TU2 TU3 TU5).

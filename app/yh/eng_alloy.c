@@ -241,8 +241,8 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
 }
 
 /* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
-static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd, uint32_t bank, uint32_t uni)
-{   /* (bank: bit 0 the table's bank, bits 1..2 its position curve; uni: bits 0..1 the unison's voices (1 2 3 5), 2..5 its detune) */
+static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd, uint32_t bank)
+{   /* (bank: bit 0 the table's bank, bits 1..2 its position curve) */
     const uint32_t cnt = 2u * m2 + AL_TAPS - 1u;
     const int32_t s1 = sv[0], s2 = sv[1], s3 = sv[2], s4 = sv[3];
     const int32_t oct = clamp(mod == ALM_TABLE || mod == ALM_FM || mod == ALM_SYNC ? s4 : s1, -2, 1);   /* the octave, -2 .. +1 */
@@ -267,10 +267,7 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
     const float d = incf * 0.5f * octf * 2.3283064e-10f;
     float ilim = (14000.0f - incf * octf * 1.0268e-5f) / (incf * octf * 1.0268e-5f * fmrat + 1.0f) - 1.0f;   /* FM: the sidebands stay under 14 kHz, so the sine approximation's third harmonic of them stays under the 44.1 kHz fold */
     float tprev = al_f(ss->w[3]), wprev = al_f(ss->w[4]), dtf = 0.0f, dwf = 0.0f, fp = 0.0f, wcur = 0.0f, fbcur = al_f(ss->w[2]), fbs1;
-    static const uint8_t XW[4] = {1, 2, 5, 6};
-    const uint32_t ui = mod == ALM_TABLE ? uni & 3u : 0u, nu = ui == 3u ? 5u : ui + 1u;
-    const float dsp = (float)(uni >> 2 & 15u) * (0.5f * 4.0f * 5.776e-4f), ugn = ui == 0u ? 1.0f : ui == 1u ? 0.70710678f : ui == 2u ? 0.57735027f : 0.4472136f;   /* (DETUNE steps of 4 cents the widest voice; each voice at 1 / sqrt(n)) */
-    uint32_t q, mq, j, kk, qx[4], incx[4];
+    uint32_t q, mq, j;
     ilim = ilim < 0.2f ? 0.2f : ilim > 10.0f ? 10.0f : ilim;
     if (tprev < 0.0f) {
         tprev = tpos;
@@ -324,11 +321,6 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
         }
         q = (uint32_t)ss->w[0] - (AL_TAPS - 1u) * inc;
         mq = (uint32_t)ss->w[1] - (AL_TAPS - 1u) * minc;
-        for (kk = 0; kk < 4u; kk++) {                                 /* UNISON: the copies' phases (the state's words 1, 2, 5, 6) and their steps */
-            static const int8_t UOFF[4][4] = {{0, 0, 0, 0}, {2, 0, 0, 0}, {-2, 2, 0, 0}, {-2, 2, -1, 1}};   /* (half the detune, by the voices' count: 1 2 3 5) */
-            incx[kk] = (uint32_t)((float)inc * (1.0f + (float)UOFF[ui][kk] * dsp));
-            qx[kk] = (uint32_t)ss->w[XW[kk]] - (AL_TAPS - 1u) * incx[kk];
-        }
         for (j = 0; j < cnt; j++) {
             float u = (float)q * 2.3283064e-10f, sm, s0u = u;
             const float tau1 = 1.0f - ((float)j - (float)(AL_TAPS - 1u)) * (1.0f / (float)(2u * m2)), wj = wcur - dwf * tau1, fpj = fp - dtf * tau1;   /* (the warp and the position run along a line through the block, not a step each) */
@@ -353,19 +345,8 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
                 sm = al_sinu(u + ix * 0.15915494f * md);
                 mq += minc;
             } else if (mod == ALM_TABLE) {                            /* the position's two frames, each read with a cubic step between samples */
-                float acc = 0.0f;
-                for (kk = 0; kk < nu; kk++) {
                 float wn = 1.0f, xx, fr, ya, yb2, c1, c2;
                 uint32_t i0, im, i1, i2;
-                if (kk) {                                             /* UNISON's other copies: their own phases, the same warp, a linear read */
-                    u = (float)qx[kk - 1u] * 2.3283064e-10f;
-                    if (pm) {
-                        u += pmd * pm[j];
-                        u -= (float)(int32_t)u;
-                        u += u < 0.0f ? 1.0f : 0.0f;
-                    }
-                    s0u = u;
-                }
                 if (wj > 0.001f) {                                    /* the read phase bent before the table is read: a warp of the oscillator's phase, not of the waves */
                     if (wmode == 0u) {                                /* BEND: the phase squeezed toward the start of the cycle (u -> u^3 blended in) */
                         u += wj * (u * u * u - u);
@@ -401,23 +382,15 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
                 im = (i0 - 1u) & (tl - 1u);
                 i1 = (i0 + 1u) & (tl - 1u);
                 i2 = (i0 + 2u) & (tl - 1u);
-                if (kk) {
-                    ya = (float)ta[i0] + fr * (float)(ta[i1] - ta[i0]);
-                    yb2 = (float)tb[i0] + fr * (float)(tb[i1] - tb[i0]);
-                } else {
                 c1 = 0.5f * (float)(ta[i1] - ta[im]);
                 c2 = 0.5f * (float)(ta[i2] - ta[i0]);
                 ya = (float)ta[i0] + fr * (c1 + fr * ((float)(ta[i1] - ta[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(ta[i1] - ta[i0]) * 2.0f)));
                 c1 = 0.5f * (float)(tb[i1] - tb[im]);
                 c2 = 0.5f * (float)(tb[i2] - tb[i0]);
                 yb2 = (float)tb[i0] + fr * (c1 + fr * ((float)(tb[i1] - tb[i0]) * 3.0f - 2.0f * c1 - c2 + fr * (c1 + c2 - (float)(tb[i1] - tb[i0]) * 2.0f)));
-                }
                 sm = (ya * (1.0f - fpj) + yb2 * fpj) * (wn * (1.0f / 32768.0f));
                 if (wstep != 0.0f)
                     sm += wstep * al_blep(s0u, d);
-                acc += sm;
-                }
-                sm = acc * ugn;
             } else if (mod == ALM_SYNC) {                             /* a saw at (1 .. 8) x the note, restarted by the note's own cycle (hard sync); SLAVE BELOW: 1 down to 1/4 x, the saw cut off by each restart */
                 const float rx = (tprev - dtf * tau1) * (1.0f / (float)(AL_TNF - 1u)), rt = s2 > 0 ? 1.0f - 0.75f * rx : 1.0f + 7.0f * rx, rv = u * rt, v = rv - (float)(int32_t)rv, fr = rt - (float)(int32_t)rt;
                 sm = (u < d + d ? v + v - 1.0f : al_saw(v, d * rt)) - fr * al_blep(u, d);   /* (the step the restart makes: from the saw's phase at the cycle's end back to its start; just after it the saw has not wrapped, so it has no wrap's residual of its own) */
@@ -435,20 +408,36 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
             }
             yb[j] += sm * g;
             q += inc;
-            for (kk = 0; kk + 1u < nu; kk++)
-                qx[kk] += incx[kk];
         }
     }
     ss->w[0] = (int32_t)((uint32_t)ss->w[0] + m2 * 2u * inc);
-    if (nu > 1u) {                                                    /* (UNISON: words 1, 2, 5, 6 are the copies' phases) */
-        for (kk = 0; kk + 1u < nu; kk++)
-            ss->w[XW[kk]] = (int32_t)((uint32_t)ss->w[XW[kk]] + m2 * 2u * incx[kk]);
-    } else {
-        ss->w[1] = (int32_t)((uint32_t)ss->w[1] + m2 * 2u * minc);
-        ss->w[2] = al_bits(fbs1);
-    }
+    ss->w[1] = (int32_t)((uint32_t)ss->w[1] + m2 * 2u * minc);
+    ss->w[2] = al_bits(fbs1);
     ss->w[3] = al_bits(tprev);
     ss->w[4] = al_bits(wprev);
+}
+
+/* TABLE's UNISON (2026-12-15): the other voices are the same source read again, each from its own phase (the state's words 1, 2, 5, 6: a TABLE has no use for them else), at a step a little off the note's;
+ * every voice at 1 / sqrt(n) of the level. (The first build had the copies inside al_src_basic's loop: the unit read TABLE 18.0 % a voice against 13.4, and FM and SYNC 1 to 1.5 dearer; this leaves that function as it was.) */
+__attribute__((noinline)) static void al_src_uni(al_ss_t *ss, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd, uint32_t bank, uint32_t uni)
+{
+    static const uint8_t XW[4] = {1, 2, 5, 6};
+    static const int8_t UOFF[4][4] = {{0, 0, 0, 0}, {2, 0, 0, 0}, {-2, 2, 0, 0}, {-2, 2, -1, 1}};   /* (half the detune, by the voices' count: 1 2 3 5) */
+    const uint32_t ui = uni & 3u, nu = ui == 3u ? 5u : ui + 1u;
+    const float dsp = (float)(uni >> 2 & 15u) * (0.5f * 4.0f * 5.776e-4f), gg = g * (ui == 0u ? 1.0f : ui == 1u ? 0.70710678f : ui == 2u ? 0.57735027f : 0.4472136f);   /* (DETUNE: steps of 4 cents the widest voice) */
+    uint32_t k;
+    int32_t p1, p2;
+    for (k = 0; k + 1u < nu; k++) {
+        al_ss_t t = *ss;
+        t.w[0] = ss->w[XW[k]];
+        al_src_basic(&t, ALM_TABLE, sv, m, incf * (1.0f + (float)UOFF[ui][k] * dsp), m2, yb, gg, pm, pmd, bank);
+        ss->w[XW[k]] = t.w[0];
+    }
+    p1 = ss->w[1];                                                    /* (the main voice's block end writes words 1 and 2 for FM: kept) */
+    p2 = ss->w[2];
+    al_src_basic(ss, ALM_TABLE, sv, m, incf, m2, yb, gg, pm, pmd, bank);
+    ss->w[1] = p1;
+    ss->w[2] = p2;
 }
 
 /* MULTI (2026-12-12, docs/ALLOY-MULTIWAVE-PROPOSAL.md): a mix of SAW, TRI and PULSE in one pass: one oscillator, one decimation (three slots cost three of each). S1 WIDTH (the pulse's, moved by the matrix's SHP as
@@ -964,8 +953,10 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                     al_src_vps(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd);
                 else if (mo[s] == ALM_MULTI || mo[s] == ALM_PULSE)
                     al_src_mwave(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, mo[s]);
+                else if (mo[s] == ALM_TABLE && pc->un[s])
+                    al_src_uni(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 1u | (uint32_t)pc->curve[s] << 1, (uint32_t)pc->un[s] | (uint32_t)pc->us[s] << 2);
                 else
-                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 1u | (uint32_t)pc->curve[s] << 1, (uint32_t)pc->un[s] | (uint32_t)pc->us[s] << 2);
+                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 1u | (uint32_t)pc->curve[s] << 1);
                 if (jn[s] == 2u) {
                     for (i = 0; i < cnt; i++)
                         pmb[i] = yb[i];
