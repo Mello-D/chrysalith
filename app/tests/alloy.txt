@@ -207,6 +207,15 @@ wait 300
 par 0 513 3
 wait 300
 par 0 513 0
+par 0 473 2
+wait 200
+par 0 473 3
+wait 200
+par 0 473 4
+wait 200
+par 0 473 5
+wait 200
+par 0 473 0
 par 0 521 1
 wait 300
 par 0 521 2

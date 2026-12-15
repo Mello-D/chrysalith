@@ -382,7 +382,7 @@ uint32_t alloy_vnow(const int16_t *p);    /* voice.c: the voices it plays now: V
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}
-#define ALT_SLOT(s) {P_ALT0 + (s), 0, 5, 0}, {P_ALT0 + (s), 5, 7, 0}, {P_ALT0 + (s), 12, 1, 0}, {P_ALT0 + (s), 13, 2, 0}   /* (SEMI and FINE are two's complement: fmx_geta / fmx_seta) */
+#define ALT_SLOT(s) {P_ALT0 + (s), 0, 5, 0}, {P_ALT0 + (s), 5, 7, 0}, {P_ALT0 + (s), 12, 1, 0}, {P_ALT0 + (s), 13, 3, 0}   /* (SEMI and FINE are two's complement: fmx_geta / fmx_seta) */
 static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BITS[NFMX] = {
     {P_LN0, 0, 3, 0}, {P_LN0, 3, 3, 0}, {P_LN0, 6, 3, 0}, {P_LN0, 9, 3, 0}, {P_LN0, 12, 3, 0}, {P_LN1, 0, 3, 0},
     {P_LN2, 0, 7, 0}, {P_LN2, 7, 7, 0}, {P_LN3, 0, 7, 0}, {P_LN3, 7, 7, 0}, {P_LN4, 0, 11, 700}, {P_LN5, 0, 11, 700},

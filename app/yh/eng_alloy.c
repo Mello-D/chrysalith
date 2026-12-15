@@ -240,6 +240,31 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
     }
 }
 
+/* TABLE's banks 2 to 5 (2026-12-15): ORGAN (128 samples, harmonics to 8, one copy), EPIANO and CLAV (128 samples of 12 harmonics under 1.6 kHz, 64 of 6 above), SWEEP (256 samples of 24 harmonics
+ * under 875 Hz, from the resource region; 64 of 6 above, and when the region is missing) */
+__attribute__((noinline)) static const int16_t *al_xtab(uint32_t bk, float fhz, uint32_t *tl)
+{
+    *tl = 128u;
+    if (bk == 2u)
+        return &AL_TAB9[0][0];
+    if (bk == 3u || bk == 4u) {
+        if (fhz >= 1600.0f) {
+            *tl = 64u;
+            return bk == 3u ? &AL_TAB11[0][0] : &AL_TAB13[0][0];
+        }
+        return bk == 3u ? &AL_TAB10[0][0] : &AL_TAB12[0][0];
+    }
+    if (fhz < 875.0f) {
+        const int16_t *w = (const int16_t *)YH_TAB(AL_TAB15);
+        if (w) {
+            *tl = 256u;
+            return w;
+        }
+    }
+    *tl = 64u;
+    return &AL_TAB14[0][0];
+}
+
 /* the basic sources: SAW, SQUARE, TRI, SINE, TABLE (a wavetable with a position and a warp), FM (a sine carrier, a modulator, feedback): one oscillator at twice the rate */
 static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmod_t *m, float incf, uint32_t m2, float *yb, float g, const float *pm, float pmd, uint32_t bank)
 {   /* (bank: bit 0 the table's bank, bits 1..2 its position curve) */
@@ -249,17 +274,17 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
     const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct);
     const float pos = (float)clamp(mod == ALM_TABLE || mod == ALM_FM || mod == ALM_SYNC ? s1 : 0, 0, 127);   /* POS (TABLE), INDEX (FM), WIDTH (PULSE), RATIO (SYNC) */
     const float tx = (float)clamp((int32_t)pos * 256 + (m->shape - (64 << 8)), 0, 127 * 256) * (1.0f / (127.0f * 256.0f));   /* (0..1; the slot's CURVE, 2026-12-15, shapes it: LIN EXP LOG S) */
-    const uint32_t cvn = bank >> 1;
+    const uint32_t cvn = bank >> 3, bk = bank & 7u;
     const float tpos = (cvn == 1u ? tx * tx : cvn == 2u ? tx * (2.0f - tx) : cvn == 3u ? tx * tx * (3.0f - 2.0f * tx) : tx) * (float)(AL_TNF - 1);   /* (the matrix's SHP moves it: an LFO or an envelope sweeps the table) */
     const uint32_t wmode = (uint32_t)clamp(s2, 0, 7);                 /* TABLE: BEND MIRROR SYNC WRAP ASYM PWM FM RIPPLE */
     const float wtgt = (float)clamp(s3, 0, 127) * (1.0f / 127.0f);
     const float fmrat = AL_RAT[clamp(s2, 0, 15)], fbk = (float)clamp(s3, 0, 63) * (0.12f / 63.0f);   /* FM: RATIO, FEEDBACK */
     const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : wmode == 4u || wmode == 5u ? 3.0f : wmode >= 6u ? 1.6f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u;
-    const int16_t *lo2 = (bank & 1u) == 0u && fhz < 218.75f ? (const int16_t *)YH_TAB(AL_TAB7) : 0;   /* (2026-12-15: bank 0 under 219 Hz: 96 harmonics of 1024 samples) */
-    const int16_t *lo = lo2 ? lo2 : fhz >= 437.5f ? 0 : (bank & 1u) == 0u ? (const int16_t *)YH_TAB(AL_TAB6) : &AL_TAB8[0][0];   /* (under 437 Hz: 48 harmonics of 512; missing region: the 24) */
-    const uint32_t tl = lo2 ? 1024u : lo ? 512u : 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
-    const int16_t *tab = lo ? lo : (bank & 1u) ? (mip == 0u ? (const int16_t *)YH_TAB(AL_TAB3) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB4) : (const int16_t *)YH_TAB(AL_TAB5)) :   /* (the BANK: 0 the key spectra, 1 VOCAL DIGITAL METAL SYNC) */
+    const int16_t *lo2 = bk == 0u && fhz < 218.75f ? (const int16_t *)YH_TAB(AL_TAB7) : 0;   /* (2026-12-15: bank 0 under 219 Hz: 96 harmonics of 1024 samples) */
+    const int16_t *lo = lo2 ? lo2 : bk >= 2u || fhz >= 437.5f ? 0 : bk == 0u ? (const int16_t *)YH_TAB(AL_TAB6) : &AL_TAB8[0][0];   /* (under 437 Hz: 48 harmonics of 512; missing region: the 24) */
+    uint32_t tl = lo2 ? 1024u : lo ? 512u : 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
+    const int16_t *tab = lo ? lo : bk >= 2u ? al_xtab(bk, fhz, &tl) : (bank & 1u) ? (mip == 0u ? (const int16_t *)YH_TAB(AL_TAB3) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB4) : (const int16_t *)YH_TAB(AL_TAB5)) :   /* (the BANK: 0 the key spectra, 1 VOCAL DIGITAL METAL SYNC) */
         mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);
     static const int16_t al_none[256];
     const int16_t *ta = al_none, *tb = al_none;
@@ -954,9 +979,9 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
                 else if (mo[s] == ALM_MULTI || mo[s] == ALM_PULSE)
                     al_src_mwave(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, mo[s]);
                 else if (mo[s] == ALM_TABLE && pc->un[s])
-                    al_src_uni(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 1u | (uint32_t)pc->curve[s] << 1, (uint32_t)pc->un[s] | (uint32_t)pc->us[s] << 2);
+                    al_src_uni(&vs->ss[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 7u | (uint32_t)pc->curve[s] << 3, (uint32_t)pc->un[s] | (uint32_t)pc->us[s] << 2);
                 else
-                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 1u | (uint32_t)pc->curve[s] << 1);
+                    al_src_basic(&vs->ss[s], mo[s], sve[s], m, incs, m2, yb, jn[s] ? 1.0f : g[s], pmp, pd, wv & 7u | (uint32_t)pc->curve[s] << 3);
                 if (jn[s] == 2u) {
                     for (i = 0; i < cnt; i++)
                         pmb[i] = yb[i];
@@ -1002,7 +1027,7 @@ static const char *const N_ALLOY_WAVES[] = {"SAW", "TRI", "SAW+T", "PULSE", "SAW
 static const char *const N_ALLOY_CLIP[] = {"SOFT", "HARD"};
 static const char *const N_ALLOY_RESET[] = {"FREE", "KEY"};
 static const char *const N_ALLOY_STACKW[] = {"SAW", "SQUARE", "TRI", "SINE"};
-static const char *const N_ALLOY_BANK[] = {"BASIC", "VOCAL+"};
+static const char *const N_ALLOY_BANK[] = {"BASIC", "VOCAL+", "ORGAN", "EPIANO", "CLAV", "SWEEP"};
 static const char *const N_ALLOY_FMODE[] = {"LP", "BP", "HP", "NOTCH"};
 static const char *const N_ALLOY_SLOPE[] = {"12 dB", "6 dB"};
 static const char *const N_ALLOY_SLAVE[] = {"ABOVE", "BELOW"};
@@ -1033,7 +1058,7 @@ static const param_desc_t AL_F[] = {
     {"SHIFT", F_PCT, 0, 0, 127, 64, 0},
     {"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"RESET", F_ENUM, 0, 0, 1, 0, N_ALLOY_RESET}, {"WAVE", F_ENUM, 0, 0, 3, 0, N_ALLOY_STACKW},   /* 24 .. 27 */
     {"RATE", F_PCT, 0, 0, 127, 40, 0}, {"DEPTH", F_PCT, 0, 0, 127, 70, 0}, {"CENTER", F_PCT, 0, 0, 127, 64, 0}, {"FDBK", F_PCT, 0, 0, 127, 40, 0},   /* 28 .. 31 */                                                                                                              /* 23 */
-    {"BANK", F_ENUM, 0, 0, 1, 0, N_ALLOY_BANK},   /* 32 (TABLE's, in the WAVE field) */
+    {"BANK", F_ENUM, 0, 0, 5, 0, N_ALLOY_BANK},   /* 32 (TABLE's, in the WAVE field) */
     {"WAVES", F_ENUM, 0, 0, 6, 4, N_ALLOY_WAVES}, {"BALANCE", F_INT, 0, -63, 63, 0, 0},   /* 33, 34 (MULTI's) */
     {"V", F_INT, 0, 0, 127, 32, 0}, {"V ENV", F_INT, 0, -63, 63, 0, 0},   /* 35, 36 (VPS's) */
     {"SLAVE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLAVE}, {"SLOPE", F_ENUM, 0, 0, 1, 0, N_ALLOY_SLOPE}, {"BOOST", F_PCT, 0, 0, 127, 0, 0}, {"SOFT", F_PCT, 0, 0, 127, 0, 0}, {"RANGE", F_ENUM, 0, 0, 3, 0, N_ALLOY_RANGE},   /* 37 .. 41 (SYNC's slave, HIPASS's slope, boost and range, DRIVE's soft) */
