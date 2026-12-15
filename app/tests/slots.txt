@@ -141,15 +141,16 @@ turn K1 1
 expect epage 16               # (RANDOM has three rows: K1 goes round it, not on to another group)
 turn K1 -1
 expect epage 18
-# K3 changes the lit setting; K2 on the row of VOICES COST LEFT WEIGHT: VOICES is the first
+# K3 changes the lit setting; K2 on the row ROLL WEIGHT SIZE VOICES: VOICES is the fourth (2026-12-16: TYPE MOVE MODE AMOUNT are the first row)
 turn K1 -1
 expect epage 17
-expect edk1 4
+turn K2 3
+expect edk4 4
 turn K3 -2
-expect edk1 2
+expect edk4 2
 turn K4 3                     # (K4 is nothing)
-expect edk1 2
-expect edk2 7
+expect edk4 2
+expect edk2 0                 # (WEIGHT: MID)
 # PART: nine rows or more, the window moves only at its edge
 epage 0 2
 expect gdt 0

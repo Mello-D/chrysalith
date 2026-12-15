@@ -1157,7 +1157,7 @@ __attribute__((minsize)) static void al_g_c(uint32_t mv, uint32_t d, uint32_t t,
     a = a * sc / 100;
     al_g_add(src, d, t, (src == 1u || src == 15u ? al_g_r(2) : al_g_r(4) == 0u) ? -a : a);
 }
-#define AL_MV(p) (fmx_get(p, FX_ALMA) ? (uint32_t)fmx_get(p, FX_ALMV) % 10u : 0u)   /* the kind of motion asked for; AMOUNT 0 asks for none */
+#define AL_MV(p) (fmx_get(p, FX_ALMA) != 1 ? (uint32_t)fmx_get(p, FX_ALMV) % 10u : 0u)   /* the kind of motion asked for; AMOUNT 0 (stored 1) asks for none */
 /* MOVE (2026-12-16): the kind of motion a roll is asked for. Per kind: the LFOs' rate range and waves (a bit each of SIN TRI SAW SQR S&H), a low-pass starting closed (base, range) with a resonance, ENV 2's attack and decay ranges and sustain top, the amp attack, and up to four routes
  * (source, destination, chance of four, depth range; the first always). AMOUNT (0..15) scales the depths (none at 0, the draw at 8, 1.6 times at 13 and up) and the chance of each route. */
 enum { GD_CUT, GD_RES, GD_S0, GD_S1, GD_PR, GD_L1, GD_PIT, GD_AMP, GD_PAN };
@@ -1177,7 +1177,9 @@ static const al_mg_t AL_MG[9] = {
 __attribute__((minsize)) static void al_g_gest(int16_t *p, uint32_t mv, uint32_t am, uint32_t ns, uint32_t np, const uint32_t *m)   /* the kind's routes (flagged: always drawn) and its low-pass base */
 {
     const al_mg_t *G = &AL_MG[mv - 1u];
-    const int32_t sc = (int32_t)am < 13 ? (int32_t)am * 100 / 8 : 160;   /* (AMOUNT 8 is the draw, 0 is none: AL_MV) */
+    int32_t sc;
+    am = am ? am - 1u : 3u + al_g_r(11);                              /* (AMOUNT ANY: one drawn with the roll, 3 .. 13) */
+    sc = (int32_t)am < 13 ? (int32_t)am * 100 / 8 : 160;   /* (AMOUNT 8 is the draw, 0 is none: AL_MV) */
     uint32_t fs = 0xFFu, s, i, f0, f1, s1 = 0;
     for (s = ns; s < ns + np && fs == 0xFFu; s++)
         if (m[s] == ALM_FILTER || m[s] == ALM_LADDER)
@@ -1625,7 +1627,7 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
     for (i = 0; i < 8u; i++)
         fmx_set(p, FX_ALUS + i, 6);
     fmx_set(p, FX_ALMV, 0);
-    fmx_set(p, FX_ALMA, 8);                                           /* (RANDOM's MOVE AMOUNT: the draw; 0 is none) */
+    fmx_set(p, FX_ALMA, 0);                                           /* (RANDOM's MOVE AMOUNT: ANY) */
     for (i = 0; i < 8u; i++)
         p[P_E0 + i] = 0;
     if (pi < ALLOY_NP)
@@ -1748,10 +1750,10 @@ static const sound_row_t ALLOY_ROWS[] = {
     {"MOD TO", {VF(FX_ALX + 3), 0xFF, 0xFF}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX5), VF(FX_ALX5 + 1), VF(FX_ALX5 + 2)}, {0, 0, 0}},
     {"MOD TO", {VF(FX_ALX5 + 3), 0xFF, 0xFF}, {0, 0, 0}},
-    {"RANDOM", {VF(FX_ALR), VF(FX_ALY), 0x100u + P_ALSD}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), VF(FX_ALC)}, {0, 0, 0}},
-    {"RANDOM", {VF(FX_ALL), VF(FX_ALWT), VF(FX_ALMD)}, {0, 0, 0}},
-    {"RANDOM", {0x100u + P_ALSH, VF(FX_ALMV), VF(FX_ALMA)}, {0, 0, 0}},
+    {"RANDOM", {VF(FX_ALY), VF(FX_ALMV), VF(FX_ALMD)}, {0, 0, 0}},                /* (2026-12-16: what is turned most, together: TYPE MOVE MODE AMOUNT; then ROLL WEIGHT SIZE VOICES; then SEED SEED 2 COST LEFT) */
+    {"RANDOM", {VF(FX_ALMA), VF(FX_ALR), VF(FX_ALWT)}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSZ, VF(FX_ALV), 0x100u + P_ALSD}, {0, 0, 0}},
+    {"RANDOM", {0x100u + P_ALSH, VF(FX_ALC), VF(FX_ALL)}, {0, 0, 0}},
 };
 
 static const engine_t ENG_ALLOY = {
