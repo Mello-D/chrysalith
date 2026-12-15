@@ -1548,6 +1548,59 @@ uint32_t alloy_rnd(uint32_t n)                                      /* the roll'
 {
     return al_g_r(n);
 }
+/* (2026-12-16) the shared settings every engine has (the part's filter, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER): all of them set by every roll (so one roll does not carry over to the
+ * next), mostly to what leaves the sound alone, one time in three or four to something heard; EQ and COMP kept to what does not change the level much. TUNING stays the user's */
+__attribute__((minsize)) static void gen_shared(int16_t *p, uint32_t ty, uint32_t ei)
+{
+    const uint32_t lead = ty == 2u, plk = ty == 4u || ty == 5u, bass = ty == 1u, own = ei == ENGI_ANALOG || ei == ENGI_PROPHET, drum = ei == ENGI_DRUM;
+    uint32_t i, s0;
+    if (own) {                                                        /* (their own filter: the knobs the roll draws) */
+        p[P_FTYPE] = p[P_FSLP] = p[P_FDRV] = p[P_VELF] = 0;
+    } else {
+        p[P_FTYPE] = (int16_t)(al_g_r(6) == 0u ? 1u + al_g_r(2) : 0u);                    /* LP, one in six HP or BP */
+        p[P_FCUT] = (int16_t)(p[P_FTYPE] == 1 ? 15u + al_g_r(40) : p[P_FTYPE] ? 40u + al_g_r(60) : al_g_r(3) ? 105u + al_g_r(23) : (bass ? 60u : lead || plk ? 70u : 80u) + al_g_r(48));
+        p[P_FRES] = (int16_t)(al_g_r(3) ? 0u : 10u + al_g_r(45));
+        p[P_FSLP] = (int16_t)al_g_r(2);
+        p[P_FDRV] = (int16_t)(al_g_r(4) == 0u ? 15u + al_g_r(40) : 0u);
+        p[P_VELF] = (int16_t)(al_g_r(4) == 0u ? 15u + al_g_r(40) : 0u);
+    }
+    if (drum) {
+        p[P_OX_LVL] = p[P_FL_AMT] = 0;
+    } else {                                                          /* OSC +: one in four a second oscillator */
+        p[P_OX_LVL] = (int16_t)(al_g_r(4) == 0u ? 25u + al_g_r(45) : 0u);
+        p[P_OX_WAVE] = (int16_t)al_g_r(4);
+        p[P_OX_OCT] = (int16_t)((int32_t)al_g_r(3) - 2);
+        p[P_OX_FINE] = (int16_t)((int32_t)al_g_r(21) - 10);
+        p[P_OX_PW] = (int16_t)(30u + al_g_r(70));
+        p[P_OX_SYNC] = (int16_t)(al_g_r(5) == 0u ? 20u + al_g_r(60) : 0u);
+        p[P_FL_AMT] = (int16_t)(al_g_r(4) == 0u ? 25u + al_g_r(55) : 0u);                  /* FLANGER */
+        p[P_FL_RATE] = (int16_t)(10u + al_g_r(70));
+        p[P_FL_DEP] = (int16_t)(40u + al_g_r(70));
+        p[P_FL_MAN] = (int16_t)(20u + al_g_r(80));
+        p[P_FL_FB] = (int16_t)((int32_t)al_g_r(81) - 40);
+        p[P_UPHASE] = (int16_t)al_g_r(3);                                                  /* UNISON */
+        p[P_UBLEND] = (int16_t)(al_g_r(3) ? 100u : 50u + al_g_r(50));
+    }
+    p[P_EQ_LO] = (int16_t)(al_g_r(2) ? 0 : (int32_t)al_g_r(11) - 5);                       /* EQ: flat or a few dB */
+    p[P_EQ_MID] = (int16_t)(al_g_r(2) ? 0 : (int32_t)al_g_r(11) - 5);
+    p[P_EQ_HI] = (int16_t)(al_g_r(2) ? 0 : (int32_t)al_g_r(11) - 5);
+    p[P_EQ_MF] = (int16_t)(20u + al_g_r(90));
+    p[P_CP_RAT] = (int16_t)(al_g_r(3) == 0u ? 1u + al_g_r(2) : 0u);                        /* COMP: one in three, 2:1 or 4:1 */
+    p[P_CP_THR] = (int16_t)(40u + al_g_r(50));
+    p[P_CP_ATK] = (int16_t)(10u + al_g_r(80));
+    p[P_CP_REL] = (int16_t)(20u + al_g_r(80));
+    p[P_CP_MK] = (int16_t)(p[P_CP_RAT] ? 10u + al_g_r(30) : 0u);
+    s0 = al_g_r(24);                                                  /* FX ORDER: PHASER EQ COMP FLANGER, each once (a permutation of four, 24) */
+    {
+        uint32_t u[4] = {0, 1, 2, 3}, f = s0;
+        for (i = 0; i < 4u; i++) {
+            const uint32_t j = i + f % (4u - i);
+            const uint32_t x = u[i];
+            f /= 4u - i, u[i] = u[j], u[j] = x;
+            p[P_FXS0 + i] = (int16_t)u[i];
+        }
+    }
+}
 __attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty, uint32_t ei)
 {
     const uint32_t bass = ty == 1u, lead = ty == 2u, pad = ty == 3u, plk = ty == 5u || ty == 4u;
@@ -1663,6 +1716,7 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
     else
         gen_auto(p, e, KA), K = KA;
     gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 7u, ei);
+    gen_shared(p, (uint32_t)fmx_get(p, FX_ALY) & 7u, ei);
     if (ei == ENGI_DRUM)                                              /* hits: a route does nothing over a hit (the kit is the roll: play.c roll_new) */
         return;
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
