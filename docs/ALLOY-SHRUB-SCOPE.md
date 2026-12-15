@@ -92,3 +92,13 @@ Total spare for tables and code today: about 26 KB. A and C and D and E together
 Host renders with spectra before and after (bandwidth, aliasing); host tick counts per voice (indicative); the device build's size
 check; then a WAV of each change in the conversation for the user to hear. No CPU figure for the unit exists until it is benched
 there.
+
+## 8. Decisions (2026-12-15) and progress
+
+- Order (the user): bandwidth, warps + curves, unison, content. Budget (the user): no fixed limit, ALLOY is the priority; engines go as
+  ALLOY needs flash (each one the user's call).
+- **A, step 1 done:** bank 0 has a 512-sample, 48-harmonic copy (AL_TAB6, 8 KB) for notes under 437 Hz. Measured on the host (the
+  brightest frame, A2 110 Hz): centroid 744 -> 1291 Hz, 3-6 kHz energy -40.8 -> -8.4 dB of total. Unchanged above 437 Hz. Resource region now
+  182,672 of 184,288 B (1.6 KB spare); app slot 564,848 B.
+- **A, still to do:** bank 1 (needs its recipes widened past 24 harmonics, the SYNC frames only gain much) and a 1024-sample, 96-harmonic copy under
+  220 Hz (16 KB a bank): both need flash from an engine retirement (TERRAIN and VECTOR give 19 KB of region).

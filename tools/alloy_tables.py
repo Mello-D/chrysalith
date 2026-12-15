@@ -69,6 +69,13 @@ def main():
         for f in range(NF):
             out.append("{" + ",".join(str(int(round(v * 32767))) for v in T[f]) + "},\n")
         out.append("};\n")
+    T = table(48, 512)                                            # (2026-12-15) bank 0's low-note mip: 48 harmonics of 512 samples, for notes under 437 Hz (the 24-harmonic copy stopped a 110 Hz note at 2.6 kHz)
+    for f in range(NF):
+        r = np.sqrt((T[f]**2).mean()); T[f] *= min(0.30 / r, 0.95 / abs(T[f]).max())
+    out.append("static const int16_t AL_TAB6[%d][512] = {\n" % NF)
+    for f in range(NF):
+        out.append("{" + ",".join(str(int(round(v * 32767))) for v in T[f]) + "},\n")
+    out.append("};\n")
     bank2(out)
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "yh", "alloy_table.h")
     open(path, "w").write("".join(out)); print("alloy_table.h: %d B of tables" % (2 * sum(NF * ln * 2 for ln in LENS)))
