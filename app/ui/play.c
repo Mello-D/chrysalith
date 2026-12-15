@@ -1291,11 +1291,11 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
 
 /* the HOME layer (HOME held): resets. K1..K4 and the page: on EDIT ENV LFO the lit row's settings (the page's) back to
  * the preset's; on CRYSTAL the knobs to 0. ALL: the track's edits and its four knobs */
-enum { H_K1 = 0, H_K2 = 2, H_K3 = 4, H_K4 = 6, H_PAGE = 7, H_ALL = 9 };   /* F3 G3 A3 B3, C4, D4 */
-#define NHLAYER 6u
-static const uint8_t HLAYER_K[NHLAYER] = {H_K1, H_K2, H_K3, H_K4, H_PAGE, H_ALL};
-static const char *const HLAYER_N[NHLAYER] = {"RESET K1", "RESET K2", "RESET K3", "RESET K4", "RESET PAGE", "RESET ALL"};
-static const char *const HLAYER_KEY[NHLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4"};
+enum { H_K1 = 0, H_K2 = 2, H_K3 = 4, H_K4 = 6, H_PAGE = 7, H_ALL = 9, H_ROLL = 11 };   /* F3 G3 A3 B3, C4, D4, E4 */
+#define NHLAYER 7u
+static const uint8_t HLAYER_K[NHLAYER] = {H_K1, H_K2, H_K3, H_K4, H_PAGE, H_ALL, H_ROLL};
+static const char *const HLAYER_N[NHLAYER] = {"RESET K1", "RESET K2", "RESET K3", "RESET K4", "RESET PAGE", "RESET ALL", "ROLL"};
+static const char *const HLAYER_KEY[NHLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4", "E4"};
 static void sound_again(uint32_t tr)                /* the preset again under the edits left */
 {
     track_sound(tr);
@@ -1306,6 +1306,13 @@ static void home_key(uint32_t k)
     uint32_t tr = set.sel, i, r, n = 0, pg, ix;
     int32_t kk = k == H_K1 ? 0 : k == H_K2 ? 1 : k == H_K3 ? 2 : k == H_K4 ? 3 : -1;
     const char *l = 0;
+    if (k == H_ROLL) {                                /* (2026-12-16: a new random sound from any section: the RANDOM page's ROLL, without going there) */
+        if (synth_edit_roll(tr))
+            app_say("ROLL", ROLE_NAME[ROLE(tr)]);
+        else
+            app_say("ROLL", "ALLOY ONLY");
+        return;
+    }
     if (k == H_ALL) {
         ge_forget(tr, SYN_EDIT_NONE);
         for (i = 0; i < CR_NCTL; i++)

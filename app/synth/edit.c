@@ -1684,6 +1684,14 @@ __attribute__((minsize)) uint32_t synth_edit_count(uint32_t part)
     return n;
 }
 
+__attribute__((minsize)) int synth_edit_roll(uint32_t part)
+{
+    const uint32_t k = part % NTRK;
+    if (eng_idx(trk[k].eng_req) != ENGI_ALLOY)
+        return 0;
+    ed_put(k, P_COUNT + FX_ALR, 0);
+    return 1;
+}
 __attribute__((minsize)) int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast)
 {
     const uint32_t k = part % NTRK;
