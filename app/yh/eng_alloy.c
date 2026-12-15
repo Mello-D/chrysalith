@@ -1103,11 +1103,11 @@ __attribute__((minsize)) static uint32_t al_g_pick(const uint8_t *tab, uint32_t 
 __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m)              /* a module's settings and amount in ranges that sound: per module (base, random range) for AMOUNT, S1 .. S4 */
 {
     static const int8_t GT[ALM_N][5][2] = {
-        [ALM_SAWS] = {{127, 0}, {1, 7}, {20, 90}, {40, 70}, {0, 60}}, [ALM_SAW] = {{127, 0}, {-1, 3}}, [ALM_SQUARE] = {{127, 0}, {-1, 3}}, [ALM_TRI] = {{127, 0}, {-1, 3}}, [ALM_SINE] = {{127, 0}, {-1, 3}},
+        [ALM_SAWS] = {{127, 0}, {1, 7}, {20, 90}, {40, 70}, {0, 60}}, [ALM_SAW] = {{127, 0}, {-2, 4}}, [ALM_SQUARE] = {{127, 0}, {-2, 4}}, [ALM_TRI] = {{127, 0}, {-2, 4}}, [ALM_SINE] = {{127, 0}, {-2, 4}},
         [ALM_TABLE] = {{127, 0}, {0, 127}, {0, 4}, {0, 127}, {-1, 3}}, [ALM_FM] = {{127, 0}, {10, 80}, {0, 16}, {0, 40}, {-1, 3}}, [ALM_NOISE] = {{127, 0}, {0, 127}},
         [ALM_MULTI] = {{127, 0}, {15, 100}, {0, 7}, {-20, 40}, {-1, 3}}, [ALM_VPS] = {{127, 0}, {10, 100}, {20, 80}, {-20, 60}, {-1, 3}}, [ALM_ENS] = {{127, 0}, {30, 90}, {20, 90}, {0, 60}, {-1, 3}}, [ALM_ADD] = {{127, 0}, {0, 7}, {30, 80}, {20, 70}, {10, 80}},
         [ALM_PULSE] = {{127, 0}, {15, 100}, {0, 0}, {0, 0}, {-1, 3}}, [ALM_SYNC] = {{127, 0}, {10, 110}, {0, 2}, {0, 0}, {-1, 3}},
-        [ALM_FILTER] = {{55, 60}, {20, 70}, {40, 50}}, [ALM_LADDER] = {{55, 55}, {20, 80}, {40, 50}}, [ALM_DRIVE] = {{20, 70}, {0, 0}, {0, 0}, {0, 100}}, [ALM_FOLD] = {{30, 70}},
+        [ALM_FILTER] = {{55, 60}, {10, 90}, {40, 50}}, [ALM_LADDER] = {{55, 55}, {10, 105}, {40, 50}}, [ALM_DRIVE] = {{20, 70}, {0, 0}, {0, 0}, {0, 100}}, [ALM_FOLD] = {{30, 70}},
         [ALM_TUBE] = {{25, 75}, {0, 127}, {0, 2}}, [ALM_CRUSH] = {{15, 75}, {0, 50}}, [ALM_HIPASS] = {{10, 50}, {0, 2}, {0, 60}, {0, 4}},
         [ALM_PHASER] = {{80, 48}, {10, 70}, {30, 80}, {30, 70}, {0, 80}}, [ALM_FORMANT] = {{0, 127}, {40, 60}, {64, 0}},
     };
@@ -1119,6 +1119,8 @@ __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m
         if (v[3] == 1 || v[3] == 2)
             v[0] = 20 + (int32_t)al_g_r(55);
     }
+    if ((m == ALM_LADDER || (m == ALM_FILTER && v[3] == 0)) && al_g_r(4) == 0u)   /* (2026-12-15: a low-pass now and then starts nearly closed, and al_g_move opens it with an envelope: a burst, a wah or a swell) */
+        v[0] = 5 + (int32_t)al_g_r(30);
     {
     const int32_t a = AL_SRC(m) && s != 0u ? 70 + (int32_t)al_g_r(58) : v[0];
     fmx_set(p, AL_FLD(s, ALF_MOD), (int32_t)m);
@@ -1137,7 +1139,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
     const uint8_t *X = AL_TX[ty];
     uint8_t cs[16], cd[16], ct[16];
     int8_t ca[16];
-    uint32_t nc = 0, s, i, k, nx = 0, nm = 0, lfo = 0, e2 = 0;
+    uint32_t nc = 0, s, i, k, nx = 0, nm = 0, lfo = 0, e2 = 0, force = 0xFFu, slow = 0;
     for (i = 0; i < 8u; i++) {                                        /* the matrix and the targets are the roll's */
         const uint32_t b = i < 4u ? P_M1SRC + 3u * i : P_M5SRC + 3u * (i - 4u);
         p[b] = p[b + 1u] = p[b + 2u] = 0;
@@ -1145,7 +1147,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
     }
     for (s = 1; s < ns; s++) {                                        /* a second or third source tuned off the first */
         const int32_t sm = ty == 1u ? SEMI[al_g_r(6) & 3u ? 0 : 4] : SEMI[al_g_r(10)];
-        const int32_t fn = ((int32_t)al_g_r(3) - 1) * (3 + (int32_t)al_g_r(20));
+        const int32_t fn = ((int32_t)al_g_r(3) - 1) * (3 + (int32_t)al_g_r(32));
         if (m[s] != ALM_NOISE) {
             fmx_seta(p, AL_TUN(s, ALT_SEMI), sm);
             fmx_seta(p, AL_TUN(s, ALT_FINE), fn);
@@ -1153,7 +1155,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
     }
     for (s = 0; s < ns + np; s++) {                                   /* the routes this chain offers */
         const uint32_t md = m[s];
-        const int32_t a = 18 + (int32_t)al_g_r(34);
+        const int32_t a = al_g_r(4) == 0u ? 2 + (int32_t)al_g_r(16) : al_g_r(4) == 0u ? 50 + (int32_t)al_g_r(50) : 18 + (int32_t)al_g_r(34);   /* (a pulse a few units deep, the usual, or a deep one) */
         uint32_t t1 = 0, f1 = 0;                                      /* the target's setting (S1 .. S4 = 0 .. 3) or the slot's amount */
         if (nc >= 14u)
             break;
@@ -1167,6 +1169,15 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
             continue;
         for (i = 0; i < 2u; i++) {                                    /* an LFO route and an envelope one (a velocity one on a filter) */
             const uint32_t src = i ? (t1 == 2u && al_g_r(3) == 0u ? 3u : t1 == 2u && al_g_r(2) ? 18u : 2u) : 1u;   /* (a filter's: velocity, the second envelope or the amp one) */
+            if (i == 1u && t1 == 2u && p[P_E0 + s] < 45 && (md == ALM_FILTER || md == ALM_LADDER)) {   /* a nearly closed low-pass: an envelope opens it (the second envelope more often than the amp's), whatever the type allows */
+                cs[nc] = al_g_r(4) ? 18u : 2u;
+                cd[nc] = (uint8_t)(12u + s);
+                ct[nc] = 0;
+                force = nc;
+                slow = 1;
+                ca[nc++] = (int8_t)(45 + (int32_t)al_g_r(55));
+                continue;
+            }
             if (!(X[0] >> i & 1u))
                 continue;
             cs[nc] = (uint8_t)src;
@@ -1179,7 +1190,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
     if (ty == 0u && k < 2u)
         k = 2u;
     while (k-- && nc && nm < 8u) {
-        const uint32_t j = al_g_r(nc), b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
+        const uint32_t j = force < nc ? force : al_g_r(nc), b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
         uint32_t d = cd[j];
         if (d == 0xFFu) {
             if (nx >= 8u) {
@@ -1190,6 +1201,7 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
             d = nx < 4u ? 20u + nx : 34u + nx - 4u;
             nx++;
         }
+        force = 0xFFu;
         p[b] = cs[j];
         p[b + 1u] = (int16_t)d;
         p[b + 2u] = ca[j];
@@ -1203,10 +1215,10 @@ __attribute__((minsize)) static void al_g_move(int16_t *p, uint32_t ty, uint32_t
         p[P_LWAVE] = (int16_t)al_g_r(5);
     }
     if (e2) {                                                         /* the second envelope a filter route uses: a pluck's decay to a slow swell */
-        p[P_EN2_ATK] = (int16_t)al_g_r(30);
-        p[P_EN2_DEC] = (int16_t)(25 + al_g_r(70));
-        p[P_EN2_SUS] = (int16_t)al_g_r(50);
-        p[P_EN2_REL] = (int16_t)(20 + al_g_r(50));
+        p[P_EN2_ATK] = (int16_t)(slow ? 25 + al_g_r(70) : al_g_r(4) == 0u ? 25 + al_g_r(100) : al_g_r(30));      /* (a slow attack: a wah or a swell; one that opens a closed filter stays under about a second) */
+        p[P_EN2_DEC] = (int16_t)(slow ? 45 + al_g_r(75) : 30 + al_g_r(97));
+        p[P_EN2_SUS] = (int16_t)(slow ? al_g_r(35) : al_g_r(65));
+        p[P_EN2_REL] = (int16_t)(20 + al_g_r(90));
     }
     for (s = 0; s < ns; s++)
         if (m[s] == ALM_TABLE)
