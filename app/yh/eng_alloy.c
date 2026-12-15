@@ -1516,6 +1516,14 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
         fmx_set(p, AL_FLD(sl, ALF_S1), x.res);
         fmx_set(p, AL_FLD(sl, ALF_S2), x.key);
     }
+    for (i = 0; i < sizeof ALLOY_PX / sizeof ALLOY_PX[0]; i++) {      /* (a preset the legacy layout cannot hold: alloy_presets.py PX) */
+        if (ALLOY_PX[i].pi != pi)
+            continue;
+        if (ALLOY_PX[i].k & ALPX_VF)
+            fmx_seta(p, ALLOY_PX[i].k & ~ALPX_VF, ALLOY_PX[i].v);
+        else
+            p[ALLOY_PX[i].k] = ALLOY_PX[i].v;
+    }
     al_fit(p);
     return 0;
 }
