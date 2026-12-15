@@ -88,27 +88,37 @@ def sin_spec(d):                                                   # {harmonic: 
     for h, a in d.items():
         c[h] = -1j * a
     return c
-def organ_frames():                                                # drawbar registrations (8' 4' 2 2/3' 2' 1 3/5' 1 1/3' 1': harmonics 1 2 3 4 5 6 8), levels 0..8, pulled out one after another
-    reg = [{1: 8}, {1: 8, 2: 4}, {1: 8, 2: 8, 4: 4}, {1: 8, 2: 8, 3: 8}, {1: 8, 2: 6, 3: 8, 4: 6},
-           {1: 8, 2: 8, 3: 8, 4: 8, 6: 6}, {1: 8, 2: 8, 3: 8, 4: 8, 5: 6, 6: 6, 8: 6}, {1: 8, 2: 8, 3: 8, 4: 8, 5: 8, 6: 8, 8: 8}]
-    return [sin_spec({h: l / 8.0 for h, l in r.items()}) for r in reg]
-def epiano_frames():                                               # a tine piano from soft to barking: the upper harmonics come up, the 2nd leads in the middle, the 3rd and 4th bark at the top
+def organ_frames():                                                # drawbars fading in one group after another, each over four and a half frames and overlapping the next (so several move at once: no single arrival to hear): 8' 4' 2 2/3' 2' 1 3/5' 1 1/3' 1', then a bright mixture
+    groups = (1, 2, 3, 4, 5, 6, 8, (10, 12))
+    out = []
+    for f in range(NF):
+        d = {}
+        for j, g in enumerate(groups):
+            x = 1.0 if j == 0 else min(1.0, max(0.0, (f - (j - 1) * (NF - 1 - 4.5) / (len(groups) - 2.0)) / 4.5))
+            for k in (g if isinstance(g, tuple) else (g,)):
+                d[k] = x * x * (3.0 - 2.0 * x)
+        out.append(sin_spec(d))
+    return out
+def epiano_frames():                                               # a Rhodes-like tine: a near-sine, then a warm bell (the 2nd leads), then a bark (the 2nd to 4th strong, a bright edge to the 8th)
     out = []
     for f in range(NF):
         b = f / (NF - 1.0); d = {}
         for k in range(1, 13):
-            a = np.exp(-(k - 1) * (1.8 - 1.5 * b))
+            a = np.exp(-(k - 1) * (2.8 - 2.75 * b))
             if k == 2:
                 a *= 1.0 + 2.2 * np.sin(np.pi * min(1.0, b * 1.3))
             if k in (3, 4):
-                a *= 1.0 + 3.0 * b * b
+                a *= 1.0 + 5.0 * b * b
+            if k >= 5:
+                a *= 1.0 + 14.0 * b**3
             d[k] = a
         out.append(sin_spec(d))
     return out
-def clav_frames():                                                 # a plucked string with a pickup: the pluck's place (a comb sin(pi k p)) moves from the middle (hollow) to the bridge (bright)
+def clav_frames():                                                 # a clavinet's pickup: from the neck pickup (hollow, woody: the pluck mid-string, odd harmonics) to the bridge pickup (bright, quacky): the tilt opens steadily, the comb moves
     out = []
-    for p in (0.50, 0.40, 0.33, 0.25, 0.20, 0.16, 0.12, 0.09):
-        out.append(sin_spec({k: abs(np.sin(np.pi * k * p)) * abs(np.sin(np.pi * k * 0.17)) ** 0.5 / k**0.55 + 0.01 / k for k in range(1, 13)}))
+    for i, p in enumerate((0.50, 0.42, 0.35, 0.28, 0.22, 0.17, 0.13, 0.10)):
+        s_ = 0.85 - 0.6 * i / 7.0; fl = min(0.25, 0.08 * i)
+        out.append(sin_spec({k: (fl + (1.0 - fl) * abs(np.sin(np.pi * k * p))) * abs(np.sin(np.pi * k * 0.17)) ** 0.5 / k**s_ + 0.01 / k for k in range(1, 13)}))
     return out
 def sweep_frames():                                                # saw -> square -> a narrowing pulse: (saw + square) / 2 between, then widths 35 25 15 8 4 %
     def pulse(w):
