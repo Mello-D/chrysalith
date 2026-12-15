@@ -131,6 +131,6 @@ there.
   (the in-loop copies cost 6.2 % but taxed every source 1 to 5 points). Unison 5 is ~50 % of a core for one voice: more than ALLOY's allowance (24 units, ~33 %): a cheaper extra voice (a lighter read) is the open option.
 - **B done in part (2026-12-15):** four banks, written as spectral recipes in tools/alloy_tables.py (organ_frames, epiano_frames, clav_frames, sweep_frames; copy_t, emit_t): ORGAN (AL_TAB9, 128 samples, 2 KB), EPIANO
   (AL_TAB10 128 + AL_TAB11 64, 3 KB), CLAV (AL_TAB12 + AL_TAB13, 3 KB), SWEEP (AL_TAB15 256 samples / 24 harmonics under 875 Hz in the resource region, 4 KB; AL_TAB14 64 / 6 harmonics above, 1 KB). The BANK field is now
-  three bits (P_ALT bits 13..15), range 0..5;  picks the copy for banks 2..5. 13 KB in all: resource region 184,208 of 184,288 B (80 B spare), app slot 579,844 of 581,564 B (1.7 KB spare). Host: inharmonic
+  three bits (P_ALT bits 13..15), range 0..5; al_xtab picks the copy for banks 2..5. 13 KB in all: resource region 184,208 of 184,288 B (80 B spare), app slot 579,844 of 581,564 B (1.7 KB spare). Host: inharmonic
   content -65 to -68 dB, rms ~1000 across notes and positions; the busiest ORGAN frame at A6 is -43 dB (bank 0: -55), the cost of one 128-sample copy. Not heard on the unit. Shrub's 72 tables would need the whole flash:
   ~10 KB a table at one 512-sample copy is 700 KB.
