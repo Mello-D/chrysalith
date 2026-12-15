@@ -8,6 +8,7 @@
  * Voice state: a 12-entry pool of its own (al_vs_t, below). Limits so far: no run-time labels (the enum names are fixed), no packed settings, no unit cost yet.
 #include "fastmath.h" */
 #include "alloy_data.h"
+#include "alloy_table2.h"                              /* AL_TAB8: bank 1's 512-sample copy, in the image (tools/alloy_tables.py) */
 #include "alloy_table.h"                               /* AL_TAB[mip][frame][sample]: the wavetable (tools/alloy_tables.py) */                                /* ALLOY_PT, ALLOY_TRIM (tools/alloy_presets.py) */
 _Static_assert(sizeof ALLOY_PT == ALLOY_NP + 1u, "a type a preset");
 static int32_t drift_noise(uint32_t seed, uint32_t clk, uint32_t lg);   /* (mod.c: a smooth value noise, no state; was declared by the retired eng_super.c) */
@@ -247,7 +248,7 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
     const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u;
     const int16_t *lo2 = bank == 0u && fhz < 218.75f ? (const int16_t *)YH_TAB(AL_TAB7) : 0;   /* (2026-12-15: bank 0 under 219 Hz: 96 harmonics of 1024 samples) */
-    const int16_t *lo = lo2 ? lo2 : bank == 0u && fhz < 437.5f ? (const int16_t *)YH_TAB(AL_TAB6) : 0;   /* (under 437 Hz: 48 harmonics of 512; missing region: the 24) */
+    const int16_t *lo = lo2 ? lo2 : fhz >= 437.5f ? 0 : bank == 0u ? (const int16_t *)YH_TAB(AL_TAB6) : &AL_TAB8[0][0];   /* (under 437 Hz: 48 harmonics of 512; missing region: the 24) */
     const uint32_t tl = lo2 ? 1024u : lo ? 512u : 256u >> mip;   /* 24, 12, 6 harmonics: with a cubic read, a table of L samples is clean to about L / 10 harmonics */
     const int16_t *tab = lo ? lo : bank ? (mip == 0u ? (const int16_t *)YH_TAB(AL_TAB3) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB4) : (const int16_t *)YH_TAB(AL_TAB5)) :   /* (the BANK: 0 the key spectra, 1 VOCAL DIGITAL METAL SYNC) */
         mip == 0u ? (const int16_t *)YH_TAB(AL_TAB0) : mip == 1u ? (const int16_t *)YH_TAB(AL_TAB1) : (const int16_t *)YH_TAB(AL_TAB2);

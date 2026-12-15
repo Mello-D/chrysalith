@@ -106,3 +106,6 @@ there.
 - **A, step 2 done:** bank 0 also has a 1024-sample, 96-harmonic copy (AL_TAB7, 16 KB) under 219 Hz. Measured (brightest frame, vs the 512-only
   build): A2 110 Hz 6-10 kHz share -42.4 -> -9.4 dB, centroid 1291 -> 2293 Hz; C2 65 Hz centroid 768 -> 1365 Hz. Region 180,104 of
   184,288 B (4.2 KB spare). Bank 1 still has only its 24-harmonic recipes (its SYNC frames would gain from a wider copy: 8 KB, not yet done).
+- **A, step 3 done:** bank 1 has a 512-sample copy (AL_TAB8, 8 KB, in the image: alloy_table2.h) under 437 Hz, 48 harmonics in the two SYNC frames,
+  the six recipe frames as before. Measured (SYNC frame): A2 110 Hz 3-6 kHz share -44.3 -> -13.1 dB. App slot 568,964 B (12.6 KB spare); region
+  unchanged (4.2 KB spare). Bandwidth (package A) is finished except a 1024 copy for bank 1, which is not worth 16 KB for two frames.
