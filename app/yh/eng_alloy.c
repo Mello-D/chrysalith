@@ -1508,6 +1508,51 @@ uint32_t alloy_roll_ok(uint32_t ei)
             return 1;
     return ei == ENGI_ALLOY;
 }
+/* ANALOG's own sound, from the seed (2026-12-16, the user: movement alone is not as interesting as ALLOY's rolls): the oscillators and their mix, OSC 2's range and
+ * wave, sync, ring, poly mod, the sub, the filter model, cutoff, resonance, drive, the filter envelope and the amplitude's, the voice mode, the sends. By TYPE
+ * (ANY BASS LEAD PAD KEYS PLUCK FX ARP) */
+__attribute__((minsize)) static void gen_analog(int16_t *p, uint32_t ty)
+{
+    static const uint8_t FMS[8] = {1, 2, 2, 3, 4, 5, 5, 7};
+    const uint32_t bass = ty == 1u, lead = ty == 2u, pad = ty == 3u, plk = ty == 5u || ty == 4u, fx = ty == 6u;
+    uint32_t w, fe, sub, a, d, s, r;
+    w = al_g_r(5);
+    p[P_E0] = (int16_t)(pad && al_g_r(2) ? 4u : w);                   /* WAVE: SAW SQR TRI SIN PWM */
+    p[P_E1] = (int16_t)(bass ? al_g_r(25) : fx ? al_g_r(128) : 6u + al_g_r(60));   /* DTN */
+    p[P_E2] = (int16_t)(bass ? 30u + al_g_r(70) : al_g_r(128));       /* MIX of OSC 2 */
+    p[P_E3] = (int16_t)(fx ? al_g_r(70) : al_g_r(8) == 0u ? 5u + al_g_r(30) : 0u);   /* NOISE */
+    p[P_E4] = (int16_t)(bass ? 25u + al_g_r(60) : pad ? 30u + al_g_r(70) : 35u + al_g_r(93));   /* CUT */
+    p[P_E5] = (int16_t)(al_g_r(3) ? al_g_r(70) : 50u + al_g_r(60));    /* RES */
+    p[P_E6] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(75) : 0u);      /* DRV */
+    p[P_E7] = (int16_t)(20u + al_g_r(80));                            /* KTR */
+    p[P_FMODEL] = (int16_t)FMS[al_g_r(8)];
+    fmx_set(p, FX_A_RNG, al_g_r(2) ? 0 : (int32_t)al_g_r(8));
+    fmx_set(p, FX_A_WAV, (int32_t)al_g_r(6));
+    fmx_set(p, FX_A_SYN, al_g_r(6) == 0u);
+    fmx_set(p, FX_A_PW, (int32_t)al_g_r(60) - 30);
+    fmx_set(p, FX_MM, al_g_r(4) == 0u ? 10 + (int32_t)al_g_r(50) : 0);
+    fmx_set(p, FX_TU, al_g_r(5) == 0u ? ((int32_t)al_g_r(2) ? 1 : -1) * (10 + (int32_t)al_g_r(25)) : 0);
+    fmx_set(p, FX_A_RING, al_g_r(6) == 0u ? 30 + (int32_t)al_g_r(60) : 0);
+    fmx_set(p, FX_A_PWM, p[P_E0] == 4 || fmx_get(p, FX_A_WAV) == 5 ? (int32_t)al_g_r(80) - 40 : 0);
+    fe = plk || bass ? 1u : al_g_r(2);                                /* the filter envelope: on for a bass or a pluck */
+    sub = bass ? 30u + al_g_r(70) : al_g_r(3) == 0u ? 25u + al_g_r(60) : 0u;
+    a = pad ? 30u + al_g_r(60) : al_g_r(30);
+    d = 30u + al_g_r(80);
+    s = plk ? al_g_r(40) : al_g_r(90);
+    r = 20u + al_g_r(60);
+    p[P_LN2] = (int16_t)(a | d << 8);
+    p[P_LN3] = (int16_t)(s | r << 8);
+    p[P_LN4] = (int16_t)(fe | sub << 8);
+    p[P_ED_FLT] = (int16_t)(fe ? 30u + al_g_r(90) : 0u);
+    p[P_ATK] = (int16_t)(pad ? 35u + al_g_r(65) : al_g_r(10));        /* the amplitude's ADSR */
+    p[P_DEC] = (int16_t)(plk || bass ? 40u + al_g_r(60) : 60u + al_g_r(60));
+    p[P_SUS] = (int16_t)(plk ? 10u + al_g_r(50) : pad || lead ? 70u + al_g_r(50) : 30u + al_g_r(90));
+    p[P_REL] = (int16_t)(pad ? 50u + al_g_r(60) : 12u + al_g_r(40));
+    p[P_VOICE] = (int16_t)((bass && al_g_r(2)) || (lead && al_g_r(3) == 0u) ? V_LEGATO : V_POLY);
+    p[P_CHOR] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(30) : 0u);
+    p[P_DLY] = (int16_t)(al_g_r(4) == 0u ? 20u + al_g_r(25) : 0u);
+    p[P_REV] = (int16_t)(al_g_r(2) ? 15u + al_g_r(30) : 0u);
+}
 __attribute__((minsize)) void alloy_gen_other(track_t *t)
 {
     int16_t *p = t->p;
@@ -1529,6 +1574,8 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t)
         const uint32_t b = i < 4u ? P_M1SRC + 3u * i : P_M5SRC + 3u * (i - 4u);
         p[b] = p[b + 1u] = p[b + 2u] = 0;
     }
+    if (ei == ENGI_ANALOG)
+        gen_analog(p, (uint32_t)fmx_get(p, FX_ALY) & 7u);
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
         return;
     mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;

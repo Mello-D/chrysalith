@@ -239,7 +239,7 @@ par 0 537 2
 par 0 352 777
 wait 100
 expect xp49 18
-expect xp142 27
+expect xp142 24
 tap EDIT
 wait 30
 epage 0 18

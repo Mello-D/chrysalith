@@ -971,6 +971,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if ((id == P_ALSD || id == P_ALSZ || id == P_ALSH) && !ENGINES[eng_idx(t->eng_req)]->onput && alloy_roll_ok(eng_idx(t->eng_req))) {   /* (a seed on an engine with a roll but no hook of its own) */
         alloy_gen_other(t);
         ed_roll_arp(k);
+        syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
     }
     if (id == P_E7 && eng_idx(t->eng_req) == ENGI_JUNO)           /* (JUNO's CHOR: the 106's chorus, on the chorus layer) */
         synth_juno_chorus(k, (uint32_t)clamp(v, 0, 3));
