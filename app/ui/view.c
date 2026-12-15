@@ -1183,15 +1183,20 @@ static void vw_rowname(const char *nm, int32_t my, uint16_t col)
     }
     cv_text(1, my - 6, &FONT_T, t, col);
 }
-#define GX0 42                                          /* the grids' cards: the first one's x, the pitch, the width (the page rail is the 40 px on the left) */
-#define GPT 49
-#define VW_GW 46
+#define GX0 32                                          /* GLO, ARP and ALLOY's SLOTS: the cards' first x, the pitch, the width (the row's name or number is on the left) */
+#define GPT 52
+#define VW_GW 50
+#define GTY 21                                          /* EDIT ENV LFO: the page tabs along the top, their y (13 high); the cards' rows from GYE, four columns across the screen */
+#define GYE 42
+#define TX0 4
+#define TPT 59
+#define TW 55
 /* a card of the grids: x, the strip's y (the card 13 below, 34 high, 50 wide), the setting (SYN_EDIT_NONE: crossed out corner to corner), its label over it, lit, a red card (a processor with no source), the value's colour */
-static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y, uint32_t ix, const char *txt, const char *l, int lit, uint32_t dead, uint16_t vcol)
+static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y, int32_t w, uint32_t ix, const char *txt, const char *l, int lit, uint32_t dead, uint16_t vcol)
 {
     static const felucca_font_t *const BIG[3] = {&FONT_M, &FONT_B, &FONT_T};
     const cr_crystal_t *c = CRYSTAL(tr);
-    const int32_t w = VW_GW, ch = 34, cy = y + 13;
+    const int32_t ch = 34, cy = y + 13;
     char t[40];
     uint32_t f;
     if (ix == SYN_EDIT_NONE && !txt) {
@@ -1221,7 +1226,7 @@ static __attribute__((noinline)) void vw_gcard(uint32_t tr, int32_t x, int32_t y
 }
 /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): four slots of 48 px, each a label strip over four cells; the slot number and the A / B lanes on the left, a processor with no source before it on its bus in red,
  * a setting the slot has no use for crossed out */
-static void vw_sl_foot(uint32_t tr);
+static void vw_tabs(uint32_t tr, uint32_t pg);
 static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
 {
     static const uint16_t LANE[2] = {RGB(60, 90, 170), RGB(170, 110, 50)}, BUS[2] = {RGB(130, 150, 230), RGB(255, 170, 80)};
@@ -1237,7 +1242,7 @@ static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
     }
     for (r = 0; r < 4u; r++) {
         const uint32_t s = (uint32_t)ui.sl_t + r, kind = inf[s] & 3u, dead = inf[s] >> 5 & 1u;
-        const int32_t y = ES_Y + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
+        const int32_t y = GYE + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
         char nb[4];
         int_text((int32_t)s + 1, nb);
         cv_text(1, my - 8, &FONT_B, nb, s == ui.sl_r ? c->hi : RGB(110, 120, 170));
@@ -1262,27 +1267,14 @@ static __attribute__((noinline)) void vw_sl_grid(uint32_t tr)
             const int lit = s == ui.sl_r && col == ui.sl_c;
             const char *l = 0;
             const uint32_t ix = synth_edit_slotcell(tr, s, col, &l);
-            vw_gcard(tr, x, y, ix, 0, l, lit, dead,
+            vw_gcard(tr, x, y, VW_GW, ix, 0, l, lit, dead,
                      col == 0u ? (kind == 1u ? RGB(110, 230, 140) : kind == 2u ? RGB(255, 226, 122) : RGB(120, 128, 170)) : col == 1u ? BUS[inf[s] >> 2 & 1u] : C_WHITE);
         }
     }
-    vw_sl_foot(tr);
+    vw_tabs(tr, SYN_EP_SOUND);
 }
-/* the page RAIL: four slots down the left, each as high as a row of cards, the group's name in it (the spaces left out, cut to fit), the lit group filled; a bar beside it, its thumb the window's size and place, when there are more groups than four; an arrow in the first or last slot where more are hidden */
-static void vw_railname(const char *nm, int32_t y, uint16_t col)
-{
-    char t[12];
-    uint32_t n = 0;
-    for (; *nm && n < 10u; nm++)
-        if (*nm != ' ')
-            t[n++] = *nm;
-    t[n] = 0;
-    while (n > 1u && text_w(&FONT_T, t) > 31) {
-        t[--n] = 0;
-    }
-    cv_text(3, y + 23 - (int32_t)FONT_T.h / 2, &FONT_T, t, col);
-}
-static void vw_rail(uint32_t tr, uint32_t pg)
+/* the page TABS along the top: four names, each over a column of cards, the lit one filled; a small arrow in the first or last where more are hidden, and, with more than four, a bar under them with a thumb the window's size and place */
+static void vw_tabs(uint32_t tr, uint32_t pg)
 {
     const cr_crystal_t *c = CRYSTAL(tr);
     uint16_t f[GR_MAX];
@@ -1290,40 +1282,31 @@ static void vw_rail(uint32_t tr, uint32_t pg)
     uint32_t r;
     for (r = 0; r < 4u && top + r < n; r++) {
         const uint32_t g = top + r, me = g == cur;
-        const int32_t y = ES_Y + (int32_t)r * 48;
+        const int32_t x = TX0 + (int32_t)r * TPT;
+        const char *nm = gr_name(tr, pg, f[g]);
+        const uint16_t col = me ? C_BLACK : RGB(120, 130, 180);
+        char t[12];
+        uint32_t k = 0;
         if (me)
-            cv_rect(0, y, 36, 46, c->hi);
+            cv_rect(x, GTY, TW, 13, c->hi);
         else
-            vw_ed_box(0, y, 36, 46, RGB(60, 66, 100));
-        vw_railname(gr_name(tr, pg, f[g]), y, me ? C_BLACK : RGB(120, 130, 180));
-        if ((r == 0u && top > 0u) || (r == 3u && top + 4u < n)) {          /* (more above / below: a small arrow in the corner) */
-            const int32_t ay = r == 0u ? y + 4 : y + 40, d = r == 0u ? 1 : -1, ax = 31;
-            uint32_t k;
+            vw_ed_box(x, GTY, TW, 13, RGB(60, 66, 100));
+        for (; nm[k] && k < 10u; k++)
+            t[k] = nm[k];
+        t[k] = 0;
+        while (k > 1u && text_w(&FONT_T, t) > TW - 14)
+            t[--k] = 0;
+        cv_text(x + (TW - text_w(&FONT_T, t)) / 2, GTY + 6 - (int32_t)FONT_T.h / 2, &FONT_T, t, col);
+        if ((r == 0u && top > 0u) || (r == 3u && top + 4u < n)) {
+            const int32_t d = r == 0u ? 1 : -1, ax = r == 0u ? x + 3 : x + TW - 4;
             for (k = 0; k < 3u; k++)
-                cv_rect(ax - (int32_t)k, ay + d * (2 - (int32_t)k), 1 + 2 * (int32_t)k, 1, me ? C_BLACK : c->hi);
+                cv_rect(ax + d * (int32_t)k, GTY + 6 - (int32_t)k, 1, 1 + 2 * (int32_t)k, col);
         }
     }
-    if (n > 4u) {                                                          /* the bar: the track the rail's height, the thumb the four on screen */
-        const int32_t th = 190, h = th * 4 / (int32_t)n < 8 ? 8 : th * 4 / (int32_t)n, y = ES_Y + (th - h) * (int32_t)top / (int32_t)(n - 4u);
-        cv_rect(38, ES_Y, 3, th, RGB(30, 34, 56));
-        cv_rect(38, y, 3, h, c->hi);
-    }
-}
-/* ALLOY's SLOTS grid has no room for the rail (the slot numbers and the bus lanes are on its left): the group names run along its foot, the lit one filled */
-static void vw_sl_foot(uint32_t tr)
-{
-    const cr_crystal_t *c = CRYSTAL(tr);
-    uint16_t f[GR_MAX];
-    const uint32_t n = gr_scan(tr, SYN_EP_SOUND, f), cur = gr_cur(tr, f, n, ed_page(tr, SYN_EP_SOUND));
-    uint32_t g;
-    int32_t x = 5;
-    for (g = 0; g < n; g++) {
-        const char *nm = gr_name(tr, SYN_EP_SOUND, f[g]);
-        const int32_t w = text_w(&FONT_T, nm);
-        if (g == cur)
-            cv_rect(x - 3, 226, w + 6, 11, c->hi);
-        cv_text(x, 227, &FONT_T, nm, g == cur ? C_BLACK : RGB(120, 130, 180));
-        x += w + 12;
+    if (n > 4u) {
+        const int32_t tw = 4 * TPT - 4, th = tw * 4 / (int32_t)n, tx = TX0 + (tw - th) * (int32_t)top / (int32_t)(n - 4u);
+        cv_rect(TX0, GTY + 15, tw, 2, RGB(30, 34, 56));
+        cv_rect(tx, GTY + 15, th, 2, c->hi);
     }
 }
 /* ALLOY's other pages as the same grid: the page group's rows four at a time, each a label strip over its cells; the row number on the left (pink if lit); a cell the row has not is crossed out */
@@ -1333,17 +1316,17 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
     const uint32_t cur = ed_page(tr, pg);
     uint32_t r0, r1, r, k;
     gd_range(tr, pg, &r0, &r1);
-    vw_rail(tr, pg);
+    vw_tabs(tr, pg);
     for (r = 0; r < 4u && r0 + ui.gd_t[pg] + r < r1; r++) {
         const uint32_t pi = r0 + ui.gd_t[pg] + r, n = ge_cols(tr, pg, pi), me = pi == cur;
-        const int32_t y = ES_Y + (int32_t)r * 48, cy = y + 13, ch = 34, my = cy + ch / 2;
+        const int32_t y = GYE + (int32_t)r * 48;
         uint16_t cix[4];
         const char *clab[4];
         if (n > 4u)
             continue;
         ge_cols_at(tr, pg, pi, 0, 4, cix, clab);
         for (k = 0; k < 4u; k++) {
-            vw_gcard(tr, GX0 + (int32_t)k * GPT, y, k < n ? cix[k] : SYN_EDIT_NONE, 0, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
+            vw_gcard(tr, TX0 + (int32_t)k * TPT, y, TW, k < n ? cix[k] : SYN_EDIT_NONE, 0, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
     }
 }
@@ -1403,7 +1386,7 @@ static __attribute__((noinline)) void vw_ed_over(uint32_t tr)
         pw = text_w(pf, sn);
         cv_text(120 - pw / 2 < x ? x : 120 - pw / 2 + pw > ex ? ex - pw : 120 - pw / 2, pf == &FONT_XS ? 3 : 5, pf, sn, C_WHITE);   /* (centred, if the title and edits leave room) */
     }
-    if (!vw_in(ES_Y - 2, 240 - ES_Y + 2))
+    if (!vw_in(GTY - 1, 240 - GTY + 1))
         return;
     if (lit4 == 4u) {
         if (sl_on(tr))
@@ -1502,7 +1485,7 @@ static void view_ed_tick(void)
         ed_pos += d * (st > 1.0f ? 1.0f : st);
         if (d > -0.03f && d < 0.03f)
             ed_pos = to;
-        vw_mark(ES_Y - 3, 240 - ES_Y + 3);
+        vw_mark(GTY - 1, 240 - GTY + 1);
     }
     ed_tick_ms = now;
     h = (h ^ (uint32_t)fx_held() << 5 ^ set.fx[tr][0] << 6 ^ set.fx[tr][1] << 12 ^ (uint32_t)set.ctl[tr][1] << 18 ^ (uint32_t)set.ctl[tr][2] << 24) * 0x01000193u;
@@ -1510,7 +1493,7 @@ static void view_ed_tick(void)
         (uint32_t)to << 24 ^ (uint32_t)ui.sec ^ (uint32_t)ui.sl_on << 8 ^ (uint32_t)ui.sl_r << 9 ^ (uint32_t)ui.sl_c << 12 ^ (uint32_t)ui.sl_f << 16 ^ (uint32_t)ui.sl_t << 20 ^ (uint32_t)ui.gd_c << 3 ^ (uint32_t)ui.gd_t[0] << 26 ^ (uint32_t)ui.gd_t[1] << 28 ^ (uint32_t)ui.gd_t[2] << 30 ^ (uint32_t)(ui.gr_t[0] | ui.gr_t[1] << 3 | ui.gr_t[2] << 6) << 17;
     if (h != ed_seen) {                                   /* (a value, the preset, the edits, the page: the strip and head again) */
         ed_seen = h;
-        vw_mark(ES_Y - 3, 240 - ES_Y + 3);
+        vw_mark(GTY - 1, 240 - GTY + 1);
         vw_mark(0, VW_HEAD);
     }
 }
@@ -1553,7 +1536,7 @@ static __attribute__((noinline)) void vw_glo_over(uint32_t tr)
                 arp_text(tr, row, k, w, &b);
             else
                 glo_cell(row, k, w, &b);
-            vw_gcard(tr, GX0 + (int32_t)k * GPT, y, ok ? 0u : SYN_EDIT_NONE, ok ? w : 0, l, me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
+            vw_gcard(tr, GX0 + (int32_t)k * GPT, y, VW_GW, ok ? 0u : SYN_EDIT_NONE, ok ? w : 0, l, me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
     }
 }
