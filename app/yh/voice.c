@@ -696,11 +696,11 @@ __attribute__((minsize)) uint32_t alloy_cost(const int16_t *p)
 }
 /* ALLOY's voice weight from the modules' cost ON THE DEVICE (2026-12-13, tools/bench/devbench.sh --alloy: a chord of four notes, each row a voice's share of a core; the saw's 5.7 % = 206 below, 50 below = a unit = ~1.4 % of a
  * core a voice; the host's bench had FM, VPS, LADDER, FILTER, FORMANT and PHASER dearer and PULSE, SYNC, MULTI and ENS cheaper than the unit shows). The voice's own setup and mix 112; a source: SAWS 133 + 20 each saw after the
- * first (39 when its WAVE is not the saw), SAW 94, SQUARE 133, TRI 95, SINE 89 (these four and NOISE not measured on the unit: the host's), NOISE 133, PULSE 238, SYNC 271, TABLE 354 (+60 with a warp amount), FM 300, MULTI 260, VPS 195,
+ * first (39 when its WAVE is not the saw), SAW 94, SQUARE 133, TRI 95, SINE 89 (these four and NOISE not measured on the unit: the host's), NOISE 133, PULSE 238, SYNC 271, TABLE 538 (+60 with a warp amount; was 354 before the 512 and 1024 mip copies: 2026-12-15 read 18.0 % a voice on the unit, SAW 5.8) + 227 for each extra UNISON voice (TU2 23.8, TU3 31.3, TU5 43.3 %), FM 300, MULTI 260, VPS 195,
  * ENS 249; a processor: FILTER 43, DRIVE 18, FOLD 76, LADDER 65, HIPASS 44, CRUSH 10, TUBE 43, FORMANT 54, PHASER 29 (DRIVE, HIPASS and CRUSH the host's too). One reading each, the photograph's: a figure is good to ~10 %. */
 __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
 {
-    static const uint16_t TK[ALM_N] = {0, 0, 94, 133, 95, 89, 354, 300, 43, 18, 76, 65, 44, 133, 238, 271, 10, 43, 54, 29, 260, 195, 249, 250};   /* (SAWS: below; ADD 250: six base-rate sines + the half-band, an ESTIMATE from SINE 89, not a device reading) */
+    static const uint16_t TK[ALM_N] = {0, 0, 94, 133, 95, 89, 538, 300, 43, 18, 76, 65, 44, 133, 238, 271, 10, 43, 54, 29, 260, 195, 249, 250};   /* (SAWS: below; ADD 250: six base-rate sines + the half-band, an ESTIMATE from SINE 89, not a device reading) */
     uint32_t k, c = 112u;
     for (k = 0; k < 8u; k++) {
         const uint32_t m = (uint32_t)fmx_get(p, AL_FLD(k, ALF_MOD));
@@ -712,7 +712,7 @@ __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
             if (m == ALM_TABLE && fmx_get(p, AL_FLD(k, ALF_S3)) > 0)
                 c += 60u;
             if (m == ALM_TABLE)
-                c += (uint32_t)(fmx_get(p, FX_ALUN + k) == 3 ? 4 : fmx_get(p, FX_ALUN + k)) * 120u;   /* (2026-12-15 UNISON: each extra copy a linear read of the two frames: an ESTIMATE, not benched on the unit) */
+                c += (uint32_t)(fmx_get(p, FX_ALUN + k) == 3 ? 4 : fmx_get(p, FX_ALUN + k)) * 227u;   /* (UNISON: each extra copy a linear read of the two frames, 6.2 % a copy on the unit) */
         }
     }
     c = (c + 49u) / 50u;

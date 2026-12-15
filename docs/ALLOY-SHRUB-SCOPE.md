@@ -123,3 +123,7 @@ there.
   ALLOY's pset clears them. **Cost (host, 200 s of one note): SAW slot 0.48 s, TABLE 0.68, TABLE unison 2 / 3 / 5 0.77 / 0.85 / 1.03; the voice cost model adds 120 units
   (~2.4 voices' share) per extra copy, from that ratio: NOT benched on the unit (tools/bench/devbench_pkgs.sh --alloy builds the package).** A 4-note chord with unison 3 or 5
   holds fewer voices (ALLOY's allowance of 24 units). App slot 571,164 B (10.4 KB spare); SRAM free is 8,228 B against 8,192 kept spare: little room left in RAM.
+- **Unison on the unit (2026-12-15, devbench --alloy at e6ee690, a voice's share of a core):** SAW 5.8, TABLE 18.0 (the model had 13), TU2 23.8, TU3 31.3, TU5 43.3: each extra
+  unison voice ~6.2 % (a third of a TABLE voice, as the host's ratio said). The model is now TABLE 538 units (was 354) and 227 a unison voice. TABLE is dearer than before the
+  mip copies (bank 0 512 and 1024, bank 1 512: tables of 8 and 16 KB read in flash, a cache line a phase): a baseline package at bf6e566 (before them) is built to confirm it.
+  With the new figure a TABLE patch at VOICES 8 holds about 1 voice (ALLOW 24 / 13 units): a cost to weigh against the bandwidth gain.
