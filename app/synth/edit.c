@@ -878,11 +878,66 @@ __attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint3
 
 /* an engine other than ALLOY rolled: its knobs and movement (alloy_gen_other), then its packed settings (the rows' VF ids: FMINI's oscillators, DIGITAL's operators,
  * FORMANT's, PROPHET's; ANALOG's are in gen_analog) drawn over their ranges: an enum anywhere, a detune in cents a tenth of its range, a level or a tune left alone */
+/* (2026-12-16) FM6's operators: the roll loads the factory patch its SLOT knob drew, then draws the six operators over it: the ratios (the carriers mostly 1 or 2, the modulators from a
+ * harmonic set), fine and detune, the modulators' levels and envelopes, the carriers' attack, sustain and release by TYPE; the carriers' levels stay high (which operators carry:
+ * the algorithm the ALG knob drew, else the patch's). The patch is then the track's own (SLOT OWN) */
+__attribute__((minsize)) static void ed_gen_fm6(track_t *t)
+{
+    static const uint8_t HAR[12] = {0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 12};
+    const uint32_t k = (uint32_t)(t - trk), ty = (uint32_t)fmx_get(t->p, FX_ALY) & 7u, plk = ty == 4u || ty == 5u, pad = ty == 3u;
+    uint8_t v[FP_SIZE + 1u];
+    uint32_t car, n, f, alg;
+    int32_t sl = t->p[P_E7];
+    if (k >= NTRK || sl < 0 || sl >= (int32_t)FM6_NFACTORY || fm6_load_slot(k, (uint32_t)sl))
+        return;
+    memcpy(v, fm6_patch[k], FP_SIZE + 1u);
+    alg = t->p[P_E0] >= 1 && t->p[P_E0] <= 32 ? (uint32_t)t->p[P_E0] - 1u : v[FP_ALG] & 31u;
+    car = fm6_carriers(alg);
+    for (n = 0; n < 6u; n++) {
+        uint8_t *o = v + (5u - n) * FP_OP;
+        const uint32_t c = car >> n & 1u;
+        o[18] = (uint8_t)(c ? (alloy_rnd(3) ? (uint32_t)o[18] : 1u + alloy_rnd(2)) : HAR[alloy_rnd(12)]);
+        o[17] = 0;                                                    /* (ratio, not fixed) */
+        o[19] = (uint8_t)(alloy_rnd(4) == 0u ? alloy_rnd(c ? 8u : 40u) : 0u);
+        o[20] = (uint8_t)(alloy_rnd(3) == 0u ? 7u + alloy_rnd(5) - 2u : 7u);
+        if (c) {
+            o[16] = (uint8_t)(85u + alloy_rnd(15));
+            o[0] = (uint8_t)(pad ? 35u + alloy_rnd(30) : 85u + alloy_rnd(15));
+            o[1] = (uint8_t)(50u + alloy_rnd(35));
+            o[2] = (uint8_t)(plk ? 40u + alloy_rnd(25) : alloy_rnd(30));
+            o[3] = (uint8_t)(pad ? 30u + alloy_rnd(30) : 50u + alloy_rnd(35));
+            o[4] = 99;
+            o[6] = (uint8_t)(plk ? 10u + alloy_rnd(30) : 80u + alloy_rnd(20));
+            o[5] = (uint8_t)(plk ? o[6] + 20u : o[6] + (99u - o[6]) / 2u);
+            o[7] = 0;
+        } else {
+            o[16] = (uint8_t)(alloy_rnd(5) == 0u ? alloy_rnd(30) : 40u + alloy_rnd(60));
+            o[0] = (uint8_t)(70u + alloy_rnd(30));
+            o[1] = (uint8_t)(30u + alloy_rnd(60));
+            o[2] = (uint8_t)(20u + alloy_rnd(60));
+            o[3] = (uint8_t)(30u + alloy_rnd(60));
+            o[4] = 99;
+            o[5] = (uint8_t)(40u + alloy_rnd(60));
+            o[6] = (uint8_t)(alloy_rnd(3) ? alloy_rnd(80) : 60u + alloy_rnd(40));
+            o[7] = 0;
+        }
+        for (f = 0; f < 8u; f++)
+            if (o[f] > 99u)
+                o[f] = 99;
+    }
+    fm6_trim_keep[k] = 0;
+    fm6_set_patch(k, v);
+    fm6_slot[k] = FM6_OWN;                                            /* (the poll then leaves it alone) */
+    fm6_own_ok &= (uint8_t)~(1u << k);
+    t->p[P_E7] = FM6_OWN;
+}
 __attribute__((minsize)) static void ed_gen_other(track_t *t)
 {
     const engine_t *e = ENGINES[eng_idx(t->eng_req)];
     uint32_t i, c;
     alloy_gen_other(t, e);
+    if (t->p[P_ALSD] && eng_idx(t->eng_req) == ENGI_FM6)
+        ed_gen_fm6(t);
     if (!t->p[P_ALSD] || eng_idx(t->eng_req) == ENGI_ANALOG || !e->rows)
         return;
     for (i = 0; i < e->nrows; i++)
