@@ -92,10 +92,20 @@ PRESETS = [
     # (2026-12-15) a copy of a wavetable synth's FUNK preset, built from a recording of it (the user chose the version, H1): two detuned saws, a sine two octaves down, a ladder filter
     # that a slow envelope opens, a 1.5 Hz pulse on the cutoff. Its slots are written by PX below, not by the legacy x (which leaves every slot off)
     ("FUNKMOGUE", "L", 0, [0, 0, 0, 0, 64, 64, 64, 64], (0, 0, 64, 0, 64, 0, 0, 64, 64, -1, 0, 0, 0, 0), (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
+    # (2026-12-15) picked from the template renders (BURST 2, SWELL 2, SWELL 6): their settings are in PX as the host script's par ids (par_rows)
+    ("WAH BURST SLOW", "L", 0, [0, 0, 0, 0, 64, 64, 64, 64], (0, 0, 64, 0, 64, 0, 0, 64, 64, -1, 0, 0, 0, 0), (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
+    ("SWELL WIDE", "P", 0, [0, 0, 0, 0, 64, 64, 64, 64], (0, 0, 64, 0, 64, 0, 0, 64, 64, -1, 0, 0, 0, 0), (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
+    ("SWELL OPEN", "P", 0, [0, 0, 0, 0, 64, 64, 64, 64], (0, 0, 64, 0, 64, 0, 0, 64, 64, -1, 0, 0, 0, 0), (0, 64, 127, 30), 0, 0, (0, 0, 0, 0)),
 ]
 # preset name -> [(setting, value)]: a setting is ("vf", FX id) for a packed slot setting or ("p", P_ name) for a plain parameter; written after the legacy conversion (eng_alloy.c al_pset)
 FB, FT = 47, 107                       # FX_ALB, FX_ALT (core.h; the generated header asserts them)
 def _s(s, f): return ("vf", FB + 7 * s + f)    # field: 0 MODULE, 1 ROUTE, 3 S1, 4 S2
+def par_rows(pairs):               # a host script's (par id, value) pairs -> PX rows: ids below P_COUNT (363) plain, +4096 plain (the later parameters), 363 + k a packed setting k
+    out = []
+    for i, v in pairs:
+        i = i - 4096 if i >= 4096 else i
+        out.append((("vf", i - 363) if i >= 363 else ("p", i), v))
+    return out
 PX = {"FUNKMOGUE": [
     (_s(0, 0), 2), (_s(0, 1), 0), (("p", "P_E0"), 113), (_s(0, 3), -1),                     # SAW, an octave down
     (_s(1, 0), 2), (_s(1, 1), 0), (("p", "P_E1"), 102), (_s(1, 3), 0), (("vf", FT + 5), -9),   # SAW, 9 cents flat
@@ -108,6 +118,9 @@ PX = {"FUNKMOGUE": [
     (("p", "P_EN2_ATK"), 68), (("p", "P_EN2_DEC"), 94), (("p", "P_EN2_SUS"), 35),
     (("p", "P_LRATE"), 63), (("p", "P_M6SRC"), 1), (("p", "P_M6DST"), 16), (("p", "P_M6AMT"), 2),   # LFO 1 pulse on the cutoff
 ]}
+_KEEP = {'WAH BURST SLOW': [[410, 2], [411, 0], [138, 113], [413, -1], [417, 2], [418, 0], [139, 102], [420, 0], [475, -9], [424, 5], [425, 0], [140, 84], [427, -2], [431, 11], [432, 0], [141, 18], [434, 85], [435, 64], [438, 0], [445, 0], [452, 0], [459, 0], [4315, 18], [4316, 15], [4317, 75], [4257, 100], [4259, 110], [4260, 40], [9, 63], [4318, 1], [4319, 15], [4320, 2], [1, 0], [3, 127]], 'SWELL WIDE': [[410, 2], [411, 0], [138, 80], [413, 0], [471, -14], [417, 2], [418, 0], [139, 80], [420, 0], [424, 2], [425, 0], [140, 80], [427, 0], [479, 14], [431, 5], [432, 0], [141, 84], [434, -2], [438, 11], [439, 0], [142, 10], [441, 30], [442, 64], [445, 0], [452, 0], [459, 0], [4315, 18], [4316, 16], [4317, 75], [4257, 127], [4259, 127], [4260, 60], [1, 100], [3, 127], [4, 90]], 'SWELL OPEN': [[410, 2], [411, 0], [138, 100], [413, 0], [471, -8], [417, 2], [418, 0], [139, 100], [420, 0], [475, 8], [424, 2], [425, 0], [140, 50], [427, 1], [431, 5], [432, 0], [141, 84], [434, -2], [438, 11], [439, 0], [142, 10], [441, 40], [442, 64], [445, 0], [452, 0], [459, 0], [4315, 18], [4316, 16], [4317, 100], [4257, 120], [4259, 127], [4260, 80], [1, 100], [3, 127], [4, 90]]}
+for _n, _v in _KEEP.items():
+    PX[_n] = par_rows([tuple(q) for q in _v])
 def rows():
     return [row_of(dict(name=n, e=e, env=env, fenv=f, mono=m, fx=fx, x=())) for n, t, tr, e, x, env, f, m, fx in PRESETS]
 def data_header():
