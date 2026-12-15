@@ -11,7 +11,7 @@ expect page 30
 press FX
 wait 30
 ecur 3
-turn K2 1
+turn K3 1
 wait 30
 expect arp2 2
 expect fx3 5

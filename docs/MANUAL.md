@@ -67,7 +67,7 @@ If the FM-1 will not start, hold **REC** while switching it on for update mode.
 
 | Control | What it does |
 | --- | --- |
-| **SELECT** | walks the pages of the section you are in (round); on settings pages, the rows |
+| **SELECT** | walks the pages of the section you are in (round); on EDIT, ENV and LFO, the page groups; GLO and ARP have one page, so it does nothing there |
 | **ALGO** | picks the selected track (1 to 4) |
 | **PRESET** | walks the selected track's presets, on into the next engine's |
 | **K1 to K4** | the page's four values; their names are on the cards at the bottom of the screen |
@@ -112,7 +112,7 @@ its value.
 | EDIT, ENV, LFO | the engine's own rows (they differ by engine, §7) |
 | SEQ | STEP, NOTE, SPICE, IDEA |
 
-EDIT, ENV and LFO are a grid with a page rail: SELECT the page group, K1 the row, K2 the column, K3 the value. GLO and ARP: SELECT the row, K1 along it, K2 the value.
+EDIT, ENV and LFO are a grid with a page rail: SELECT the page group, K1 the row, K2 the column, K3 the value. GLO and ARP are the same: K1 the row, K2 along it, K3 the value.
 
 ---
 
@@ -515,9 +515,9 @@ CHORDS track), K2 **ROOT** moves it to any key, K3 **KEYS** is the selected trac
 
 ![ARP](img/arp.png)
 
-Two rows, walked with SELECT. The selected track's arpeggiator, the preset's until you turn it.
+Two rows, walked with K1 (K2 along the row, K3 the value). The selected track's arpeggiator, the preset's until you turn it.
 
-| Row | K1 | K2 | K3 | K4 |
+| Row | 1st | 2nd | 3rd | 4th |
 | --- | --- | --- | --- | --- |
 | **ARP** | MODE | RATE | OCTAVES | GATE |
 | **FEEL** | SWING | CHANCE | HOLD | ORDER |
@@ -609,11 +609,11 @@ AGE's and IMPURITY's effects, and the gem (§6).
 
 ## 13. GLO
 
-The GLO button opens one grid of rows: TIME, SPACE, KEYS, PLAY and CPU, four rows on the screen at once. SELECT moves the lit row (it wraps), K1 moves along the row, K2 changes the lit setting, K3 and K4 do nothing. Each row has its name on the left. Pressing GLO again does nothing (HOME leaves). (The pictures below show the older one-row-per-page screens.)
+The GLO button opens one grid of rows: TIME, SPACE, KEYS, PLAY and CPU, four rows on the screen at once. K1 moves the lit row (it wraps), K2 moves along the row, K3 changes the lit setting, K4 and SELECT do nothing. Each row has its name on the left. Pressing GLO again does nothing (HOME leaves). (The pictures below show the older one-row-per-page screens.)
 
 ![GLO TIME](img/glo-time.png)
 
-| Page | K1 | K2 | K3 | K4 |
+| Row | 1st | 2nd | 3rd | 4th |
 | --- | --- | --- | --- | --- |
 | **TIME** | TEMPO | SWING | CLICK | COUNT-IN |
 | **SPACE** | SIZE | TONE | COLOUR (clean, tape, drive) | MASTER |

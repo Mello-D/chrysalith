@@ -1548,7 +1548,7 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
     glo_cell(row, k, t, &(int32_t){0});
     app_say(GLO_N[row][k], t);
 }
-/* GLO as the EDIT grid: SELECT the row (round; the window of four moves at its edge), K1 the setting along the row, K2 its value, K3 K4 nothing */
+/* GLO as the EDIT grid: K1 the row (round; the window of four moves at its edge), K2 the setting along the row, K3 its value, K4 nothing */
 static uint32_t glo_n(uint32_t row) { return row == GR_PLAY ? 3u : 4u; }   /* (PLAY has three settings) */
 static void glo_fix(void)
 {
@@ -1903,11 +1903,14 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
         sp_knob(tr, ui.page[S_SEQ], i, e);
     } else if (ui.sec == S_SONG) {
         song_knob(ui.page[S_SONG], i, e);
-    } else if (ui.sec == S_ARP) {                     /* ARP as the grid: K1 along the row, K2 the value */
+    } else if (ui.sec == S_ARP) {                     /* ARP as the grid (as EDIT): K1 the row, K2 along it, K3 the value */
         if (i == 0u) {
-            ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, 3);
+            ui.arow = (uint8_t)((((int32_t)ui.arow + e) % (int32_t)NAROW + (int32_t)NAROW) % (int32_t)NAROW);
             arp_say(tr);
         } else if (i == 1u) {
+            ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, 3);
+            arp_say(tr);
+        } else if (i == 2u) {
             arp_knob(tr, ui.arow, ui.gd_c, e);
         }
     } else if (ui.sec == S_SCL) {
@@ -1921,9 +1924,11 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
             base_step(tr, e);
     } else if (ui.sec == S_GLO) {
         if (i == 0u) {
+            glo_select(e);
+        } else if (i == 1u) {
             ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, (int32_t)glo_n(ui.grow) - 1);
             glo_say();
-        } else if (i == 1u) {
+        } else if (i == 2u) {
             glo_fix();
             glo_turn(ui.grow, ui.gd_c, e);
         }
@@ -2164,11 +2169,6 @@ static void input(void)
             track_select((uint32_t)((((int32_t)set.sel + e) % NT + NT) % NT));
         } else if (k == EN_SELECT && ED_SEC(ui.sec)) {   /* EDIT ENV LFO: the page group, round (the rail) */
             gr_select(set.sel, e);
-        } else if (k == EN_SELECT && ui.sec == S_GLO) {   /* GLO: the row lit */
-            glo_select(e);
-        } else if (k == EN_SELECT && ui.sec == S_ARP) {   /* ARP: the row lit */
-            ui.arow = (uint8_t)((((int32_t)ui.arow + e) % (int32_t)NAROW + (int32_t)NAROW) % (int32_t)NAROW);
-            arp_say(set.sel);
         } else if (k == EN_SELECT) {                  /* the section's pages, round */
             int32_t np = SEC_NP[ui.sec];
             if (np > 1) {
