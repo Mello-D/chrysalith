@@ -61,6 +61,10 @@ A then B then C is the build order: each is useful alone and each reuses the one
 7. **Determinism.** The seed has to give the same sound on every engine, as it does on ALLOY, so a saved patch can come back. Each engine's
    table must therefore be drawn in a fixed order (as `al_g_*` is).
 
+## 4b. Built (2026-12-16): phase 0 and 1 for ANALOG
+
+`GEN_T` in `eng_alloy.c` holds a row of five knob numbers per engine (cutoff, resonance, the morphing one, another, grit; ANALOG: CUT RES MIX DTN DRV); an engine with a row rolls (`alloy_roll_ok`). `alloy_gen_other` gives it movement from the seed with ALLOY's MOVE recipes (`AL_MG`) aimed at those knobs. The RANDOM page for such engines is two shared rows in `edit.c` (`ED_SHARED`). The roll's arp (`ed_roll_arp`) is on ALLOY and the others, and reaches the track through `arp_from_roll` (`arp.c`). Next engines: a row in `GEN_T`.
+
 ## 5. Phases
 
 | Phase | What | Result |

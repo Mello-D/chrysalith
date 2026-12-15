@@ -144,7 +144,9 @@ static const ed_row_t ED_SHARED[] = {
     {"UNISON", {X(P_UPHASE), X(P_UBLEND), 0xFF, 0xFF}},              /* (the unison gap) start phases, outer-voice level */
     {"TUNING", {X(P_TEMPER), 0xFF, 0xFF, 0xFF}},                    /* (the microtuning gap) temperament, tonic = SCL ROOT */
     {"FX ORDER", {X(P_FXS0), X(P_FXS1), X(P_FXS2), X(P_FXS3)}},      /* (reorderable: PHASER EQ COMP FLANGER, each once) */
-    {"FILTER +", {X(P_FSLP), X(P_FDRV), 0xFF, 0xFF}},      /* (the filter gap) the part's filter: last, hidden where the engine filters itself */
+    {"FILTER +", {X(P_FSLP), X(P_FDRV), 0xFF, 0xFF}},      /* (the filter gap) the part's filter: hidden where the engine filters itself */
+    {"RANDOM", {VF(FX_ALY), VF(FX_ALMV), VF(FX_ALMA), VF(FX_ALR)}},   /* (2026-12-16: the roll of the engines that have one, alloy_roll_ok: TYPE MOVE AMOUNT ROLL) */
+    {"RANDOM 2", {X(P_ALSD), X(P_ALSH), 0xFF, 0xFF}},
 };
 #define ENV_ROWS(n, e) \
     {"ENV " #n " TIME", {X(P_EN##e##_DLY), X(P_EN##e##_ATK), X(P_EN##e##_HLD), X(P_EN##e##_DEC)}}, \
@@ -266,7 +268,7 @@ __attribute__((minsize)) static int ed_in_eng(const track_t *t, uint32_t id)    
 __attribute__((minsize)) static uint32_t ed_shared_n(const track_t *t)
 {
     uint32_t e = eng_idx(t->eng_req);
-    return syn_is_drum(t) ? 1u : ED_NROWS(ED_SHARED) - (e == ENGI_ANALOG || e == ENGI_PROPHET);   /* (their own filter: no FILTER +) */
+    return syn_is_drum(t) ? 1u : alloy_roll_ok(e) && e != ENGI_ALLOY ? ED_NROWS(ED_SHARED) : ED_NROWS(ED_SHARED) - 2u;   /* (the RANDOM rows: the engines that roll) */
 }
 
 /* FM6's operators (Yehnah's ui_fm6op.c: three rows after the engine's own, OP on K1 the operator for all three, kept
@@ -520,7 +522,7 @@ __attribute__((minsize)) static uint32_t ed_cell(const track_t *t, uint32_t page
     r = &ED_SHARED[row];
     *grp = r->name;
     id = r->id[k & 3u];
-    if (id == 0xFFu || ed_in_eng(t, id) ||
+    if (id == 0xFFu || ed_in_eng(t, id) || (row == 14u && (eng_idx(t->eng_req) == ENGI_ANALOG || eng_idx(t->eng_req) == ENGI_PROPHET)) ||
         (row == 0u && (eng_idx(t->eng_req) == ENGI_ANALOG || eng_idx(t->eng_req) == ENGI_PROPHET) && id != P_VELF))   /* (ANALOG: its own filter's MODL CUT RES) */
         return 0xFFu;
     return id;
@@ -596,7 +598,7 @@ static const ed_epg_t ED_EPG[] = {                                   /* (an engi
 typedef struct { const char *name; uint8_t r0, rn, rx; } ed_spg_t;   /* rows r0 .. r0 + rn - 1 (and the row rx) of the table */
 static const ed_spg_t ED_SHPG[] = {                                  /* ED_SHARED's rows */
     {"FILTER", 0, 1, 14}, {"VOICE", 1, 3, 0xFF}, {"OSC +", 4, 2, 0xFF}, {"EQ", 6, 1, 0xFF}, {"COMP", 7, 2, 0xFF},
-    {"FLANGER", 9, 2, 0xFF}, {"UNISON", 11, 2, 0xFF}, {"FX ORDER", 13, 1, 0xFF},
+    {"FLANGER", 9, 2, 0xFF}, {"UNISON", 11, 2, 0xFF}, {"FX ORDER", 13, 1, 0xFF}, {"RANDOM", 15, 2, 0xFF},
 };
 static const ed_spg_t ED_ENVPG[] = {                                 /* ED_ENV's rows */
     {"ENV 1", 0, 4, 0xFF}, {"ENV 2", 4, 3, 0xFF}, {"ENV 3", 7, 3, 0xFF},
@@ -874,6 +876,30 @@ __attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint3
     ed_pg_walk(part, sec % SYN_NEP, &ed_pg[g], first + c0, cnt, ix, label, &tot);
 }
 
+/* the roll's arpeggiator (2026-12-16: a roll reaches every sound-changing setting, the arp included): TYPE ARP sets one; TYPE ANY now and then (one in five),
+ * and otherwise turns it off; any other type leaves the part's own. From the seed, so a seed brings its arp back */
+__attribute__((minsize)) static void ed_roll_arp(uint32_t k)
+{
+    const track_t *t = &trk[k];
+    uint32_t r = ((uint32_t)t->p[P_ALSD] * 2654435761u) ^ ((uint32_t)t->p[P_ALSH] * 40503u);
+    const uint32_t ty = (uint32_t)fmx_get(t->p, FX_ALY) & 7u;
+    int16_t a[8];
+    if (!t->p[P_ALSD] || (ty != 0u && ty != 7u))
+        return;
+    r ^= r >> 13;
+    r *= 2246822519u;
+    r ^= r >> 15;
+    synth_part_arp(k, a);
+    if (ty == 7u || (r >> 8) % 5u == 0u) {
+        a[0] = (int16_t)(1u + (r >> 4) % 4u);                       /* UP DN UPDN RND */
+        a[1] = (int16_t)(1u + (r >> 12) % 3u);                      /* 1/8 1/16 1/32 */
+        a[2] = (int16_t)(1u + (r >> 16) % 3u);                      /* 1..3 octaves */
+        a[3] = (int16_t)(40u + (r >> 20) % 50u);                    /* the gate */
+    } else {
+        a[0] = 0;
+    }
+    synth_part_arp_set(k, a);
+}
 static struct { uint16_t sd, sh; uint8_t sz, v; } roll_prev[NTRK];   /* the seeds, size and VOICES a part had before its last roll (SEED 0: none) */
 /* a parameter's value: MINI's packed settings; ENGINE CHAOS wandering: the value it wanders round */
 __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
@@ -907,6 +933,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if (id == P_COUNT + FX_ALR) {
         roll_prev[k].sd = (uint16_t)t->p[P_ALSD], roll_prev[k].sh = (uint16_t)t->p[P_ALSH], roll_prev[k].sz = (uint8_t)t->p[P_ALSZ], roll_prev[k].v = (uint8_t)fmx_get(t->p, FX_ALV);   /* (OCT- on the RANDOM page: the roll before) */
         alloy_roll(t);                                                /* (ROLL) */
+        ed_roll_arp(k);
         ed_mark(k, P_ALSD, 1);                                        /* (the seed, the size and the VOICES word are the edits that bring the sound back from a saved section or user preset) */
         ed_mark(k, P_ALSZ, 1);
         ed_mark(k, P_ALSH, 1);
@@ -937,7 +964,13 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if (id >= P_ALSD && ENGINES[eng_idx(t->eng_req)]->onput) {      /* (ALLOY's RANDOM) */
         ENGINES[eng_idx(t->eng_req)]->onput(t, id);
         if (id == P_ALSD || id == P_ALSZ || id == P_ALSH)
+            ed_roll_arp(k);
+        if (id == P_ALSD || id == P_ALSZ || id == P_ALSH)
             syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
+    }
+    if ((id == P_ALSD || id == P_ALSZ || id == P_ALSH) && !ENGINES[eng_idx(t->eng_req)]->onput && alloy_roll_ok(eng_idx(t->eng_req))) {   /* (a seed on an engine with a roll but no hook of its own) */
+        alloy_gen_other(t);
+        ed_roll_arp(k);
     }
     if (id == P_E7 && eng_idx(t->eng_req) == ENGI_JUNO)           /* (JUNO's CHOR: the 106's chorus, on the chorus layer) */
         synth_juno_chorus(k, (uint32_t)clamp(v, 0, 3));
@@ -1694,20 +1727,20 @@ __attribute__((minsize)) int synth_edit_unroll(uint32_t part)   /* the roll befo
 {
     const uint32_t k = part % NTRK;
     track_t *t = &trk[k];
-    if (eng_idx(t->eng_req) != ENGI_ALLOY || !roll_prev[k].sd)
+    if (!alloy_roll_ok(eng_idx(t->eng_req)) || !roll_prev[k].sd)
         return 0;
     t->p[P_ALSD] = (int16_t)roll_prev[k].sd;
     t->p[P_ALSH] = (int16_t)roll_prev[k].sh;
     t->p[P_ALSZ] = (int16_t)roll_prev[k].sz;
     fmx_set(t->p, FX_ALV, roll_prev[k].v);
     roll_prev[k].sd = 0;
-    ENGINES[eng_idx(t->eng_req)]->onput(t, P_ALSD);
+    ed_put(k, P_ALSD, t->p[P_ALSD]);                                  /* (the seed put again: the sound and its arp built) */
     return 1;
 }
 __attribute__((minsize)) int synth_edit_roll(uint32_t part)
 {
     const uint32_t k = part % NTRK;
-    if (eng_idx(trk[k].eng_req) != ENGI_ALLOY)
+    if (!alloy_roll_ok(eng_idx(trk[k].eng_req)))
         return 0;
     ed_put(k, P_COUNT + FX_ALR, 0);
     return 1;

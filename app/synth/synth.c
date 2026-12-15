@@ -39,6 +39,7 @@ static const uint8_t SYN_ENGI[SYN_NENGINES] = {
 static volatile uint8_t syn_send[NTRK];                     /* each part's reverb send, 0..127 (its preset's + the track's) */
 static int16_t syn_send_pre[NTRK];                          /* .. its preset's */
 static int8_t syn_send_add[NTRK];                           /* .. and what the track adds to it */
+static uint8_t syn_arp_new;                                         /* a bit a part: a roll set its arp, not taken yet */
 static int16_t syn_arp[NTRK][8];                            /* each part's preset's arp: P_AMODE .. P_AORDER (synth_part_arp) */
 static volatile int32_t syn_tune_goal[NTRK];                /* cents */
 static int32_t syn_tune_cur[NTRK];                          /* .. where the render's pitch is, cents x 16 */
@@ -282,6 +283,22 @@ void synth_voice_cap(uint32_t part, uint32_t n) { syn_cap[part % NTRK] = (uint8_
 uint32_t synth_voices_busy(uint32_t part) { return syn_busy[part % NTRK]; }
 void synth_click(uint32_t accent) { syn_click_req = accent ? 2u : 1u; }
 
+void synth_part_arp_set(uint32_t part, const int16_t *arp)
+{
+    uint32_t i;
+    for (i = 0; i < 8u; i++)
+        syn_arp[part % NTRK][i] = arp[i];
+    syn_arp_new |= (uint8_t)(1u << (part % NTRK));
+}
+int synth_arp_take(uint32_t part, int16_t *arp)
+{
+    const uint32_t b = 1u << (part % NTRK);
+    if (!(syn_arp_new & b))
+        return 0;
+    syn_arp_new &= (uint8_t)~b;
+    synth_part_arp(part, arp);
+    return 1;
+}
 int synth_part_arp(uint32_t part, int16_t *arp)
 {
     uint32_t i;

@@ -230,3 +230,20 @@ turn K2 9
 expect gdc 3
 shot arp-grid.png
 tap HOME
+
+# ROLL on another engine (2026-12-16, ANALOG): the preset stays, a seed gives it movement (MOVE WAH, AMOUNT 8: the cutoff starts closed, ENV 2 opens it); the RANDOM page is last, OCT+ rolls
+sound 0 ANALOG INIT
+wait 300
+par 0 538 9
+par 0 537 2
+par 0 352 777
+wait 100
+expect xp49 18
+expect xp142 27
+tap EDIT
+wait 30
+epage 0 18
+wait 30
+tap OCT+
+wait 50
+expect page 50

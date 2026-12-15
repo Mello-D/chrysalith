@@ -958,8 +958,11 @@ static int32_t ge_turn(uint32_t tr, uint32_t ix, int32_t e, int fast)
 {
     uint32_t f;
     int32_t v, mx;
-    if (ix < GE_IX)
-        return synth_edit_turn(tr, ix, e, fast);
+    if (ix < GE_IX) {
+        const int32_t r = synth_edit_turn(tr, ix, e, fast);
+        arp_from_roll(tr);                                            /* (a roll or a seed turn may have set the arp) */
+        return r;
+    }
     f = ix - GE_IX;
     mx = f == GS_MODE ? (int32_t)GM_N - 1 : f == GS_DIV ? (int32_t)GT_DIVS - 1 : (int32_t)GT_HUM_MAX;
     v = clamp((int32_t)set.gtr[tr][f] + (f == GS_HUM && fast ? e * 5 : e), 0, mx);
@@ -1307,8 +1310,10 @@ static void home_key(uint32_t k)
     int32_t kk = k == H_K1 ? 0 : k == H_K2 ? 1 : k == H_K3 ? 2 : k == H_K4 ? 3 : -1;
     const char *l = 0;
     if (k == H_ROLL) {                                /* (2026-12-16: a new random sound from any section: the RANDOM page's ROLL, without going there) */
-        if (synth_edit_roll(tr))
+        if (synth_edit_roll(tr)) {
+            arp_from_roll(tr);
             app_say("ROLL", ROLE_NAME[ROLE(tr)]);
+        }
         else
             app_say("ROLL", "ALLOY ONLY");
         return;
@@ -2085,10 +2090,13 @@ static void input(void)
                 ask_answer(a, k == B_OCTUP);
             } else if (ED_SEC(ui.sec) && synth_edit_on_random(set.sel, ui.sec - S_EDIT, ed_page(set.sel, ui.sec - S_EDIT)) && !((btn >> B_OCTUP & 1u) && (btn >> B_OCTDN & 1u))) {
                 if (k == B_OCTUP) {                   /* (the RANDOM page: OCT+ rolls, OCT- goes back to the roll before, as IDEA's throw and back) */
-                    if (synth_edit_roll(set.sel))
+                    if (synth_edit_roll(set.sel)) {
+                        arp_from_roll(set.sel);
                         app_say("ROLL", ROLE_NAME[ROLE(set.sel)]);
+                    }
                 } else {
                     app_say("ROLL BACK", synth_edit_unroll(set.sel) ? "THE ROLL BEFORE" : "NOTHING BEFORE");
+                    arp_from_roll(set.sel);
                 }
             } else if (ui.sec == S_SEQ && ui.page[S_SEQ] == P_IDEA && !((btn >> B_OCTUP & 1u) && (btn >> B_OCTDN & 1u))) {
                 if (k == B_OCTUP)

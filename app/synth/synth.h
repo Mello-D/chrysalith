@@ -46,6 +46,8 @@ uint32_t synth_preset_type(uint32_t engine, uint32_t preset);
 /* the arp the part's preset sets (Yehnah's MODE RATE OCT GATE SWING PROB HOLD ORDER, as its parameters hold them),
  * after synth_sound; 1 when it sets one (MODE not OFF). NOTE REPEATS plays it (app.c) */
 enum { SYN_ARP_MODE, SYN_ARP_RATE, SYN_ARP_OCT, SYN_ARP_GATE, SYN_ARP_SWING, SYN_ARP_PROB, SYN_ARP_HOLD, SYN_ARP_ORDER };
+void synth_part_arp_set(uint32_t part, const int16_t *arp);   /* the part's arp (P_AMODE .. P_AORDER), as a roll sets it (taken once by synth_arp_take) */
+int synth_arp_take(uint32_t part, int16_t *arp);   /* the arp a roll set since the last call: 1 and arp[8], or 0 */
 int synth_part_arp(uint32_t part, int16_t *arp);   /* arp[8] */
 void synth_sound(uint32_t part, uint32_t engine, uint32_t preset);   /* a preset of an engine on a part */
 void synth_note_on(uint32_t part, uint32_t note, uint32_t vel);

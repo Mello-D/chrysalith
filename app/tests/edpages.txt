@@ -5,7 +5,7 @@ wait 600
 sound 0 ANALOG FAT LEAD
 wait 100
 epg 0 0 0
-expect epgn 18
+expect epgn 20             # (2026-12-16: two more, the RANDOM rows: TYPE MOVE AMOUNT ROLL, SEED SEED 2)
 expect epgcols 3
 epg 0 1 0
 expect epgcols 3

@@ -1496,6 +1496,66 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     if (mv)
         al_g_gpar(p, mv);
 }
+/* ROLL ON OTHER ENGINES (2026-12-16, docs/RANDOM-ALL-ENGINES-SCOPE.md phase 1): the sound stays the preset's and a seed gives it movement: MOVE and AMOUNT as
+ * ALLOY's, routes from the LFOs and ENV 2 to the engine's own knobs. Per engine the knobs that mean cutoff, resonance, the one that morphs, another that moves and a
+ * grit one (an engine with no row here does not roll) */
+static const struct { uint8_t eng, k[5]; } GEN_T[] = {{ENGI_ANALOG, {4, 5, 2, 1, 6}}};   /* ANALOG: CUT RES MIX DTN DRV */
+uint32_t alloy_roll_ok(uint32_t ei)
+{
+    uint32_t i;
+    for (i = 0; i < sizeof GEN_T / sizeof GEN_T[0]; i++)
+        if (GEN_T[i].eng == ei)
+            return 1;
+    return ei == ENGI_ALLOY;
+}
+__attribute__((minsize)) void alloy_gen_other(track_t *t)
+{
+    int16_t *p = t->p;
+    const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, ei = t->eng_req;
+    const int32_t ar = fmx_get(p, FX_ALMA);
+    uint32_t i, mv, nm = 0, am;
+    const uint8_t *K = 0;
+    const al_mg_t *G;
+    int32_t sc;
+    for (i = 0; i < sizeof GEN_T / sizeof GEN_T[0]; i++)
+        if (GEN_T[i].eng == ei)
+            K = GEN_T[i].k;
+    if (!seed || !K)
+        return;
+    al_g_rng = seed * 0x9E3779B1u + (uint32_t)clamp(p[P_ALSZ], 2, 8) * 0x85EBCA6Bu + 0x2545F491u;
+    for (i = 0; i < 4u; i++)
+        al_g_r(2);
+    for (i = 0; i < 8u; i++) {                                        /* the matrix is the roll's */
+        const uint32_t b = i < 4u ? P_M1SRC + 3u * i : P_M5SRC + 3u * (i - 4u);
+        p[b] = p[b + 1u] = p[b + 2u] = 0;
+    }
+    if (ar == 1)                                                      /* AMOUNT 0: no motion */
+        return;
+    mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;
+    if (!mv)
+        mv = 1u + al_g_r(9);                                          /* (MOVE ANY: a kind drawn with the seed) */
+    G = &AL_MG[mv - 1u];
+    am = ar > 1 ? (uint32_t)ar - 1u : 3u + al_g_r(11);
+    sc = (int32_t)am < 13 ? (int32_t)am * 100 / 8 : 160;
+    if (G->cb)                                                        /* (a low-pass starting nearly closed, to be opened) */
+        p[P_E0 + K[0]] = (int16_t)(G->cb + al_g_r(G->cbw + 1u));
+    if (G->rs)
+        p[P_E0 + K[1]] = (int16_t)(G->rs + al_g_r(G->rsw + 1u));
+    for (i = 0; i < 4u; i++) {
+        const al_mr_t *R = &G->r[i];
+        const uint32_t b = nm < 4u ? P_M1SRC + 3u * nm : P_M5SRC + 3u * (nm - 4u);
+        int32_t a;
+        if (i && (int32_t)al_g_r(4) >= (int32_t)R->ch + (int32_t)(am >> 2) - 1)
+            continue;
+        a = (R->lo + (int32_t)al_g_r((uint32_t)(R->hi - R->lo + 1))) * sc / 100;
+        p[b] = R->src;
+        p[b + 1u] = R->dst == GD_PIT ? 1 : R->dst == GD_AMP ? 4 : R->dst == GD_PAN ? 5 :
+                    (int16_t)(12u + K[R->dst == GD_CUT ? 0 : R->dst == GD_RES ? 1 : R->dst == GD_S0 || R->dst == GD_L1 ? 2 : R->dst == GD_S1 ? 3 : 4]);
+        p[b + 2u] = (int16_t)(a > 127 ? 127 : a);
+        nm++;
+    }
+    al_g_gpar(p, mv);
+}
 uint32_t plat_ticks24(void);
 /* ROLL (2026-12-10): a new random sound: a seed (30 bits: SEED 1..32767 and SEED 2 0..32767; the old 1..9999 with SEED 2 at 0 are the old sounds), a size (3..8) and VOICES (1..4) from the clock and the last draw, the chain built inside the allowance they leave. The seed stays in SEED, so the sound can be asked for again */
 __attribute__((minsize)) void alloy_roll(track_t *t)
@@ -1513,7 +1573,10 @@ __attribute__((minsize)) void alloy_roll(track_t *t)
         const uint32_t wt = (uint32_t)fmx_get(t->p, FX_ALWT);          /* (WEIGHT: LITE asks for three voices of a light sound, HEAVY one voice of the richest) */
         fmx_set(t->p, FX_ALV, wt == 1u ? 3 : wt == 2u ? 1 : (int32_t)(T->vlo + (r >> 20) % (T->vhi - T->vlo + 1u)));
     }
-    al_gen(t);
+    if (t->eng_req != ENGI_ALLOY)
+        alloy_gen_other(t);
+    else
+        al_gen(t);
 }
 __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)
 {

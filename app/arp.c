@@ -144,6 +144,17 @@ static void arp_take(uint32_t tr, const int16_t *p, uint16_t stamp)
     a[SYN_ARP_ORDER] = (uint8_t)(p[SYN_ARP_ORDER] != 0);
 }
 
+/* (2026-12-16) the arp a roll set (edit.c ed_roll_arp), into the track's as a newly chosen preset's is, and set */
+static void arp_from_roll(uint32_t tr)
+{
+    int16_t p[8];
+    if (!synth_arp_take(tr, p))
+        return;
+    set.arp_of[tr % NT] = 0;                                          /* (so the stamp below is never the one taken) */
+    arp_take(tr, p, 0xFFFFu);
+    arp_set(tr, set.arp[tr % NT], snd[tr % NT].arp_pat, snd[tr % NT].arp_more);
+}
+
 /* (under plat_lock) a played note into the arp (Yehnah's arp_add): HOLD with no key down: a new set replaces the
  * latched one (a key it already plays stops it) */
 static void arp_add(uint32_t tr, uint32_t note, uint32_t vel)
