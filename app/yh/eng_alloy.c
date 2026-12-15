@@ -242,10 +242,10 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
     const float octf = oct < 0 ? 1.0f / (float)(1 << -oct) : (float)(1 << oct);
     const float pos = (float)clamp(mod == ALM_TABLE || mod == ALM_FM || mod == ALM_SYNC ? s1 : 0, 0, 127);   /* POS (TABLE), INDEX (FM), WIDTH (PULSE), RATIO (SYNC) */
     const float tpos = (float)clamp((int32_t)pos * 256 + (m->shape - (64 << 8)), 0, 127 * 256) * ((float)(AL_TNF - 1) / (127.0f * 256.0f));   /* (the matrix's SHP moves it: an LFO or an envelope sweeps the table) */
-    const uint32_t wmode = (uint32_t)clamp(s2, 0, 3);                 /* TABLE: BEND MIRROR SYNC WRAP */
+    const uint32_t wmode = (uint32_t)clamp(s2, 0, 7);                 /* TABLE: BEND MIRROR SYNC WRAP ASYM PWM FM RIPPLE */
     const float wtgt = (float)clamp(s3, 0, 127) * (1.0f / 127.0f);
     const float fmrat = AL_RAT[clamp(s2, 0, 15)], fbk = (float)clamp(s3, 0, 63) * (0.12f / 63.0f);   /* FM: RATIO, FEEDBACK */
-    const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */
+    const float fhz = incf * octf * 1.0268e-5f * (1.0f + wtgt * (wmode == 0u ? 2.0f : wmode == 1u ? 1.0f : wmode == 4u || wmode == 5u ? 3.0f : wmode >= 6u ? 1.6f : 7.0f));   /* (a warp reads the table faster: its harmonics land higher by the warp's steepest slope) */
     const uint32_t mip = fhz < 875.0f ? 0u : fhz < 1750.0f ? 1u : 2u;
     const int16_t *lo2 = bank == 0u && fhz < 218.75f ? (const int16_t *)YH_TAB(AL_TAB7) : 0;   /* (2026-12-15: bank 0 under 219 Hz: 96 harmonics of 1024 samples) */
     const int16_t *lo = lo2 ? lo2 : fhz >= 437.5f ? 0 : bank == 0u ? (const int16_t *)YH_TAB(AL_TAB6) : &AL_TAB8[0][0];   /* (under 437 Hz: 48 harmonics of 512; missing region: the 24) */
@@ -302,7 +302,7 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
         }
     } else {
         float wstep = 0.0f;                                           /* SYNC and MIRROR leave the phase at a different place of the table at the cycle's end than at its start: a step, once a cycle */
-        if (mod == ALM_TABLE && wcur > 0.001f && wmode != 0u) {
+        if (mod == ALM_TABLE && wcur > 0.001f && wmode >= 1u && wmode <= 3u) {
             float xe = wmode == 1u ? 1.0f - wcur : (1.0f + 7.0f * wcur) - (float)(int32_t)(1.0f + 7.0f * wcur);
             float x0 = xe * (float)tl, x1 = (float)(uint32_t)x0, e;
             uint32_t e0 = (uint32_t)x1 & (tl - 1u), e1 = (e0 + 1u) & (tl - 1u);
@@ -344,6 +344,18 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
                     } else if (wmode == 1u) {                         /* MIRROR: blended toward the cycle read forwards then backwards */
                         float tri = u < 0.5f ? u + u : 2.0f - u - u;
                         u += wj * (tri - u);
+                    } else if (wmode >= 4u) {                         /* (2026-12-15) the new warps: each maps the cycle onto itself (0 to 0, 1 to 1), so no step at the cycle's end */
+                        if (wmode == 4u) {                            /* ASYM: the cycle's middle moved off centre (the table's halves a short and a long one) */
+                            const float dd = 0.5f - 0.35f * wj;
+                            u = u < dd ? 0.5f * u / dd : 0.5f + 0.5f * (u - dd) / (1.0f - dd);
+                        } else if (wmode == 5u) {                     /* PWM: the whole table in the first part of the cycle, the rest held at its end */
+                            const float dd = 1.0f - 0.75f * wj;
+                            u = u < dd ? u / dd : 1.0f;
+                        } else {                                      /* FM: the phase moved by a sine of itself (the table's own FM); RIPPLE: by a faster one, four to the cycle */
+                            u += wmode == 6u ? wj * 0.25f * al_sinu(u) : wj * 0.06f * al_sinu(4.0f * u);
+                            u -= (float)(int32_t)u;
+                            u += u < 0.0f ? 1.0f : 0.0f;
+                        }
                     } else {                                          /* SYNC: the table read faster, restarted every cycle (ratio 1 .. 8); WRAP: the same, faded in and out by the cycle */
                         float r = 1.0f + 7.0f * wj;
                         u *= r;
@@ -946,7 +958,7 @@ static void al_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 static const char *const N_ALLOY_MOD[ALM_N] = {"OFF", "SAWS", "SAW", "SQUARE", "TRI", "SINE", "TABLE", "FM", "FILTER", "DRIVE", "FOLD", "LADDER", "HIPASS", "NOISE", "PULSE", "SYNC", "CRUSH", "TUBE", "FORMANT", "PHASER", "MULTI", "VPS", "ENS", "ADD"};
 static const char *const N_ALLOY_BUS[] = {"A", "B", "A MULT", "B MULT", "A > FM", "B > FM"};
 static const char *const N_ALLOY_RATIO[] = {"0.5", "0.75", "1", "1.41", "1.5", "2", "2.76", "3", "3.5", "4", "5", "5.4", "6", "7", "8", "11"};
-static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP"};
+static const char *const N_ALLOY_WARP[] = {"BEND", "MIRROR", "SYNC", "WRAP", "ASYM", "PWM", "FM", "RIPPLE"};
 static const char *const N_ALLOY_WAVES[] = {"SAW", "TRI", "SAW+T", "PULSE", "SAW+P", "TRI+P", "ALL"};
 static const char *const N_ALLOY_CLIP[] = {"SOFT", "HARD"};
 static const char *const N_ALLOY_RESET[] = {"FREE", "KEY"};
@@ -974,7 +986,7 @@ static const param_desc_t *al_desc(const track_t *t, uint32_t k)       /* k: P_E
 static const param_desc_t AL_F[] = {
     {"MODULE", F_ENUM, 0, 0, ALM_N - 1, 0, N_ALLOY_MOD}, {"ROUTE", F_ENUM, 0, 0, 5, 0, N_ALLOY_BUS},
     {"SAWS", F_INT, 0, 0, AL_MAXSAWS, 5, 0}, {"SPREAD", F_PCT, 0, 0, 127, 64, 0}, {"SIDES", F_PCT, 0, 0, 127, 64, 0}, {"DRIFT", F_PCT, 0, 0, 127, 0, 0},    /* 2 .. 5 */
-    {"OCT", F_INT, 0, -2, 1, -1, 0}, {"POS", F_PCT, 0, 0, 127, 0, 0}, {"WARP", F_ENUM, 0, 0, 3, 0, N_ALLOY_WARP}, {"WARP AMT", F_PCT, 0, 0, 127, 0, 0},   /* 6 .. 9 */
+    {"OCT", F_INT, 0, -2, 1, -1, 0}, {"POS", F_PCT, 0, 0, 127, 0, 0}, {"WARP", F_ENUM, 0, 0, 7, 0, N_ALLOY_WARP}, {"WARP AMT", F_PCT, 0, 0, 127, 0, 0},   /* 6 .. 9 */
     {"INDEX", F_PCT, 0, 0, 127, 0, 0}, {"RATIO", F_ENUM, 0, 0, 15, 2, N_ALLOY_RATIO}, {"FEEDBACK", F_INT, 0, 0, 63, 0, 0},                          /* 10 .. 12 */
     {"RES", F_PCT, 0, 0, 127, 64, 0}, {"KEY", F_PCT, 0, 0, 127, 64, 0}, {"-", F_INT, 0, 0, 0, 0, 0},                                                  /* 13 .. 15 */
     {"COLOR", F_PCT, 0, 0, 127, 0, 0}, {"WIDTH", F_PCT, 0, 0, 127, 64, 0}, {"RATIO", F_PCT, 0, 0, 127, 40, 0}, {"RATE", F_PCT, 0, 0, 127, 0, 0},        /* 16 .. 19 */

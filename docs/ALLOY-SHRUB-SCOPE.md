@@ -109,3 +109,8 @@ there.
 - **A, step 3 done:** bank 1 has a 512-sample copy (AL_TAB8, 8 KB, in the image: alloy_table2.h) under 437 Hz, 48 harmonics in the two SYNC frames,
   the six recipe frames as before. Measured (SYNC frame): A2 110 Hz 3-6 kHz share -44.3 -> -13.1 dB. App slot 568,964 B (12.6 KB spare); region
   unchanged (4.2 KB spare). Bandwidth (package A) is finished except a 1024 copy for bank 1, which is not worth 16 KB for two frames.
+- **D done (first four):** WARP has 8 modes: ASYM (the cycle's middle moved off centre), PWM (the table in the first part of the cycle, the rest held),
+  FM (the phase moved by a sine of itself), RIPPLE (by a faster one, four to the cycle) after BEND MIRROR SYNC WRAP. Each maps the cycle onto itself, so no
+  step at its end; the mip choice allows for each one's steepest slope. Host renders at A3 and A4 show no blow-ups; PWM at full amount is the most aliased
+  (-39 dB inharmonic share at 440 Hz, as MIRROR is). App slot 569,632 B (11.9 KB spare). **Not done: E (position curves)**: a TABLE slot has no free
+  field (POS, WARP, WARP AMT, OCT; SEMI, FINE, RESET, BANK), so a curve needs a fifth field or a combined entry: the user's choice.
