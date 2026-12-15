@@ -874,6 +874,7 @@ __attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint3
     ed_pg_walk(part, sec % SYN_NEP, &ed_pg[g], first + c0, cnt, ix, label, &tot);
 }
 
+static struct { uint16_t sd, sh; uint8_t sz, v; } roll_prev[NTRK];   /* the seeds, size and VOICES a part had before its last roll (SEED 0: none) */
 /* a parameter's value: MINI's packed settings; ENGINE CHAOS wandering: the value it wanders round */
 __attribute__((minsize)) static int32_t ed_get(uint32_t k, uint32_t id)
 {
@@ -904,6 +905,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if (id == P_COUNT + FX_ALC || id == P_COUNT + FX_ALL)
         return;                                                       /* (read-only) */
     if (id == P_COUNT + FX_ALR) {
+        roll_prev[k].sd = (uint16_t)t->p[P_ALSD], roll_prev[k].sh = (uint16_t)t->p[P_ALSH], roll_prev[k].sz = (uint8_t)t->p[P_ALSZ], roll_prev[k].v = (uint8_t)fmx_get(t->p, FX_ALV);   /* (OCT- on the RANDOM page: the roll before) */
         alloy_roll(t);                                                /* (ROLL) */
         ed_mark(k, P_ALSD, 1);                                        /* (the seed, the size and the VOICES word are the edits that bring the sound back from a saved section or user preset) */
         ed_mark(k, P_ALSZ, 1);
@@ -1684,6 +1686,24 @@ __attribute__((minsize)) uint32_t synth_edit_count(uint32_t part)
     return n;
 }
 
+__attribute__((minsize)) int synth_edit_on_random(uint32_t part, uint32_t sec, uint32_t pg)
+{
+    return ed_same(synth_edit_page_name(part, sec, pg), "RANDOM");
+}
+__attribute__((minsize)) int synth_edit_unroll(uint32_t part)   /* the roll before this one back (1), or nothing to go back to (0) */
+{
+    const uint32_t k = part % NTRK;
+    track_t *t = &trk[k];
+    if (eng_idx(t->eng_req) != ENGI_ALLOY || !roll_prev[k].sd)
+        return 0;
+    t->p[P_ALSD] = (int16_t)roll_prev[k].sd;
+    t->p[P_ALSH] = (int16_t)roll_prev[k].sh;
+    t->p[P_ALSZ] = (int16_t)roll_prev[k].sz;
+    fmx_set(t->p, FX_ALV, roll_prev[k].v);
+    roll_prev[k].sd = 0;
+    ENGINES[eng_idx(t->eng_req)]->onput(t, P_ALSD);
+    return 1;
+}
 __attribute__((minsize)) int synth_edit_roll(uint32_t part)
 {
     const uint32_t k = part % NTRK;

@@ -157,6 +157,8 @@ uint32_t synth_edit_col(uint32_t part, uint32_t sec, uint32_t pg, uint32_t col, 
 void synth_edit_text(uint32_t part, uint32_t ix, char *buf);                       /* buf: 16 bytes, "1/16T", "64 %" */
 int32_t synth_edit_value(uint32_t part, uint32_t ix);
 float synth_edit_norm(uint32_t part, uint32_t ix);   /* 0 .. 1 over its range */
+int synth_edit_on_random(uint32_t part, uint32_t sec, uint32_t pg);   /* the lit page is the RANDOM group */
+int synth_edit_unroll(uint32_t part);   /* the roll before the last one back: 1 done, 0 none to go back to */
 int synth_edit_roll(uint32_t part);   /* a new random sound from anywhere (the HOME layer's ROLL): 1 rolled, 0 the engine has no roll */
 int synth_edit_turn(uint32_t part, uint32_t ix, int32_t e, int fast);   /* 1 changed, 0 not, -1 full (SYN_EDIT_MAX) */
 int synth_edit_touched(uint32_t part, uint32_t ix);

@@ -596,7 +596,7 @@ In every layer (REC, SEQ and HOME held) the keys are the white keys from the low
 
 F3 G3 A3 B3 reset K1 to K4 (on EDIT, ENV and LFO the lit card is K3, so A3 resets it; to the preset's, or to 0 on CRYSTAL); C4 resets the page; D4 resets ALL (the track's edits
 and its four CRYSTAL knobs).
-**E4 is ROLL**: on an ALLOY track it builds a new random sound from wherever you are (EDIT, ENV, LFO, the HOME pages, any section), the same as turning ROLL on the RANDOM page; on any other engine it says ALLOY ONLY.
+**On the RANDOM page OCT+ is ROLL and OCT- goes back to the roll before** (as IDEA's OCT+ throws and OCT- puts back; elsewhere the octave keys are the octave). **E4 is ROLL**: on an ALLOY track it builds a new random sound from wherever you are (EDIT, ENV, LFO, the HOME pages, any section), the same as turning ROLL on the RANDOM page; on any other engine it says ALLOY ONLY.
 
 ### SEQ held
 

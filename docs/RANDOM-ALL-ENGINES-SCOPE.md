@@ -73,10 +73,10 @@ A then B then C is the build order: each is useful alone and each reuses the one
 
 Phase 1 is a few hours of work and testable on the host; phase 3 is open-ended and is paced by your listening.
 
-## 6. Decisions that are yours
+## 6. Decisions
 
 1. Which engines come first for phase 3 (a short list is better than all 25).
 2. Should ROLL on another engine **keep** the engine's sound and change the movement (A), or change the sound (B, C)? A first is the safe default.
 3. Is TYPE (BASS, LEAD, PAD, KEYS, PLUCK, FX, ARP) meaningful on every engine? Drums and noise have no such types.
-4. Should a roll be allowed to change the arpeggiator (an ARP word on MOVE)? (Asked 2026-12-16: today it does not touch it.)
+4. **Decided (2026-12-16): a roll reaches every sound-changing parameter, the arpeggiator included** (it might come out an arp sound: on or off, pattern, rate, range, with a chance and a depth set by MOVE and AMOUNT; an ARP word on MOVE asks for it). Today a roll does not touch the arp (`P_AMODE..P_APROB`, which a preset's `pset` can already set: `pset` returns 1 when the patch set the arp). The roll must put the arp back to its own when it does not choose one.
 5. Engines to leave out for good (DRUM and WSEQ are the likely ones).

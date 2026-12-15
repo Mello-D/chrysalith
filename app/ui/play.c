@@ -2083,6 +2083,13 @@ static void input(void)
                 uint32_t a = ui.ask;
                 ui.ask = 0;
                 ask_answer(a, k == B_OCTUP);
+            } else if (ED_SEC(ui.sec) && synth_edit_on_random(set.sel, ui.sec - S_EDIT, ed_page(set.sel, ui.sec - S_EDIT)) && !((btn >> B_OCTUP & 1u) && (btn >> B_OCTDN & 1u))) {
+                if (k == B_OCTUP) {                   /* (the RANDOM page: OCT+ rolls, OCT- goes back to the roll before, as IDEA's throw and back) */
+                    if (synth_edit_roll(set.sel))
+                        app_say("ROLL", ROLE_NAME[ROLE(set.sel)]);
+                } else {
+                    app_say("ROLL BACK", synth_edit_unroll(set.sel) ? "THE ROLL BEFORE" : "NOTHING BEFORE");
+                }
             } else if (ui.sec == S_SEQ && ui.page[S_SEQ] == P_IDEA && !((btn >> B_OCTUP & 1u) && (btn >> B_OCTDN & 1u))) {
                 if (k == B_OCTUP)
                     ia_throw();
