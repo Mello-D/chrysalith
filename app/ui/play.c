@@ -1315,7 +1315,7 @@ static void home_key(uint32_t k)
             app_say("ROLL", ROLE_NAME[ROLE(tr)]);
         }
         else
-            app_say("ROLL", "ALLOY ONLY");
+            app_say("ROLL", "NO ROLL HERE");
         return;
     }
     if (k == H_ALL) {

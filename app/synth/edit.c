@@ -933,6 +933,8 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
     if (id == P_COUNT + FX_ALR) {
         roll_prev[k].sd = (uint16_t)t->p[P_ALSD], roll_prev[k].sh = (uint16_t)t->p[P_ALSH], roll_prev[k].sz = (uint8_t)t->p[P_ALSZ], roll_prev[k].v = (uint8_t)fmx_get(t->p, FX_ALV);   /* (OCT- on the RANDOM page: the roll before) */
         alloy_roll(t);                                                /* (ROLL) */
+        if (eng_idx(t->eng_req) != ENGI_ALLOY)
+            alloy_gen_other(t, ENGINES[eng_idx(t->eng_req)]);
         ed_roll_arp(k);
         ed_mark(k, P_ALSD, 1);                                        /* (the seed, the size and the VOICES word are the edits that bring the sound back from a saved section or user preset) */
         ed_mark(k, P_ALSZ, 1);
@@ -969,7 +971,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
             syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
     }
     if ((id == P_ALSD || id == P_ALSZ || id == P_ALSH) && !ENGINES[eng_idx(t->eng_req)]->onput && alloy_roll_ok(eng_idx(t->eng_req))) {   /* (a seed on an engine with a roll but no hook of its own) */
-        alloy_gen_other(t);
+        alloy_gen_other(t, ENGINES[eng_idx(t->eng_req)]);
         ed_roll_arp(k);
         syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
     }

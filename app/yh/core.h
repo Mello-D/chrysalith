@@ -378,7 +378,6 @@ uint32_t alloy_slot_info(const struct track *t, uint32_t s);   /* eng_alloy.c: s
 uint32_t alloy_target(const struct track *t, uint32_t code);   /* the sound assistant's slot-aware moves: the parameter ix of what code names in the first slot that has it (0xFFFF none) */
 uint32_t alloy_vcost(const int16_t *p);   /* voice.c: a voice's weight in units (ALLOY's patch, from the modules' measured cost) */
 uint32_t alloy_roll_ok(uint32_t ei);       /* eng_alloy.c: the engine rolls (ALLOY, and the engines with a tag row in GEN_T) */
-void alloy_gen_other(struct track *t);   /* eng_alloy.c: the movement a seed gives an engine other than ALLOY (the sound is the preset's) */
 void alloy_roll(struct track *t);          /* eng_alloy.c: a random seed, size and VOICES, the chain built (ROLL) */
 uint32_t alloy_voices(const int16_t *p);  /* the part's VOICES as set: 1..8 */
 uint32_t alloy_vnow(const int16_t *p);    /* voice.c: the voices it plays now: VOICES, or fewer when VOICES x COST would pass ALLOY_ALLOW (at least 1) */
@@ -667,6 +666,7 @@ typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c 
     const sound_row_t *rows;
     uint8_t nrows;
 } engine_t;
+void alloy_gen_other(struct track *t, const engine_t *e);   /* eng_alloy.c: the sound and movement a seed gives an engine other than ALLOY */
 
 /* ------------------------------------------------- tracks, the song --- */
 enum { ST_NOTE, ST_TIE, ST_REST };

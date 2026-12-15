@@ -43,7 +43,7 @@ expect epgcols 3
 sound 0 PROPHET P5 LEAD
 wait 100
 epg 0 0 0
-expect epgn 21
+expect epgn 23
 epg 0 7 0
 expect epgcols 2
 # a kit: its own pages, FILTER last (no VOICE, EQ ..)
@@ -57,7 +57,7 @@ expect epgcols 4
 sound 0 GUITAR STEEL
 wait 100
 epg 0 0 0
-expect epgn 17
+expect epgn 19
 epg 0 0 0
 expect epgcols 3
 # FM6's ENV page hides ENV 1's controls the engine ignores (audit_part.py): ENV 1 keeps ATK DEC REL, ENV 1's CURVE page goes

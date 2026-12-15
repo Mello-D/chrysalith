@@ -1500,13 +1500,11 @@ __attribute__((minsize)) static void al_gen(track_t *t)
  * ALLOY's, routes from the LFOs and ENV 2 to the engine's own knobs. Per engine the knobs that mean cutoff, resonance, the one that morphs, another that moves and a
  * grit one (an engine with no row here does not roll) */
 static const struct { uint8_t eng, k[5]; } GEN_T[] = {{ENGI_ANALOG, {4, 5, 2, 1, 6}}};   /* ANALOG: CUT RES MIX DTN DRV */
+/* the engines that roll: ANALOG DIGITAL PHASE LOFI FORMANT WHEEL NOISE ALLOY JUNO OMNI KALIMBA GUITAR ACID DRIFT PLAITS STRINGS VPS MODAL PROPHET (not DRUM, WSEQ, FM6, FMINI, the retired) */
+#define GEN_OK (1u << 0 | 1u << 1 | 1u << 2 | 1u << 3 | 1u << 5 | 1u << 7 | 1u << 11 | 1u << 13 | 1u << 15 | 1u << 16 | 1u << 17 | 1u << 19 | 1u << 20 | 1u << 21 | 1u << 22 | 1u << 23 | 1u << 24 | 1u << 25 | 1u << 30)
 uint32_t alloy_roll_ok(uint32_t ei)
 {
-    uint32_t i;
-    for (i = 0; i < sizeof GEN_T / sizeof GEN_T[0]; i++)
-        if (GEN_T[i].eng == ei)
-            return 1;
-    return ei == ENGI_ALLOY;
+    return ei < 32u && (GEN_OK >> ei & 1u);
 }
 /* ANALOG's own sound, from the seed (2026-12-16, the user: movement alone is not as interesting as ALLOY's rolls): the oscillators and their mix, OSC 2's range and
  * wave, sync, ring, poly mod, the sub, the filter model, cutoff, resonance, drive, the filter envelope and the amplitude's, the voice mode, the sends. By TYPE
@@ -1514,7 +1512,7 @@ uint32_t alloy_roll_ok(uint32_t ei)
 __attribute__((minsize)) static void gen_analog(int16_t *p, uint32_t ty)
 {
     static const uint8_t FMS[8] = {1, 2, 2, 3, 4, 5, 5, 7};
-    const uint32_t bass = ty == 1u, lead = ty == 2u, pad = ty == 3u, plk = ty == 5u || ty == 4u, fx = ty == 6u;
+    const uint32_t bass = ty == 1u, pad = ty == 3u, plk = ty == 5u || ty == 4u, fx = ty == 6u;
     uint32_t w, fe, sub, a, d, s, r;
     w = al_g_r(5);
     p[P_E0] = (int16_t)(pad && al_g_r(2) ? 4u : w);                   /* WAVE: SAW SQR TRI SIN PWM */
@@ -1544,28 +1542,89 @@ __attribute__((minsize)) static void gen_analog(int16_t *p, uint32_t ty)
     p[P_LN3] = (int16_t)(s | r << 8);
     p[P_LN4] = (int16_t)(fe | sub << 8);
     p[P_ED_FLT] = (int16_t)(fe ? 30u + al_g_r(90) : 0u);
-    p[P_ATK] = (int16_t)(pad ? 35u + al_g_r(65) : al_g_r(10));        /* the amplitude's ADSR */
+}
+/* what every rolling engine shares (2026-12-16): the amplitude's ADSR, the voice mode and the sends by TYPE, and now and then glide, drift and the unison detune */
+__attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty)
+{
+    const uint32_t bass = ty == 1u, lead = ty == 2u, pad = ty == 3u, plk = ty == 5u || ty == 4u;
+    p[P_ATK] = (int16_t)(pad ? 35u + al_g_r(65) : al_g_r(10));
     p[P_DEC] = (int16_t)(plk || bass ? 40u + al_g_r(60) : 60u + al_g_r(60));
-    p[P_SUS] = (int16_t)(plk ? 10u + al_g_r(50) : pad || lead ? 70u + al_g_r(50) : 30u + al_g_r(90));
+    p[P_SUS] = (int16_t)(plk ? 20u + al_g_r(50) : pad || lead ? 70u + al_g_r(50) : 40u + al_g_r(80));
     p[P_REL] = (int16_t)(pad ? 50u + al_g_r(60) : 12u + al_g_r(40));
     p[P_VOICE] = (int16_t)((bass && al_g_r(2)) || (lead && al_g_r(3) == 0u) ? V_LEGATO : V_POLY);
+    p[P_GLIDE] = (int16_t)(p[P_VOICE] == V_LEGATO && al_g_r(2) ? 10u + al_g_r(40) : 0u);
+    p[P_DRIFT] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(60) : 0u);
+    p[P_DETUNE] = (int16_t)(al_g_r(3) == 0u ? 8u + al_g_r(50) : 40u);
     p[P_CHOR] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(30) : 0u);
     p[P_DLY] = (int16_t)(al_g_r(4) == 0u ? 20u + al_g_r(25) : 0u);
     p[P_REV] = (int16_t)(al_g_r(2) ? 15u + al_g_r(30) : 0u);
 }
-__attribute__((minsize)) void alloy_gen_other(track_t *t)
+static int gen_lab(const char *l, const char *w)   /* the label l has the word w */
+{
+    uint32_t i, j;
+    for (i = 0; l[i]; i++) {
+        for (j = 0; w[j] && l[i + j] == w[j]; j++)
+            ;
+        if (!w[j])
+            return 1;
+    }
+    return 0;
+}
+/* the other engines (no table of their own): the knob that means cutoff, resonance, the first two others and drive by their labels; every knob but a level
+ * drawn over its range (now and then near the preset's), so an engine rolls with nothing written for it */
+__attribute__((minsize)) static void gen_auto(int16_t *p, const engine_t *e, uint8_t *K)
+{
+    uint32_t i, o = 0;
+    K[0] = K[1] = K[4] = 0xFFu;
+    K[2] = K[3] = 0xFFu;
+    for (i = 0; i < 8u; i++) {
+        const param_desc_t *d = &e->edit[i];
+        const char *l = d->label ? d->label : "";
+        int32_t lo = d->min, hi = d->max, v;
+        if (!l[0] || gen_lab(l, "LEVEL") || gen_lab(l, "LVL") || gen_lab(l, "VOL") || gen_lab(l, "GAIN") || gen_lab(l, "OUT") || gen_lab(l, "VEL")) {
+            continue;
+        }
+        if (d->fmt == F_ENUM) {
+            p[P_E0 + i] = (int16_t)(lo + (int32_t)al_g_r((uint32_t)(hi - lo + 1)));
+            continue;
+        }
+        if (gen_lab(l, "CUT") || gen_lab(l, "BRI") || gen_lab(l, "TONE"))
+            K[0] = (uint8_t)i, lo += (hi - lo) / 4;
+        else if (gen_lab(l, "RES"))
+            K[1] = (uint8_t)i, hi -= (hi - lo) / 5;
+        else if (gen_lab(l, "DRV") || gen_lab(l, "DRIVE"))
+            K[4] = (uint8_t)i;
+        else if (K[2] == 0xFFu)
+            K[2] = (uint8_t)i;
+        else if (K[3] == 0xFFu)
+            K[3] = (uint8_t)i;
+        v = lo + (int32_t)al_g_r((uint32_t)(hi - lo + 1));
+        if (al_g_r(4) == 0u) {
+            const int32_t c = p[P_E0 + i], w = (hi - lo) / 6;
+            v = c + (int32_t)al_g_r((uint32_t)(2 * w + 1)) - w;
+        }
+        p[P_E0 + i] = (int16_t)clamp(v, lo, hi);
+        o++;
+    }
+    for (i = 0; i < 5u; i++)                                           /* a movement needs somewhere to go: the first knob that rolled */
+        if (K[i] == 0xFFu)
+            K[i] = K[2] != 0xFFu ? K[2] : 0u;
+    (void)o;
+}
+__attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
 {
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, ei = t->eng_req;
     const int32_t ar = fmx_get(p, FX_ALMA);
     uint32_t i, mv, nm = 0, am;
     const uint8_t *K = 0;
+    uint8_t KA[5];
     const al_mg_t *G;
     int32_t sc;
     for (i = 0; i < sizeof GEN_T / sizeof GEN_T[0]; i++)
         if (GEN_T[i].eng == ei)
             K = GEN_T[i].k;
-    if (!seed || !K)
+    if (!seed || !alloy_roll_ok(ei))
         return;
     al_g_rng = seed * 0x9E3779B1u + (uint32_t)clamp(p[P_ALSZ], 2, 8) * 0x85EBCA6Bu + 0x2545F491u;
     for (i = 0; i < 4u; i++)
@@ -1576,6 +1635,9 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t)
     }
     if (ei == ENGI_ANALOG)
         gen_analog(p, (uint32_t)fmx_get(p, FX_ALY) & 7u);
+    else
+        gen_auto(p, e, KA), K = KA;
+    gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 7u);
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
         return;
     mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;
@@ -1620,9 +1682,7 @@ __attribute__((minsize)) void alloy_roll(track_t *t)
         const uint32_t wt = (uint32_t)fmx_get(t->p, FX_ALWT);          /* (WEIGHT: LITE asks for three voices of a light sound, HEAVY one voice of the richest) */
         fmx_set(t->p, FX_ALV, wt == 1u ? 3 : wt == 2u ? 1 : (int32_t)(T->vlo + (r >> 20) % (T->vhi - T->vlo + 1u)));
     }
-    if (t->eng_req != ENGI_ALLOY)
-        alloy_gen_other(t);
-    else
+    if (t->eng_req == ENGI_ALLOY)
         al_gen(t);
 }
 __attribute__((minsize)) static void al_onput(track_t *t, uint32_t id)

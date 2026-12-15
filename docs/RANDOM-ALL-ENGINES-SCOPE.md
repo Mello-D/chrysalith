@@ -65,6 +65,10 @@ A then B then C is the build order: each is useful alone and each reuses the one
 
 `GEN_T` in `eng_alloy.c` holds a row of five knob numbers per engine (cutoff, resonance, the morphing one, another, grit; ANALOG: CUT RES MIX DTN DRV); an engine with a row rolls (`alloy_roll_ok`). `alloy_gen_other` gives it movement from the seed with ALLOY's MOVE recipes (`AL_MG`) aimed at those knobs. The RANDOM page for such engines is two shared rows in `edit.c` (`ED_SHARED`). The roll's arp (`ed_roll_arp`) is on ALLOY and the others, and reaches the track through `arp_from_roll` (`arp.c`). Next engines: a row in `GEN_T`.
 
+## 4c. Built (2026-12-16, later): a roll for 18 engines
+
+The roll now draws the sound as well as the movement. ANALOG has a written table (`gen_analog`: knobs, OSC 2, poly mod, ring, sub, filter envelope, filter model). Every other rolling engine (DIGITAL PHASE LOFI VOICE WHEEL NOISE JUNO OMNI KALIMBA GUITAR ACID DRIFT PLAITS STRINGS VPS MODAL PROPHET) goes through `gen_auto`: each of its eight knobs drawn over its range (a level knob left alone, one in four kept near the preset's), the cutoff, resonance, drive and the first two other knobs found by their labels for the movement to aim at. `gen_common` gives all of them the amplitude ADSR, voice mode, glide, drift, unison detune and the sends by TYPE. Left out: DRUM, WSEQ, FM6, FMINI (each needs its own rule). Host calibration (10 rolls each, TYPE ANY): none silent, none clipping; level spread about 10 dB either side of the preset (ANALOG's quietest -66 dB against -37). The engines' own further settings (the rows past the eight knobs) are not rolled yet.
+
 ## 5. Phases
 
 | Phase | What | Result |
