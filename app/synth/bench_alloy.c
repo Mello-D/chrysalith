@@ -25,13 +25,13 @@ uint32_t synth_devbench_alloy(const char **name, uint32_t *tenths, uint32_t max)
 {
     static const struct { char nm[4]; int8_t v[6]; } RW[] = {   /* the module, its amount and S1..S4; a processor (FLT on) follows a SAW in slot 0 */
         {"SAW", {ALM_SAW, 127, 0, 0, 0, 0}}, {"S5", {ALM_SAWS, 127, 5, 64, 64, 0}}, {"S7", {ALM_SAWS, 127, 7, 64, 64, 0}},
-        {"TAB", {ALM_TABLE, 127, 60, 0, 0, 0}},
+        {"TAB", {ALM_TABLE, 127, 60, 0, 0, 0}}, {"TU2", {ALM_TABLE, 127, 60, 0, 0, 0}}, {"TU3", {ALM_TABLE, 127, 60, 0, 0, 0}}, {"TU5", {ALM_TABLE, 127, 60, 0, 0, 0}},   /* (TU2 TU3 TU5: UNISON 2, 3, 5 voices, DETUNE 6: 2026-12-15) */
         {"FM", {ALM_FM, 127, 40, 2, 0, 0}}, {"PUL", {ALM_PULSE, 127, 64, 0, 0, 0}}, {"SYN", {ALM_SYNC, 127, 60, 0, 0, 0}},
         {"MUL", {ALM_MULTI, 127, 64, 6, 0, 0}}, {"VPS", {ALM_VPS, 127, 50, 70, 0, 0}}, {"ENS", {ALM_ENS, 127, 90, 50, 0, 0}},
         {"FLT", {ALM_FILTER, 80, 60, 64, 0, 0}}, {"FLD", {ALM_FOLD, 60, 0, 0, 0, 0}}, {"LAD", {ALM_LADDER, 80, 60, 64, 0, 0}},
         {"TUB", {ALM_TUBE, 60, 60, 0, 0, 0}}, {"FOR", {ALM_FORMANT, 60, 60, 64, 0, 0}},
         {"PHA", {ALM_PHASER, 60, 40, 70, 0, 0}}};
-    static char nmb[16][5];
+    static char nmb[24][5];
     static const char *const RN[9] = {"LX", "LA", "LC", "MX", "MA", "MC", "HX", "HA", "HC"};
     static const int8_t Z[6] = {0, 0, 0, 0, 0, 0}, SAW[6] = {ALM_SAW, 127, 0, 0, 0, 0};
     track_t *t = &trk[0];
@@ -47,12 +47,17 @@ uint32_t synth_devbench_alloy(const char **name, uint32_t *tenths, uint32_t max)
 #endif
 #if CHRYS_DEVBENCH == 3
     for (i = 0; i < sizeof RW / sizeof RW[0] && m < max; i++) {
-        for (s = 0; s < 8u; s++)
+        for (s = 0; s < 8u; s++) {
             syn_ba_slot(t, s, Z);
+            fmx_set(t->p, FX_ALUN + s, 0);
+            fmx_set(t->p, FX_ALUS + s, 6);
+        }
         fmx_set(t->p, FX_ALV, 4);
-        syn_ba_slot(t, 0, i < 10u ? RW[i].v : SAW);
-        if (i >= 10u)
+        syn_ba_slot(t, 0, i < 13u ? RW[i].v : SAW);
+        if (i >= 13u)
             syn_ba_slot(t, 1, RW[i].v);
+        if (RW[i].nm[0] == 'T' && RW[i].nm[1] == 'U')
+            fmx_set(t->p, FX_ALUN, RW[i].nm[2] == '2' ? 1 : RW[i].nm[2] == '3' ? 2 : 3);
         tenths[m] = syn_bench_chord(t);
         if (syn_bench_nv)                                    /* (a voice's share: the cost cap holds some of the four back; the count follows the name) */
             tenths[m] /= syn_bench_nv;
