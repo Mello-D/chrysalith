@@ -1342,10 +1342,10 @@ static uint32_t pv_ix(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, const 
     }
     return SYN_EDIT_NONE;
 }
-static float pv_v(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, const char *lb, float d)   /* its place on its range, 0..1 (d: the group has none) */
+static int32_t pv_v(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, const char *lb, int32_t d)   /* its place on its range, 0..255 (d: the group has none) */
 {
     const uint32_t ix = pv_ix(tr, pg, r0, r1, lb);
-    return ix == SYN_EDIT_NONE ? d : vw_ed_norm(tr, ix);
+    return ix == SYN_EDIT_NONE ? d : (int32_t)(vw_ed_norm(tr, ix) * 255.0f);
 }
 static void pv_col(int32_t x, int32_t y, int32_t py, int32_t yb, const cr_crystal_t *c)   /* a column of a filled plot: two tones under a bright line joined to the last column's */
 {
@@ -1354,92 +1354,84 @@ static void pv_col(int32_t x, int32_t y, int32_t py, int32_t yb, const cr_crysta
     cv_rect(x, m, 1, yb - m, vw_mix(C_BLACK, c->main, 40));
     cv_rect(x, a, 1, b - a + 2, c->hi);
 }
-static float pv_cv(float u, float c) { return c < 0.4f ? fm_sqrtf(u) : c > 0.6f ? u * u : u; }   /* a curve setting: concave, straight, convex */
+static int32_t pv_cv(int32_t u, int32_t c) { return c < 102 ? u * (512 - u) >> 8 : c > 153 ? u * u >> 8 : u; }   /* u 0..256; a curve setting: concave, straight, convex */
 static __attribute__((noinline)) void vw_pv(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, int32_t y0, int32_t h)
 {
     const cr_crystal_t *c = CRYSTAL(tr);
     const char *nm = ge_page_name(tr, pg, r0);
     const int32_t yb = y0 + h - 3, rg = h - 10;
-    int32_t x, py = yb;
+    int32_t x, py = yb, v[8];
     uint32_t i;
-    float v[8];
     vw_ed_box(PV_X, y0, PV_W, h, RGB(44, 48, 76));
     for (i = 1; i < 4u; i++)
         for (x = 3; x < PV_W - 3; x += 4)
             cv_rect(PV_X + x, y0 + (int32_t)i * h / 4, 1, 1, RGB(36, 40, 64));
     if (nm[0] == 'E') {                                   /* ENV: delay, attack, hold, decay, a stretch of sustain, release, fitted to the width */
-        const float su = pv_v(tr, pg, r0, r1, "SUS", 1.0f), ca = pv_v(tr, pg, r0, r1, "A-CURVE", 0.5f), cd = pv_v(tr, pg, r0, r1, "D-CURVE", 0.5f);
-        float tot = 0.0f, k;
-        v[0] = pv_v(tr, pg, r0, r1, "DELAY", 0.0f) * 34.0f;
-        v[1] = 6.0f + pv_v(tr, pg, r0, r1, "ATK", 0.1f) * 50.0f;
-        v[2] = pv_v(tr, pg, r0, r1, "HOLD", 0.0f) * 34.0f;
-        v[3] = 6.0f + pv_v(tr, pg, r0, r1, "DEC", 0.3f) * 50.0f;
-        v[4] = 30.0f;
-        v[5] = 6.0f + pv_v(tr, pg, r0, r1, "REL", 0.3f) * 50.0f;
+        const int32_t su = pv_v(tr, pg, r0, r1, "SUS", 255) + 1, ca = pv_v(tr, pg, r0, r1, "A-CURVE", 128), cd = pv_v(tr, pg, r0, r1, "D-CURVE", 128);
+        int32_t tot = 0;
+        v[0] = pv_v(tr, pg, r0, r1, "DELAY", 0) * 34 / 255;
+        v[1] = 6 + pv_v(tr, pg, r0, r1, "ATK", 25) * 50 / 255;
+        v[2] = pv_v(tr, pg, r0, r1, "HOLD", 0) * 34 / 255;
+        v[3] = 6 + pv_v(tr, pg, r0, r1, "DEC", 76) * 50 / 255;
+        v[4] = 30;
+        v[5] = 6 + pv_v(tr, pg, r0, r1, "REL", 76) * 50 / 255;
         for (i = 0; i < 6u; i++)
             tot += v[i];
-        k = (float)(PV_W - 10) / tot;
         for (x = 0; x < PV_W; x++) {
-            float t = ((float)x - 5.0f) / k, e = 0.0f, u;
+            int32_t t = (x - 5) * tot * 16 / (PV_W - 10), e = 0, u, y;
             i = 0;
-            while (i < 6u && t > v[i])
-                t -= v[i++];
-            u = i < 6u && v[i] > 0.0f && t > 0.0f ? t / v[i] : 0.0f;
-            e = i == 1u ? pv_cv(u, ca) : i == 2u ? 1.0f : i == 3u ? 1.0f - (1.0f - su) * pv_cv(u, cd) : i == 4u ? su : i == 5u ? su * (1.0f - pv_cv(u, cd)) : 0.0f;
+            while (i < 6u && t > v[i] * 16)
+                t -= v[i++] * 16;
+            u = i < 6u && v[i] && t > 0 ? t * 16 / v[i] : 0;
+            e = i == 1u ? pv_cv(u, ca) : i == 2u ? 256 : i == 3u ? 256 - (256 - su) * pv_cv(u, cd) / 256 : i == 4u ? su : i == 5u ? su * (256 - pv_cv(u, cd)) / 256 : 0;
             if (x < 5)
-                e = 0.0f;
-            {
-                const int32_t y = yb - (int32_t)(e * (float)rg);
-                pv_col(PV_X + x, y, x ? py : y, yb, c);
-                py = y;
-            }
+                e = 0;
+            y = yb - (e * rg >> 8);
+            pv_col(PV_X + x, y, x ? py : y, yb, c);
+            py = y;
         }
     } else if (nm[0] == 'C') {                            /* CURVE: the eight nodes, joined straight or smooth */
         char t[12];
         for (i = 0; i < 8u; i++) {
             char l[3] = {'N', (char)('1' + i), 0};
-            v[i] = pv_v(tr, pg, r0, r1, l, 0.5f);
+            v[i] = pv_v(tr, pg, r0, r1, l, 128);
         }
         t[0] = 0;
         if ((i = pv_ix(tr, pg, r0, r1, "INTRP")) != SYN_EDIT_NONE)
             ge_text(tr, i, t);
         for (x = 0; x < PV_W; x++) {
-            const float f = (float)x * 7.0f / (float)(PV_W - 1);
-            const uint32_t j = (uint32_t)f > 6u ? 6u : (uint32_t)f;
-            float u = f - (float)j;
-            int32_t y;
+            const int32_t f = x * 7 * 256 / (PV_W - 1), j = f >> 8 > 6 ? 6 : f >> 8;
+            int32_t u = f - (j << 8), y;
             if (t[0] == 'S')
-                u = u * u * (3.0f - 2.0f * u);
-            y = yb - (int32_t)((v[j] + (v[j + 1u] - v[j]) * u) * (float)rg);
+                u = u * u * (768 - 2 * u) >> 16;
+            y = yb - (((v[j] << 8) + (v[j + 1] - v[j]) * u) * rg >> 16);
             pv_col(PV_X + x, y, x ? py : y, yb, c);
             py = y;
         }
-        for (i = 0; i < 8u; i++) {
-            const int32_t nx = PV_X + (int32_t)(i * (uint32_t)(PV_W - 1) / 7u), ny = yb - (int32_t)(v[i] * (float)rg);
-            cv_rect(nx - 2, ny - 2, 5, 5, C_WHITE);
-        }
+        for (i = 0; i < 8u; i++)
+            cv_rect(PV_X + (int32_t)(i * (uint32_t)(PV_W - 1) / 7u) - 2, yb - (v[i] * rg >> 8) - 2, 5, 5, C_WHITE);
     } else {                                              /* LFO: the wave over a few cycles (the rate), its phase, skew and fade-in */
         char t[12];
-        const float cyc = 1.0f + 4.0f * pv_v(tr, pg, r0, r1, "RATE", 0.4f), ph = pv_v(tr, pg, r0, r1, "PHASE", 0.0f), fd = pv_v(tr, pg, r0, r1, "FADE", 0.0f),
-                    m = 0.5f + 0.8f * (pv_v(tr, pg, r0, r1, "SKEW", 0.5f) - 0.5f);
+        const int32_t cyc = 256 + 4 * pv_v(tr, pg, r0, r1, "RATE", 100), ph = pv_v(tr, pg, r0, r1, "PHASE", 0), fd = pv_v(tr, pg, r0, r1, "FADE", 0),
+                      m = 128 + (pv_v(tr, pg, r0, r1, "SKEW", 128) - 128) * 4 / 5;
         const uint32_t wx = pv_ix(tr, pg, r0, r1, "WAVE"), ux = pv_ix(tr, pg, r0, r1, "POLAR");
-        const int32_t w = wx == SYN_EDIT_NONE ? 0 : synth_edit_value(tr, wx), mid = yb - rg / 2 - 1;
+        const int32_t w = wx == SYN_EDIT_NONE ? 0 : (int32_t)synth_edit_value(tr, wx), mid = yb - rg / 2 - 1;
         int uni;
         t[0] = 0;
         if (ux != SYN_EDIT_NONE)
             ge_text(tr, ux, t);
         uni = t[0] == 'U';
         for (x = 0; x < PV_W; x++) {
-            float q = ((float)x / (float)(PV_W - 1)) * cyc + ph, o, a = fd > 0.0f ? (float)x / (fd * 150.0f + 1.0f) : 1.0f;
-            const uint32_t cn = (uint32_t)q;
-            int32_t y, ym = uni ? yb : mid;
-            q -= (float)cn;
-            q = q < m ? 0.5f * q / m : 0.5f + 0.5f * (q - m) / (1.0f - m);
-            o = w == 1 ? (q < 0.5f ? 4.0f * q - 1.0f : 3.0f - 4.0f * q) : w == 2 ? 2.0f * q - 1.0f : w == 3 ? (q < 0.5f ? 1.0f : -1.0f)
-              : w == 4 ? (float)((cn * 2654435761u >> 24) & 255u) / 127.5f - 1.0f : fm_sinf(q * 6.2831853f);
+            int32_t q = x * cyc / (PV_W - 1) + ph, o, a = x * 256 / (fd * 3 / 5 + 1), y, ym = uni ? yb : mid;
+            const uint32_t cn = (uint32_t)(q >> 8);
+            q &= 255;
+            q = q < m ? 128 * q / m : 128 + 128 * (q - m) / (256 - m);
+            o = w == 1 ? (q < 128 ? 4 * q - 256 : 768 - 4 * q) : w == 2 ? 2 * q - 256 : w == 3 ? (q < 128 ? 256 : -256)
+              : w == 4 ? (int32_t)((cn * 2654435761u >> 24) & 255u) * 2 - 256 : ((q & 127) * (128 - (q & 127)) >> 4) * (q < 128 ? 1 : -1);
+            o = o * (a > 256 ? 256 : a) >> 8;
             if (uni)
-                o = 0.5f + 0.5f * o;
-            y = ym - (int32_t)(o * (a > 1.0f ? 1.0f : a) * (float)(uni ? rg : rg / 2));
+                o = 128 + (o >> 1);
+            y = ym - (o * (uni ? rg : rg / 2) >> 8);
             if (y > yb)
                 y = yb;
             pv_col(PV_X + x, y, x ? py : y, ym, c);
