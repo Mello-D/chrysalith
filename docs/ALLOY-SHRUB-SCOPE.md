@@ -1,0 +1,94 @@
+# ALLOY's wavetable in view of Shrub: scope
+
+Status: written 2026-12-15. **A scope, not a plan: nothing here is built, and what ALLOY becomes is the user's call.** Sizes and costs
+are estimates from the code and the generators unless marked "measured". Nothing here says anything sounds good: listening is the
+user's.
+
+Aim (the user): get the wavetable part of ALLOY closer to what Shrub does on the FM-1.
+
+## 1. Where ALLOY's TABLE stands (from `eng_alloy.c`, `tools/alloy_tables.py`)
+
+- A slot module among 19, not an instrument of its own: one TABLE source per slot, up to eight slots, so two tables is already possible.
+- Content: 2 banks (BASIC; VOCAL + DIGITAL + METAL + SYNC), 8 frames each, 256 samples a frame, built additively (key spectra), int16.
+- Band limiting: 3 mips of 24 / 12 / 6 harmonics (256 / 128 / 64 samples), chosen by pitch (under 875 Hz, under 1750 Hz, above).
+- Read: cubic step between samples, linear between the two neighbouring frames, POS slew about 30 ms, the matrix can move POS.
+- Warp: 4 modes (BEND, MIRROR, SYNC, WRAP) with WARP AMT; each is a phase warp, read before the table.
+- No unison on TABLE (SAWS has its own stack of up to 7).
+- Flash: 14,336 B in the resource region (AL_TAB0..5), read in place.
+
+## 2. What Shrub has (its public guide, read 2026-12; not heard here)
+
+72 tables, two oscillators, unison up to 8, about 25 warp modes, 26 position-remap curves, a 16-slot matrix, user WAV tables (up to 64
+frames of 2048 samples) and an additive table builder.
+
+## 3. The gaps, ranked by how much they would change the sound
+
+| # | Gap | What it is | Why it matters |
+| --- | --- | --- | --- |
+| 1 | Top end of low notes | 24 harmonics under 875 Hz: a note at 110 Hz stops at about 2.6 kHz | Low and mid notes sound dull next to a table read with 64+ harmonics |
+| 2 | Table content | 16 frames in all, from 12 or so recipes | A wavetable synth is mostly its tables |
+| 3 | Unison on TABLE | none | The wide, thick sound people mean by "wavetable" |
+| 4 | Warp modes | 4 (all phase warps) | Shrub's ~25 are a large part of its character |
+| 5 | Position response | linear only (the matrix can shape it) | Cheap: a curve on POS |
+| 6 | User tables | none | Needs a way to get a WAV in; probably out of scope on this device |
+
+ALLOY already has what Shrub's second oscillator and matrix give (two TABLE slots, 8 slots, a matrix with 16 sources and the
+LFOs and ENVs), so those are not gaps.
+
+## 4. Work packages
+
+**A. Bandwidth (gap 1).** Add mips for the low notes: for example 512 samples (about 64 harmonics) under 220 Hz and 256 samples (about 32)
+under 440 Hz, keeping today's 24 / 12 / 6 above. Cost: the generator (`tools/alloy_tables.py`) writes the extra mips; the read path
+(`eng_alloy.c` around the mip choice) gains two cases. Flash: 8 frames x 512 x 2 B = 8 KB for the new low mip of one bank, so about
+16 KB for both banks if both get it (less if the 256-sample mip takes the 175 to 440 Hz band only). CPU: none extra (the same read);
+the table is bigger in cache terms only. Test: host renders, spectrum at 55 / 110 / 220 Hz before and after (measured, not listened).
+
+**B. Content (gap 2).** A better generator: a spectral recipe per frame (harmonic amplitudes and phases) written by a Python tool, so tables
+are authored as recipes, not typed. Tables to add are a design choice (the user's). Flash per table is frames x samples x mips: with
+the structure of A, **one 8-frame table costs about 8 x (512 + 256 + 128 + 64) x 2 B, or about 15 KB**. That is the real limit: **at today's
+spare, about two tables.** Cheaper shapes: (i) 16-frame tables at lower resolution for the mid bands; (ii) store 64 harmonics of
+int8 amplitudes per frame (128 B) and build the mips into RAM when a table is picked: tiny flash, but RAM is 8,340 B free and a
+built mip set is 1.5 to 3 KB a table in use. Needs a decision (section 6).
+
+**C. Unison (gap 3).** N detuned reads of the same table, summed, with a spread and a blend. CPU: TABLE reads are the dearest source
+after the ladder; N reads cost about N times (the extra copies can use linear instead of cubic). It goes through the voice-cost
+budget (`alloy_vcost`, `ALLOY_ALLOW 24`): a 4-voice chord with unison 5 would not fit, so the voice count falls (the budget already does
+this for SAWS). Proposal: unison 1 / 2 / 3 / 5, cheap copies, the cost model updated. **Not measured on the unit**; the host numbers
+are indicative only. Flash: about 0.5 KB.
+
+**D. Warp (gap 4).** New phase-domain warps only (amplitude shapers like FOLD and CRUSH already exist as processor modules, so they stay
+there): for example ASYM (PWM-like skew), PWM, QUANT (stepped phase), FLIP, SMEAR, a self-FM, a RM by a sine at a ratio, REVERSE.
+Each is a few lines in the warp switch; the enum list `N_ALLOY_WARP` grows and the tests count it. Flash: about 50 to 150 B a mode. CPU: small;
+SYNC / WRAP already show the cost of a phase warp. Proposal: 6 to 8 new ones; the user picks them.
+
+**E. Position curves (gap 5).** A CURVE field on TABLE (LIN, EXP, LOG, S, STEP, ...). About 0.3 KB, no CPU. Fits in the same edit as D.
+
+**F. User tables (gap 6).** Not scoped: no file route onto the device is planned; revisit if one appears.
+
+## 5. Flash we have, and what it can hold (after the ANIMAL retirement)
+
+| Where | Spare | Notes |
+| --- | --- | --- |
+| App slot | 16.9 KB | The image is read in place, so a table can live here; a table in the image counts against code |
+| Resource region | about 9.8 KB | Read in place too; where ALLOY's tables are now |
+| Region, if TERRAIN and VECTOR went | +18.9 KB | Their tables (8,192 + 10,752 B); their code frees 3.4 KB more of the slot |
+| Region, if DIGITAL went | +0 | Code only: 5.8 KB of the slot |
+
+Total spare for tables and code today: about 26 KB. A and C and D and E together: about 17 KB (16 of it tables) before any new table.
+
+## 6. Decisions for the user
+
+1. **Order.** Proposed: A (bandwidth), then D + E (warps and curves, small), then C (unison, needs a CPU reading), then B (content).
+2. **Flash budget for tables**, or whether more engines go (TERRAIN and VECTOR together give the most, 22 KB; DIGITAL, PLAITS, OMNI
+   follow: see `docs/FLASH-INVENTORY.md`).
+3. **Tables built on the device from spectra (RAM) or stored (flash).** Stored is simple and safe; built is far cheaper in flash
+   but costs RAM we do not have without trimming something.
+4. **Unison**: how many voices, and whether the lower voice count in chords is acceptable (ALLOY already trades voices for cost).
+5. **Warp list**: which of the candidates in D.
+6. **Which tables.** What the new content should be (what you have heard on Shrub you want closer to).
+
+## 7. How each package would be checked
+
+Host renders with spectra before and after (bandwidth, aliasing); host tick counts per voice (indicative); the device build's size
+check; then a WAV of each change in the conversation for the user to hear. No CPU figure for the unit exists until it is benched
+there.
