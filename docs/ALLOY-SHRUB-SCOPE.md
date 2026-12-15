@@ -134,3 +134,5 @@ there.
   three bits (P_ALT bits 13..15), range 0..5; al_xtab picks the copy for banks 2..5. 13 KB in all: resource region 184,208 of 184,288 B (80 B spare), app slot 579,844 of 581,564 B (1.7 KB spare). Host: inharmonic
   content -65 to -68 dB, rms ~1000 across notes and positions; the busiest ORGAN frame at A6 is -43 dB (bank 0: -55), the cost of one 128-sample copy. Not heard on the unit. Shrub's 72 tables would need the whole flash:
   ~10 KB a table at one 512-sample copy is 700 KB.
+- **Presets (2026-12-15):** 12 ALLOY presets for the new features (tools/alloy_presets.py: DRAWBAR ORGAN, ORGAN SWELL, EP TINE, BARK EP, CLAV FUNK, CLAV STAB, SWEEP LEAD, SWEEP BASS, RIPPLE KEYS, FM WARP LEAD,
+  UNI SYNC LEAD, S CURVE PAD), movement by LFO2 or ENV2 on POS (tools/preset_xt.json). 1,018 presets in all. The dead preset packs of ANIMAL, TERRAIN and VECTOR (1 KB) were dropped to make room: the resource region has 1.3 KB spare.

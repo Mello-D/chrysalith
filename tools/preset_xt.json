@@ -1013,46 +1013,6 @@
    "P_TEMPER": 1
   }
  },
- "VECTOR": {
-  "VS PAD": {
-   "P_VOICE": 4,
-   "P_DETUNE": 40,
-   "P_UPHASE": 2,
-   "P_UBLEND": 70,
-   "P_LF2_RATE": 28,
-   "P_LF2_WAVE": 0,
-   "P_M6SRC": 15,
-   "P_M6DST": 2,
-   "P_M6AMT": 22
-  },
-  "VOX MORPH": {
-   "P_LF2_RATE": 28,
-   "P_LF2_WAVE": 0,
-   "P_M6SRC": 15,
-   "P_M6DST": 2,
-   "P_M6AMT": 22
-  },
-  "ORGAN DRIFT": {
-   "P_TEMPER": 1
-  },
-  "HOLLOW KEYS": {
-   "P_EQ_LO": 2,
-   "P_EQ_MID": -1,
-   "P_EQ_HI": 2
-  },
-  "CHOIR VS": {
-   "P_TEMPER": 1
-  },
-  "DIODE VS BASS": {
-   "P_EN2_ATK": 0,
-   "P_EN2_DEC": 50,
-   "P_EN2_SUS": 25,
-   "P_EN2_REL": 40,
-   "P_M5SRC": 18,
-   "P_M5DST": 2,
-   "P_M5AMT": 36
-  }
- },
  "DIGITAL": {
   "RHODES": {
    "P_EQ_LO": 2,
@@ -1558,25 +1518,6 @@
    "P_M6AMT": 22
   }
  },
- "TERRAIN": {
-  "RIPPLE PAD": {
-   "P_LF2_RATE": 28,
-   "P_LF2_WAVE": 0,
-   "P_M6SRC": 15,
-   "P_M6DST": 2,
-   "P_M6AMT": 22
-  },
-  "ORBIT KEYS": {
-   "P_EQ_LO": 2,
-   "P_EQ_MID": -1,
-   "P_EQ_HI": 2
-  },
-  "TERRA PLUCK": {
-   "P_CP_RAT": 2,
-   "P_CP_THR": 56,
-   "P_CP_MK": 15
-  }
- },
  "ALLOY": {
   "TABLE PAD": {
    "P_LF2_RATE": 18,
@@ -1670,6 +1611,54 @@
    "P_M5SRC": 18,
    "P_M5DST": 3,
    "P_M5AMT": 50
+  },
+  "ORGAN SWELL": {
+   "P_LF2_RATE": 10,
+   "P_LF2_WAVE": 0,
+   "P_M5SRC": 15,
+   "P_M5DST": 3,
+   "P_M5AMT": 40
+  },
+  "BARK EP": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 55,
+   "P_EN2_SUS": 0,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 40
+  },
+  "CLAV FUNK": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 45,
+   "P_EN2_SUS": 0,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 40
+  },
+  "SWEEP LEAD": {
+   "P_LF2_RATE": 14,
+   "P_LF2_WAVE": 0,
+   "P_M5SRC": 15,
+   "P_M5DST": 3,
+   "P_M5AMT": 55
+  },
+  "S CURVE PAD": {
+   "P_LF2_RATE": 10,
+   "P_LF2_WAVE": 0,
+   "P_M5SRC": 15,
+   "P_M5DST": 3,
+   "P_M5AMT": 60
+  },
+  "EP TINE": {
+   "P_EN2_ATK": 0,
+   "P_EN2_DEC": 60,
+   "P_EN2_SUS": 0,
+   "P_EN2_REL": 40,
+   "P_M5SRC": 18,
+   "P_M5DST": 3,
+   "P_M5AMT": 45
   }
  }
 }

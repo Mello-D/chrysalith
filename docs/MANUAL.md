@@ -346,7 +346,7 @@ continuous and reversible. A section keeps the seeds.
 
 ## 7. Engines and EDIT, ENV and LFO
 
-Any engine can go on any pitched track. **23 engines**, 1,006 presets in all (the README lists each engine's count).
+Any engine can go on any pitched track. **23 engines**, 1,018 presets in all (the README lists each engine's count).
 PRESET walks the selected track's engine, then on into the next.
 
 **EDIT**, **ENV** and **LFO** open the engine's own settings, as a grid of cards, four rows shown at a time. Along the top are the **page tabs**: four names, each over a column of cards, the lit page filled; a small arrow in the first or last tab and a bar under them show there are more pages. **SELECT** moves from group to group (round);

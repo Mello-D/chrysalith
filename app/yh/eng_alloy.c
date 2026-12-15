@@ -1494,11 +1494,16 @@ __attribute__((minsize)) static uint32_t al_pset(int16_t *p, uint32_t pi)
     p[P_E1] = x.basic;
     if (x.wave == 4u || x.wave == 5u) {                               /* TABLE: POS, WARP, WARP AMT, OCT; FM: INDEX, RATIO, FEEDBACK, OCT */
         fmx_set(p, AL_FLD(1, ALF_S1), x.pos);
-        fmx_set(p, AL_FLD(1, ALF_S2), x.wave == 4u ? x.warp : x.wamt);
+        fmx_set(p, AL_FLD(1, ALF_S2), x.wave == 4u ? x.warp & 7u : x.wamt);
         fmx_set(p, AL_FLD(1, ALF_S3), x.wave == 4u ? x.wamt : x.fb);
         fmx_set(p, AL_FLD(1, ALF_S4), x.oct);
-        if (x.wave == 4u)
-            fmx_set(p, AL_TUN(1, ALT_WAVE), x.fb);                    /* (the table's BANK) */
+        if (x.wave == 4u) {                                       /* (a TABLE's fb byte: bits 0..2 its BANK, 3..4 its CURVE, 5..6 its UNISON; its warp byte: bits 3..6 the unison's DETUNE + 1, 0 the default) */
+            fmx_set(p, AL_TUN(1, ALT_WAVE), x.fb & 7u);
+            fmx_set(p, FX_ALCV + 1u, x.fb >> 3 & 3u);
+            fmx_set(p, FX_ALUN + 1u, x.fb >> 5 & 3u);
+            if (x.warp >> 3 & 15u)
+                fmx_set(p, FX_ALUS + 1u, (int32_t)(x.warp >> 3 & 15u) - 1);
+        }
     } else {
         fmx_set(p, AL_FLD(1, ALF_S1), x.oct);
     }

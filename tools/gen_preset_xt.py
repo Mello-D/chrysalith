@@ -33,7 +33,8 @@ def main():
     idx = {(r["sym"], r["name"]): r["i"] for r in d}
     for sym, pres in spec.items():
         for name, params in pres.items():
-            assert (sym, name) in idx, "no preset %s / %s" % (sym, name)
+            if (sym, name) not in idx:                    # (a preset that is gone, e.g. FM6's DX bank or a retired engine's: its rows could never apply)
+                print("skipped: no preset %s / %s" % (sym, name)); continue
             pi = idx[(sym, name)]; assert pi < 256, (sym, name)
             for pn, v in params.items():
                 assert pn in W.PID and (W.PID[pn] > W.PID["P_E7"] or pn in OLD_OK), "%s: %s is neither past P_E7 nor in OLD_OK" % (name, pn)
