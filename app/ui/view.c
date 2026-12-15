@@ -35,7 +35,6 @@
  * stopped, about 6 ms a frame, so the keys are read between and nothing waits behind a part that keeps moving. Part of
  * app.c's unity build (play.c includes it). Single-precision floats. */
 #include "h1/gfx.h"
-#include "gem_icons.h"
 
 #define VW_PULSES 6u                             /* (a chord's notes each one) */
 #define VW_PULSE_R 80.0f                         /* a ripple's reach (32 until 2026-11-25) */
@@ -926,7 +925,6 @@ static int vw_song_page(uint32_t pg) { return pg >= PG_PROJECT && pg <= PG_TRIM;
 static int vw_open_page(uint32_t pg) { return vw_cards_page(pg) && pg != PG_TRACKS && pg != PG_MIXER && !vw_seq_page(pg); }   /* the open
                                                                                     * band shows the lattice */
 static int vw_pr_mode(void) { return vw_page() == PG_PRESETS; }
-static void vw_icon(uint32_t gem, int32_t x, int32_t ybot);
 static void vw_role_sym(int32_t x, int32_t y, uint32_t role, uint16_t col);
 static uint16_t vw_mix(uint16_t a, uint16_t b, uint32_t k);
 
@@ -2800,25 +2798,6 @@ static uint16_t vw_mix(uint16_t a, uint16_t b, uint32_t t)   /* a towards b, t 0
                       ((ab * (256u - t) + bb * t) >> 8));
 }
 
-static void vw_icon(uint32_t gem, int32_t x, int32_t ybot)   /* the gem's icon, standing on ybot, its edge soft */
-{
-    const gem_icon_t *g = &GEM_ICON[gem % GEM_NICONS];
-    int32_t r, i, y = ybot - g->h;
-    for (r = 0; r < g->h; r++) {
-        int32_t yy = y + r + cv_oy;
-        if (yy < 0 || yy >= (int32_t)cv_h)
-            continue;
-        for (i = 0; i < g->w; i++) {
-            uint32_t k = g->px[r * g->w + i], al = g->al[(r * g->w + i) >> 1] >> (((r * g->w + i) & 1) * 4) & 15u;   /* (two alphas a byte) */
-            uint16_t *d;
-            if (!k || !al)
-                continue;
-            d = &cv_px[(uint32_t)yy * 240u + (uint32_t)(x + i)];
-            *d = swap16(al >= 15u ? g->pal[k] : vw_mix(swap16(*d), g->pal[k], al * 17u + (al >> 1)));
-        }
-    }
-}
-
 /* the overlays' text, over the coloured ink (screen coordinates; the canvas holds the run's rows, the rest clipped) */
 /* a role's symbol, 12 x 10 from (x, y), in col (the user, 2026-11-29: the role a symbol, not a word, in the head):
  * CHORDS three stacked bars, BASS one thick bar low, LEAD a note, DRUMS four pads */
@@ -2918,8 +2897,6 @@ static void vw_over(uint32_t tr)
     uint32_t i, k;
     char t[32], s[24];
     int32_t x, sw;
-    if (vw_in(0, VW_HEAD - VW_TABS_H) && vw_page() != PG_EDIT && vw_page() != PG_GLO && vw_page() != PG_ARP)
-        vw_icon(set.crystal[tr], 4, 40);                  /* the gem, left of the head's text (not on EDIT ENV LFO: the page names have the room) */
     if (vw_own_head(vw_page()) && vw_in(0, VW_HEAD - VW_TABS_H))
         vw_head_own(tr, vw_page());
     else if (!vw_pr_mode() && vw_page() != PG_EDIT && vw_page() != PG_GLO && vw_page() != PG_ARP && vw_in(0, VW_HEAD - VW_TABS_H)) {   /* the head, the same on CRYSTAL, TRACKS, MIXER (and the pages without their own) (the user, 2026-11-30): the
