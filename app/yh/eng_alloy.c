@@ -1500,8 +1500,8 @@ __attribute__((minsize)) static void al_gen(track_t *t)
  * ALLOY's, routes from the LFOs and ENV 2 to the engine's own knobs. Per engine the knobs that mean cutoff, resonance, the one that morphs, another that moves and a
  * grit one (an engine with no row here does not roll) */
 static const struct { uint8_t eng, k[5]; } GEN_T[] = {{ENGI_ANALOG, {4, 5, 2, 1, 6}}};   /* ANALOG: CUT RES MIX DTN DRV */
-/* the engines that roll: ANALOG DIGITAL PHASE LOFI FORMANT WHEEL NOISE ALLOY JUNO OMNI KALIMBA GUITAR ACID DRIFT PLAITS STRINGS VPS MODAL PROPHET (not DRUM, WSEQ, FM6, FMINI, the retired) */
-#define GEN_OK (1u << 0 | 1u << 1 | 1u << 2 | 1u << 3 | 1u << 5 | 1u << 7 | 1u << 11 | 1u << 13 | 1u << 15 | 1u << 16 | 1u << 17 | 1u << 19 | 1u << 20 | 1u << 21 | 1u << 22 | 1u << 23 | 1u << 24 | 1u << 25 | 1u << 30)
+/* the engines that roll: ANALOG DIGITAL PHASE LOFI FORMANT WHEEL NOISE ALLOY JUNO OMNI KALIMBA GUITAR ACID DRIFT PLAITS STRINGS VPS MODAL PROPHET (and DRUM, WSEQ, FM6, FMINI, with rules of their own in gen_common and gen_auto; not the retired) */
+#define GEN_OK (1u << 0 | 1u << 1 | 1u << 2 | 1u << 3 | 1u << 5 | 1u << 7 | 1u << 11 | 1u << 13 | 1u << 15 | 1u << 16 | 1u << 17 | 1u << 19 | 1u << 20 | 1u << 21 | 1u << 22 | 1u << 23 | 1u << 24 | 1u << 25 | 1u << 30 | 1u << ENGI_DRUM | 1u << ENGI_WSEQ | 1u << ENGI_FM6 | 1u << ENGI_MINI)
 uint32_t alloy_roll_ok(uint32_t ei)
 {
     return ei < 32u && (GEN_OK >> ei & 1u);
@@ -1544,9 +1544,28 @@ __attribute__((minsize)) static void gen_analog(int16_t *p, uint32_t ty)
     p[P_ED_FLT] = (int16_t)(fe ? 30u + al_g_r(90) : 0u);
 }
 /* what every rolling engine shares (2026-12-16): the amplitude's ADSR, the voice mode and the sends by TYPE, and now and then glide, drift and the unison detune */
-__attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty)
+uint32_t alloy_rnd(uint32_t n)                                      /* the roll's next number, 0 .. n - 1 (edit.c: the packed settings of the engines) */
+{
+    return al_g_r(n);
+}
+__attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty, uint32_t ei)
 {
     const uint32_t bass = ty == 1u, lead = ty == 2u, pad = ty == 3u, plk = ty == 5u || ty == 4u;
+    if (ei == ENGI_DRUM) {                                            /* hits: always poly, no glide, the voice ends itself; only the sends */
+        p[P_CHOR] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(30) : 0u);
+        p[P_DLY] = (int16_t)(al_g_r(4) == 0u ? 20u + al_g_r(25) : 0u);
+        p[P_REV] = (int16_t)(al_g_r(2) ? 15u + al_g_r(30) : 0u);
+        return;
+    }
+    if (ei == ENGI_FM6) {                                             /* the operators' envelopes are the voice's: the ADSR 0 0 127 0 leaves the patch as it is */
+        p[P_ATK] = p[P_DEC] = p[P_REL] = 0;
+        p[P_SUS] = 127;
+        p[P_VOICE] = V_POLY;
+        p[P_CHOR] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(30) : 0u);
+        p[P_DLY] = (int16_t)(al_g_r(4) == 0u ? 20u + al_g_r(25) : 0u);
+        p[P_REV] = (int16_t)(al_g_r(2) ? 15u + al_g_r(30) : 0u);
+        return;
+    }
     p[P_ATK] = (int16_t)(pad ? 35u + al_g_r(65) : al_g_r(10));
     p[P_DEC] = (int16_t)(plk || bass ? 40u + al_g_r(60) : 60u + al_g_r(60));
     p[P_SUS] = (int16_t)(plk ? 20u + al_g_r(50) : pad || lead ? 70u + al_g_r(50) : 40u + al_g_r(80));
@@ -1584,10 +1603,16 @@ __attribute__((minsize)) static void gen_auto(int16_t *p, const engine_t *e, uin
         if (!l[0] || gen_lab(l, "LEVEL") || gen_lab(l, "LVL") || gen_lab(l, "VOL") || gen_lab(l, "GAIN") || gen_lab(l, "OUT") || gen_lab(l, "VEL")) {
             continue;
         }
+        if (gen_lab(l, "SLOT")) {                                      /* FM6: another factory patch, F1 .. F8 (not OWN) */
+            p[P_E0 + i] = (int16_t)al_g_r(8);
+            continue;
+        }
         if (d->fmt == F_ENUM) {
             p[P_E0 + i] = (int16_t)(lo + (int32_t)al_g_r((uint32_t)(hi - lo + 1)));
             continue;
         }
+        if (gen_lab(l, "TUNE") || gen_lab(l, "PITCH") || gen_lab(l, "RATIO"))   /* (what moves the pitch: the middle third) */
+            lo += (hi - lo) / 3, hi -= (hi - lo) / 2;
         if (gen_lab(l, "CUT") || gen_lab(l, "BRI") || gen_lab(l, "TONE"))
             K[0] = (uint8_t)i, lo += (hi - lo) / 4;
         else if (gen_lab(l, "RES"))
@@ -1637,7 +1662,7 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
         gen_analog(p, (uint32_t)fmx_get(p, FX_ALY) & 7u);
     else
         gen_auto(p, e, KA), K = KA;
-    gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 7u);
+    gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 7u, ei);
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
         return;
     mv = (uint32_t)fmx_get(p, FX_ALMV) % 10u;

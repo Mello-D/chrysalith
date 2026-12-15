@@ -1253,7 +1253,7 @@ tap EDIT
 wait 30
 epage 0 2 0
 wait 30
-expect epages 19
+expect epages 21
 expect edk1 0
 expect edk4 98
 ecur 4

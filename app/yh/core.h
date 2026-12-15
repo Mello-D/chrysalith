@@ -666,6 +666,7 @@ typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c 
     const sound_row_t *rows;
     uint8_t nrows;
 } engine_t;
+uint32_t alloy_rnd(uint32_t n);
 void alloy_gen_other(struct track *t, const engine_t *e);   /* eng_alloy.c: the sound and movement a seed gives an engine other than ALLOY */
 
 /* ------------------------------------------------- tracks, the song --- */

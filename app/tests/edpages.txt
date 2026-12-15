@@ -34,7 +34,7 @@ expect epgix >0
 sound 0 FM6 TINE EP
 wait 100
 epg 0 0 0
-expect epgn 19
+expect epgn 21
 epg 0 2 0
 expect epgcols 4
 epg 0 3 0
