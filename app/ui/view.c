@@ -1326,119 +1326,6 @@ static void vw_sl_foot(uint32_t tr)
         x += w + 12;
     }
 }
-/* PREVIEWS (2026-12-15): in the rows under the cards, a picture of what the lit group's settings make: an ENV's stages, a CURVE's nodes, an LFO's wave. Only where there are 40 px or more; it follows the values as they turn */
-#define PV_X GX0
-#define PV_W 193
-static uint32_t pv_ix(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, const char *lb)   /* the group's setting labelled lb (SYN_EDIT_NONE: it has none) */
-{
-    uint16_t ix[4];
-    const char *l[4];
-    uint32_t p, k;
-    for (p = r0; p < r1; p++) {
-        ge_cols_at(tr, pg, p, 0, 4, ix, l);
-        for (k = 0; k < 4u; k++)
-            if (l[k] && ix[k] != SYN_EDIT_NONE && sl_same(l[k], lb))
-                return ix[k];
-    }
-    return SYN_EDIT_NONE;
-}
-static int32_t pv_v(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, const char *lb, int32_t d)   /* its place on its range, 0..255 (d: the group has none) */
-{
-    const uint32_t ix = pv_ix(tr, pg, r0, r1, lb);
-    return ix == SYN_EDIT_NONE ? d : (int32_t)(vw_ed_norm(tr, ix) * 255.0f);
-}
-static void pv_col(int32_t x, int32_t y, int32_t py, int32_t yb, const cr_crystal_t *c)   /* a column of a filled plot: two tones under a bright line joined to the last column's */
-{
-    const int32_t a = y < py ? y : py, b = y < py ? py : y, m = (a + yb) / 2;
-    cv_rect(x, a, 1, m - a, vw_mix(C_BLACK, c->main, 90));
-    cv_rect(x, m, 1, yb - m, vw_mix(C_BLACK, c->main, 40));
-    cv_rect(x, a, 1, b - a + 2, c->hi);
-}
-static int32_t pv_cv(int32_t u, int32_t c) { return c < 102 ? u * (512 - u) >> 8 : c > 153 ? u * u >> 8 : u; }   /* u 0..256; a curve setting: concave, straight, convex */
-static __attribute__((noinline)) void vw_pv(uint32_t tr, uint32_t pg, uint32_t r0, uint32_t r1, int32_t y0, int32_t h)
-{
-    const cr_crystal_t *c = CRYSTAL(tr);
-    const char *nm = ge_page_name(tr, pg, r0);
-    const int32_t yb = y0 + h - 3, rg = h - 10;
-    int32_t x, py = yb, v[8];
-    uint32_t i;
-    vw_ed_box(PV_X, y0, PV_W, h, RGB(44, 48, 76));
-    for (i = 1; i < 4u; i++)
-        for (x = 3; x < PV_W - 3; x += 4)
-            cv_rect(PV_X + x, y0 + (int32_t)i * h / 4, 1, 1, RGB(36, 40, 64));
-    if (nm[0] == 'E') {                                   /* ENV: delay, attack, hold, decay, a stretch of sustain, release, fitted to the width */
-        const int32_t su = pv_v(tr, pg, r0, r1, "SUS", 255) + 1, ca = pv_v(tr, pg, r0, r1, "A-CURVE", 128), cd = pv_v(tr, pg, r0, r1, "D-CURVE", 128);
-        int32_t tot = 0;
-        v[0] = pv_v(tr, pg, r0, r1, "DELAY", 0) * 34 / 255;
-        v[1] = 6 + pv_v(tr, pg, r0, r1, "ATK", 25) * 50 / 255;
-        v[2] = pv_v(tr, pg, r0, r1, "HOLD", 0) * 34 / 255;
-        v[3] = 6 + pv_v(tr, pg, r0, r1, "DEC", 76) * 50 / 255;
-        v[4] = 30;
-        v[5] = 6 + pv_v(tr, pg, r0, r1, "REL", 76) * 50 / 255;
-        for (i = 0; i < 6u; i++)
-            tot += v[i];
-        for (x = 0; x < PV_W; x++) {
-            int32_t t = (x - 5) * tot * 16 / (PV_W - 10), e = 0, u, y;
-            i = 0;
-            while (i < 6u && t > v[i] * 16)
-                t -= v[i++] * 16;
-            u = i < 6u && v[i] && t > 0 ? t * 16 / v[i] : 0;
-            e = i == 1u ? pv_cv(u, ca) : i == 2u ? 256 : i == 3u ? 256 - (256 - su) * pv_cv(u, cd) / 256 : i == 4u ? su : i == 5u ? su * (256 - pv_cv(u, cd)) / 256 : 0;
-            if (x < 5)
-                e = 0;
-            y = yb - (e * rg >> 8);
-            pv_col(PV_X + x, y, x ? py : y, yb, c);
-            py = y;
-        }
-    } else if (nm[0] == 'C') {                            /* CURVE: the eight nodes, joined straight or smooth */
-        char t[12];
-        for (i = 0; i < 8u; i++) {
-            char l[3] = {'N', (char)('1' + i), 0};
-            v[i] = pv_v(tr, pg, r0, r1, l, 128);
-        }
-        t[0] = 0;
-        if ((i = pv_ix(tr, pg, r0, r1, "INTRP")) != SYN_EDIT_NONE)
-            ge_text(tr, i, t);
-        for (x = 0; x < PV_W; x++) {
-            const int32_t f = x * 7 * 256 / (PV_W - 1), j = f >> 8 > 6 ? 6 : f >> 8;
-            int32_t u = f - (j << 8), y;
-            if (t[0] == 'S')
-                u = u * u * (768 - 2 * u) >> 16;
-            y = yb - (((v[j] << 8) + (v[j + 1] - v[j]) * u) * rg >> 16);
-            pv_col(PV_X + x, y, x ? py : y, yb, c);
-            py = y;
-        }
-        for (i = 0; i < 8u; i++)
-            cv_rect(PV_X + (int32_t)(i * (uint32_t)(PV_W - 1) / 7u) - 2, yb - (v[i] * rg >> 8) - 2, 5, 5, C_WHITE);
-    } else {                                              /* LFO: the wave over a few cycles (the rate), its phase, skew and fade-in */
-        char t[12];
-        const int32_t cyc = 256 + 4 * pv_v(tr, pg, r0, r1, "RATE", 100), ph = pv_v(tr, pg, r0, r1, "PHASE", 0), fd = pv_v(tr, pg, r0, r1, "FADE", 0),
-                      m = 128 + (pv_v(tr, pg, r0, r1, "SKEW", 128) - 128) * 4 / 5;
-        const uint32_t wx = pv_ix(tr, pg, r0, r1, "WAVE"), ux = pv_ix(tr, pg, r0, r1, "POLAR");
-        const int32_t w = wx == SYN_EDIT_NONE ? 0 : (int32_t)synth_edit_value(tr, wx), mid = yb - rg / 2 - 1;
-        int uni;
-        t[0] = 0;
-        if (ux != SYN_EDIT_NONE)
-            ge_text(tr, ux, t);
-        uni = t[0] == 'U';
-        for (x = 0; x < PV_W; x++) {
-            int32_t q = x * cyc / (PV_W - 1) + ph, o, a = x * 256 / (fd * 3 / 5 + 1), y, ym = uni ? yb : mid;
-            const uint32_t cn = (uint32_t)(q >> 8);
-            q &= 255;
-            q = q < m ? 128 * q / m : 128 + 128 * (q - m) / (256 - m);
-            o = w == 1 ? (q < 128 ? 4 * q - 256 : 768 - 4 * q) : w == 2 ? 2 * q - 256 : w == 3 ? (q < 128 ? 256 : -256)
-              : w == 4 ? (int32_t)((cn * 2654435761u >> 24) & 255u) * 2 - 256 : ((q & 127) * (128 - (q & 127)) >> 4) * (q < 128 ? 1 : -1);
-            o = o * (a > 256 ? 256 : a) >> 8;
-            if (uni)
-                o = 128 + (o >> 1);
-            y = ym - (o * (uni ? rg : rg / 2) >> 8);
-            if (y > yb)
-                y = yb;
-            pv_col(PV_X + x, y, x ? py : y, ym, c);
-            py = y;
-        }
-    }
-}
 /* ALLOY's other pages as the same grid: the page group's rows four at a time, each a label strip over its cells; the row number on the left (pink if lit); a cell the row has not is crossed out */
 static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
 {
@@ -1458,12 +1345,6 @@ static __attribute__((noinline)) void vw_gd_grid(uint32_t tr, uint32_t pg)
         for (k = 0; k < 4u; k++) {
             vw_gcard(tr, GX0 + (int32_t)k * GPT, y, k < n ? cix[k] : SYN_EDIT_NONE, 0, clab[k], me && k == ui.gd_c, 0, me ? C_WHITE : RGB(160, 168, 210));
         }
-    }
-    {                                                         /* (the picture of an ENV, CURVE or LFO group, in the rows left free) */
-        const uint32_t nr = r1 - r0 - ui.gd_t[pg] > 4u ? 4u : r1 - r0 - ui.gd_t[pg];
-        const int32_t py = ES_Y + (int32_t)nr * 48 + 2;
-        if (pg != SYN_EP_SOUND && 222 - py >= 40)
-            vw_pv(tr, pg, r0, r1, py, 222 - py);
     }
 }
 static __attribute__((noinline)) void vw_ed_over(uint32_t tr)

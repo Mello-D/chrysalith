@@ -350,7 +350,7 @@ Any engine can go on any pitched track. **26 engines**, 1,061 presets in all (th
 PRESET walks the selected track's engine, then on into the next.
 
 **EDIT**, **ENV** and **LFO** open the engine's own settings, as a grid of cards, four rows shown at a time. Down the left is the **page rail**: four boxes, one for each row of cards, naming the page groups, the lit one filled; a small arrow and a scroll bar show there are more groups above or below. **SELECT** moves from group to group (round);
-**K1** moves down the rows, **K2** along the row and **K3** changes the lit card (K4 does nothing). Where a group has a picture (an ENV's stages, a CURVE's nodes, an LFO's wave) it is drawn under the cards and follows the values as you turn them. An edited value shows in the gem's colour, and the head says how many edits ("2 EDITS",
+**K1** moves down the rows, **K2** along the row and **K3** changes the lit card (K4 does nothing). An edited value shows in the gem's colour, and the head says how many edits ("2 EDITS",
 or "AS THE PRESET").
 
 ![EDIT: the sound's settings](img/edit-sound.png)

@@ -597,8 +597,7 @@ static const ed_spg_t ED_ENVPG[] = {                                 /* ED_ENV's
     {"CURVE 1", 10, 3, 0xFF}, {"CURVE 2", 13, 3, 0xFF}, {"CURVE 3", 16, 3, 0xFF},
 };
 static const ed_spg_t ED_LFOPG[] = {                                 /* ED_LFO's rows */
-    {"LFO 1", 0, 2, 0xFF}, {"L1 MODE", 2, 2, 0xFF}, {"TARGETS", 4, 1, 0xFF}, {"LFO 2", 5, 2, 0xFF}, {"L2 MODE", 7, 2, 0xFF}, {"LFO 3", 9, 2, 0xFF}, {"L3 MODE", 11, 2, 0xFF},
-    {"LFO 4", 13, 2, 0xFF}, {"L4 MODE", 15, 2, 0xFF},   /* (2026-12-15: the shape of each LFO, RATE WAVE PHASE FADE SKEW POLAR SMOOTH RETRIG, is two rows and leaves room for its picture) */
+    {"LFO 1", 0, 4, 0xFF}, {"TARGETS", 4, 1, 0xFF}, {"LFO 2", 5, 4, 0xFF}, {"LFO 3", 9, 4, 0xFF}, {"LFO 4", 13, 4, 0xFF},
     {"CURVE 1", 17, 3, 0xFF}, {"CURVE 2", 20, 3, 0xFF}, {"CURVE 3", 23, 3, 0xFF}, {"CURVE 4", 26, 3, 0xFF},
     {"MOD 1-2", 29, 2, 0xFF}, {"MOD 3-4", 31, 2, 0xFF}, {"MOD 5-6", 33, 2, 0xFF}, {"MOD 7-8", 35, 2, 0xFF},
     {"MSEQ", 37, 1, 0xFF}, {"STEPS 1-8", 38, 2, 0xFF}, {"STEPS 9-16", 40, 2, 0xFF},
