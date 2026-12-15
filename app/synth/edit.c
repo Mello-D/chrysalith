@@ -931,6 +931,28 @@ __attribute__((minsize)) static void ed_gen_fm6(track_t *t)
     fm6_own_ok &= (uint8_t)~(1u << k);
     t->p[P_E7] = FM6_OWN;
 }
+/* (2026-12-16) a DRUM roll's sounds: each of the eight lanes of the kit the seed loaded moved from where it is (so a kick stays a kick): PITCH, PMOD, DECAY, NOISE and COLOR by a few
+ * steps, one in six its PM.TYPE, one in four its DRIVE. A MACHINE kit (its own sounds) is left as it is. The seed turned by hand moves the kit again from where it then is */
+__attribute__((minsize)) static void ed_gen_drum(const track_t *t)
+{
+    static const uint8_t F[5] = {KF_PITCH, KF_PMOD, KF_DECAY, KF_NOISE, KF_COLOR};
+    static const uint8_t W[5] = {14, 24, 28, 30, 36};
+    uint32_t l, i;
+    if (!t->p[P_ALSD] || dx_mach_req)
+        return;
+    for (l = 0; l < DV_NLANE; l++) {
+        for (i = 0; i < 5u; i++) {
+            const uint32_t ix = ED_KIT0 + l * ED_NKF + F[i];
+            const int32_t v = ed_kf_get(ix) + (int32_t)alloy_rnd(2u * W[i] + 1u) - (int32_t)W[i];
+            ed_kf_put1(ix, clamp(v, 0, 127));
+        }
+        if (alloy_rnd(6) == 0u)
+            ed_kf_put1(ED_KIT0 + l * ED_NKF + KF_PMT, (int32_t)alloy_rnd(4));
+        if (alloy_rnd(4) == 0u)
+            ed_kf_put1(ED_KIT0 + l * ED_NKF + KF_DRV, (int32_t)alloy_rnd(2));
+    }
+    dx_slots_fill();
+}
 __attribute__((minsize)) static void ed_gen_other(track_t *t)
 {
     const engine_t *e = ENGINES[eng_idx(t->eng_req)];
@@ -938,6 +960,8 @@ __attribute__((minsize)) static void ed_gen_other(track_t *t)
     alloy_gen_other(t, e);
     if (t->p[P_ALSD] && eng_idx(t->eng_req) == ENGI_FM6)
         ed_gen_fm6(t);
+    if (eng_idx(t->eng_req) == ENGI_DRUM)
+        ed_gen_drum(t);
     if (!t->p[P_ALSD] || eng_idx(t->eng_req) == ENGI_ANALOG || !e->rows)
         return;
     for (i = 0; i < e->nrows; i++)
