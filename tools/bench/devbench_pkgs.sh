@@ -50,6 +50,9 @@ for c in "$@"; do
     git archive "$sha" app | tar -x -C "$D"
     cp docs/img/screen.png "$D/docs/img/"
     [ "$KIND" != normal ] && echo "#define CHRYS_DEVBENCH $LVL" > "$D/app/bench_cfg.h"
+    if [ "$KIND" = alloy ] && [ -f "$D/app/yh/alloy_table2.h" ] && grep -q "AL_TAB13" "$D/app/yh/alloy_table2.h"; then
+        python3 tools/bench/trim_clav.py "$D/app/yh/alloy_table2.h"   # (the slot: tools/bench/trim_clav.py)
+    fi
     if [ "$PAD" -gt 0 ]; then   # unrun bytes in layers.c's code, kept by one call from a cold setter (not the audio's)
         python3 - "$D/app/synth/layers.c" "$PAD" <<'PY'
 import sys
@@ -86,7 +89,7 @@ PY
     cp "$D/app/build/chrysalith-0.1.fwsc" "$OUT/$NAME.fwsc"
     if [ -f "$D/app/build/chrysalith-0.1-res.bin" ]; then cp "$D/app/build/chrysalith-0.1-res.bin" "$OUT/$NAME-res.bin"; fi
     when=$(git log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M' "$sha")
-    if [ "$KIND" = devbench ]; then label="DEVBENCH (cost table) at $sha, $when"; elif [ "$KIND" = alloy ]; then label="DEVBENCH ALLOY modules (4 notes) at $sha, $when"; elif [ "$KIND" = alloyroll ]; then label="DEVBENCH ALLOY rolled patches by WEIGHT at $sha, $when"; else label="Normal firmware at $sha, $when"; fi
+    if [ "$KIND" = devbench ]; then label="DEVBENCH (cost table) at $sha, $when"; elif [ "$KIND" = alloy ]; then label="DEVBENCH ALLOY modules (4 notes) at $sha, $when (CLAV bank table left out to fit)"; elif [ "$KIND" = alloyroll ]; then label="DEVBENCH ALLOY rolled patches by WEIGHT at $sha, $when"; else label="Normal firmware at $sha, $when"; fi
     [ "$PAD" -gt 0 ] && label="$label, engines shifted (pad $PAD)"
     [ "$HOT" -gt 0 ] && label="$label, + hot filler ($HOT stores)"
     [ -n "$RAM" ] && label="$label, $RAM in RAM"
