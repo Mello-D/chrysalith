@@ -108,6 +108,7 @@ static struct {
     uint8_t ecol[SYN_NEP][8];            /* .. each page's first lit column, K2 (K1 scrolls it): kept for every page */
     uint8_t gl_t;                           /* GLO as the same grid: the first row on screen (the lit setting is gd_c) */
     uint8_t gd_c, gd_t[SYN_NEP];            /* ALLOY's other pages as the same grid: the lit setting of the row, the first row on screen (counted from the group's first) */
+    uint8_t gr_t[SYN_NEP];                  /* the page rail: the first group name on screen (SELECT moves between the groups) */
     uint8_t sl_on, sl_r, sl_c, sl_f, sl_t;   /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): shown (EDIT's first page), the lit slot and setting, the first setting and the first slot on screen */
     uint8_t sec, page[NSEC];             /* the section (S_HOME ..) and each one's page */
     uint8_t touched;                     /* CRYSTAL: the knob last turned (its card lit a moment) */
@@ -1115,6 +1116,68 @@ static void gd_range(uint32_t tr, uint32_t pg, uint32_t *r0, uint32_t *r1)
     for (*r1 = p + 1u; *r1 < n && sl_same(ge_page_name(tr, pg, *r1), cur); (*r1)++)
         ;
 }
+/* the page RAIL (2026-12-15): a section's page GROUPS (runs of one name; ALLOY's EDIT has SLOTS before them), four names on the rail at a time, SELECT moves between them.
+ * gr_scan: the groups' first pages (0xFFFF: SLOTS), at most GR_MAX */
+#define GR_MAX 32u
+#define GR_SLOTS 0xFFFFu
+static uint32_t gr_scan(uint32_t tr, uint32_t pg, uint16_t *first)
+{
+    const uint32_t n = ge_pages(tr, pg);
+    uint32_t p, g = 0;
+    if (pg == SYN_EP_SOUND && sl_alloy(tr))
+        first[g++] = GR_SLOTS;
+    for (p = 0; p < n && g < GR_MAX; p++)
+        if (p == 0u || !sl_same(ge_page_name(tr, pg, p - 1u), ge_page_name(tr, pg, p)))
+            first[g++] = (uint16_t)p;
+    return g;
+}
+static const char *gr_name(uint32_t tr, uint32_t pg, uint16_t first)
+{
+    return first == GR_SLOTS ? "SLOTS" : ge_page_name(tr, pg, first);
+}
+static uint32_t gr_cur(uint32_t tr, const uint16_t *first, uint32_t n, uint32_t p)   /* the group on (the one with the last first page at or before the page; SLOTS when it is shown) */
+{
+    uint32_t g, cur = 0;
+    if (sl_on(tr))
+        return 0;
+    for (g = 0; g < n; g++)
+        if (first[g] != GR_SLOTS && first[g] <= p)
+            cur = g;
+    return cur;
+}
+static uint32_t gr_win(uint32_t pg, uint32_t cur, uint32_t n)   /* the rail's first name on screen: the lit one stays inside, the window moves at its edge */
+{
+    uint8_t *t = &ui.gr_t[pg];
+    if (*t > cur)
+        *t = (uint8_t)cur;
+    if (cur > (uint32_t)*t + 3u)
+        *t = (uint8_t)(cur - 3u);
+    if (n <= 4u || *t + 4u > n)
+        *t = (uint8_t)(n <= 4u ? 0u : n - 4u);
+    return *t;
+}
+static void gr_select(uint32_t tr, int32_t e)         /* SELECT: the next / last page group, round */
+{
+    const uint32_t pg = ui.sec - S_EDIT;
+    uint16_t f[GR_MAX];
+    const uint32_t n = gr_scan(tr, pg, f);
+    int32_t g;
+    if (!n)
+        return;
+    g = (int32_t)gr_cur(tr, f, n, ed_page(tr, pg));
+    g = (((g + e) % (int32_t)n) + (int32_t)n) % (int32_t)n;
+    if (f[g] == GR_SLOTS) {
+        ui.sl_on = 1;
+    } else {
+        if (pg == SYN_EP_SOUND)
+            ui.sl_on = 0;
+        ui.epg[pg] = (uint8_t)f[g];
+    }
+    ui.gd_t[pg] = 0;
+    ui.redraw = 1;
+    view_mark_head();
+    app_say(gr_name(tr, pg, f[g]), "");
+}
 static void gd_fix(uint32_t tr)                       /* the lit setting inside the row, the lit row inside the window */
 {
     const uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg), n = ge_cols(tr, pg, p);
@@ -1172,10 +1235,12 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
     char t[16];
     int fast = now - last_at[i & 3u] < 40u, r;
     last_at[i & 3u] = now;
-    if (sl_on(tr)) {                                  /* the SLOTS grid: K1 the setting, K2 its value, K3 K4 nothing */
+    if (sl_on(tr)) {                                  /* the SLOTS grid: K1 the slot, K2 the setting, K3 its value, K4 nothing */
         if (i == 0u) {
-            sl_scroll(tr, e);
+            sl_select(tr, e);
         } else if (i == 1u) {
+            sl_scroll(tr, e);
+        } else if (i == 2u) {
             const uint32_t vb = synth_edit_voices(tr);
             ix = synth_edit_slotcell(tr, ui.sl_r, ui.sl_c, &l);
             if (ix != SYN_EDIT_NONE) {
@@ -1192,12 +1257,16 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
         }
         return;
     }
-    if (gd_on(tr)) {                                  /* ALLOY's other pages as a grid: K1 the setting along the row, K2 its value, K3 K4 nothing */
+    if (gd_on(tr)) {                                  /* every other page as a grid: K1 the row, K2 the setting along it, K3 its value, K4 nothing */
         if (i == 0u) {
+            gd_select(tr, e);
+            return;
+        }
+        if (i == 1u) {
             gd_scroll(tr, e);
             return;
         }
-        if (i != 1u)
+        if (i != 2u)
             return;
         gd_fix(tr);
         ix = ge_col(tr, pg, p, ui.gd_c, &l);
@@ -1246,10 +1315,10 @@ static void home_key(uint32_t k)
         app_say("RESET ALL", ROLE_NAME[ROLE(tr)]);
     } else if (kk < 0 && k != H_PAGE) {
         return;
-    } else if (sl_on(tr)) {                           /* ALLOY's SLOTS grid: K2 the lit setting, PAGE the lit slot's */
+    } else if (sl_on(tr)) {                           /* ALLOY's SLOTS grid: K3 the lit setting, PAGE the lit slot's */
         const char *li = 0;
-        if (kk != 1 && k != H_PAGE) {
-            app_say(kk == 0 ? "K1 SCROLLS" : "K3 K4 NOTHING", "K2 RESETS");
+        if (kk != 2 && k != H_PAGE) {
+            app_say(kk < 2 ? "K1 K2 SCROLL" : "K4 NOTHING", "K3 RESETS");
             return;
         }
         for (r = 0; r < SYN_SLOT_COLS; r++) {
@@ -1261,12 +1330,12 @@ static void home_key(uint32_t k)
         }
         if (n)
             sound_again(tr);
-        app_say(k == H_PAGE ? "RESET SLOT" : "RESET K2", n ? "AS THE PRESET" : "NOT EDITED");
-    } else if (gd_on(tr)) {                           /* ALLOY's other pages as a grid: K2 the lit setting, PAGE the lit row's */
+        app_say(k == H_PAGE ? "RESET SLOT" : "RESET K3", n ? "AS THE PRESET" : "NOT EDITED");
+    } else if (gd_on(tr)) {                           /* every other page as a grid: K3 the lit setting, PAGE the lit row's */
         const uint32_t gp = ui.sec - S_EDIT, gc = ge_cols(tr, gp, ed_page(tr, gp));
         const char *li = 0;
-        if (kk != 1 && k != H_PAGE) {
-            app_say(kk == 0 ? "K1 SCROLLS" : "K3 K4 NOTHING", "K2 RESETS");
+        if (kk != 2 && k != H_PAGE) {
+            app_say(kk < 2 ? "K1 K2 SCROLL" : "K4 NOTHING", "K3 RESETS");
             return;
         }
         gd_fix(tr);
@@ -1279,7 +1348,7 @@ static void home_key(uint32_t k)
         }
         if (n)
             sound_again(tr);
-        app_say(k == H_PAGE ? "RESET ROW" : "RESET K2", n ? "AS THE PRESET" : "NOT EDITED");
+        app_say(k == H_PAGE ? "RESET ROW" : "RESET K3", n ? "AS THE PRESET" : "NOT EDITED");
     } else if (ui.sec == S_HOME && ui.page[S_HOME] == P_CRYSTAL) {
         for (i = 0; i < CR_NCTL; i++)                 /* (K2..K4: ctl[0..2]) */
             if (kk < 0 || i + 1u == (uint32_t)kk)
@@ -2093,10 +2162,8 @@ static void input(void)
             app_say("PRESET", synth_preset_name(INST(tr)->engine, set.preset[tr]));
         } else if (k == EN_ALGO) {                    /* the track, round */
             track_select((uint32_t)((((int32_t)set.sel + e) % NT + NT) % NT));
-        } else if (k == EN_SELECT && sl_on(set.sel)) {   /* ALLOY's SLOTS grid: the slot lit */
-            sl_select(set.sel, e);
-        } else if (k == EN_SELECT && ED_SEC(ui.sec)) {   /* EDIT ENV LFO: the row lit, round the group (ALLOY's EDIT) or all */
-            gd_select(set.sel, e);
+        } else if (k == EN_SELECT && ED_SEC(ui.sec)) {   /* EDIT ENV LFO: the page group, round (the rail) */
+            gr_select(set.sel, e);
         } else if (k == EN_SELECT && ui.sec == S_GLO) {   /* GLO: the row lit */
             glo_select(e);
         } else if (k == EN_SELECT && ui.sec == S_ARP) {   /* ARP: the row lit */
@@ -2777,6 +2844,12 @@ int app_expect(const char *what, int *got)
         *got = ED_SEC(ui.sec) && gd_on(set.sel);
     else if (!strcmp(what, "gdc"))
         *got = ui.gd_c;
+    else if (!strcmp(what, "grn") || !strcmp(what, "grcur") || !strcmp(what, "grt")) {   /* the rail: the groups, the one on, the first name on screen */
+        const uint32_t g_pg = ED_SEC(ui.sec) ? ui.sec - S_EDIT : 0;
+        uint16_t gf[GR_MAX];
+        const uint32_t gn = gr_scan(set.sel, g_pg, gf);
+        *got = what[2] == 'n' ? (int)gn : what[2] == 'c' ? (int)gr_cur(set.sel, gf, gn, ed_page(set.sel, g_pg)) : (int)ui.gr_t[g_pg];
+    }
     else if (!strcmp(what, "gdt"))
         *got = ui.gd_t[ED_SEC(ui.sec) ? ui.sec - S_EDIT : 0];
     else if (!strcmp(what, "slleft"))                 /* the LEFT shown in the SLOTS head */

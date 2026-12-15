@@ -1162,7 +1162,7 @@ expect epages 13                                   # (an FM6 part: ENV 1's CURVE
 expect edk1 0
 shot edit-env-before.png
 ecur 1
-turn K2 4
+turn K3 4
 wait 30
 expect edits 1
 expect edk1 4
@@ -1177,10 +1177,10 @@ tap EDIT
 wait 30
 expect page 50
 expect epages >3
-turn SELECT 1
+turn K1 1
 wait 30
 expect epage 0                                     # (SELECT stays in the page group: FM6's first, ALGO, is one row)
-turn SELECT -1
+turn K1 -1
 wait 30
 expect epage 0
 tap EDIT
@@ -1190,7 +1190,7 @@ expect epage 1
 wait 30
 epage 0 0
 ecur 1
-turn K2 3
+turn K3 3
 wait 30
 expect edits 2
 shot edit-sound.png
@@ -1198,7 +1198,7 @@ tap LFO
 wait 30
 expect page 70
 expect epages 42
-turn SELECT 2
+turn K1 2
 wait 30
 shot edit-lfo.png
 # HOME held over ENV: G3 resets K2 (ATTACK) to the preset's; let go: still ENV
@@ -1209,9 +1209,9 @@ wait 500
 expect hlayer 1
 shot edit-home-layer.png
 ecur 1
-key 2 down
+key 4 down
 wait 30
-key 2 up
+key 4 up
 release HOME
 wait 30
 expect hlayer 0
@@ -1263,18 +1263,18 @@ expect epages 19
 expect edk1 0
 expect edk4 98
 ecur 4
-turn K2 -10
+turn K3 -10
 wait 30
 expect edk4 88
 expect edits 2
 epage 0 2 0
 ecur 1
-turn K2 1
+turn K3 1
 wait 30
 expect edk1 1
 expect edits 2
 ecur 1
-turn K2 -1
+turn K3 -1
 wait 30
 epage 0 2 1
 turn PRESET 1
@@ -1288,15 +1288,15 @@ shot edit-fm6op.png
 press HOME
 wait 500
 ecur 4
-key 2 down
+key 4 down
 wait 30
-key 2 up
+key 4 up
 release HOME
 wait 30
 expect edits 1
 expect edk4 98
 ecur 4
-turn K2 -10
+turn K3 -10
 wait 30
 tap SAVE
 wait 30
@@ -1365,17 +1365,17 @@ expect edk3 85
 shot edit-kit.png
 expect edits 0
 ecur 2
-turn K2 5
+turn K3 5
 wait 30
 expect edk2 16
 expect edits 1
 ecur 1
-turn K2 1
+turn K3 1
 wait 30
 expect edk1 1
 expect edits 1
 ecur 1
-turn K2 -1
+turn K3 -1
 wait 30
 turn PRESET 1
 wait 80
@@ -1388,19 +1388,19 @@ epage 0 3 0
 wait 30
 expect edk4 1
 ecur 4
-turn K2 1
+turn K3 1
 wait 30
 expect edk4 2
 epage 0 4 0
 wait 30
 expect edk1 0
 ecur 1
-turn K2 1
+turn K3 1
 wait 30
 expect edk1 1
 expect edits 3
 ecur 4
-turn K2 17
+turn K3 17
 wait 30
 expect edk4 17
 expect edits 4
@@ -1408,9 +1408,9 @@ shot edit-kit-sound4.png
 press HOME
 wait 500
 ecur 4
-key 2 down
+key 4 down
 wait 30
-key 2 up
+key 4 up
 release HOME
 wait 30
 expect edits 3
@@ -1420,9 +1420,9 @@ wait 30
 press HOME
 wait 500
 ecur 4
-key 2 down
+key 4 down
 wait 30
-key 2 up
+key 4 up
 release HOME
 wait 30
 expect edits 2

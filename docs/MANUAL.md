@@ -112,7 +112,7 @@ its value.
 | EDIT, ENV, LFO | the engine's own rows (they differ by engine, §7) |
 | SEQ | STEP, NOTE, SPICE, IDEA |
 
-EDIT, ENV, LFO, GLO and ARP are a grid: SELECT the row, K1 along it, K2 the value.
+EDIT, ENV and LFO are a grid with a page rail: SELECT the page group, K1 the row, K2 the column, K3 the value. GLO and ARP: SELECT the row, K1 along it, K2 the value.
 
 ---
 
@@ -349,9 +349,8 @@ continuous and reversible. A section keeps the seeds.
 Any engine can go on any pitched track. **26 engines**, 1,061 presets in all (the README lists each engine's count).
 PRESET walks the selected track's engine, then on into the next.
 
-**EDIT**, **ENV** and **LFO** open the engine's own settings, as a grid of cards, four rows shown at a time, with the
-page group named on the first row, on the left. **SELECT** moves the lit row;
-**K1** moves along the row and **K2** changes the lit card. An edited value shows in the gem's colour, and the head says how many edits ("2 EDITS",
+**EDIT**, **ENV** and **LFO** open the engine's own settings, as a grid of cards, four rows shown at a time. Down the left is the **page rail**: four boxes, one for each row of cards, naming the page groups, the lit one filled; a small arrow and a scroll bar show there are more groups above or below. **SELECT** moves from group to group (round);
+**K1** moves down the rows, **K2** along the row and **K3** changes the lit card (K4 does nothing). Where a group has a picture (an ENV's stages, a CURVE's nodes, an LFO's wave) it is drawn under the cards and follows the values as you turn them. An edited value shows in the gem's colour, and the head says how many edits ("2 EDITS",
 or "AS THE PRESET").
 
 ![EDIT: the sound's settings](img/edit-sound.png)
@@ -394,9 +393,9 @@ settings for that module. ROUTE puts the slot on bus A or B, and for a source sa
 
 Every source also has a **TUNE** row: SEMI (-12 to +12 semitones off the note), FINE (-50 to +50 cents) and RESET (FREE: the phase starts at random; KEY: every note starts the source at the same phase, for a punchy start). Two sources a few cents apart, or a fifth apart, make a unison or a chord from any wave. A stack of SAWS also has a **WAVE** setting: SAW, SQUARE, TRI or SINE, so the same spread, sides and drift work on other waves (at the same RMS as the saw).
 
-**EDIT, ENV and LFO pages are a grid** (every engine): rows of up to four cards, four rows on the screen at once, a small label over each card and the row's name on the left. **SELECT** moves the lit row (it wraps; the window moves only when the lit row reaches its edge), **K1** moves along the row and stops at its ends, **K2** changes the lit card, K3 and K4 do nothing. A card the row does not have is crossed out. HOLD HOME: K2 resets the lit card, the page key resets the row. **Press EDIT, ENV or LFO again** to go to the next group of pages (the group.s name is on the first row, on the left), round; the HOME button is the way out. SELECT stays inside the group. A group of more than four settings is cut into rows of four or fewer, shared out evenly. **ALLOY's EDIT is different: it opens on the SLOTS grid.** Four of the eight slots are on the screen at a time, each a row of four settings under a small label: MODULE, ROUTE, AMOUNT, S1 to S4, then the TUNE settings (SEMI, FINE, SYNC, WAVE or BANK), eleven in all; **K1 moves along them** (the row slides), **K2 changes the lit one**, **SELECT moves from slot to slot** and wraps round (the slot number and the lit setting's label are pink). A setting a slot has no use for is a card with an **X** through it, and K1 skips it. On the left a green dot is a source and a yellow square a processor, drawn on the lane of the bus it is on (A blue, B orange). **A processor with nothing before it on its bus does nothing, so its four cards are red.** **EDIT again goes to the next group of pages** (it no longer goes HOME; the HOME button does): SLOTS, MOD TO, **PART** (the settings for the whole part: FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER), then RANDOM, which is always last, then back to SLOTS. On those pages SELECT moves from row to row as before. With HOME held, K2 resets the lit setting and the page key resets the whole slot.
+**EDIT, ENV and LFO pages are a grid** (every engine): rows of up to four cards, four rows on the screen at once, a small label over each card, and the page rail on the left. **SELECT** walks the page groups (round; the rail scrolls to keep the lit one in view), **K1** moves the lit row (it wraps; the window moves only when the lit row reaches its edge), **K2** moves along the row and stops at its ends, **K3** changes the lit card, K4 does nothing. A card the row does not have is crossed out. HOLD HOME: K3 resets the lit card, the page key resets the row. **Press EDIT, ENV or LFO again** to go to the next group of pages, as SELECT does; the HOME button is the way out. A group of more than four settings is cut into rows of four or fewer, shared out evenly. **ALLOY's EDIT opens on the SLOTS grid.** Four of the eight slots are on the screen at a time, each a row of four settings under a small label: MODULE, ROUTE, AMOUNT, S1 to S4, then the TUNE settings (SEMI, FINE, SYNC, WAVE or BANK), eleven in all; **K2 moves along them** (the row slides), **K3 changes the lit one**, **K1 moves from slot to slot** and wraps round (the slot number and the lit setting's label are pink). The page groups are named in a strip along the foot of the screen, and **SELECT** walks them. A setting a slot has no use for is a card with an **X** through it, and K2 skips it. On the left a green dot is a source and a yellow square a processor, drawn on the lane of the bus it is on (A blue, B orange). **A processor with nothing before it on its bus does nothing, so its four cards are red.** The groups are SLOTS, MOD TO, **PART** (the settings for the whole part: FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER), then RANDOM, which is always last, then back to SLOTS. With HOME held, K3 resets the lit setting and the page key resets the whole slot.
 
-On ALLOY, **SELECT stays inside the page group** EDIT is on (MOD TO, PART or RANDOM); EDIT again moves to the next group.
+On ALLOY, SELECT walks the groups SLOTS, MOD TO, PART and RANDOM, as it does on every engine.
 
 **The RANDOM page** (ALLOY's last page group, after SLOTS, MOD TO and PART) holds ROLL, TYPE, SEED, SIZE, SEED 2 (on a row of its own), VOICES, COST, LEFT, WEIGHT and MODE. **WEIGHT** (MID, LITE, HEAVY) says how much of the allowance a roll may spend on one voice: MID is the type's own (one voice's worth for a mono type, half for a poly one), LITE builds a light sound for three voices, HEAVY the richest sound it can make for one. **MODE** (AUTO, MONO, POLY) overrides the type's mono or poly; AUTO leaves it to the type. Both take effect at the next roll or SEED turn. **TYPE** (ANY, BASS, LEAD, PAD, KEYS, PLUCK, FX, ARP) says what a roll may build: its sources and processors, the amp envelope, mono or poly and the VOICES it draws (a bass one or two, a pad two to four). ANY is the whole range, as before. ANY draws an envelope of its own, so a roll is not always an instant attack. A rich roll keeps its sources and holds fewer voices, instead of being cut to a plain saw. **Turn ROLL either way** and the part builds a new random sound: a fresh seed (1 to 9999), a size (3 to 8 slots) and a VOICES (1 to 4) are drawn, and the chain is built to fit. SEED then shows the seed it used; set VOICES afterwards if you want more or fewer notes (a richer sound at fewer voices). A sound you like is kept like any other: **save it as a user preset** (the seed, size and VOICES come back with it, and the edits you made after the roll go over it). Typing a SEED yourself still works, and the same seed, size and VOICES always build the same chain.
 
@@ -595,7 +594,7 @@ In every layer (REC, SEQ and HOME held) the keys are the white keys from the low
 
 ![HOME layer](img/layer-home.png)
 
-F3 G3 A3 B3 reset K1 to K4 (to the preset's, or to 0 on CRYSTAL); C4 resets the page; D4 resets ALL (the track's edits
+F3 G3 A3 B3 reset K1 to K4 (on EDIT, ENV and LFO the lit card is K3, so A3 resets it; to the preset's, or to 0 on CRYSTAL); C4 resets the page; D4 resets ALL (the track's edits
 and its four CRYSTAL knobs).
 
 ### SEQ held

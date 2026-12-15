@@ -26,6 +26,8 @@ epg 2 0 0
 expect epgn 42
 expect epgcols 4
 epg 2 1 0
+expect epgcols 4
+epg 2 2 0
 expect epgcols 3
 epg 2 41 3
 expect epgcols 4

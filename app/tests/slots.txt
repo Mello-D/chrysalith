@@ -34,42 +34,69 @@ epg 0 1 3
 expect gridix >0
 epg 0 0 11
 expect gridix -1
-# the controls: EDIT opens the grid; SELECT the slot (round), K1 the setting (skipping the X cells, stopping at the ends), K2 its value
+# the controls (2026-12-15): EDIT opens the grid; K1 the slot (round), K2 the setting (skipping the X cells, stopping at the ends), K3 its value; SELECT the page group (the rail)
 tap EDIT
 wait 100
 expect slon 1
 expect slr 0
-turn SELECT 1
-wait 100
-expect slr 1
-turn SELECT -2
-wait 100
-expect slr 7
-turn SELECT 1
-wait 100
-expect slr 0
 turn K1 1
 wait 100
+expect slr 1
+turn K1 -2
+wait 100
+expect slr 7
+turn K1 1
+wait 100
+expect slr 0
+turn K2 1
+wait 100
 expect slc 1
-turn K1 99
+turn K2 99
 wait 100
 expect slc 10
 expect slf 7
-turn K1 -99
+turn K2 -99
 wait 100
 expect slc 0
 expect slf 0
-turn SELECT 3
+turn K1 3
 wait 100
 expect slr 3
-turn K1 99
+turn K2 99
 wait 100
 expect slc 2
-turn SELECT -3
+turn K1 -3
 wait 100
 expect slr 0
 expect slc 2
-# EDIT again is the next group of pages, not HOME: SLOTS, MOD TO, PART (the shared settings), RANDOM last, then SLOTS again
+# SELECT moves between the page groups, round: SLOTS, MOD TO, PART (the shared settings), RANDOM last, then SLOTS again; the rail names four at a time
+expect grn 4
+expect grcur 0
+turn SELECT 1
+wait 100
+expect slon 0
+expect epage 0
+expect grcur 1
+turn SELECT 1
+wait 100
+expect epage 2
+expect grcur 2
+turn SELECT 1
+wait 100
+expect epage 16
+expect grcur 3
+turn SELECT 1
+wait 100
+expect slon 1
+expect grcur 0
+turn SELECT -1
+wait 100
+expect epage 16
+expect grcur 3
+turn SELECT 1
+wait 100
+expect slon 1
+# EDIT again is the same: the next group of pages, not HOME
 tap EDIT
 wait 100
 expect slon 0
@@ -94,43 +121,43 @@ expect slleft 0
 par 0 4598 1
 expect slleft 18
 
-# the other ALLOY pages as the same grid (2026-12-14): SELECT the row (round the group), K1 the setting along the row (stops at the ends), K2 its value, K3 K4 nothing
+# the other pages as the same grid (2026-12-15): K1 the row (round the group), K2 the setting along the row (stops at the ends), K3 its value, K4 nothing
 sound 0 ALLOY ALLOY INIT
 wait 300
 par 0 4598 4
 epage 0 16
 expect gdon 1
 expect gdc 0
-turn K1 2
+turn K2 2
 expect gdc 2
-turn K1 9
+turn K2 9
 expect gdc 3                  # (stops at the row's end)
-turn K1 -9
+turn K2 -9
 expect gdc 0
-turn SELECT 1
+turn K1 1
 expect epage 17
-turn SELECT 1
-turn SELECT 1
-expect epage 16               # (RANDOM has three rows: SELECT goes round it, not on to another group)
-turn SELECT -1
+turn K1 1
+turn K1 1
+expect epage 16               # (RANDOM has three rows: K1 goes round it, not on to another group)
+turn K1 -1
 expect epage 18
-# K2 changes the lit setting; K1 on the row of VOICES COST LEFT WEIGHT: VOICES is the first
-turn SELECT -1
+# K3 changes the lit setting; K2 on the row of VOICES COST LEFT WEIGHT: VOICES is the first
+turn K1 -1
 expect epage 17
 expect edk1 4
-turn K2 -2
+turn K3 -2
 expect edk1 2
-turn K3 3                     # (K3 is nothing)
+turn K4 3                     # (K4 is nothing)
 expect edk1 2
 expect edk2 7
 # PART: nine rows or more, the window moves only at its edge
 epage 0 2
 expect gdt 0
-turn SELECT 3
+turn K1 3
 expect gdt 0
-turn SELECT 1
+turn K1 1
 expect gdt 1
-turn SELECT -1
+turn K1 -1
 expect gdt 1
 # ENV: the same grid, all rows (no EDIT cycle there)
 epage 1 0
@@ -150,6 +177,28 @@ expect page 70
 tap LFO
 wait 30
 expect page 70
+
+# the page rail on another engine (2026-12-15): FM6's ENV has five groups (ENV 1, ENV 2, ENV 3, CURVE 2, CURVE 3); SELECT moves between them (round), the rail shows four names at a time
+sound 0 FM6 TINE EP
+wait 300
+tap ENV
+wait 30
+epage 1 0
+expect grn 5
+expect grcur 0
+expect grt 0
+turn SELECT 1
+wait 30
+expect grcur 1
+expect epage 1
+turn SELECT 9
+wait 30
+expect grcur 0
+turn SELECT -1
+wait 30
+expect grcur 4
+expect grt 1                  # (the window moved so the lit name stays on the rail)
+tap HOME
 
 # GLO as the same grid (2026-12-14): SELECT the row (round, five rows, a window of four), K1 along the row, K2 the value, K3 K4 nothing
 tap GLO

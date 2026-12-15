@@ -268,14 +268,14 @@ tap EDIT
 wait 30
 expect slon 1                                    # (the SLOTS grid: slot 1, K1 the setting, K2 its value; slv the lit setting's value)
 expect slv 1
-turn K2 3
+turn K3 3
 wait 30
 expect slv 4
 expect edits >2
-turn K1 2
+turn K2 2
 wait 30
 expect slv 127
-turn K2 -7
+turn K3 -7
 wait 30
 expect slv 120
 expect edits 4         # (the two of the user preset above are still on the part: word 0 and 1 of slot 2)
