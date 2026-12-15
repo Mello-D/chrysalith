@@ -347,10 +347,12 @@ static void gt_search(uint32_t pm, uint32_t rt, const uint8_t *op, uint8_t out[G
 static uint16_t gt_ckey[GT_NC] GT_POOLED;
 static uint8_t gt_cval[GT_NC][GT_NSHP][6] GT_POOLED;
 static uint32_t gt_cnext GT_POOLED;
+static const uint8_t GT_NONE[6] = {0, 0, 0, 0, 0, 0};
 static const uint8_t (*gt_shapes(uint32_t tn, uint32_t c))[6]   /* chord c = the root's pitch class * 21 + quality */
 {
     uint32_t key = (tn * 252u + c) + 1u, i, pm = 0, rt = c / 21u;
-    const uint8_t *nt = GT_NOTES[c % 21u];          /* (the quality in C) */
+    const uint8_t (*gn)[6] = YH_TAB(GT_NOTES);      /* (CHRYSALITH: in the resource region; missing, no notes) */
+    const uint8_t *nt = gn ? gn[c % 21u] : GT_NONE;          /* (the quality in C) */
     for (i = 0; i < GT_NC; i++)
         if (gt_ckey[i] == key)
             return gt_cval[i];
@@ -367,7 +369,8 @@ static uint32_t gt_chord(uint32_t set, uint32_t idx, int32_t root, uint8_t *out)
 {
     uint32_t n0 = (set - HARP_GT0) / GT_NSET, tn = n0 / GT_NSHP % GT_NTUN, sp = n0 % GT_NSHP;
     uint32_t c0 = GT_CH[(set - HARP_GT0) % GT_NSET][idx % HARP_NCH % 11u], rt = (uint32_t)(root % 12 + 12) % 12u;
-    const uint8_t *nt = GT_NOTES[c0];
+    const uint8_t (*gn)[6] = YH_TAB(GT_NOTES);      /* (CHRYSALITH: in the resource region) */
+    const uint8_t *nt = gn ? gn[c0] : GT_NONE;
     int32_t sh = (root % 12 + 12) % 12;
     uint32_t i, n = 0;
     if (n0) {
@@ -388,11 +391,21 @@ static void gt_name(uint32_t set, uint32_t idx, int32_t root, char *buf)
     for (s = GT_QSUF[c % 21u]; *s && n < 15u; s++) buf[n++] = *s;
     buf[n] = 0;
 }
-static uint32_t j6_ty(uint32_t set, uint32_t idx) { return J6_TY[J6_CH[(set - HARP_NSET) % J6_NSET][idx % HARP_NCH] & 511u]; }
+/* (CHRYSALITH, 2026-12-15: J6_TY and J6_CH are in the resource region; missing, the sets are all the first chord, silent) */
+static uint32_t j6_ch(uint32_t set, uint32_t idx)
+{
+    const uint16_t (*ch)[12] = YH_TAB(J6_CH);
+    return ch ? ch[(set - HARP_NSET) % J6_NSET][idx % HARP_NCH] : 0u;
+}
+static uint32_t j6_ty(uint32_t set, uint32_t idx)
+{
+    const uint32_t *ty = YH_TAB(J6_TY);
+    return ty ? ty[j6_ch(set, idx) & 511u] : 0u;
+}
 static int32_t j6_lo(uint32_t set, uint32_t idx, int32_t root)   /* the chord's bass */
 {
     int32_t sh = (root % 12 + 12) % 12;
-    return HARP_LO + (int32_t)(idx % HARP_NCH) + (J6_CH[(set - HARP_NSET) % J6_NSET][idx % HARP_NCH] >> 9) - 24 +
+    return HARP_LO + (int32_t)(idx % HARP_NCH) + (int32_t)(j6_ch(set, idx) >> 9) - 24 +
            (sh > 6 ? sh - 12 : sh);
 }
 static uint32_t j6_chord(uint32_t set, uint32_t idx, int32_t root, uint8_t *out)

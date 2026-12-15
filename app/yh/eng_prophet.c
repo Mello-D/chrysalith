@@ -41,11 +41,12 @@ static uint32_t prophet_pset(int16_t *p, uint32_t pi)
     fmx_set(p, FX_P_FR, 30);
     p[P_FMODEL] = FM_MOOG;
     const int8_t *xb = YH_TAB(PROPHET_XB);                    /* (the extras are in the resource region: missing, the defaults) */
-    if (pi < PROPHET_NP && xb) {
+    const int8_t *xt = YH_TAB(PROPHET_XT);                    /* (the last 6 bytes: the region too, 2026-12-15) */
+    if (pi < PROPHET_NP && xb && xt) {
         prophet_x_t xl;
         const prophet_x_t *x = &xl;
         __builtin_memcpy(&xl, xb + pi * 21u, 21u);                /* (the first 21 bytes: the region's; the last 6, the image's) */
-        __builtin_memcpy((uint8_t *)&xl + 21, &PROPHET_XT[pi * 6u], 6u);
+        __builtin_memcpy((uint8_t *)&xl + 21, &xt[pi * 6u], 6u);
         fmx_set(p, FX_P_AF, x->af);
         fmx_set(p, FX_P_BF, x->bf);
         fmx_set(p, FX_P_BW, x->bw);

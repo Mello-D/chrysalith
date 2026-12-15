@@ -19,8 +19,8 @@ static uint32_t syn_part_cap(const struct track *t, uint32_t n);
 #define YH_PART_CAP(t, n) syn_part_cap((t), (n))         /* (voice.c trk_nvoice: synth_voice_cap) */
 #include "yh_compat.h"                                   /* (core.h) */
 #include "engines.c"                                     /* dsp.c, every eng_*.c */
-#include "chrys_res_check.h"                             /* the tables moved to the resource region: their sizes (mkres.py) */
 #include "params.c"                                      /* TP (the parameters' defaults), harp.c */
+#include "chrys_res_check.h"                             /* the tables moved to the resource region: their sizes (mkres.py; after params.c: harp.c's are in it) */
 #include "mod.c"
 #include "voice.c"
 #include "mi_reverb.h"
