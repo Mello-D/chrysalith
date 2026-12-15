@@ -103,3 +103,13 @@ Sizes are estimates from the numbers above; none has been tried.
 | Free the unlabelled 0xE0000..0xFBFFF (112 KB) if it is unused | unknown: I have not found what lives there | needs the loader's map checked |
 
 Not counted: the radio program, boot and flash-writer code, which the platform needs.
+
+## 6. After the first moves (2026-12-15, commits befc10b and aadda36)
+
+- The song pool gave four sectors to the resource region: songs are 4 projects of 4 sections (A to D), the region is 45 sectors
+  (0x97000 .. 0xC3FFF, 184,320 B), the pool 24 sectors from 0xC4000.
+- PROPHET_XT, J6_TY, J6_CH and GT_NOTES (6.8 KB) are read from the region. Not moved: WSEQ_WAVE (read a sample), the fonts
+  (the screen would go blank if the region were missing), PRESET_XT and AS_MOVES (arrays of structs with symbolic values: the
+  generators would have to write binary), the gem icons (9.9 KB: a little more than the region's spare).
+- App slot: 572,208 of 581,564 B (9,356 B spare). Resource region: 174,472 of 184,288 B (about 9.8 KB spare, which is
+  also what ALLOY's tables would grow into).
