@@ -117,3 +117,9 @@ there.
 - **E done (2026-12-15):** each slot has a CURVE (LIN, EXP, LOG, S) on the position of a TABLE: two bits a slot in P_LN7 (the DRUM's eighth lane
   level; ALLOY's pset clears it), the SLOTS grid has a twelfth column, hidden on every module but TABLE. Host check (A3, brightest-ish frames): the
   spectral centroid differs by curve at POS 32 / 64 / 96 (469 / 222 / 963 / 238 Hz at 32). App slot 569,752 B (11.8 KB spare).
+- **C done (2026-12-15):** TABLE has UNISON (1, 2, 3 or 5 voices) and DETUNE (0..15, steps of 4 cents for the widest voice, default 6) per slot: the SLOTS
+  grid has 14 columns. The primary voice reads as before (cubic); the extra voices read the same two frames linearly, each with its own phase (the source state's
+  words 1, 2, 5, 6), the same warp, and 1 / sqrt(n) of the level (host level at 1, 2, 3, 5 voices: RMS 971, 958, 979, 971). Storage: P_LN6 (UNISON), P_LN5 and P_LN4 (DETUNE);
+  ALLOY's pset clears them. **Cost (host, 200 s of one note): SAW slot 0.48 s, TABLE 0.68, TABLE unison 2 / 3 / 5 0.77 / 0.85 / 1.03; the voice cost model adds 120 units
+  (~2.4 voices' share) per extra copy, from that ratio: NOT benched on the unit (tools/bench/devbench_pkgs.sh --alloy builds the package).** A 4-note chord with unison 3 or 5
+  holds fewer voices (ALLOY's allowance of 24 units). App slot 571,164 B (10.4 KB spare); SRAM free is 8,228 B against 8,192 kept spare: little room left in RAM.

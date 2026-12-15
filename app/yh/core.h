@@ -350,7 +350,9 @@ enum { FX_R1, FX_R2, FX_R3, FX_W1, FX_W2, FX_W3, FX_L1, FX_L2, FX_L3, FX_LN, FX_
        /* RANDOM's WEIGHT (0 MID, 1 LITE, 2 HEAVY) and MODE (0 AUTO, 1 MONO, 2 POLY) (2026-12-12): slot 5's first word, bits 9..10 and 11..12 */
        FX_ALWT, FX_ALMD,
        /* (2026-12-15) TABLE's position CURVE (LIN EXP LOG S), slot s: two bits at 2 * s of P_LN7 (the DRUM's eighth lane level: ALLOY's pset clears it) */
-       FX_ALCV, FX_ALCVEND = FX_ALCV + 7, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
+       FX_ALCV, FX_ALCVEND = FX_ALCV + 7,
+       /* (2026-12-15) TABLE's UNISON (1 2 3 5 voices: two bits a slot, P_LN6) and DETUNE (0..15, four bits a slot: P_LN5 slots 0..3, P_LN4 slots 4..7) */
+       FX_ALUN, FX_ALUNEND = FX_ALUN + 7, FX_ALUS, FX_ALUSEND = FX_ALUS + 7, NFMX };   /* (FX_ALR: the ROLL cell, any turn rolls a new random sound: edit.c ed_put -> eng_alloy.c alloy_roll) */
 /* the motion ids (parameter locks, automation, the editor's wire): FMINI's patch setting k is the id P_COUNT + k (motion.c mp_get / mp_set) */
 #define MOT_NID (P_COUNT + NFMX)
 #define MOT_W ((MOT_NID + 31u) / 32u)            /* words of a bit per motion id */
@@ -399,7 +401,9 @@ static const struct { uint16_t slot; uint8_t shift, bits; int16_t bias; } FMX_BI
     {P_AL24, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0}, {P_AL25, 12, 4, 0},
     {P_AL0, 9, 6, 0}, {P_AL0 + 3, 9, 6, 0}, {P_AL0 + 6, 9, 6, 0}, {P_AL0 + 9, 9, 6, 0},
     {P_AL0 + 12, 9, 2, 0}, {P_AL0 + 12, 11, 2, 0},
-    {P_LN7, 0, 2, 0}, {P_LN7, 2, 2, 0}, {P_LN7, 4, 2, 0}, {P_LN7, 6, 2, 0}, {P_LN7, 8, 2, 0}, {P_LN7, 10, 2, 0}, {P_LN7, 12, 2, 0}, {P_LN7, 14, 2, 0}};   /* (FX_ALY, the TYPE, stores in P_AL25's top four bits) */   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
+    {P_LN7, 0, 2, 0}, {P_LN7, 2, 2, 0}, {P_LN7, 4, 2, 0}, {P_LN7, 6, 2, 0}, {P_LN7, 8, 2, 0}, {P_LN7, 10, 2, 0}, {P_LN7, 12, 2, 0}, {P_LN7, 14, 2, 0},
+    {P_LN6, 0, 2, 0}, {P_LN6, 2, 2, 0}, {P_LN6, 4, 2, 0}, {P_LN6, 6, 2, 0}, {P_LN6, 8, 2, 0}, {P_LN6, 10, 2, 0}, {P_LN6, 12, 2, 0}, {P_LN6, 14, 2, 0},
+    {P_LN5, 0, 4, 0}, {P_LN5, 4, 4, 0}, {P_LN5, 8, 4, 0}, {P_LN5, 12, 4, 0}, {P_LN4, 0, 4, 0}, {P_LN4, 4, 4, 0}, {P_LN4, 8, 4, 0}, {P_LN4, 12, 4, 0}};   /* (FX_ALY, the TYPE, stores in P_AL25's top four bits) */   /* (VOICES; COST and LEFT are computed: edit.c ed_get) */
 static inline int32_t fmx_get(const int16_t *p, uint32_t k)
 {
     return (((int32_t)p[FMX_BITS[k].slot] >> FMX_BITS[k].shift) & ((1 << FMX_BITS[k].bits) - 1)) - FMX_BITS[k].bias;

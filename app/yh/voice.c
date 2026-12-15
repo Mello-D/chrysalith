@@ -711,6 +711,8 @@ __attribute__((minsize)) uint32_t alloy_vcost(const int16_t *p)
             c += TK[m];
             if (m == ALM_TABLE && fmx_get(p, AL_FLD(k, ALF_S3)) > 0)
                 c += 60u;
+            if (m == ALM_TABLE)
+                c += (uint32_t)(fmx_get(p, FX_ALUN + k) == 3 ? 4 : fmx_get(p, FX_ALUN + k)) * 120u;   /* (2026-12-15 UNISON: each extra copy a linear read of the two frames: an ESTIMATE, not benched on the unit) */
         }
     }
     c = (c + 49u) / 50u;
