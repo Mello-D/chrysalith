@@ -160,6 +160,7 @@ void synth_edit_text(uint32_t part, uint32_t ix, char *buf);                    
 int32_t synth_edit_value(uint32_t part, uint32_t ix);
 float synth_edit_norm(uint32_t part, uint32_t ix);   /* 0 .. 1 over its range */
 typedef struct { uint32_t st; uint16_t sd, sh; uint8_t sz, v; } roll_snap_t;   /* RANDOM's settings and seeds, kept across a change of instrument */
+uint32_t synth_roll_type(uint32_t part);   /* the TYPE card: 0 ANY .. 8 PERC */
 uint32_t synth_roll_choice(uint32_t part);   /* the ENGINE card: 0 THIS, 1 ANY, 2.. an instrument by synth_roll_name */
 const char *synth_roll_name(uint32_t v);
 void synth_roll_mark(uint32_t part, uint32_t inst);   /* the seeds now: the roll before the next, with the instrument */

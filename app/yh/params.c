@@ -415,7 +415,7 @@ static const param_desc_t FMX_ALB_D[7] = {                   /* ALLOY's slot fie
     {"S2", F_INT, 0, -128, 127, 0, 0}, {"S3", F_INT, 0, -128, 127, 0, 0}, {"S4", F_INT, 0, -128, 127, 0, 0},
 };
 static const param_desc_t FMX_ALT_D[4] = {{"SEMI", F_INT, 0, -12, 12, 0, 0}, {"FINE", F_INT, 0, -50, 50, 0, 0}, {"KEY", F_INT, 0, 0, 1, 0, 0}, {"WAVE", F_INT, 0, 0, 3, 0, 0}};
-static const char *const N_AL_TYPE[] = {"ANY", "BASS", "LEAD", "PAD", "KEYS", "PLUCK", "FX", "ARP", "DRUM"};
+static const char *const N_AL_TYPE[] = {"ANY", "BASS", "LEAD", "PAD", "KEYS", "PLUCK", "FX", "ARP", "PERC"};
 static const char *const N_AL_VOICES[] = {"4", "1", "2", "3", "4", "5", "6", "7", "8"};
 static const char *const N_AL_WEIGHT[] = {"MID", "LITE", "HEAVY"};
 static const char *const N_AL_MODE[] = {"AUTO", "MONO", "POLY"};

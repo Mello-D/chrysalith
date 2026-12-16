@@ -1087,7 +1087,7 @@ static const al_ty_t AL_TY[9] = {
     {{ALM_SAW, ALM_SQUARE, ALM_TABLE, ALM_FM, ALM_PULSE, ALM_MULTI, ALM_SAWS}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_DRIVE}, {0, 72, 0, 45}, V_POLY, 1, 3},
     {{ALM_NOISE, ALM_VPS, ALM_SYNC, ALM_TABLE, ALM_SAWS, ALM_ADD, ALM_FM}, {ALM_CRUSH, ALM_FOLD, ALM_FORMANT, ALM_PHASER, ALM_FILTER, ALM_TUBE, ALM_LADDER}, {40, 100, 70, 100}, V_POLY, 1, 2},
     {{ALM_SAW, ALM_SQUARE, ALM_PULSE, ALM_SYNC, ALM_SAWS, ALM_SAW, ALM_MULTI}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FILTER, ALM_HIPASS, ALM_LADDER, ALM_CRUSH}, {0, 50, 30, 20}, V_POLY, 1, 2},
-    {{ALM_NOISE, ALM_SINE, ALM_FM, ALM_SQUARE, ALM_TABLE, ALM_NOISE, ALM_VPS}, {ALM_CRUSH, ALM_FOLD, ALM_FILTER, ALM_HIPASS, ALM_DRIVE, ALM_FILTER, ALM_LADDER}, {0, 40, 0, 20}, V_POLY, 1, 2},   /* DRUM: a hit */
+    {{ALM_NOISE, ALM_SINE, ALM_FM, ALM_SQUARE, ALM_TABLE, ALM_NOISE, ALM_VPS}, {ALM_CRUSH, ALM_FOLD, ALM_FILTER, ALM_HIPASS, ALM_DRIVE, ALM_FILTER, ALM_LADDER}, {0, 40, 0, 20}, V_POLY, 1, 2},   /* PERC: a hit */
 };
 static uint32_t al_g_rng;
 __attribute__((minsize)) static uint32_t al_g_r(uint32_t n)                                    /* 0 .. n - 1 */
@@ -1620,7 +1620,7 @@ __attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty, uint32_
         p[P_REV] = (int16_t)(al_g_r(2) ? 15u + al_g_r(30) : 0u);
         return;
     }
-    if (ty == 8u) {                                                   /* TYPE DRUM: a hit from any engine: no attack, a short decay, nothing held, poly, no glide */
+    if (ty == 8u) {                                                   /* TYPE PERC: a hit from any engine: no attack, a short decay, nothing held, poly, no glide */
         p[P_ATK] = 0;
         p[P_DEC] = (int16_t)(18u + al_g_r(45));
         p[P_SUS] = 0;

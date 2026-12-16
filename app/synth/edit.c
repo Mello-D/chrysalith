@@ -1942,6 +1942,10 @@ __attribute__((minsize)) int synth_edit_on_random(uint32_t part, uint32_t sec, u
     return ed_same(synth_edit_page_name(part, sec, pg), "RANDOM");
 }
 /* RANDOM's ENGINE (play.c roll_new / roll_back): the card's value, the roll's settings and seeds kept across a change of instrument, the roll before */
+__attribute__((minsize)) uint32_t synth_roll_type(uint32_t part)
+{
+    return (uint32_t)fmx_get(trk[part % NTRK].p, FX_ALY);
+}
 __attribute__((minsize)) uint32_t synth_roll_choice(uint32_t part)
 {
     return (uint32_t)fmx_get(trk[part % NTRK].p, FX_ALEG);
