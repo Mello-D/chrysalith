@@ -1558,8 +1558,8 @@ __attribute__((minsize)) static void gen_shared(int16_t *p, uint32_t ty, uint32_
     if (own) {                                                        /* (their own filter: the knobs the roll draws) */
         p[P_FTYPE] = p[P_FSLP] = p[P_FDRV] = p[P_VELF] = 0;
     } else {
-        p[P_FTYPE] = (int16_t)(al_g_r(6) == 0u ? 1u + al_g_r(2) : 0u);                    /* LP, one in six HP or BP */
-        p[P_FCUT] = (int16_t)(p[P_FTYPE] == 1 ? 15u + al_g_r(40) : p[P_FTYPE] ? 40u + al_g_r(60) : al_g_r(3) ? 105u + al_g_r(23) : (bass ? 60u : lead || plk ? 70u : 80u) + al_g_r(48));
+        p[P_FTYPE] = 0;                                                                  /* LP (HP and BP took most of the sound out in the host rolls) */
+        p[P_FCUT] = (int16_t)( al_g_r(3) ? 105u + al_g_r(23) : (bass ? 60u : lead || plk ? 70u : 80u) + al_g_r(48));
         p[P_FRES] = (int16_t)(al_g_r(3) ? 0u : 10u + al_g_r(45));
         p[P_FSLP] = (int16_t)al_g_r(2);
         p[P_FDRV] = (int16_t)(al_g_r(4) == 0u ? 15u + al_g_r(40) : 0u);
@@ -1576,11 +1576,11 @@ __attribute__((minsize)) static void gen_shared(int16_t *p, uint32_t ty, uint32_
         p[P_OX_SYNC] = (int16_t)(al_g_r(5) == 0u ? 20u + al_g_r(60) : 0u);
         p[P_FL_AMT] = (int16_t)(al_g_r(4) == 0u ? 25u + al_g_r(55) : 0u);                  /* FLANGER */
         p[P_FL_RATE] = (int16_t)(10u + al_g_r(70));
-        p[P_FL_DEP] = (int16_t)(40u + al_g_r(70));
-        p[P_FL_MAN] = (int16_t)(20u + al_g_r(80));
-        p[P_FL_FB] = (int16_t)((int32_t)al_g_r(81) - 40);
+        p[P_FL_DEP] = (int16_t)(65u + al_g_r(45));
+        p[P_FL_MAN] = (int16_t)(20u + al_g_r(45));                                        /* (a high MANUAL and a strong negative FDBK took the level out: kept short of them) */
+        p[P_FL_FB] = (int16_t)((int32_t)al_g_r(51) - 15);
         p[P_UPHASE] = (int16_t)al_g_r(3);                                                  /* UNISON */
-        p[P_UBLEND] = (int16_t)(al_g_r(3) ? 100u : 50u + al_g_r(50));
+        p[P_UBLEND] = (int16_t)(al_g_r(3) ? 100u : 80u + al_g_r(20));
     }
     p[P_EQ_LO] = (int16_t)(al_g_r(2) ? 0 : (int32_t)al_g_r(11) - 5);                       /* EQ: flat or a few dB */
     p[P_EQ_MID] = (int16_t)(al_g_r(2) ? 0 : (int32_t)al_g_r(11) - 5);
@@ -1636,7 +1636,7 @@ __attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty, uint32_
     }
     p[P_ATK] = (int16_t)(pad ? 35u + al_g_r(65) : al_g_r(10));
     p[P_DEC] = (int16_t)(plk || bass ? 40u + al_g_r(60) : 60u + al_g_r(60));
-    p[P_SUS] = (int16_t)(plk ? 20u + al_g_r(50) : pad || lead ? 70u + al_g_r(50) : 40u + al_g_r(80));
+    p[P_SUS] = (int16_t)(plk ? 20u + al_g_r(50) : pad || lead ? 70u + al_g_r(50) : 60u + al_g_r(60));
     p[P_REL] = (int16_t)(pad ? 50u + al_g_r(60) : 12u + al_g_r(40));
     p[P_VOICE] = (int16_t)((bass && al_g_r(2)) || (lead && al_g_r(3) == 0u) ? V_LEGATO : V_POLY);
     p[P_GLIDE] = (int16_t)(p[P_VOICE] == V_LEGATO && al_g_r(2) ? 10u + al_g_r(40) : 0u);
