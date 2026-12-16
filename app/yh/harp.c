@@ -105,7 +105,7 @@ _Static_assert(HARP_NALL <= 128u, "HARP's sets: P_CVOI's byte");
 /* (CHRYSALITH, 2026-11-30) STD's sets after GUITAR's (the standard chords of Yehnah's CHORD mode: in the scale TRIAD, 7TH,
  * ADD9, SUS2, SUS4 over the degrees, then every key MAJ, MIN, 7, MAJ7, MIN7, POWER): table sets like DARK's, appended so
  * no saved set number moves */
-#define HARP_NSTD 12u
+#define HARP_NSTD 16u
 #define HARP_S0 (HARP_GT0 + GT_NSET)
 #define HARP_ISGT(set) ((set) >= HARP_GT0 && (set) < HARP_S0)
 static uint32_t gt_genre_set(uint32_t g)    /* family g's first style (0 .. GT_NSET - 1) */
@@ -193,10 +193,11 @@ static const harp_ch_t HARP_STD[HARP_NSTD][HARP_NCH] = {
     STD_DEG(SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2),   /* SUS2 */
     STD_DEG(SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4),   /* SUS4 */
     STD_ALL(MAJ), STD_ALL(MIN), STD_ALL(7), STD_ALL(MAJ7), STD_ALL(M7), STD_ALL(5),
-    STD_DEG(69, M69, M69, 69, 69, M69, DIM, 69, M69, M69, 69, 69)};   /* 6/9 (2026-12-16: the major 6/9 and the minor, TEMPER DYNAMIC) */
+    STD_DEG(69, M69, M69, 69, 69, M69, DIM, 69, M69, M69, 69, 69),   /* 6/9 (2026-12-16: the major 6/9 and the minor, TEMPER DYNAMIC) */
+    STD_ALL(69), STD_ALL(9), STD_ALL(6), STD_ALL(ADD9)};   /* ALL 6/9, ALL 9, ALL 6, ALL ADD9 (2026-12-16) */
 #undef HCH
 static const char *const HARP_STD_NAME[HARP_NSTD] = {"TRIAD", "7TH", "ADD9", "SUS2", "SUS4", "ALL MAJ", "ALL MIN", "ALL 7",
-                                                     "ALL MAJ7", "ALL MIN7", "ALL 5", "6/9"};
+                                                     "ALL MAJ7", "ALL MIN7", "ALL 5", "6/9", "ALL 6/9", "ALL 9", "ALL 6", "ALL ADD9"};
 /* USER's sets: each chord 14 bits (root 0..11, shape, bass ^ 15: a zeroed chord is C major with no bass), the RAM copy of
  * the flash object (upreset.c uch_*); zeroed at boot with the pool */
 #define HARP_UPOOL __attribute__((section(".pool")))

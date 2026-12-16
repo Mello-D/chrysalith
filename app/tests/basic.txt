@@ -215,16 +215,16 @@ expect kn2 38
 expect kn4 43
 expect kn14 31
 expect kn16 35
-# STD's sets (the standard chords of Yehnah's CHORD mode, after GUITAR's): one step back from HARP MAJ1 is 6/9 (2026-12-16); two more back,
+# STD's sets (the standard chords of Yehnah's CHORD mode, after GUITAR's): one step back from HARP MAJ1 is ALL ADD9 (2026-12-16); two more back,
 # ALL MIN7; three on, HARP MAJ1 again
 tap SEL
 wait 30
 turn K1 -1
 wait 30
-expect set 189
+expect set 193
 turn K1 -2
 wait 30
-expect set 187
+expect set 191
 turn K1 3
 wait 30
 expect set 0
