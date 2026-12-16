@@ -1078,7 +1078,7 @@ __attribute__((minsize)) static void al_fit(int16_t *p)
 }
 /* the TYPES (2026-12-11): what a roll may draw for a bass, a lead, a pad, keys, a pluck, an effect or an arp: the sources and processors it picks from, the amp envelope (ATK DEC SUS REL), the part's voice mode and the VOICES a roll draws (lo..hi). ANY (0) is the whole list. */
 typedef struct { uint8_t src[7], proc[7], env[4], mono, vlo, vhi; } al_ty_t;
-static const al_ty_t AL_TY[8] = {
+static const al_ty_t AL_TY[9] = {
     {{0}, {0}, {0, 0, 0, 0}, 0, 1, 4},
     {{ALM_SAW, ALM_SQUARE, ALM_SINE, ALM_MULTI, ALM_TRI, ALM_SAWS, ALM_SAWS}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_FILTER, ALM_LADDER}, {0, 70, 90, 25}, V_MONO, 1, 2},
     {{ALM_SAWS, ALM_VPS, ALM_SYNC, ALM_PULSE, ALM_SQUARE, ALM_FM, ALM_MULTI}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_PHASER, ALM_TUBE, ALM_FILTER, ALM_HIPASS}, {2, 70, 100, 35}, V_MONO, 1, 2},
@@ -1087,6 +1087,7 @@ static const al_ty_t AL_TY[8] = {
     {{ALM_SAW, ALM_SQUARE, ALM_TABLE, ALM_FM, ALM_PULSE, ALM_MULTI, ALM_SAWS}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_DRIVE}, {0, 72, 0, 45}, V_POLY, 1, 3},
     {{ALM_NOISE, ALM_VPS, ALM_SYNC, ALM_TABLE, ALM_SAWS, ALM_ADD, ALM_FM}, {ALM_CRUSH, ALM_FOLD, ALM_FORMANT, ALM_PHASER, ALM_FILTER, ALM_TUBE, ALM_LADDER}, {40, 100, 70, 100}, V_POLY, 1, 2},
     {{ALM_SAW, ALM_SQUARE, ALM_PULSE, ALM_SYNC, ALM_SAWS, ALM_SAW, ALM_MULTI}, {ALM_FILTER, ALM_LADDER, ALM_DRIVE, ALM_FILTER, ALM_HIPASS, ALM_LADDER, ALM_CRUSH}, {0, 50, 30, 20}, V_POLY, 1, 2},
+    {{ALM_NOISE, ALM_SINE, ALM_FM, ALM_SQUARE, ALM_TABLE, ALM_NOISE, ALM_VPS}, {ALM_CRUSH, ALM_FOLD, ALM_FILTER, ALM_HIPASS, ALM_DRIVE, ALM_FILTER, ALM_LADDER}, {0, 40, 0, 20}, V_POLY, 1, 2},   /* DRUM: a hit */
 };
 static uint32_t al_g_rng;
 __attribute__((minsize)) static uint32_t al_g_r(uint32_t n)                                    /* 0 .. n - 1 */
@@ -1359,7 +1360,7 @@ __attribute__((minsize)) static void al_gen(track_t *t)
     static const uint8_t PROCS[] = {ALM_FILTER, ALM_FILTER, ALM_FILTER, ALM_LADDER, ALM_LADDER, ALM_DRIVE, ALM_FOLD, ALM_TUBE, ALM_CRUSH, ALM_HIPASS, ALM_FORMANT, ALM_PHASER};
     int16_t *p = t->p;
     const uint32_t seed = (uint32_t)clamp(p[P_ALSD], 0, 32767) | (uint32_t)clamp(p[P_ALSH], 0, 32767) << 15, size = (uint32_t)clamp(p[P_ALSZ], 2, 8);
-    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 7u, mv = AL_MV(p);
+    const uint32_t ty = (uint32_t)fmx_get(p, FX_ALY) & 15u, mv = AL_MV(p);
     const al_ty_t *T = &AL_TY[ty];
     uint32_t ns, np, s, m[8], bus[8], join[8], i, guard;
     if (!seed)
@@ -1552,7 +1553,7 @@ uint32_t alloy_rnd(uint32_t n)                                      /* the roll'
  * next), mostly to what leaves the sound alone, one time in three or four to something heard; EQ and COMP kept to what does not change the level much. TUNING stays the user's */
 __attribute__((minsize)) static void gen_shared(int16_t *p, uint32_t ty, uint32_t ei)
 {
-    const uint32_t lead = ty == 2u, plk = ty == 4u || ty == 5u, bass = ty == 1u, own = ei == ENGI_ANALOG || ei == ENGI_PROPHET, drum = ei == ENGI_DRUM;
+    const uint32_t lead = ty == 2u, plk = ty == 4u || ty == 5u || ty == 8u, bass = ty == 1u, own = ei == ENGI_ANALOG || ei == ENGI_PROPHET, drum = ei == ENGI_DRUM;
     uint32_t i, s0;
     if (own) {                                                        /* (their own filter: the knobs the roll draws) */
         p[P_FTYPE] = p[P_FSLP] = p[P_FDRV] = p[P_VELF] = 0;
@@ -1617,6 +1618,20 @@ __attribute__((minsize)) static void gen_common(int16_t *p, uint32_t ty, uint32_
         p[P_CHOR] = (int16_t)(al_g_r(3) == 0u ? 20u + al_g_r(30) : 0u);
         p[P_DLY] = (int16_t)(al_g_r(4) == 0u ? 20u + al_g_r(25) : 0u);
         p[P_REV] = (int16_t)(al_g_r(2) ? 15u + al_g_r(30) : 0u);
+        return;
+    }
+    if (ty == 8u) {                                                   /* TYPE DRUM: a hit from any engine: no attack, a short decay, nothing held, poly, no glide */
+        p[P_ATK] = 0;
+        p[P_DEC] = (int16_t)(18u + al_g_r(45));
+        p[P_SUS] = 0;
+        p[P_REL] = (int16_t)(5u + al_g_r(25));
+        p[P_VOICE] = V_POLY;
+        p[P_GLIDE] = 0;
+        p[P_DRIFT] = 0;
+        p[P_DETUNE] = 40;
+        p[P_CHOR] = 0;
+        p[P_DLY] = (int16_t)(al_g_r(4) == 0u ? 20u + al_g_r(25) : 0u);
+        p[P_REV] = (int16_t)(al_g_r(2) ? 12u + al_g_r(30) : 0u);
         return;
     }
     p[P_ATK] = (int16_t)(pad ? 35u + al_g_r(65) : al_g_r(10));
@@ -1712,11 +1727,11 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
         p[b] = p[b + 1u] = p[b + 2u] = 0;
     }
     if (ei == ENGI_ANALOG)
-        gen_analog(p, (uint32_t)fmx_get(p, FX_ALY) & 7u);
+        gen_analog(p, (uint32_t)fmx_get(p, FX_ALY) & 15u);
     else
         gen_auto(p, e, KA), K = KA;
-    gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 7u, ei);
-    gen_shared(p, (uint32_t)fmx_get(p, FX_ALY) & 7u, ei);
+    gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 15u, ei);
+    gen_shared(p, (uint32_t)fmx_get(p, FX_ALY) & 15u, ei);
     if (ei == ENGI_DRUM)                                              /* hits: a route does nothing over a hit (the kit is the roll: play.c roll_new) */
         return;
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
@@ -1759,7 +1774,7 @@ __attribute__((minsize)) void alloy_roll(track_t *t)
     t->p[P_ALSH] = (int16_t)(((r * 2246822519u) ^ (r >> 11) ^ (plat_ticks24() * 40503u)) & 32767u);   /* (the seed's other 15 bits: 30 in all) */
     t->p[P_ALSZ] = (int16_t)(3u + (r >> 14) % 6u);
     {
-        const al_ty_t *T = &AL_TY[(uint32_t)fmx_get(t->p, FX_ALY) & 7u];
+        const al_ty_t *T = &AL_TY[(uint32_t)fmx_get(t->p, FX_ALY) & 15u];
         const uint32_t wt = (uint32_t)fmx_get(t->p, FX_ALWT);          /* (WEIGHT: LITE asks for three voices of a light sound, HEAVY one voice of the richest) */
         fmx_set(t->p, FX_ALV, wt == 1u ? 3 : wt == 2u ? 1 : (int32_t)(T->vlo + (r >> 20) % (T->vhi - T->vlo + 1u)));
     }

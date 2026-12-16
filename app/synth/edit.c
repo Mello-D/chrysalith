@@ -884,7 +884,7 @@ __attribute__((minsize)) void synth_edit_cols(uint32_t part, uint32_t sec, uint3
 __attribute__((minsize)) static void ed_gen_fm6(track_t *t)
 {
     static const uint8_t HAR[12] = {0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 12};
-    const uint32_t k = (uint32_t)(t - trk), ty = (uint32_t)fmx_get(t->p, FX_ALY) & 7u, plk = ty == 4u || ty == 5u, pad = ty == 3u;
+    const uint32_t k = (uint32_t)(t - trk), ty = (uint32_t)fmx_get(t->p, FX_ALY) & 15u, plk = ty == 4u || ty == 5u, pad = ty == 3u;
     uint8_t v[FP_SIZE + 1u];
     uint32_t car, n, f, alg;
     int32_t sl = t->p[P_E7];
@@ -991,7 +991,7 @@ __attribute__((minsize)) static void ed_roll_arp(uint32_t k)
 {
     const track_t *t = &trk[k];
     uint32_t r = ((uint32_t)t->p[P_ALSD] * 2654435761u) ^ ((uint32_t)t->p[P_ALSH] * 40503u);
-    const uint32_t ty = (uint32_t)fmx_get(t->p, FX_ALY) & 7u;
+    const uint32_t ty = (uint32_t)fmx_get(t->p, FX_ALY) & 15u;
     int16_t a[8];
     if (!t->p[P_ALSD] || (ty != 0u && ty != 7u))
         return;
@@ -1864,7 +1864,7 @@ __attribute__((minsize)) void synth_edit_roll_text(uint32_t part, uint32_t line,
         ed_cat(b, n, "ENGINE ");
         ed_cat(b, n, e->name);
         ed_cat(b, n, "  TYPE ");
-        ed_cat(b, n, track_desc_ix(t, ed_ix(VF(FX_ALY)))->names[fmx_get(t->p, FX_ALY) & 7]);
+        ed_cat(b, n, track_desc_ix(t, ed_ix(VF(FX_ALY)))->names[fmx_get(t->p, FX_ALY) % 9]);
         ed_cat(b, n, "  MOVE ");
         ed_cat(b, n, track_desc_ix(t, ed_ix(VF(FX_ALMV)))->names[fmx_get(t->p, FX_ALMV) % 10]);
     } else if (line == 1u) {
@@ -1968,16 +1968,16 @@ __attribute__((minsize)) int32_t synth_roll_prev(uint32_t part, uint32_t *inst) 
 __attribute__((minsize)) void synth_roll_save(uint32_t part, roll_snap_t *s)
 {
     const int16_t *p = trk[part % NTRK].p;
-    s->st = (uint32_t)fmx_get(p, FX_ALY) & 7u | (uint32_t)fmx_get(p, FX_ALMV) << 3 | (uint32_t)fmx_get(p, FX_ALMA) << 7 | (uint32_t)fmx_get(p, FX_ALEG) << 12 |
-            (uint32_t)fmx_get(p, FX_ALMD) << 17 | (uint32_t)fmx_get(p, FX_ALWT) << 19;
+    s->st = (uint32_t)fmx_get(p, FX_ALY) & 15u | (uint32_t)fmx_get(p, FX_ALMV) << 4 | (uint32_t)fmx_get(p, FX_ALMA) << 8 | (uint32_t)fmx_get(p, FX_ALEG) << 13 |
+            (uint32_t)fmx_get(p, FX_ALMD) << 18 | (uint32_t)fmx_get(p, FX_ALWT) << 20;
     s->sd = (uint16_t)p[P_ALSD], s->sh = (uint16_t)p[P_ALSH], s->sz = (uint8_t)p[P_ALSZ], s->v = (uint8_t)fmx_get(p, FX_ALV);
 }
 __attribute__((minsize)) void synth_roll_load(uint32_t part, const roll_snap_t *s, int seeds)   /* the settings back (a new instrument took them to their defaults); the seeds too, and what they build */
 {
     const uint32_t k = part % NTRK;
     int16_t *p = trk[k].p;
-    fmx_set(p, FX_ALY, (int32_t)(s->st & 7u)), fmx_set(p, FX_ALMV, (int32_t)(s->st >> 3 & 15u)), fmx_set(p, FX_ALMA, (int32_t)(s->st >> 7 & 31u));
-    fmx_set(p, FX_ALEG, (int32_t)(s->st >> 12 & 31u)), fmx_set(p, FX_ALMD, (int32_t)(s->st >> 17 & 3u)), fmx_set(p, FX_ALWT, (int32_t)(s->st >> 19 & 3u));
+    fmx_set(p, FX_ALY, (int32_t)(s->st & 15u)), fmx_set(p, FX_ALMV, (int32_t)(s->st >> 4 & 15u)), fmx_set(p, FX_ALMA, (int32_t)(s->st >> 8 & 31u));
+    fmx_set(p, FX_ALEG, (int32_t)(s->st >> 13 & 31u)), fmx_set(p, FX_ALMD, (int32_t)(s->st >> 18 & 3u)), fmx_set(p, FX_ALWT, (int32_t)(s->st >> 20 & 3u));
     if (!seeds)
         return;
     p[P_ALSZ] = s->sz;
