@@ -979,7 +979,7 @@ static void roll_new(uint32_t tr)
     uint32_t in = cur, i, n = 0, cand[IN_N];
     roll_snap_t st;
     for (i = 0; i < IN_N; i++)
-        if (inst_fits(ROLE(tr), i) && (ch == 1u && (synth_roll_type(tr) != 8u || i == IN_ALLOY || i == IN_MODAL || i == IN_KALIMBA || i == IN_ACID || i == IN_GUITAR || i == IN_DIGITAL || i == IN_OMNI || i == IN_WHEEL) || (ch >= 2u && in_name_eq(INSTS[i]->name, synth_roll_name(ch)))))
+        if (inst_fits(ROLE(tr), i) && (ch == 1u && (synth_roll_type(tr) != 8u || i == IN_ALLOY || i == IN_MODAL || i == IN_KALIMBA || i == IN_ACID || i == IN_GUITAR || i == IN_DIGITAL || i == IN_OMNI || i == IN_WHEEL || i == IN_VPS) || (ch >= 2u && in_name_eq(INSTS[i]->name, synth_roll_name(ch)))))
             cand[n++] = i;
     if (ch >= 1u && n)
         in = cand[ch == 1u ? ia_rng() % n : 0u];
