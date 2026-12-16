@@ -8,7 +8,7 @@ static const char *const N_FSLP[] = {"12dB", "24dB"};
 static const char *const N_OXW[] = {"SIN", "TRI", "SAW", "PULSE"};   /* OSC+ WAVE */
 static const char *const N_CRAT[] = {"OFF", "2:1", "4:1", "8:1", "20:1"};   /* COMP RATIO */
 static const char *const N_UPH[] = {"RANDOM", "ALIGNED", "EVEN"};   /* unison start phases */
-static const char *const N_TEMP[] = {"12-TET", "JUST", "PYTHAG", "MEANTONE", "WERCK 3", "RAST"};   /* TEMPERAMENT */
+static const char *const N_TEMP[] = {"12-TET", "JUST", "PYTHAG", "MEANTONE", "WERCK 3", "RAST", "DYNAMIC"};   /* TEMPERAMENT */
 static const char *const N_FXS[] = {"PHASER", "EQ", "COMP", "FLANGER"};   /* an insert slot's effect */
 static const char *const N_CINT[] = {"LIN", "SMOOTH"};
 /* (0.6.51) the LFO's RATE below 0: in time with the tempo, -1 the slowest (next to the slowest free rate) */

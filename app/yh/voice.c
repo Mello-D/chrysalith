@@ -1791,14 +1791,20 @@ static const int8_t TEMPER_OFF[5][12] = {
     {0, -4, -1, 2, -2, 1, -3, -1, -1, -2, 1, -3},
     {0, -2, -1, -1, -1, 0, -2, -1, -1, 0, -1, -2},
     {0, 0, 0, 0, -8, 0, 0, 0, 0, 0, 0, -8}};
+/* what the main loop sets for every part: the current chord's notes and key (RESONATOR), a count of chord changes
+ * (FREEZE takes the new chord), a 1/16 at the tempo (samples). Each core's layers read it through ly_gp[core]: the
+ * live one, or a chunk's copy for a part split over the cores (synth.c split_fx: its layers a chunk behind) */
+typedef struct {
+    uint8_t ch[6], chn, key, chgen, root;   /* (root: the chord's root, a pitch class: TEMPER DYNAMIC, voice.c; in what was padding) */
+    uint32_t six;
+} ly_gv_t;
+static volatile ly_gv_t ly_gl = {.six = 7350};        /* (90 BPM) */
 static int32_t temper_off(const track_t *t, int32_t pitch16)
 {
-    int32_t m = t->p[P_TEMPER], d;
-    if (m <= 0 || m > 5)
+    const int32_t m = t->p[P_TEMPER], r = m == 6 ? ly_gl.root : t->p[P_ROOT];   /* (DYNAMIC, 6: the JUST row from the sounding chord's root: every chord pure, its root at its 12-TET pitch) */
+    if (m <= 0 || m > 6)
         return 0;
-    d = ((pitch16 + 8) >> 4) - t->p[P_ROOT];
-    d %= 12;
-    return TEMPER_OFF[m - 1][d < 0 ? d + 12 : d];
+    return TEMPER_OFF[(m - 1) % 5][(((pitch16 + 8) >> 4) + 120 - r) % 12];   /* (6 % 5: the JUST row) */
 }
 /* (chord-harp fork) HARP / PROG's bend keys (seq.c harp_bend_k): the bend they hold (1/256 semitone), and where it is on
  * the way there (a short glide: ~1/12 of the way a block, ~30 ms) */

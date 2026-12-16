@@ -161,14 +161,6 @@ static int16_t ly_echo[NTRK][2][LY_EN] LY_POOL;
 static int16_t ly_ring[NTRK][LY_HN] LY_POOL;
 static int16_t ly_pat[LY_NPAT][LY_PN] LY_POOL;     /* the pattern buffers, a pool (ly_pat_plan) */
 static uint8_t ly_pslot[NTRK];                       /* each part's pattern buffer: 0 none, else ly_pat[n - 1] */
-/* what the main loop sets for every part: the current chord's notes and key (RESONATOR), a count of chord changes
- * (FREEZE takes the new chord), a 1/16 at the tempo (samples). Each core's layers read it through ly_gp[core]: the
- * live one, or a chunk's copy for a part split over the cores (synth.c split_fx: its layers a chunk behind) */
-typedef struct {
-    uint8_t ch[6], chn, key, chgen;
-    uint32_t six;
-} ly_gv_t;
-static volatile ly_gv_t ly_gl = {.six = 7350};        /* (90 BPM) */
 static const volatile ly_gv_t *ly_gp[2] = {&ly_gl, &ly_gl};
 uint32_t plat_core(void);
 #define LYG (ly_gp[YH_FAR(plat_core)() & 1u])
@@ -331,6 +323,7 @@ void synth_chord_tune(uint32_t chord_id, uint32_t root)   /* the resonators' not
     ly_gl.chn = (uint8_t)n;
     ly_gl.key = (uint8_t)(root % 12u);
     ly_gl.chgen++;
+    ly_gl.root = (uint8_t)(synth_chord_root(chord_id, root) % 12u);   /* (TEMPER DYNAMIC follows the chord) */
 }
 
 /* a part's settings from the main loop, as one chunk had them (synth.c split_fx: the split part's layers run a

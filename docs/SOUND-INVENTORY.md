@@ -39,7 +39,7 @@ my judgment, for the user to reorder.
 | --- | --- |
 | poly / mono / legato, priority, portamento | **HAVE**: POLY MONO LEG, PRIO (last, low, high), GLIDE with RATE or TIME; 8 voices a track |
 | velocity curve | HAVE (GLO: CURVE, FIXED) |
-| microtuning, per-note tuning | **PARTIAL, DONE 2026-12-04**: TEMPER (12-TET JUST PYTHAG MEANTONE WERCK 3 RAST) on the part, tonic = SCL ROOT, 6.25 ct steps; no user tables |
+| microtuning, per-note tuning | **PARTIAL, DONE 2026-12-04**: TEMPER (12-TET JUST PYTHAG MEANTONE WERCK 3 RAST DYNAMIC) on the part, tonic = SCL ROOT, 6.25 ct steps; no user tables. DYNAMIC (2026-12-16): the JUST row measured from the sounding chord root instead of the key, so every chord is pure (follows synth_chord_tune) |
 | tempo sync | HAVE (LFO, delay, arp, slicer) |
 
 ## Effects
