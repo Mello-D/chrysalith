@@ -218,12 +218,14 @@ expect erow 4
 shot glo-grid.png
 tap HOME
 
-# ARP as the same grid (2026-12-15): two rows (ARP, FEEL); K1 the row (round), K2 along it, K3 the value
+# ARP as the same grid (2026-12-15): three rows (ARP, FEEL, GROOVE: 2026-12-16); K1 the row (round), K2 along it, K3 the value
 tap ARP
 wait 30
 expect erow 0
 turn K1 1
 expect erow 1
+turn K1 1
+expect erow 2
 turn K1 1
 expect erow 0
 turn K2 9

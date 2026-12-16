@@ -515,12 +515,15 @@ CHORDS track), K2 **ROOT** moves it to any key, K3 **KEYS** is the selected trac
 
 ![ARP](img/arp.png)
 
-Two rows, walked with K1 (K2 along the row, K3 the value). The selected track's arpeggiator, the preset's until you turn it.
+Three rows, walked with K1 (K2 along the row, K3 the value). The selected track's arpeggiator, the preset's until you turn it.
 
 | Row | 1st | 2nd | 3rd | 4th |
 | --- | --- | --- | --- | --- |
 | **ARP** | MODE | RATE | OCTAVES | GATE |
 | **FEEL** | SWING | CHANCE | HOLD | ORDER |
+| **GROOVE** | ACCENT | EVERY | RATCHET | RATCH % |
+
+RATE runs from 4 bars down to 1/64 (1/32T and 1/64 are the fastest). On GROOVE, ACCENT plays every EVERY-th step (2, 3, 4 or 8) as played and the other steps softer by that amount (OFF at 0). RATCHET splits a step into 2, 3 or 4 hits of the same note, each a little softer; RATCH % is how many steps get it. CHORD mode does not ratchet.
 
 ![ARP FEEL](img/arp-feel.png)
 

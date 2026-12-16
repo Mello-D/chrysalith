@@ -1438,11 +1438,33 @@ static void arp_text(uint32_t tr, uint32_t pg, uint32_t k, char *w, int32_t *bar
     const uint8_t *a = set.arp[tr % NT];
     w[0] = 0;
     *bar = -1;
-    if (pg == 0u) {
+    if (pg == 2u) {                                   /* GROOVE (arp.c AX_*) */
+        static const char *const RN[4] = {"OFF", "2 HITS", "3 HITS", "4 HITS"};
+        if (k == 0u) {
+            uint32_t v = AX_GET(a[SYN_ARP_ORDER], 1, 15u);
+            if (!v)
+                text_cat(w, "OFF");
+            else {
+                int_text((int32_t)(v * 100u / 15u), w);
+                text_cat(w, "%");
+                *bar = (int32_t)(v * 127u / 15u);
+            }
+        } else if (k == 1u) {
+            int_text(ARP_EVERY[AX_GET(a[SYN_ARP_ORDER], 5, 3u)], w);
+            text_cat(w, " STEPS");
+        } else if (k == 2u)
+            text_cat(w, RN[AX_GET(a[SYN_ARP_HOLD], 1, 3u)]);
+        else {
+            uint32_t v = 8u - AX_GET(a[SYN_ARP_HOLD], 3, 7u);
+            int_text((int32_t)(v * 100u / 8u), w);
+            text_cat(w, "%");
+            *bar = (int32_t)(v * 127u / 8u);
+        }
+    } else if (pg == 0u) {
         if (k == 0u)
             text_cat(w, ROLE(tr) == CR_DRUMS ? "- (DRUMS)" : ARP_MODE_N[arp_mode_at(a[SYN_ARP_MODE])]);
         else if (k == 1u)
-            text_cat(w, ARP_RATE_N[a[SYN_ARP_RATE] % 13u]);
+            text_cat(w, ARP_RATE_N[a[SYN_ARP_RATE] % ARP_NRATE]);
         else if (k == 2u) {
             int_text(a[SYN_ARP_OCT], w);              /* (the card's name says OCTAVES; "2 OCTAVES" was clipped) */
         } else {
@@ -1460,15 +1482,16 @@ static void arp_text(uint32_t tr, uint32_t pg, uint32_t k, char *w, int32_t *bar
             text_cat(w, "%");
             *bar = a[SYN_ARP_PROB];
         } else if (k == 2u)
-            text_cat(w, a[SYN_ARP_HOLD] ? "ON" : "OFF");
+            text_cat(w, a[SYN_ARP_HOLD] & 1u ? "ON" : "OFF");
         else
-            text_cat(w, a[SYN_ARP_ORDER] ? "PLAYED" : "PITCH");
+            text_cat(w, a[SYN_ARP_ORDER] & 1u ? "PLAYED" : "PITCH");
     }
 }
-static const char *const ARP_KNOB_N[2][4] = {{"MODE", "RATE", "OCTAVES", "GATE"}, {"SWING", "CHANCE", "HOLD", "ORDER"}};
-static const char *const AROW_N[2] = {"ARP", "FEEL"};   /* ARP's rows (the user, 2026-11-29: a section of settings is one
+static const char *const ARP_KNOB_N[3][4] = {{"MODE", "RATE", "OCTAVES", "GATE"}, {"SWING", "CHANCE", "HOLD", "ORDER"},
+                                             {"ACCENT", "EVERY", "RATCHET", "RATCH %"}};
+static const char *const AROW_N[3] = {"ARP", "FEEL", "GROOVE"};   /* ARP's rows (the user, 2026-11-29: a section of settings is one
                                                          * page of rows, as GLO; SELECT the row lit) */
-#define NAROW 2u
+#define NAROW 3u
 
 /* K1..K4 on an ARP page: a choice a detent; GATE, CHANCE 4 a detent, SWING 2 */
 static void arp_knob(uint32_t tr, uint32_t pg, uint32_t k, int32_t e)
@@ -1476,11 +1499,20 @@ static void arp_knob(uint32_t tr, uint32_t pg, uint32_t k, int32_t e)
     uint8_t *a = set.arp[tr % NT];
     char w[24];
     int32_t bar, d = e > 0 ? 1 : -1;
-    if (pg == 0u) {
+    if (pg == 2u) {
+        if (k == 0u)
+            AX_PUT(a[SYN_ARP_ORDER], 1, 15u, clamp((int32_t)AX_GET(a[SYN_ARP_ORDER], 1, 15u) + e, 0, 15));
+        else if (k == 1u)
+            AX_PUT(a[SYN_ARP_ORDER], 5, 3u, wrapn(AX_GET(a[SYN_ARP_ORDER], 5, 3u), d, 4u));
+        else if (k == 2u)
+            AX_PUT(a[SYN_ARP_HOLD], 1, 3u, wrapn(AX_GET(a[SYN_ARP_HOLD], 1, 3u), d, 4u));
+        else
+            AX_PUT(a[SYN_ARP_HOLD], 3, 7u, clamp((int32_t)AX_GET(a[SYN_ARP_HOLD], 3, 7u) - e, 0, 7));
+    } else if (pg == 0u) {
         if (k == 0u)
             a[SYN_ARP_MODE] = ARP_MODES[wrapn(arp_mode_at(a[SYN_ARP_MODE]), d, ARP_NMODES)];
         else if (k == 1u)
-            a[SYN_ARP_RATE] = ARP_RATES[wrapn(arp_rate_at(a[SYN_ARP_RATE]), d, 13u)];
+            a[SYN_ARP_RATE] = ARP_RATES[wrapn(arp_rate_at(a[SYN_ARP_RATE]), d, ARP_NRATE)];
         else if (k == 2u)
             a[SYN_ARP_OCT] = (uint8_t)(1u + wrapn(a[SYN_ARP_OCT] - 1u, d, 4u));
         else
@@ -1491,14 +1523,14 @@ static void arp_knob(uint32_t tr, uint32_t pg, uint32_t k, int32_t e)
         else if (k == 1u)
             a[SYN_ARP_PROB] = (uint8_t)clamp(a[SYN_ARP_PROB] + 4 * e, 0, 127);
         else if (k == 2u)
-            a[SYN_ARP_HOLD] = (uint8_t)!a[SYN_ARP_HOLD];
+            a[SYN_ARP_HOLD] ^= 1u;
         else
-            a[SYN_ARP_ORDER] = (uint8_t)!a[SYN_ARP_ORDER];
+            a[SYN_ARP_ORDER] ^= 1u;
     }
     set_dirty = 1;
     arp_set(tr, a, snd[tr % NT].arp_pat, snd[tr % NT].arp_more);
     arp_text(tr, pg, k, w, &bar);
-    app_say(ARP_KNOB_N[pg & 1u][k & 3u], w);
+    app_say(ARP_KNOB_N[pg % NAROW][k & 3u], w);
 }
 
 static void arp_say(uint32_t tr)                  /* the lit setting: its label and word */
@@ -1506,7 +1538,7 @@ static void arp_say(uint32_t tr)                  /* the lit setting: its label 
     char w[24];
     int32_t bar;
     arp_text(tr, ui.arow, ui.gd_c, w, &bar);
-    app_say(ARP_KNOB_N[ui.arow & 1u][ui.gd_c & 3u], w);
+    app_say(ARP_KNOB_N[ui.arow % NAROW][ui.gd_c & 3u], w);
 }
 
 /* GLO (the user, 2026-11-29: one page, was GLO SPACE MENU): rows of four as EDIT's, SELECT the row lit, K1..K4 its

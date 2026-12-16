@@ -14,8 +14,18 @@
 enum { AM_OFF, AM_UP, AM_DN, AM_UPDN, AM_RND, AM_ORD, AM_REPEAT, AM_DNUP, AM_UP8, AM_CONV, AM_DIVG, AM_PINKY,
        AM_THUMB, AM_WALK, AM_CHORD, AM_TRNS, AM_SKIP, AM_HOLD, AM_TURING, AM_NMODES };   /* (Yehnah's seq.c AM_*: its
                                                          * strum modes, STRDN .. FAST, play as UP; no preset sets one) */
-/* RATE (Yehnah's N_ADIV) in the sequencer's ticks, 48 a 1/16: 1/4 1/8 1/16 1/32 8T 16T 1/2 1/1 2BAR 4BAR 1/4D 1/8D 1/16D */
-static const uint16_t ARP_TICKS[13] = {192, 96, 48, 24, 64, 32, 384, 768, 1536, 3072, 288, 144, 72};
+/* RATE (Yehnah's N_ADIV, then ours: 13, 14) in the sequencer's ticks, 48 a 1/16: 1/4 1/8 1/16 1/32 8T 16T 1/2 1/1 2BAR
+ * 4BAR 1/4D 1/8D 1/16D, 1/32T 1/64 */
+#define ARP_NRATE 15u
+static const uint16_t ARP_TICKS[ARP_NRATE] = {192, 96, 48, 24, 64, 32, 384, 768, 1536, 3072, 288, 144, 72, 16, 12};
+
+/* (2026-12-16) the GROOVE row's four settings live in the spare bits of the HOLD and ORDER bytes (the settings record keeps
+ * its size: a saved project still loads, its groove off): HOLD bit 0 the latch, bits 1-2 the RATCHET (off, 2, 3, 4 a step),
+ * bits 3-5 the ratchet's CHANCE (stored 7 less: 0 is 100%); ORDER bit 0 the order, bits 1-4 the ACCENT (0 off .. 15), bits
+ * 5-6 the accent's EVERY (2 3 4 8 steps) */
+#define AX_GET(b, sh, m) ((uint32_t)((b) >> (sh)) & (m))
+#define AX_PUT(b, sh, m, v) ((b) = (uint8_t)(((b) & ~((m) << (sh))) | (((uint32_t)(v) & (m)) << (sh))))
+static const uint8_t ARP_EVERY[4] = {2, 3, 4, 8};
 
 typedef struct {
     uint8_t mode, rate, oct, gate, swing, prob, hold, order;   /* the preset's (synth_part_arp), 0 mode: no arp */
@@ -24,6 +34,8 @@ typedef struct {
     uint8_t vel;                         /* the last played note's velocity: the arp's */
     uint8_t note, ch[3];                 /* sounding: the arp's note, CHORD's others */
     uint8_t walk;                        /* WALK's place, HOLD's steps held */
+    uint8_t rn, rvel, rnt;               /* a ratchet's hits left, their velocity, the note to sound again (the GROOVE row is
+                                          * read from set.arp: AX_*; CHORD does not ratchet) */
     uint16_t tm_reg;                     /* TURNG's register */
     uint8_t tm_on;
     uint32_t pos, idx, off;              /* samples into its step (0xFFFFFFF: fire now), the steps, its gate's samples left */
@@ -72,15 +84,17 @@ static void arp_set(uint32_t tr, const uint8_t *p, uint32_t pat, uint32_t more)
             a->nheld = a->phys = 0;
     }
     a->mode = m;
-    a->rate = (uint8_t)clamp(p[SYN_ARP_RATE], 0, 12);
+    a->rate = (uint8_t)clamp(p[SYN_ARP_RATE], 0, (int32_t)ARP_NRATE - 1);
     a->oct = (uint8_t)clamp(p[SYN_ARP_OCT], 1, 4);
     a->gate = (uint8_t)clamp(p[SYN_ARP_GATE], 1, 127);
     a->swing = (uint8_t)clamp(p[SYN_ARP_SWING], 0, 100);
     a->prob = (uint8_t)clamp(p[SYN_ARP_PROB], 0, 127);
-    if (a->hold && !p[SYN_ARP_HOLD] && !a->phys)   /* HOLD turned off with no key down: the latched notes go */
+    if (a->hold && !(p[SYN_ARP_HOLD] & 1u) && !a->phys)   /* HOLD turned off with no key down: the latched notes go */
         a->nheld = 0;
-    a->hold = (uint8_t)(p[SYN_ARP_HOLD] != 0);
-    a->order = (uint8_t)(p[SYN_ARP_ORDER] != 0);
+    a->hold = (uint8_t)(p[SYN_ARP_HOLD] & 1u);
+    a->order = (uint8_t)(p[SYN_ARP_ORDER] & 1u);
+    if (!AX_GET(p[SYN_ARP_HOLD], 1, 3u))
+        a->rn = 0;
     a->pat = (uint8_t)(pat % 8u);
     a->more = (uint8_t)(more > 2u ? 2u : more);
     plat_unlock(f);
@@ -98,9 +112,9 @@ static const char *const ARP_MODE_N[] = {"OFF", "UP", "DOWN", "UP-DOWN", "DOWN-U
                                          "TURING"};
 #define ARP_NMODES (sizeof ARP_MODES)
 /* RATE, slow to fast (ARP_TICKS' indices), and its names */
-static const uint8_t ARP_RATES[13] = {9, 8, 7, 6, 10, 0, 4, 11, 1, 5, 12, 2, 3};
-static const char *const ARP_RATE_N[13] = {"1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T", "1/2", "1/1", "2 BARS",
-                                           "4 BARS", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED"};
+static const uint8_t ARP_RATES[ARP_NRATE] = {9, 8, 7, 6, 10, 0, 4, 11, 1, 5, 12, 2, 3, 13, 14};
+static const char *const ARP_RATE_N[ARP_NRATE] = {"1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T", "1/2", "1/1", "2 BARS",
+                                                  "4 BARS", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED", "1/32T", "1/64"};
 
 static uint32_t arp_mode_at(uint32_t m)          /* a MODE's place in ARP_MODES (one not there: UP's) */
 {
@@ -113,7 +127,7 @@ static uint32_t arp_mode_at(uint32_t m)          /* a MODE's place in ARP_MODES 
 static uint32_t arp_rate_at(uint32_t r)
 {
     uint32_t i;
-    for (i = 0; i < 13u; i++)
+    for (i = 0; i < ARP_NRATE; i++)
         if (ARP_RATES[i] == r)
             return i;
     return 11u;
@@ -121,9 +135,9 @@ static uint32_t arp_rate_at(uint32_t r)
 
 static int arp_ok(const uint8_t *p)              /* (settings_ok) */
 {
-    return p[SYN_ARP_MODE] < AM_NMODES && p[SYN_ARP_RATE] < 13u && p[SYN_ARP_OCT] >= 1u && p[SYN_ARP_OCT] <= 4u &&
+    return p[SYN_ARP_MODE] < AM_NMODES && p[SYN_ARP_RATE] < ARP_NRATE && p[SYN_ARP_OCT] >= 1u && p[SYN_ARP_OCT] <= 4u &&
            p[SYN_ARP_GATE] >= 1u && p[SYN_ARP_GATE] <= 127u && p[SYN_ARP_SWING] <= 100u && p[SYN_ARP_PROB] <= 127u &&
-           p[SYN_ARP_HOLD] <= 1u && p[SYN_ARP_ORDER] <= 1u;
+           p[SYN_ARP_HOLD] < 64u && p[SYN_ARP_ORDER] < 128u;
 }
 
 /* a preset newly chosen (its stamp not the one taken): its arp into the track's (a mode the page lacks: UP; a preset
@@ -267,11 +281,35 @@ static uint32_t arp_pick(arp_t *a, uint32_t m, uint32_t *list, uint32_t len)
     }
 }
 
+/* RATCHET: the step just sounded split into 2..4 hits (the same note, each a little softer), a step by CHANCE */
+static void arp_ratchet(uint32_t tr, uint32_t vel)
+{
+    arp_t *a = &arp[tr % NT];
+    const uint8_t *g = set.arp[tr % NT];
+    a->rn = 0;
+    if (!AX_GET(g[SYN_ARP_HOLD], 1, 3u) || (arp_rng() & 7u) < AX_GET(g[SYN_ARP_HOLD], 3, 7u))
+        return;
+    a->rn = (uint8_t)AX_GET(g[SYN_ARP_HOLD], 1, 3u);
+    a->rvel = (uint8_t)vel;
+    a->rnt = a->note;
+}
+
+static void arp_retrig(uint32_t tr, uint32_t rper)   /* (the audio interrupt) the next hit of a ratchet */
+{
+    arp_t *a = &arp[tr % NT];
+    arp_silence(tr);
+    a->rvel = (uint8_t)(a->rvel * 7u / 8u ? a->rvel * 7u / 8u : 1u);
+    a->rn--;
+    a->off = rper * a->gate / 128u;
+    a->note = a->rnt;
+    arp_sound_on(tr, a->note, a->rvel);
+}
+
 /* a step (Yehnah's arp_fire): the note list (held, sorted unless ORDER is PLAY, over OCT octaves), the note picked */
 static void arp_fire(uint32_t tr, uint32_t period)
 {
     arp_t *a = &arp[tr % NT];
-    uint32_t list[64], len = 0, cnt = 0, i, j, o, m = arp_mode(a), oct = a->oct + a->more;
+    uint32_t list[64], len = 0, cnt = 0, i, j, o, m = arp_mode(a), oct = a->oct + a->more, vel;
     if (m == AM_HOLD && a->note && a->walk && a->walk <= 2u) {   /* HOLD: this step the note held */
         a->walk--;
         return;
@@ -298,6 +336,12 @@ static void arp_fire(uint32_t tr, uint32_t period)
     if (!len)
         return;
     a->idx++;
+    a->rn = 0;
+    vel = a->vel;                                /* ACCENT: every EVERY-th step as played, the others softer */
+    if (AX_GET(set.arp[tr % NT][SYN_ARP_ORDER], 1, 15u) && a->idx % ARP_EVERY[AX_GET(set.arp[tr % NT][SYN_ARP_ORDER], 5, 3u)])
+        vel = vel * (100u - 5u * AX_GET(set.arp[tr % NT][SYN_ARP_ORDER], 1, 15u)) / 100u;
+    if (!vel)
+        vel = 1;
     j = m == AM_TURING ? arp_turing(a, len) : m == AM_CHORD ? 0u : arp_pick(a, m, list, len);
     if (j >= len)
         j = len - 1u;
@@ -317,12 +361,15 @@ static void arp_fire(uint32_t tr, uint32_t period)
                 a->note = (uint8_t)nt;
             else
                 a->ch[i - 1u] = (uint8_t)nt;
-            arp_sound_on(tr, nt, a->vel);
+            arp_sound_on(tr, nt, vel);
         }
         return;
     }
     a->note = (uint8_t)clamp((int32_t)list[j], 1, 127);
-    arp_sound_on(tr, a->note, a->vel);
+    arp_sound_on(tr, a->note, vel);
+    arp_ratchet(tr, vel);
+    if (a->rn)
+        a->off = period / (1u + AX_GET(set.arp[tr % NT][SYN_ARP_HOLD], 1, 3u)) * a->gate / 128u;
 }
 
 /* (the audio interrupt, each slice of n frames) every arp's gate and steps (Yehnah's arp_step) */
@@ -340,13 +387,19 @@ static void arp_render(uint32_t n)
                 a->off -= n;
         }
         if (!arp_on(tr) || !a->nheld) {
+            a->rn = 0;
             if (a->note)
                 arp_silence(tr);
             continue;
         }
-        period = ticks_samples(ARP_TICKS[a->rate % 13u]);
+        period = ticks_samples(ARP_TICKS[a->rate % ARP_NRATE]);
         sw = (int32_t)a->swing * (int32_t)period / 250;
         a->pos += n;
+        if (a->rn && a->pos < 0xFFFFFFFu) {      /* a ratchet's next hit: the hits at a step's equal parts */
+            const uint32_t nh = 1u + AX_GET(set.arp[tr][SYN_ARP_HOLD], 1, 3u), rper = period / nh;
+            if (a->pos >= (nh - a->rn) * rper)
+                arp_retrig(tr, rper);
+        }
         if (a->pos < period + (uint32_t)((a->idx & 1u) ? sw : -sw) && a->pos != 0xFFFFFFFu + n)
             continue;
         a->pos = 0;
