@@ -1732,6 +1732,17 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
         gen_auto(p, e, KA), K = KA;
     gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 15u, ei);
     gen_shared(p, (uint32_t)fmx_get(p, FX_ALY) & 15u, ei);
+    if ((fmx_get(p, FX_ALY) & 15) == 8 && (ei == ENGI_STRINGS || ei == ENGI_LOFI)) {   /* TYPE PERC on the engines that held a note: the low-pass closed, ENV 2 (a short decay) opening it on each note: a hit's bright start */
+        p[P_E0 + K[0]] = (int16_t)(15u + al_g_r(35));
+        p[P_E0 + K[1]] = (int16_t)(20u + al_g_r(50));
+        p[P_EN2_ATK] = 0;
+        p[P_EN2_DEC] = (int16_t)(20u + al_g_r(35));
+        p[P_EN2_SUS] = 0;
+        p[P_M5SRC + 9] = 18;
+        p[P_M5SRC + 10] = (int16_t)(12u + K[0]);
+        p[P_M5SRC + 11] = (int16_t)(70u + al_g_r(55));
+        return;
+    }
     if (ei == ENGI_DRUM)                                              /* hits: a route does nothing over a hit (the kit is the roll: play.c roll_new) */
         return;
     if (ar == 1)                                                      /* AMOUNT 0: no motion */
