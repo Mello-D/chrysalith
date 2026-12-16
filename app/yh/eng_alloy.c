@@ -1659,9 +1659,12 @@ static int gen_lab(const char *l, const char *w)   /* the label l has the word w
 }
 /* the other engines (no table of their own): the knob that means cutoff, resonance, the first two others and drive by their labels; every knob but a level
  * drawn over its range (now and then near the preset's), so an engine rolls with nothing written for it */
-__attribute__((minsize)) static void gen_auto(int16_t *p, const engine_t *e, uint8_t *K)
+/* (2026-12-16) knob ranges the host rolls showed took the level out (100 rolls each: a third of the rolls with the knob in the range were 10 dB under the engine's median, against
+ * under a tenth elsewhere): the engine, the knob (P_E0 + n) and the range kept to */
+static const struct { uint8_t eng, k, lo, hi; } GEN_R[] = {{ENGI_MINI, 0, 0, 85}, {ENGI_MINI, 1, 50, 127}, {ENGI_VPS, 7, 20, 127}};
+__attribute__((minsize)) static void gen_auto(int16_t *p, const engine_t *e, uint8_t *K, uint32_t ei)
 {
-    uint32_t i, o = 0;
+    uint32_t i, o = 0, j;
     K[0] = K[1] = K[4] = 0xFFu;
     K[2] = K[3] = 0xFFu;
     for (i = 0; i < 8u; i++) {
@@ -1679,6 +1682,9 @@ __attribute__((minsize)) static void gen_auto(int16_t *p, const engine_t *e, uin
             p[P_E0 + i] = (int16_t)(lo + (int32_t)al_g_r((uint32_t)(hi - lo + 1)));
             continue;
         }
+        for (j = 0; j < sizeof GEN_R / sizeof GEN_R[0]; j++)
+            if (GEN_R[j].eng == ei && GEN_R[j].k == i)
+                lo = lo > GEN_R[j].lo ? lo : GEN_R[j].lo, hi = hi < GEN_R[j].hi ? hi : GEN_R[j].hi;
         if (gen_lab(l, "TUNE") || gen_lab(l, "PITCH") || gen_lab(l, "RATIO"))   /* (what moves the pitch: the middle third) */
             lo += (hi - lo) / 3, hi -= (hi - lo) / 2;
         if (gen_lab(l, "CUT") || gen_lab(l, "BRI") || gen_lab(l, "TONE"))
@@ -1741,7 +1747,7 @@ __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
     if (ei == ENGI_ANALOG)
         gen_analog(p, (uint32_t)fmx_get(p, FX_ALY) & 15u);
     else
-        gen_auto(p, e, KA), K = KA;
+        gen_auto(p, e, KA, ei), K = KA;
     gen_common(p, (uint32_t)fmx_get(p, FX_ALY) & 15u, ei);
     gen_shared(p, (uint32_t)fmx_get(p, FX_ALY) & 15u, ei);
     if (ei == ENGI_DRUM)                                              /* hits: a route does nothing over a hit (the kit is the roll: play.c roll_new) */
