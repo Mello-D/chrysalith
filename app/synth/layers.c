@@ -317,13 +317,16 @@ void synth_juno_chorus(uint32_t part, uint32_t m)
 void synth_chord_tune(uint32_t chord_id, uint32_t root)   /* the resonators' notes */
 {
     uint8_t nt[6];
-    uint32_t i, n = synth_chord_notes(chord_id, root, nt);
+    uint32_t i, pc, n = synth_chord_notes(chord_id, root, nt);
     for (i = 0; i < n; i++)
         ly_gl.ch[i] = nt[i];
     ly_gl.chn = (uint8_t)n;
     ly_gl.key = (uint8_t)(root % 12u);
     ly_gl.chgen++;
     ly_gl.root = (uint8_t)(synth_chord_root(chord_id, root) % 12u);   /* (TEMPER DYNAMIC follows the chord) */
+    for (i = 0, pc = 0; i < n; i++)
+        pc |= 1u << (nt[i] + 120u - ly_gl.root) % 12u;
+    ly_gl.pcs = (uint16_t)pc;
 }
 
 /* a part's settings from the main loop, as one chunk had them (synth.c split_fx: the split part's layers run a

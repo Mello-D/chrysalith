@@ -1796,15 +1796,20 @@ static const int8_t TEMPER_OFF[5][12] = {
  * live one, or a chunk's copy for a part split over the cores (synth.c split_fx: its layers a chunk behind) */
 typedef struct {
     uint8_t ch[6], chn, key, chgen, root;   /* (root: the chord's root, a pitch class: TEMPER DYNAMIC, voice.c; in what was padding) */
+    uint16_t pcs;                           /* (its notes' pitch classes above the root, a bit each: DYNAMIC's 6th; the padding again) */
     uint32_t six;
 } ly_gv_t;
 static volatile ly_gv_t ly_gl = {.six = 7350};        /* (90 BPM) */
 static int32_t temper_off(const track_t *t, int32_t pitch16)
 {
     const int32_t m = t->p[P_TEMPER], r = m == 6 ? ly_gl.root : t->p[P_ROOT];   /* (DYNAMIC, 6: the JUST row from the sounding chord's root: every chord pure, its root at its 12-TET pitch) */
+    int32_t d;
     if (m <= 0 || m > 6)
         return 0;
-    return TEMPER_OFF[(m - 1) % 5][(((pitch16 + 8) >> 4) + 120 - r) % 12];   /* (6 % 5: the JUST row) */
+    d = (((pitch16 + 8) >> 4) + 120 - r) % 12;
+    if (m == 6 && d == 9 && (ly_gl.pcs & 0x84u) == 0x84u)    /* DYNAMIC: a 6th over a 5th and a 9th is the 5th's whole tone up, 9:8 (Pythagorean, 27:16 = +1 step), not the pure 5:3 */
+        return 1;
+    return TEMPER_OFF[(m - 1) % 5][d];   /* (6 % 5: the JUST row) */
 }
 /* (chord-harp fork) HARP / PROG's bend keys (seq.c harp_bend_k): the bend they hold (1/256 semitone), and where it is on
  * the way there (a short glide: ~1/12 of the way a block, ~30 ms) */
