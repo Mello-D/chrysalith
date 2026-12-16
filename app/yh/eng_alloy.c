@@ -1120,8 +1120,8 @@ __attribute__((minsize)) static void al_g_set(int16_t *p, uint32_t s, uint32_t m
         if (v[3] == 1 || v[3] == 2)
             v[0] = 20 + (int32_t)al_g_r(55);
     }
-    if ((m == ALM_LADDER || (m == ALM_FILTER && v[3] == 0)) && al_g_r(4) == 0u)   /* (2026-12-15: a low-pass now and then starts nearly closed, and al_g_move opens it with an envelope: a burst, a wah or a swell) */
-        v[0] = 5 + (int32_t)al_g_r(30);
+    if ((m == ALM_LADDER || (m == ALM_FILTER && v[3] == 0)) && al_g_r(6) == 0u)   /* (2026-12-15: a low-pass now and then starts nearly closed, and al_g_move opens it with an envelope: a burst, a wah or a swell; 2026-12-16: one in six, not nearly shut: the host rolls with it were the quietest) */
+        v[0] = 15 + (int32_t)al_g_r(30);
     {
     const int32_t a = AL_SRC(m) && s != 0u ? 35 + (int32_t)al_g_r(93) : v[0];
     fmx_set(p, AL_FLD(s, ALF_MOD), (int32_t)m);
@@ -1156,7 +1156,7 @@ __attribute__((minsize)) static void al_g_c(uint32_t mv, uint32_t d, uint32_t t,
         return;
     src = l && (!e || al_g_r(2)) ? (al_g_r(3) ? 1u : 15u) : ES[al_g_r(6)];
     a = a * sc / 100;
-    al_g_add(src, d, t, (src == 1u || src == 15u ? al_g_r(2) : al_g_r(4) == 0u) ? -a : a);
+    al_g_add(src, d, t, (src == 1u || src == 15u ? al_g_r(2) : d == 0xFFu && al_g_r(4) == 0u) ? -a : a);   /* (2026-12-16: an envelope or velocity route to a slot knob (a cutoff) is no longer turned down: the velocity closing a filter was the roll gone silent) */
 }
 #define AL_MV(p) (fmx_get(p, FX_ALMA) != 1 ? (uint32_t)fmx_get(p, FX_ALMV) % 10u : 0u)   /* the kind of motion asked for; AMOUNT 0 (stored 1) asks for none */
 /* MOVE (2026-12-16): the kind of motion a roll is asked for. Per kind: the LFOs' rate range and waves (a bit each of SIN TRI SAW SQR S&H), a low-pass starting closed (base, range) with a resonance, ENV 2's attack and decay ranges and sustain top, the amp attack, and up to four routes
