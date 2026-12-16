@@ -17,7 +17,7 @@
 /* the shapes: intervals over the root, low to high, -1 after the last; extensions above the octave (9 = 14) */
 enum { HQ_MAJ, HQ_MIN, HQ_SUS4, HQ_SUS2, HQ_ADD9, HQ_MADD9, HQ_6, HQ_M6, HQ_MAJ7, HQ_M7, HQ_7, HQ_7SUS4, HQ_AUG,
        HQ_MS5, HQ_DIM, HQ_DIM7, HQ_M7B5, HQ_MAJ9, HQ_M9, HQ_9, HQ_9S5, HQ_MAJ7A13, HQ_M11, HQ_11, HQ_7B9B13, HQ_7S9B13,
-       HQ_7S11, HQ_7S9, HQ_7B9, HQ_ADDB9, HQ_M69, HQ_MMAJ9, HQ_MAJ7S5, HQ_5, HQ_N };
+       HQ_7S11, HQ_7S9, HQ_7B9, HQ_ADDB9, HQ_M69, HQ_MMAJ9, HQ_MAJ7S5, HQ_5, HQ_69, HQ_N };
 static const int8_t HQ_IV[HQ_N][HARP_NMAX] = {
     {0, 4, 7, -1}, {0, 3, 7, -1}, {0, 5, 7, -1}, {0, 2, 7, -1},                    /* MAJ MIN SUS4 SUS2 */
     {0, 4, 7, 14, -1}, {0, 3, 7, 14, -1}, {0, 4, 7, 9, -1}, {0, 3, 7, 9, -1},      /* ADD9 MADD9 6 M6 */
@@ -28,11 +28,12 @@ static const int8_t HQ_IV[HQ_N][HARP_NMAX] = {
     {0, 3, 7, 10, 14, 17}, {0, 4, 7, 10, 14, 17},                                  /* M11 11 */
     {0, 4, 7, 10, 13, 20}, {0, 4, 7, 10, 15, 20},                                  /* 7(B9,B13) 7(#9,B13) */
     {0, 4, 7, 10, 18, -1}, {0, 4, 7, 10, 15, -1}, {0, 4, 7, 10, 13, -1},           /* 7#11 7#9 7B9 */
-    {0, 4, 7, 13, -1}, {0, 3, 7, 9, 14, -1}, {0, 3, 7, 11, 14, -1}, {0, 4, 8, 11, -1}, {0, 7, 12, -1}};   /* ADDB9 M6/9 M9MAJ7 MAJ7#5 5 */
+    {0, 4, 7, 13, -1}, {0, 3, 7, 9, 14, -1}, {0, 3, 7, 11, 14, -1}, {0, 4, 8, 11, -1}, {0, 7, 12, -1},
+    {0, 4, 7, 9, 14, -1}};   /* ADDB9 M6/9 M9MAJ7 MAJ7#5 5, 6/9 (2026-12-16: the major one) */
 static const char *const HQ_NAME[HQ_N] = {
     "", "m", "sus4", "sus2", "add9", "madd9", "6", "m6", "Maj7", "m7", "7", "7sus4", "+", "m#5", "dim", "dim7",
     "m7b5", "Maj9", "m9", "9", "9#5", "Maj7add13", "m11", "11", "7(b9,b13)", "7(#9,b13)", "7#11", "7#9", "7b9",
-    "addb9", "m6/9", "m9Maj7", "Maj7#5", "5"};
+    "addb9", "m6/9", "m9Maj7", "Maj7#5", "5", "6/9"};
 static const char *const HARP_PC[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 static const char *const HARP_SET_NAME[HARP_NSET + 1] = {"MAJ1", "MAJ2", "MAJ3", "MAJ4", "MAJ5", "MAJ6", "MAJ7", "MAJ8",
                                                          "MIN1", "MIN2", "MIN3", "MIN4", "MIN5", "MIN6", "MIN7", "MIN8", 0};
@@ -104,7 +105,7 @@ _Static_assert(HARP_NALL <= 128u, "HARP's sets: P_CVOI's byte");
 /* (CHRYSALITH, 2026-11-30) STD's sets after GUITAR's (the standard chords of Yehnah's CHORD mode: in the scale TRIAD, 7TH,
  * ADD9, SUS2, SUS4 over the degrees, then every key MAJ, MIN, 7, MAJ7, MIN7, POWER): table sets like DARK's, appended so
  * no saved set number moves */
-#define HARP_NSTD 11u
+#define HARP_NSTD 12u
 #define HARP_S0 (HARP_GT0 + GT_NSET)
 #define HARP_ISGT(set) ((set) >= HARP_GT0 && (set) < HARP_S0)
 static uint32_t gt_genre_set(uint32_t g)    /* family g's first style (0 .. GT_NSET - 1) */
@@ -191,10 +192,11 @@ static const harp_ch_t HARP_STD[HARP_NSTD][HARP_NCH] = {
     STD_DEG(ADD9, MADD9, MADD9, ADD9, ADD9, MADD9, DIM, ADD9, MADD9, MADD9, ADD9, ADD9), /* ADD9 */
     STD_DEG(SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2, SUS2),   /* SUS2 */
     STD_DEG(SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4, SUS4),   /* SUS4 */
-    STD_ALL(MAJ), STD_ALL(MIN), STD_ALL(7), STD_ALL(MAJ7), STD_ALL(M7), STD_ALL(5)};
+    STD_ALL(MAJ), STD_ALL(MIN), STD_ALL(7), STD_ALL(MAJ7), STD_ALL(M7), STD_ALL(5),
+    STD_DEG(69, M69, M69, 69, 69, M69, DIM, 69, M69, M69, 69, 69)};   /* 6/9 (2026-12-16: the major 6/9 and the minor, TEMPER DYNAMIC) */
 #undef HCH
 static const char *const HARP_STD_NAME[HARP_NSTD] = {"TRIAD", "7TH", "ADD9", "SUS2", "SUS4", "ALL MAJ", "ALL MIN", "ALL 7",
-                                                     "ALL MAJ7", "ALL MIN7", "ALL 5"};
+                                                     "ALL MAJ7", "ALL MIN7", "ALL 5", "6/9"};
 /* USER's sets: each chord 14 bits (root 0..11, shape, bass ^ 15: a zeroed chord is C major with no bass), the RAM copy of
  * the flash object (upreset.c uch_*); zeroed at boot with the pool */
 #define HARP_UPOOL __attribute__((section(".pool")))
