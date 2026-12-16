@@ -1033,6 +1033,13 @@ __attribute__((minsize)) int32_t synth_edit_left(uint32_t part)
 {
     return ed_get(part % NTRK, P_COUNT + FX_ALL);
 }
+__attribute__((minsize)) static void ed_trim_apply(uint32_t k)   /* the roll's loudness offset (alloy_roll_off) on the part's trim gain, in place of the one before (P_TRIM holds it) */
+{
+    track_t *t = &trk[k];
+    const int32_t off = alloy_roll_off(t), d = off - t->p[P_TRIM];
+    syn_trim[k] = (uint32_t)clamp((int32_t)((float)syn_trim[k] * fm_exp2f((float)d * (0.5f / 6.0206f)) + 0.5f), 0, (int32_t)SYN_TRIM_MAX);
+    t->p[P_TRIM] = (int16_t)off;
+}
 __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
 {
     track_t *t = &trk[k];
@@ -1050,6 +1057,7 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
         ed_mark(k, P_AL24, 1);
         ed_mark(k, P_AL25, 1);                                        /* (the TYPE word) */
         syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];   /* (a TYPE sets the part's voice mode) */
+        ed_trim_apply(k);
         return;
     }
     if (id >= P_COUNT) {
@@ -1076,12 +1084,13 @@ __attribute__((minsize)) static void ed_put(uint32_t k, uint32_t id, int32_t v)
         if (id == P_ALSD || id == P_ALSZ || id == P_ALSH)
             ed_roll_arp(k);
         if (id == P_ALSD || id == P_ALSZ || id == P_ALSH)
-            syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
+            syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE], ed_trim_apply(k);
     }
     if ((id == P_ALSD || id == P_ALSZ || id == P_ALSH) && !ENGINES[eng_idx(t->eng_req)]->onput && alloy_roll_ok(eng_idx(t->eng_req))) {   /* (a seed on an engine with a roll but no hook of its own) */
         ed_gen_other(t);
         ed_roll_arp(k);
         syn_mono[k] = t->p[P_VOICE] == V_POLY ? 0xFFu : (uint8_t)t->p[P_VOICE];
+        ed_trim_apply(k);
     }
     if (id == P_E7 && eng_idx(t->eng_req) == ENGI_JUNO)           /* (JUNO's CHOR: the 106's chorus, on the chorus layer) */
         synth_juno_chorus(k, (uint32_t)clamp(v, 0, 3));

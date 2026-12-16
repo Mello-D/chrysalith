@@ -669,7 +669,8 @@ typedef struct {                 /* an engine (engines.c ENGINES[]; the eng_*.c 
     uint8_t nrows;
 } engine_t;
 uint32_t alloy_rnd(uint32_t n);
-void alloy_gen_other(struct track *t, const engine_t *e);   /* eng_alloy.c: the sound and movement a seed gives an engine other than ALLOY */
+void alloy_gen_other(struct track *t, const engine_t *e);
+int32_t alloy_roll_off(const struct track *t);   /* the roll's loudness: the engine's offset, 1/2 dB */   /* eng_alloy.c: the sound and movement a seed gives an engine other than ALLOY */
 
 /* ------------------------------------------------- tracks, the song --- */
 enum { ST_NOTE, ST_TIE, ST_REST };

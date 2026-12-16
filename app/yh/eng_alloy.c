@@ -1704,6 +1704,18 @@ __attribute__((minsize)) static void gen_auto(int16_t *p, const engine_t *e, uin
             K[i] = K[2] != 0xFFu ? K[2] : 0u;
     (void)o;
 }
+/* (2026-12-16) the loudness of a roll: what its engine's rolls come out louder or quieter than the others' (1/2 dB; measured on the host: the median of 24 rolls of one note, the rms of the
+ * sustained types toward -38 dB, or the peak of a PERC hit toward -24 dB). edit.c puts it on the part's trim (P_TRIM holds the offset in force); what is left between one roll and the next stays.
+ * FM6 and MINI trim themselves, DRUM's kit has its levels */
+static const int8_t TRIM_SUS[32] = {0, -14, -16, -14, 0, 2, 0, 4, 0, 0, 0, 2, 0, -4, 0, 0, 0, 2, 0, 12, -2, 6, 6, 0, -8, 10, 2, 0, 0, 0, -8, 0};
+static const int8_t TRIM_PRC[32] = {0, -4, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 4, 0, 0, -8, -4, 0, -8, 16, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0};
+__attribute__((minsize)) int32_t alloy_roll_off(const track_t *t)
+{
+    const uint32_t ei = t->eng_req;
+    if (!t->p[P_ALSD] || ei >= 32u || ei == ENGI_FM6 || ei == ENGI_MINI || ei == ENGI_DRUM)
+        return 0;
+    return (fmx_get(t->p, FX_ALY) & 15) == 8 ? TRIM_PRC[ei] : TRIM_SUS[ei];
+}
 __attribute__((minsize)) void alloy_gen_other(track_t *t, const engine_t *e)
 {
     int16_t *p = t->p;
