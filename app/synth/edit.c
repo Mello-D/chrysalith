@@ -582,7 +582,7 @@ __attribute__((minsize)) void synth_edit_row_name(uint32_t part, uint32_t page, 
  * one before it, the first to the one after), FM6's operators, the kit's sounds and levels, the shared rows in pages
  * (ED_SHPG), the ENV and LFO rows in pages (ED_ENVPG, ED_LFOPG). The table is built for one part and section at a time and
  * kept until the engine, the part or the section changes. */
-#define ED_MAXPG 27u                                            /* (the most any engine has is 26 pages, MINI s; was 36: 108 B of the SRAM the TEMPER DYNAMIC needed) */
+#define ED_MAXPG 26u                                            /* (the most any engine has is 26 pages, MINI s; was 36: 108 B of the SRAM the TEMPER DYNAMIC needed) */
 typedef struct { const char *name; uint8_t a, b, r0, rn, rx, n; } ed_pg_t;   /* engine settings [a, b), then rows r0 .. r0 + rn - 1 and the row rx (0xFF: none); n columns */
 static ed_pg_t ed_pg[ED_MAXPG];
 static uint8_t ed_pg_n;

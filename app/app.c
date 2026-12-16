@@ -990,6 +990,9 @@ static uint32_t chord_notes(uint32_t tr, uint32_t id, uint8_t *nt)
             x += 12;
         nt[i] = (uint8_t)clamp(x, 0, 127);
     }
+    const int32_t ex = synth_chord_extra(tr, nt, n);          /* (TEMPER DYN+TOP: one note over the top; the arrays are six) */
+    if (ex >= 0)
+        nt[n++] = (uint8_t)ex;
     return n;
 }
 

@@ -277,6 +277,22 @@ void synth_part_pan(uint32_t part, int32_t pan)   /* -64 (left) .. 0 .. +63: the
 /* the part gain x trim: 32x32->64 in a function of its own (the CPU erratum: no 64-bit multiply inlined beside a load, CPU.md) */
 YH_RAM __attribute__((noinline)) static int32_t pg_mul_ram(uint32_t g, uint32_t t) { return (int32_t)((uint64_t)g * t >> 14); }
 uint32_t synth_trim_get(uint32_t part) { return syn_trim[part % NTRK]; }
+/* TEMPER DYN+TOP (7): the note a chord gets over its top, a major third up, a whole tone when the chord has a 6th over its lowest note
+ * (the m(add9) with the 5:4 over its 9th, the 6/9 with the 9:8 of a recording of the Alobend synth); -1: none (not 7, or a chord already six notes) */
+int32_t synth_chord_extra(uint32_t part, const uint8_t *nt, uint32_t n)
+{
+    uint32_t i, lo = 127, top = 0, pcs = 0;
+    if (n == 0 || n >= 6u || trk[part % NTRK].p[P_TEMPER] != 7)
+        return -1;
+    for (i = 0; i < n; i++) {
+        lo = nt[i] < lo ? nt[i] : lo;
+        top = nt[i] > top ? nt[i] : top;
+    }
+    for (i = 0; i < n; i++)
+        pcs |= 1u << (nt[i] + 120u - lo) % 12u;
+    top += pcs >> 9 & 1u ? 2u : 4u;
+    return top < 128u ? (int32_t)top : -1;
+}
 void synth_trim_set(uint32_t part, uint32_t q12) { syn_trim[part % NTRK] = q12 > SYN_TRIM_MAX ? SYN_TRIM_MAX : q12; }
 void synth_part_gain(uint32_t part, uint32_t q12) { syn_pgain[part % NTRK] = (uint16_t)(q12 > 16384u ? 16384u : q12); }
 void synth_voice_cap(uint32_t part, uint32_t n) { syn_cap[part % NTRK] = (uint8_t)(n > NVOICE ? NVOICE : n); }

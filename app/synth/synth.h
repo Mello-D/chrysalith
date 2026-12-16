@@ -193,6 +193,7 @@ uint32_t synth_bass_split(uint32_t part);   /* DIST type BASS and the load FULL:
 void synth_overload(void);
 
 /* the sound assistant (edit.c; the ASSIST page): axes, words, a preview of what a word changes, apply, undo */
+int32_t synth_chord_extra(uint32_t part, const uint8_t *nt, uint32_t n);   /* TEMPER DYN+TOP: the note over a chord's top, or -1 */
 uint32_t synth_trim_get(uint32_t part);                     /* the part's level trim (Q12), the assistant's LEVEL move */
 void synth_trim_set(uint32_t part, uint32_t q12);
 uint32_t synth_assist_naxes(void);
