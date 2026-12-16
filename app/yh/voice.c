@@ -1796,7 +1796,9 @@ static const int8_t TEMPER_OFF[5][12] = {
  * live one, or a chunk's copy for a part split over the cores (synth.c split_fx: its layers a chunk behind) */
 typedef struct {
     uint8_t ch[6], chn, key, chgen, root;   /* (root: the chord's root, a pitch class: TEMPER DYNAMIC, voice.c; in what was padding) */
-    uint8_t py;                             /* (1: the chord has a 5th, a 9th, so DYNAMIC's 6th is the Pythagorean one; the padding again) */
+    uint8_t ov[2];                          /* (TEMPER DYNAMIC's own tunings for a pitch class: its pitch class in the low four bits, 15 none, its tuning in
+                                             * 1/16 semitone in the high four. [0] the 6th of a chord with a 5th and a 9th, the Pythagorean one (5th + 9:8);
+                                             * [1] DYN+TOP's note over the top: the top's own tuning and the pure interval over it. In the padding again) */
     uint32_t six;
 } ly_gv_t;
 static volatile ly_gv_t ly_gl = {.six = 7350};        /* (90 BPM) */
@@ -1808,8 +1810,11 @@ static int32_t temper_off(const track_t *t, int32_t pitch16)
         return 0;
     if (m < 6)
         return TEMPER_OFF[m - 1][(k - t->p[P_ROOT]) % 12];
-    d = (k - ly_gl.root) % 12;     /* (DYNAMIC, 6: the JUST row from the sounding chord's root, every chord pure and its root at its 12-TET pitch; 7 DYN+TOP too adds a note over each chord, app.c chord_notes) */
-    return d == 9 && ly_gl.py ? 1 : TEMPER_OFF[0][d];   /* (a 6th over a 5th and a 9th: the 5th's 9:8 whole tone up, 27:16 = +1 step, the Pythagorean one) */
+    /* (DYNAMIC, 6: the JUST row from the sounding chord's root, every chord pure and its root at its 12-TET pitch; 7 DYN+TOP too adds a note over each chord, app.c chord_notes) */
+    for (d = (int32_t)(m == 7); d >= 0; d--)               /* (the chord's own tunings, ov, 7: both) */
+        if ((ly_gl.ov[d] & 15) == (uint32_t)k % 12u)
+            return (int8_t)ly_gl.ov[d] >> 4;
+    return TEMPER_OFF[0][(k - ly_gl.root) % 12];
 }
 /* (chord-harp fork) HARP / PROG's bend keys (seq.c harp_bend_k): the bend they hold (1/256 semitone), and where it is on
  * the way there (a short glide: ~1/12 of the way a block, ~30 ms) */

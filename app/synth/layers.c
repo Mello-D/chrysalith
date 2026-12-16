@@ -314,9 +314,31 @@ void synth_juno_chorus(uint32_t part, uint32_t m)
     ly_gen[k]++;
 }
 
+/* TEMPER DYN+TOP: the note a chord gets over its top, a major third up, a whole tone up when the chord has a 6th over its lowest note
+ * (the m(add9) with the 5:4 over its 9th, the 6/9 with the 9:8, from a recording of the Alobend synth). Its pitch class, -1 for none (no
+ * notes, or six already: the arrays are six); *xo its tuning in 1/16 semitone: the top's own (the JUST row from the chord's root) and the
+ * pure interval over it (5:4 = -2, 9:8 = +1) */
+int32_t synth_chord_xpc(uint32_t chord_id, uint32_t root, int32_t *xo)
+{
+    uint8_t nt[6];
+    uint32_t i, lo = 127, top = 0, pcs = 0, n = synth_chord_notes(chord_id, root, nt), six;
+    if (n == 0 || n >= 6u)
+        return -1;
+    for (i = 0; i < n; i++) {
+        lo = nt[i] < lo ? nt[i] : lo;
+        top = nt[i] > top ? nt[i] : top;
+    }
+    for (i = 0; i < n; i++)
+        pcs |= 1u << (nt[i] + 120u - lo) % 12u;
+    six = pcs >> 9 & 1u;
+    *xo = TEMPER_OFF[0][(top + 120u - synth_chord_root(chord_id, root) % 12u) % 12u] + (six ? 1 : -2);
+    return (int32_t)((top + (six ? 2u : 4u)) % 12u);
+}
+
 void synth_chord_tune(uint32_t chord_id, uint32_t root)   /* the resonators' notes */
 {
     uint8_t nt[6];
+    int32_t xo, xp;
     uint32_t i, pc, n = synth_chord_notes(chord_id, root, nt);
     for (i = 0; i < n; i++)
         ly_gl.ch[i] = nt[i];
@@ -326,7 +348,11 @@ void synth_chord_tune(uint32_t chord_id, uint32_t root)   /* the resonators' not
     ly_gl.root = (uint8_t)(synth_chord_root(chord_id, root) % 12u);   /* (TEMPER DYNAMIC follows the chord) */
     for (i = 0, pc = 0; i < n; i++)
         pc |= 1u << (nt[i] + 120u - ly_gl.root) % 12u;
-    ly_gl.py = (uint8_t)((pc & 0x84u) == 0x84u);
+    ly_gl.ov[0] = (pc & 0x84u) == 0x84u ? (uint8_t)((ly_gl.root + 9u) % 12u | 1u << 4) : 15u;   /* (a 6th over a 5th and a 9th: 5th + 9:8, 27:16, +1 step) */
+    xp = synth_chord_xpc(chord_id, root, &xo);
+    if (xp >= 0 && (pc >> (((uint32_t)xp + 120u - ly_gl.root) % 12u) & 1u))   /* (already one of the chord's tones: keep its own tuning) */
+        xp = -1;
+    ly_gl.ov[1] = xp < 0 ? 15u : (uint8_t)(xp | (xo & 15) << 4);
 }
 
 /* a part's settings from the main loop, as one chunk had them (synth.c split_fx: the split part's layers run a
