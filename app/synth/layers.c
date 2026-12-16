@@ -332,7 +332,11 @@ int32_t synth_chord_xpc(uint32_t chord_id, uint32_t root, int32_t *xo)
         pcs |= 1u << (nt[i] + 120u - lo) % 12u;
     six = pcs >> 9 & 1u;
     *xo = TEMPER_OFF[0][(top + 120u - synth_chord_root(chord_id, root) % 12u) % 12u] + (six ? 1 : -2);
-    return (int32_t)((top + (six ? 2u : 4u)) % 12u);
+    top += six ? 2u : 4u;
+    for (i = 0; i < n && pcs >> 4 & 1u; i++)               /* (a chord with a major third: no note a semitone from one of its tones, the #11 over a 9th against the 5th) */
+        if ((top + 121u - nt[i]) % 12u < 3u && (top + 121u - nt[i]) % 12u != 1u)
+            return -1;
+    return (int32_t)(top % 12u);
 }
 
 void synth_chord_tune(uint32_t chord_id, uint32_t root)   /* the resonators' notes */
