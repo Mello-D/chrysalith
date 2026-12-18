@@ -267,14 +267,14 @@ void synth_send(uint32_t part, int32_t send)
 }
 
 /* (2026-12-18, BEND) the live bends of a part's chord, a card each: TOP and LOW (the highest and lowest note, 1/16 semitone a step, +-32), SPREAD (the
- * two apart or together, a quarter semitone a step, +-48: left = LOW down and TOP up), ALL (the whole part, as TOP). A new chord, or the chord let go,
+ * two apart or together, +-48: left = LOW down and TOP up), ALL (the whole part, as TOP). A new chord, or the chord let go,
  * puts them back (a pitch wheel's spring). */
 static int8_t syn_bnd[NTRK][4];
 static void bend_apply(uint32_t k)
 {
-    const int32_t s = syn_bnd[k][2] * 4;
-    nb_goal[k][0] = (int16_t)(syn_bnd[k][1] + s);
-    nb_goal[k][1] = (int16_t)(syn_bnd[k][0] - s);
+    const int32_t s = syn_bnd[k][2];                       /* (TOP, LOW, SPREAD: quarter semitones, +-48; ALL: 1/16 semitone, +-32) */
+    nb_goal[k][0] = (int16_t)((syn_bnd[k][1] + s) * 4);
+    nb_goal[k][1] = (int16_t)((syn_bnd[k][0] - s) * 4);
     key_bend_goal[k] = syn_bnd[k][3] * 16;
 }
 void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
@@ -301,8 +301,8 @@ void synth_bend_release(uint32_t part)
 void synth_bend_step(uint32_t part, uint32_t c, int32_t e)
 {
     const uint32_t k = part % NTRK;
-    const int32_t m = c == 2u ? 48 : 32;
-    syn_bnd[k][c & 3u] = (int8_t)clamp(syn_bnd[k][c & 3u] + e * (c == 2u ? 8 : 4), -m, m);   /* (a detent: 25 cents, SPREAD 2 semitones; the range 8 detents a side, SPREAD 6) */
+    const int32_t m = c == 3u ? 32 : 48;
+    syn_bnd[k][c & 3u] = (int8_t)clamp(syn_bnd[k][c & 3u] + e * (c == 3u ? 4 : c == 2u ? 8 : 6), -m, m);   /* (a detent: TOP, LOW 1.5 semitones, SPREAD 2, ALL 25 cents: 8, 6, 8 a side) */
     bend_apply(k);
 }
 int32_t synth_bend_get(uint32_t part, uint32_t c) { return syn_bnd[part % NTRK][c & 3u]; }

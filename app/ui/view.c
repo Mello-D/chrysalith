@@ -1651,10 +1651,16 @@ static void pg_card(uint32_t tr, uint32_t pg, uint32_t k, const char **name, cha
         break;
     case PG_BEND: {                                       /* TOP LOW SPREAD ALL: cents */
         static const char *const N_BEND[4] = {"TOP", "LOW", "SPREAD", "ALL"};
-        const int32_t v = synth_bend_get(tr, k), c = v * (k == 2u ? 25 : 25) / (k == 2u ? 1 : 4), m = k == 2u ? 48 : 32;
+        const int32_t v = synth_bend_get(tr, k), a = v < 0 ? -v : v, m = k == 3u ? 32 : 48;
         *name = N_BEND[k];
-        text_cat(w, c < 0 ? "-" : c > 0 ? "+" : "");
-        int_text(c < 0 ? -c : c, w + (c != 0));
+        text_cat(w, v < 0 ? "-" : v > 0 ? "+" : "");
+        if (k == 3u) {                                    /* ALL: cents */
+            int_text(a * 25 / 4, w + (v != 0));
+        } else {                                          /* TOP LOW SPREAD: semitones, in quarters */
+            static const char *const Q[4] = {"", ".25", ".5", ".75"};
+            int_text(a / 4, w + (v != 0));
+            text_cat(w, Q[a & 3]);
+        }
         *bar = (v + m) * 127 / (2 * m);
         break;
     }
