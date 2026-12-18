@@ -266,6 +266,46 @@ void synth_send(uint32_t part, int32_t send)
     syn_send[part] = (uint8_t)clamp(syn_send_pre[part] + syn_send_add[part], 0, 127);
 }
 
+/* (2026-12-18, BEND) the live bends of a part's chord, a card each: TOP and LOW (the highest and lowest note, 1/16 semitone a step, +-32), SPREAD (the
+ * two apart or together, a quarter semitone a step, +-48: left = LOW down and TOP up), ALL (the whole part, as TOP). A new chord, or the chord let go,
+ * puts them back (a pitch wheel's spring). */
+static int8_t syn_bnd[NTRK][4];
+static void bend_apply(uint32_t k)
+{
+    const int32_t s = syn_bnd[k][2] * 4;
+    nb_goal[k][0] = (int16_t)(syn_bnd[k][1] + s);
+    nb_goal[k][1] = (int16_t)(syn_bnd[k][0] - s);
+    key_bend_goal[k] = syn_bnd[k][3] * 16;
+}
+void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
+{
+    const uint32_t k = part % NTRK;
+    uint32_t i, lo = 0, hi = 0;
+    for (i = 1; i < n; i++) {
+        lo = nt[i] < nt[lo] ? i : lo;
+        hi = nt[i] > nt[hi] ? i : hi;
+    }
+    nb_note[k][0] = n >= 2u && nt[lo] != nt[hi] ? (uint8_t)(nt[lo] + 1u) : 0;
+    nb_note[k][1] = nb_note[k][0] ? (uint8_t)(nt[hi] + 1u) : 0;
+    memset(syn_bnd[k], 0, 4);
+    nb_cur[k][0] = nb_cur[k][1] = 0;
+    key_bend_cur[k] = 0;
+    bend_apply(k);
+}
+void synth_bend_release(uint32_t part)
+{
+    const uint32_t k = part % NTRK;
+    memset(syn_bnd[k], 0, 4);
+    bend_apply(k);
+}
+void synth_bend_step(uint32_t part, uint32_t c, int32_t e)
+{
+    const uint32_t k = part % NTRK;
+    const int32_t m = c == 2u ? 48 : 32;
+    syn_bnd[k][c & 3u] = (int8_t)clamp(syn_bnd[k][c & 3u] + e, -m, m);
+    bend_apply(k);
+}
+int32_t synth_bend_get(uint32_t part, uint32_t c) { return syn_bnd[part % NTRK][c & 3u]; }
 void synth_tune(uint32_t part, int32_t cents) { syn_tune_goal[part % NTRK] = clamp(cents, -4800, 4800); }
 void synth_colour(uint32_t c) { syn_colour = (uint8_t)(c < SYN_NCOLOURS ? c : 0u); }
 void synth_part_pan(uint32_t part, int32_t pan)   /* -64 (left) .. 0 .. +63: the far side down, the near one kept */

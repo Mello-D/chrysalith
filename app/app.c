@@ -687,6 +687,8 @@ static void notes_on(uint32_t tr, const uint8_t *nt, uint32_t n, uint32_t vel)
 static void notes_off(uint32_t tr, const uint8_t *nt, uint32_t n)
 {
     uint32_t f = plat_lock(), i;
+    if (n >= 2u)
+        synth_bend_release(tr);                  /* (BEND: a chord let go) */
     for (i = 0; i < n; i++) {
         pend_cancel(tr, nt[i]);                  /* (a strummed note not yet sounded: never) */
         if (arp_on(tr))
@@ -893,6 +895,7 @@ static void chord_sound(uint32_t tr, const uint8_t *nt, uint32_t n, uint32_t vel
         guitar_strum(tr, nt, n, vel, gt_step[tr]++);
         return;
     }
+    synth_bend_chord(tr, nt, n);                           /* (BEND: the new chord's lowest and highest note) */
     if (!sm) {
         notes_on(tr, nt, n, vel);
     } else {

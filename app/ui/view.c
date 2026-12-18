@@ -890,7 +890,7 @@ static void vw_klabel(int32_t x, int32_t y, uint32_t k, const char *name, uint16
 /* (2026-11-23, the user: the lattice behind every page) which page the lattice carries */
 enum { PG_CRYSTAL, PG_TRACKS, PG_MIXER, PG_PRESETS, PG_SCALE, PG_ARP,
        PG_PROJECT, PG_ARRANGE, PG_TRIM, PG_LAYER, PG_ASK, PG_EDIT, PG_HLAYER, PG_STEP, PG_NOTE, PG_SPICE, PG_IDEA, PG_SLAYER,
-       PG_GLO, PG_ASSIST };
+       PG_GLO, PG_ASSIST, PG_BEND };
 static uint32_t vw_page(void)
 {
     if (ui.ask)
@@ -906,7 +906,7 @@ static uint32_t vw_page(void)
     if (ED_SEC(ui.sec))
         return PG_EDIT;
     if (ui.sec == S_SCL)
-        return PG_SCALE;
+        return ui.page[S_SCL] == 1u ? PG_BEND : PG_SCALE;
     if (ui.sec == S_GLO)
         return PG_GLO;
     if (ui.sec == S_ARP)
@@ -922,7 +922,7 @@ static uint32_t vw_page(void)
     }
 }
 static int vw_seq_page(uint32_t pg) { return pg >= PG_STEP && pg <= PG_IDEA; }
-static int vw_cards_page(uint32_t pg) { return pg <= PG_MIXER || (pg >= PG_SCALE && pg <= PG_TRIM && pg != PG_ARP) || vw_seq_page(pg); }
+static int vw_cards_page(uint32_t pg) { return pg <= PG_MIXER || pg == PG_BEND || (pg >= PG_SCALE && pg <= PG_TRIM && pg != PG_ARP) || vw_seq_page(pg); }
 static int vw_song_page(uint32_t pg) { return pg >= PG_PROJECT && pg <= PG_TRIM; }
 static int vw_open_page(uint32_t pg) { return vw_cards_page(pg) && pg != PG_TRACKS && pg != PG_MIXER && !vw_seq_page(pg); }   /* the open
                                                                                     * band shows the lattice */
@@ -1649,6 +1649,15 @@ static void pg_card(uint32_t tr, uint32_t pg, uint32_t k, const char **name, cha
         else
             base_text(tr, w);
         break;
+    case PG_BEND: {                                       /* TOP LOW SPREAD ALL: cents */
+        static const char *const N_BEND[4] = {"TOP", "LOW", "SPREAD", "ALL"};
+        const int32_t v = synth_bend_get(tr, k), c = v * (k == 2u ? 25 : 25) / (k == 2u ? 1 : 4), m = k == 2u ? 48 : 32;
+        *name = N_BEND[k];
+        text_cat(w, c < 0 ? "-" : c > 0 ? "+" : "");
+        int_text(c < 0 ? -c : c, w + (c != 0));
+        *bar = (v + m) * 127 / (2 * m);
+        break;
+    }
     case PG_PROJECT:
     case PG_ARRANGE:
     case PG_TRIM:
@@ -2856,7 +2865,7 @@ static void vw_head_preset(uint32_t tr, int32_t room)
 
 /* the settings pages' own heads (the user, 2026-11-30: where it makes sense): the page's name, its place on the right,
  * under the name the track and its preset (GLO: all the tracks) */
-static int vw_own_head(uint32_t pg) { return pg == PG_SCALE || vw_seq_page(pg) || vw_song_page(pg); }
+static int vw_own_head(uint32_t pg) { return pg == PG_SCALE || pg == PG_BEND || vw_seq_page(pg) || vw_song_page(pg); }
 static void vw_head_own(uint32_t tr, uint32_t pg)
 {
     const cr_crystal_t *c = CRYSTAL(tr);
@@ -2871,7 +2880,9 @@ static void vw_head_own(uint32_t tr, uint32_t pg)
     text_cat(t, PAGE_N[ui.sec][ui.page[ui.sec] % SEC_NP[ui.sec]]);
     cv_text(VW_HX, 4, &FONT_B, t, c->hi);
     m[0] = 0;
-    if (pg == PG_SCALE) {                                 /* the root, and the chord set */
+    if (pg == PG_BEND) {                                  /* the live bends of the chord */
+        text_cat(s, "LIVE");
+    } else if (pg == PG_SCALE) {                          /* the root, and the chord set */
         text_cat(m, PC_N[set.root]);
         synth_chord_set_name(set.chord_set, s);
     } else if (pg == PG_GLO) {                            /* the row: 3 OF 5 */

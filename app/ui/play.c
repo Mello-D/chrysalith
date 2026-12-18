@@ -79,9 +79,9 @@ enum { ASK_CLEARALL = 1, ASK_ROLE, ASK_DELROW, ASK_ERASE, ASK_CLEARSEC, ASK_UREP
 enum { P_CRYSTAL, P_PRESETS, P_TRACKS, P_MIXER, P_ASSIST, NHOME };   /* (the user, 2026-11-29: TRACK gone; this order; 2026-12-05 ASSIST) */
 enum { P_PROJECT, P_ARRANGE, P_TRIM, NSONGP };
 enum { P_STEP, P_NOTE, P_SPICE, P_IDEA, NSEQP };
-static const uint8_t SEC_NP[NSEC] = {NHOME, 1, 1, 1, NSONGP, 1, 1, 1, NSEQP};   /* (ARP one page of rows, 2026-11-29) */
+static const uint8_t SEC_NP[NSEC] = {NHOME, 2, 1, 1, NSONGP, 1, 1, 1, NSEQP};   /* (ARP one page of rows, 2026-11-29) */
 static const uint8_t SEC_BTN[NSEC] = {B_HOME, B_SEL, B_GLO, B_ARP, B_SAVE, B_EDIT, B_ENV, B_LFO, B_SEQ};
-static const char *const PAGE_N[NSEC][NHOME] = {{"CRYSTAL", "PRESETS", "TRACKS", "MIXER", "ASSIST"}, {"SCALE"}, {"GLO"},
+static const char *const PAGE_N[NSEC][NHOME] = {{"CRYSTAL", "PRESETS", "TRACKS", "MIXER", "ASSIST"}, {"SCALE", "BEND"}, {"GLO"},
                                                  {"ARP"}, {"PROJECT", "ARRANGE", "TRIM"}, {"SOUND"}, {"ENV"},
                                                  {"LFO"}, {"STEP", "NOTE", "SPICE", "IDEA"}};
 #define ED_SEC(s) ((s) >= S_EDIT && (s) <= S_LFO)        /* the sound's own pages (synth.h SYN_EP_*: S_EDIT + page) */
@@ -1992,6 +1992,7 @@ static void play_pressed(void)                    /* PLAY: stop; or the song, a 
     }
 }
 
+static const char *const BEND_N[4] = {"TOP", "LOW", "SPREAD", "ALL"};
 static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
 {
     char t[24];
@@ -2014,6 +2015,9 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
         } else if (i == 2u) {
             arp_knob(tr, ui.arow, ui.gd_c, e);
         }
+    } else if (ui.sec == S_SCL && ui.page[S_SCL] == 1u) {   /* BEND: TOP, LOW, SPREAD, ALL (live; the chord let go puts them back) */
+        synth_bend_step(tr, i, e);
+        app_say(BEND_N[i & 3u], "");
     } else if (ui.sec == S_SCL) {
         if (i == 0u)
             set_step(e);

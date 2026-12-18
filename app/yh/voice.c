@@ -1819,6 +1819,9 @@ static int32_t temper_off(const track_t *t, int32_t pitch16)
 /* (chord-harp fork) HARP / PROG's bend keys (seq.c harp_bend_k): the bend they hold (1/256 semitone), and where it is on
  * the way there (a short glide: ~1/12 of the way a block, ~30 ms) */
 static int32_t key_bend_goal[NTRK], key_bend_cur[NTRK];
+/* (2026-12-18, BEND) a chord's lowest and highest note bent on their own: the note + 1 (0 none), the bend now and its goal, in 1/16 semitone */
+static uint8_t nb_note[NTRK][2];
+static int16_t nb_goal[NTRK][2], nb_cur[NTRK][2];
 static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
 {
     const engine_t *e = ENGINES[t->engine];
@@ -1840,6 +1843,10 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     {   /* (chord-harp fork) the bend keys' glide */
         int32_t d = key_bend_goal[ti] - key_bend_cur[ti];
         key_bend_cur[ti] += d > 0 ? (d < 6 ? d : (d + 11) / 12) : (d > -6 ? d : (d - 11) / 12);
+    }
+    for (i = 0; i < 2u; i++) {                          /* (BEND) the two notes' bends glide to their goals */
+        int32_t d = nb_goal[ti][i] - nb_cur[ti][i];
+        nb_cur[ti][i] = (int16_t)(nb_cur[ti][i] + (d > 0 ? (d < 4 ? d : (d + 7) / 8) : (d > -4 ? d : (d - 7) / 8)));
     }
     bend = midi_bend_q8[ti] + key_bend_cur[ti];
     bend16 = bend >= 0 ? bend / 16 : -((-bend + 15) / 16);
@@ -1948,7 +1955,8 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         }
         if (!env && !m.amp0 && v->stage == 2 && !e->sampled)
             continue;                                   /* held at a silent sustain (SUS 0): nothing to render */
-        pitch = v->pitch_cur + temper_off(t, v->pitch16) + t->pfx_pit + tune + bend16 + ((lfo * p[P_LD_PIT] * 3) >> 15) + ((m.envq15 * p[P_ED_PIT] * 3) >> 15);
+        pitch = v->pitch_cur + temper_off(t, v->pitch16) + t->pfx_pit + tune + bend16 +
+                (v->note + 1u == nb_note[ti][0] ? nb_cur[ti][0] : v->note + 1u == nb_note[ti][1] ? nb_cur[ti][1] : 0) + ((lfo * p[P_LD_PIT] * 3) >> 15) + ((m.envq15 * p[P_ED_PIT] * 3) >> 15);
         m.pitch16 = clamp(pitch, 0, 2047);
         m.inc = pitch_inc(m.pitch16);
         dfine = dcut = 0;
