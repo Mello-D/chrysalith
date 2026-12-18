@@ -2302,87 +2302,162 @@ static void view_as_tick(void)                            /* a frame of the row:
     }
 }
 
-/* CHORD (SEL's second page; Yehnah's HARP screen): the chord keys as a keyboard on top, the twelve of the set, each its root and its
- * quality, the sounding one lit; under it the plate, nine white keys with the notes of the chord, and the black keys' functions
- * (GLD the chord glide, -8 +8 octave, -2 +2 tone, L latch). A key held is full */
+/* CHORD (SEL's second page), laid out as Yehnah's HARP screen (ui_lzpage.c graph_harp, without its pen line): the seven white chord
+ * keys 32 px wide from x 8, the five black ones 20 px hanging from their top (after white 0 1 2 4 5); a chord's name stacked on its
+ * key, its root first and the rest broken where a chord name reads (the white keys' from their foot, the black ones' from their top);
+ * the sounding chord, and a key held, pressed in and tinted. Under them the plate: nine strings 24 px apart from x 12 with their note
+ * and octave under, and the black keys' functions hanging between the strings (the bends -8 +8 -2 +2, L latch; F#4 GLD, the chord
+ * glide, which Yehnah leaves blank) */
 #define CK_Y 64
-#define CK_WH 56
-#define CK_BH 34
-#define PK_Y 130
-#define PK_WH 54
-#define PK_BH 28
+#define CK_WH 62
+#define CK_BH 38
+static void vw_ol(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)     /* a box's outline */
+{
+    cv_rect(x, y, w, 1, c);
+    cv_rect(x, y + h - 1, w, 1, c);
+    cv_rect(x, y, 1, h, c);
+    cv_rect(x + w - 1, y, 1, h, c);
+}
+/* a chord's name in lines: the root (a flat or sharp with it), the rest packed in lines of w px at the places a name breaks */
+static uint32_t vw_cklines(const char *nm, int32_t w, char ln[4][10])
+{
+    const uint32_t r = nm[0] && (nm[1] == '#' || nm[1] == 'b') ? 2u : 1u;
+    uint32_t n = 0, p, s = r, len = 0, i;
+    while (nm[len])
+        len++;
+    for (i = 0; i < r; i++)
+        ln[0][i] = nm[i];
+    ln[0][r] = 0;
+    n = 1;
+    while (s < len && n < 4u) {
+        uint32_t e = s + 1u, q;
+        for (p = s + 1u; p <= len; p++) {                 /* the longest run of parts that goes in the width */
+            const char c = nm[p], d = nm[p - 1u];
+            const int dg = c >= '0' && c <= '9', dq = d >= '0' && d <= '9';
+            if (p < len && c != '(' && c != '/' && d != ',' && !(c == 'a' && nm[p + 1u] == 'd') && c != 'M' &&
+                !(c == 's' && nm[p + 1u] == 'u') && (dg == dq || d == '(' || c == ','))
+                continue;
+            {
+                char b[10];
+                for (q = s; q < p && q - s < 9u; q++)
+                    b[q - s] = nm[q];
+                b[q - s] = 0;
+                if (e == s + 1u || text_w(&FONT_XS, b) <= w)
+                    e = p;
+                if (text_w(&FONT_XS, b) > w)
+                    break;
+            }
+        }
+        for (q = s; q < e && q - s < 9u; q++)
+            ln[n][q - s] = nm[q];
+        ln[n][q - s] = 0;
+        while (ln[n][0] && text_w(&FONT_XS, ln[n]) > w) {   /* (cut to fit) */
+            uint32_t z = 0;
+            while (ln[n][z])
+                z++;
+            ln[n][z - 1u] = 0;
+        }
+        n++;
+        s = e;
+    }
+    return n;
+}
+static void vw_ckname(const char *nm, int32_t x, int32_t w, int32_t y0, int32_t y1, int top, int32_t foot, int32_t gap, uint16_t fg)
+{
+    char ln[4][10];
+    uint32_t n, i;
+    int32_t h, y;
+    n = vw_cklines(nm, w, ln);
+    for (;;) {
+        h = 12;                                           /* the root's line, the others' */
+        for (i = 1; i < n; i++)
+            h += 9;
+        if (h <= y1 - y0 || n <= 1u)
+            break;
+        n--;                                              /* (does not go in: the last part left out) */
+    }
+    y = top ? y0 : y1 - h;
+    for (i = 0; i < n; i++) {
+        const int32_t lh = i ? 9 : 12;
+        const felucca_font_t *f = i ? &FONT_XS : &FONT_T;
+        const int32_t tw = text_w(f, ln[i]);
+        if (!top && y < foot && tw > gap)                 /* (above the black keys' foot: only what goes between them) */
+            ln[i][0] = 0;
+        cv_text(x + (w - tw) / 2, y, f, ln[i], fg);
+        y += lh;
+    }
+}
 static void vw_pg_chord(uint32_t tr)
 {
     static const uint8_t WH[12] = {1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1};     /* C .. B: a white key */
     const cr_crystal_t *g = CRYSTAL(tr);
-    uint32_t k, wi, pass;
+    const uint16_t cw = g->main, cb = g->hi;
+    const int32_t py0 = CK_Y + CK_WH + 6, py1 = py0 + 32, by = CK_Y + CK_WH + 4;
+    uint32_t k, wi = 0, nb = 0, pass, ns = 0;
     uint8_t nt[SYN_NPLATE];
     if (!vw_in(PG_PAT, VW_CARDS - PG_PAT))
         return;
     synth_chord_plate(cur_chord, set.root, nt);
-    for (pass = 0; pass < 2u; pass++)                     /* the white keys, the black over them */
-        for (k = 0, wi = 0; k < 27u; k++) {
-            const uint32_t pc = (5u + k) % 12u, white = WH[pc], down = ui.keys >> k & 1u, chord = k < SYN_CHORDS_A_SET;
-            const int32_t kw = chord ? 34 : 26, bw = chord ? 20 : 16, y0 = chord ? CK_Y : PK_Y,
-                          x = white ? (int32_t)(chord ? wi : wi - 7u) * kw : (int32_t)(chord ? wi : wi - 7u) * kw - bw / 2;
-            uint32_t a = 70, i, pl = 99;
-            uint16_t col = g->main;
+    for (pass = 0; pass < 2u; pass++)                     /* the chord keys: the white, the black over them */
+        for (k = 0, wi = 0, nb = 0; k < SYN_CHORDS_A_SET; k++) {
+            const uint32_t white = WH[(5u + k) % 12u];
+            const int32_t on = (ui.keys >> k & 1u) || chord_id(k) == cur_chord;
+            static const uint8_t BX[5] = {0, 1, 2, 4, 5};
+            char nm[24];
+            int32_t x, dy = on ? 1 : 0;
             if ((white ? 0u : 1u) != pass) {
                 if (white)
                     wi++;
+                else
+                    nb++;
                 continue;
             }
-            if (chord) {
-                a = down ? 256u : chord_id(k) == cur_chord ? 230u : white ? 110u : 80u;
-            } else if (white) {
-                for (i = 0; i < SYN_NPLATE; i++)
-                    pl = PLATE_K[i] == k ? i : pl;
-                col = g->hi;
-                a = pl < SYN_NPLATE && nt[pl] ? (down ? 256u : 120u) : 40u;
-            } else {
-                col = k == K_GLIDE ? RGB(255, 170, 70) : k == K_LATCH ? RGB(90, 220, 130) : RGB(110, 140, 235);
-                a = down || (k == K_LATCH && ui.latch_on) ? 256u : 110u;
-            }
+            synth_chord_name(chord_id(k), set.root, nm);
             if (white) {
-                cv_rect(x, y0, kw - 1, chord ? CK_WH : PK_WH, vw_mix(C_BLACK, col, a));
-            } else {
-                cv_rect(x, y0, bw, chord ? CK_BH : PK_BH, C_BLACK);
-                cv_rect(x + 1, y0, bw - 2, (chord ? CK_BH : PK_BH) - 1, vw_mix(C_BLACK, col, a));
-            }
-            {
-                char t[24];
-                const int32_t cx = x + (white ? (kw - 1) / 2 : bw / 2);
-                t[0] = 0;
-                if (chord) {                              /* the root, and under it the quality */
-                    uint32_t rl;
-                    char r[4];
-                    synth_chord_name(chord_id(k), set.root, t);
-                    rl = t[1] == '#' || t[1] == 'b' ? 2u : 1u;
-                    r[0] = t[0];
-                    r[1] = rl == 2u ? t[1] : 0;
-                    r[2] = 0;
-                    cv_text(cx - text_w(&FONT_T, r) / 2, white ? y0 + CK_WH - 30 : y0 + 3, &FONT_T, r, C_WHITE);
-                    if (t[rl])
-                        cv_text(cx - text_w(&FONT_XS, t + rl) / 2, white ? y0 + CK_WH - 15 : y0 + 17, &FONT_XS, t + rl,
-                                RGB(215, 222, 250));
-                } else if (white) {
-                    if (pl < SYN_NPLATE && nt[pl]) {      /* the note, with its octave */
-                        char o[2];
-                        text_cat(t, PC_N[nt[pl] % 12u]);
-                        o[0] = (char)('0' + (int32_t)nt[pl] / 12 - 1);
-                        o[1] = 0;
-                        text_cat(t, o);
-                        cv_text(cx - text_w(&FONT_XS, t) / 2, y0 + PK_WH - 10, &FONT_XS, t, C_WHITE);
-                    }
-                } else {
-                    const char *lab = k == K_GLIDE ? "GLD" : k == K_LATCH ? "L" : k == K_OCTDN ? "-8" : k == K_OCTUP ? "+8"
-                                    : k == K_TONEDN ? "-2" : "+2";
-                    cv_text(cx - text_w(&FONT_XS, lab) / 2, y0 + 8, &FONT_XS, lab, C_WHITE);
-                }
-            }
-            if (white)
+                x = 8 + (int32_t)wi * 32;
+                cv_rect(x + 1, CK_Y + dy, 30, CK_WH, on ? vw_mix(C_BLACK, cw, 56) : C_BLACK);
+                vw_ol(x + 1, CK_Y + dy, 30, CK_WH, on ? cw : vw_mix(C_BLACK, cw, 110));
+                vw_ckname(nm, x + 2, 28, CK_Y + 4 + dy, CK_Y + CK_WH - 3 + dy, 0, CK_Y + CK_BH + 2, 10, on ? C_WHITE : RGB(185, 195, 235));
                 wi++;
+            } else {
+                x = 8 + ((int32_t)BX[nb % 5u] + 1) * 32 - 10;
+                cv_rect(x, CK_Y - 1 + dy, 20, CK_BH, on ? vw_mix(C_BLACK, cb, 70) : vw_mix(C_BLACK, cb, 24));
+                vw_ol(x, CK_Y - 1 + dy, 20, CK_BH, on ? cb : vw_mix(C_BLACK, cb, 120));
+                vw_ckname(nm, x + 1, 18, CK_Y + 3 + dy, CK_Y + CK_BH - 3 + dy, 1, 0, 99, on ? C_WHITE : RGB(185, 195, 235));
+                nb++;
+            }
         }
+    cv_rect(12, py0 - 3, 216, 1, vw_mix(C_BLACK, C_GRAY, 120));
+    cv_rect(12, py1 + 3, 216, 1, vw_mix(C_BLACK, C_GRAY, 120));
+    for (k = SYN_CHORDS_A_SET; k < 27u; k++) {            /* the plate: its strings (the white keys), and the black keys between them */
+        const uint32_t white = WH[(5u + k) % 12u], down = ui.keys >> k & 1u;
+        if (white) {
+            uint32_t i, pl = 99;
+            const int32_t x = 12 + (int32_t)ns * 24 + 12;
+            for (i = 0; i < SYN_NPLATE; i++)
+                pl = PLATE_K[i] == k ? i : pl;
+            if (pl < SYN_NPLATE && nt[pl]) {
+                char t[8], o[2];
+                t[0] = 0;
+                text_cat(t, PC_N[nt[pl] % 12u]);
+                o[0] = (char)('0' + (int32_t)nt[pl] / 12 - 1);
+                o[1] = 0;
+                text_cat(t, o);
+                if (down)
+                    cv_rect(x - 4, py0, 9, py1 - py0, vw_mix(C_BLACK, cw, 50));
+                cv_rect(x, py0, 1, py1 - py0, down ? cw : vw_mix(C_BLACK, cw, 150));
+                cv_text(x - text_w(&FONT_XS, t) / 2, py1 + 5, &FONT_XS, t, down ? C_WHITE : RGB(150, 160, 210));
+            }
+            ns++;
+        } else if (ns) {
+            const int32_t x = 12 + (int32_t)ns * 24 - 9, on = down || (k == K_LATCH && ui.latch_on);
+            const char *lab = k == K_GLIDE ? "GLD" : k == K_LATCH ? "L" : k == K_OCTDN ? "-8" : k == K_OCTUP ? "+8"
+                            : k == K_TONEDN ? "-2" : "+2";
+            cv_rect(x, by + (on ? 1 : 0), 18, 22, on ? vw_mix(C_BLACK, cb, 70) : vw_mix(C_BLACK, cb, 24));
+            vw_ol(x, by + (on ? 1 : 0), 18, 22, on ? cb : vw_mix(C_BLACK, cb, 120));
+            cv_text(x + 9 - text_w(&FONT_XS, lab) / 2, by + 5 + (on ? 1 : 0), &FONT_XS, lab, on ? C_WHITE : RGB(185, 195, 235));
+        }
+    }
 }
 
 static void vw_pg_mixer(void)
