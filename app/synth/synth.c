@@ -302,7 +302,7 @@ void synth_bend_step(uint32_t part, uint32_t c, int32_t e)
 {
     const uint32_t k = part % NTRK;
     const int32_t m = c == 2u ? 48 : 32;
-    syn_bnd[k][c & 3u] = (int8_t)clamp(syn_bnd[k][c & 3u] + e, -m, m);
+    syn_bnd[k][c & 3u] = (int8_t)clamp(syn_bnd[k][c & 3u] + e * (c == 2u ? 8 : 4), -m, m);   /* (a detent: 25 cents, SPREAD 2 semitones; the range 8 detents a side, SPREAD 6) */
     bend_apply(k);
 }
 int32_t synth_bend_get(uint32_t part, uint32_t c) { return syn_bnd[part % NTRK][c & 3u]; }
