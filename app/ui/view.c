@@ -138,7 +138,9 @@ static uint8_t vw_rr[16][240], vw_rrt[16];       /* rows unpacked for the push (
 static float vw_t;
 #define VW_SP 80.0f                              /* the lattice's spacing (32 until 2026-11-23: busy, small; 48 until 2026-11-26: the user, 2x for smoothness) */
 #define VW_R 6                                   /* the lattice: points -VW_R .. VW_R+1 each way (x VW_SP: 384 px, as before) */
-static float vw_nx[2 * VW_R + 2][2 * VW_R + 2], vw_ny[2 * VW_R + 2][2 * VW_R + 2];   /* .. where they are */
+static int16_t vw_nx[2 * VW_R + 2][2 * VW_R + 2], vw_ny[2 * VW_R + 2][2 * VW_R + 2];   /* .. where they are, in 1/16 pixel (2026-12-18: 16 bits, 784 B of SRAM for the bend work; the grid reaches about +-1100 px) */
+#define VW_Q(v) ((int16_t)(((v) < 0.0f ? (v) * 16.0f - 0.5f : (v) * 16.0f + 0.5f)))
+#define VW_UQ(q) ((float)(q) * 0.0625f)
 static uint8_t vw_node_z = 0xFFu, vw_node_gem = 0xFFu, vw_node_p;
 static uint8_t *vw_ink;                          /* the ink being drawn: where it is, its first row, its rows */
 static int32_t vw_y0, vw_hb;
@@ -584,8 +586,8 @@ static void vw_lattice(void)
             }
             for (i = -R; i <= R + 1; i++) {
                 float fi = z == CR_QUASI ? vw_fib(i) : (float)i;
-                vw_nx[i + R][j + R] = 120.0f + ax0 * fi + cx + (vw_hash(i, j) - 0.5f) * sp * irr;
-                vw_ny[i + R][j + R] = 120.0f + ax1 * fi + cy + (vw_hash(j, i) - 0.5f) * sp * irr;
+                vw_nx[i + R][j + R] = VW_Q(120.0f + ax0 * fi + cx + (vw_hash(i, j) - 0.5f) * sp * irr);
+                vw_ny[i + R][j + R] = VW_Q(120.0f + ax1 * fi + cy + (vw_hash(j, i) - 0.5f) * sp * irr);
                 vw_keep[i + R][j + R] = z != CR_DENDRITIC;
             }
         }
@@ -607,8 +609,8 @@ static void vw_lattice(void)
     }
 #define VW_NODE(I, J, X, Y)                                                                                             \
     do {                                                                                                               \
-        X = vw_nx[(I) + R][(J) + R];                                                                                   \
-        Y = vw_ny[(I) + R][(J) + R];                                                                                   \
+        X = VW_UQ(vw_nx[(I) + R][(J) + R]);                                                                                   \
+        Y = VW_UQ(vw_ny[(I) + R][(J) + R]);                                                                                   \
     } while (0)
     for (i = -R; i <= R; i++)
         for (j = -R; j <= R; j++) {
@@ -2651,8 +2653,8 @@ static int vw_fx_node(int32_t i, int32_t j, float *x, float *y)
 {
     if (vw_node_z == 0xFFu || i < -VW_R || i > VW_R + 1 || j < -VW_R || j > VW_R + 1)
         return 0;
-    *x = vw_nx[i + VW_R][j + VW_R];
-    *y = vw_ny[i + VW_R][j + VW_R];
+    *x = VW_UQ(vw_nx[i + VW_R][j + VW_R]);
+    *y = VW_UQ(vw_ny[i + VW_R][j + VW_R]);
     return 1;
 }
 /* the point u hops along bond d from a note's node */
@@ -3144,7 +3146,7 @@ static void vw_fx_spawn(uint32_t note, uint32_t vel)
         return;
     for (i = -VW_R; i <= VW_R + 1; i++)
         for (j = -VW_R; j <= VW_R + 1; j++) {
-            const float dx = vw_nx[i + VW_R][j + VW_R] - tx, dy = vw_ny[i + VW_R][j + VW_R] - ty, dd = dx * dx + dy * dy;
+            const float dx = VW_UQ(vw_nx[i + VW_R][j + VW_R]) - tx, dy = VW_UQ(vw_ny[i + VW_R][j + VW_R]) - ty, dd = dx * dx + dy * dy;
             if (dd < bd) {
                 bd = dd;
                 bi = i;
