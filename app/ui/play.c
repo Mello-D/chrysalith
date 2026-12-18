@@ -55,6 +55,7 @@ static const uint8_t PLATE_K[SYN_NPLATE] = {12, 14, 16, 18, 19, 21, 23, 24, 26};
 #define K_TONEDN 20u                     /* C#5 */
 #define K_TONEUP 22u                     /* D#5 */
 #define K_LATCH 25u                      /* F#5 */
+#define K_GLIDE 13u                      /* F#4: held, the chord sounding stays and the next chord glides from it */
 static const uint16_t TR_RGB[NT] = {RGB(242, 120, 72), RGB(90, 160, 255), RGB(120, 230, 150), RGB(230, 200, 90)};
 #define C_REC RGB(255, 70, 60)
 #define C_GO RGB(90, 230, 120)
@@ -81,7 +82,7 @@ enum { P_PROJECT, P_ARRANGE, P_TRIM, NSONGP };
 enum { P_STEP, P_NOTE, P_SPICE, P_IDEA, NSEQP };
 static const uint8_t SEC_NP[NSEC] = {NHOME, 2, 1, 1, NSONGP, 1, 1, 1, NSEQP};   /* (ARP one page of rows, 2026-11-29) */
 static const uint8_t SEC_BTN[NSEC] = {B_HOME, B_SEL, B_GLO, B_ARP, B_SAVE, B_EDIT, B_ENV, B_LFO, B_SEQ};
-static const char *const PAGE_N[NSEC][NHOME] = {{"CRYSTAL", "PRESETS", "TRACKS", "MIXER", "ASSIST"}, {"SCALE", "BEND"}, {"GLO"},
+static const char *const PAGE_N[NSEC][NHOME] = {{"CRYSTAL", "PRESETS", "TRACKS", "MIXER", "ASSIST"}, {"SCALE", "CHORD"}, {"GLO"},
                                                  {"ARP"}, {"PROJECT", "ARRANGE", "TRIM"}, {"SOUND"}, {"ENV"},
                                                  {"LFO"}, {"STEP", "NOTE", "SPICE", "IDEA"}};
 #define ED_SEC(s) ((s) >= S_EDIT && (s) <= S_LFO)        /* the sound's own pages (synth.h SYN_EP_*: S_EDIT + page) */
@@ -99,6 +100,8 @@ static struct {
     uint8_t latch_on, latch_n, latch_notes[6];
     uint32_t latch_rec;
     uint32_t bends;                      /* the bend keys held */
+    uint8_t gl_n, gl_tr, gl_k, gl_notes[6];   /* CHORD GLIDE: the chord held for the glide (its track, its key, its notes) */
+    int8_t lastck;                       /* .. the chord key struck last */
     uint32_t rec_t;                      /* REC went down (0: up) */
     uint8_t layer;                       /* REC held: its layer */
     uint32_t home_t;                     /* HOME went down (0: up): a tap on release, held the HOME layer */
@@ -229,6 +232,68 @@ static void guitar_repeat(uint32_t now)
     }
 }
 
+/* CHORD GLIDE (F#4 held): the chord sounding stays on when its key is let go; the next chord key slides its notes (lowest to lowest, by
+ * rank) to the new chord's, the ones left over let go or struck */
+static void glide_grab(uint32_t tr)
+{
+    uint32_t k, c;
+    ui.gl_n = 0;
+    for (c = 0; c < SYN_CHORDS_A_SET; c++) {
+        k = ((uint32_t)ui.lastck + c) % SYN_CHORDS_A_SET;
+        if ((ui.keys >> k & 1u) && ui.kn[k] && ui.kn[k] <= 6u && ui.ktr[k] == tr) {
+            memcpy(ui.gl_notes, ui.knotes[k], 6);
+            ui.gl_n = ui.kn[k];
+            ui.gl_tr = (uint8_t)tr;
+            ui.gl_k = (uint8_t)k;
+            ui.kn[k] = 0;                             /* (the glide key holds it now) */
+            return;
+        }
+    }
+}
+static void glide_let_go(void)
+{
+    if (ui.gl_n) {
+        if (ui.keys >> ui.gl_k & 1u) {                /* (its key is still down: it holds it again) */
+            memcpy(ui.knotes[ui.gl_k], ui.gl_notes, 6);
+            ui.kn[ui.gl_k] = ui.gl_n;
+        } else {
+            notes_off(ui.gl_tr, ui.gl_notes, ui.gl_n);
+        }
+    }
+    ui.gl_n = 0;
+}
+static void glide_sort(uint8_t *a, uint32_t n)
+{
+    uint32_t i, j;
+    for (i = 1; i < n; i++)
+        for (j = i; j && a[j] < a[j - 1u]; j--) {
+            const uint8_t x = a[j];
+            a[j] = a[j - 1u];
+            a[j - 1u] = x;
+        }
+}
+static void glide_chord(uint32_t tr, uint32_t k, uint32_t id, uint32_t vel)
+{
+    uint8_t nn[6], on[6];
+    uint32_t n = chord_notes(tr, id, nn), m = ui.gl_n, i, c;
+    memcpy(on, ui.gl_notes, 6);
+    n = n > 6u ? 6u : n;
+    glide_sort(nn, n);
+    glide_sort(on, m);
+    c = n < m ? n : m;
+    for (i = 0; i < c; i++)
+        synth_chord_glide(tr, on[i], nn[i], i == 0u);
+    for (i = c; i < m; i++)
+        notes_off(tr, &on[i], 1);
+    for (i = c; i < n; i++)
+        notes_on(tr, &nn[i], 1, vel);
+    synth_bend_chord(tr, nn, n);
+    memcpy(ui.gl_notes, nn, 6);
+    ui.gl_n = (uint8_t)n;
+    ui.gl_k = (uint8_t)k;
+    ui.krec[k] = seq_rec_on(tr, SQ_CHORD, id, vel);
+}
+
 static void chords_down(uint32_t tr, uint32_t k, uint32_t vel)
 {
     uint8_t nt[6];
@@ -248,7 +313,10 @@ static void chords_down(uint32_t tr, uint32_t k, uint32_t vel)
             ui.latch_k = (int8_t)k;
             ui.latch_tr = (uint8_t)tr;
             ui.latch_rec = seq_rec_on(tr, SQ_CHORD, id, vel);
+        } else if ((ui.keys >> K_GLIDE & 1u) && ui.gl_n && ui.gl_tr == tr && ROLE(tr) != CR_GUITAR) {   /* GLIDE held: slide to it */
+            glide_chord(tr, k, id, vel);
         } else {
+            ui.lastck = (int8_t)k;
             n = chord_notes(tr, id, ui.knotes[k]);
             gt_step[tr] = 0;                          /* (GUITAR: a new key starts a down) */
             chord_sound(tr, ui.knotes[k], n, vel);
@@ -286,6 +354,8 @@ static void chords_down(uint32_t tr, uint32_t k, uint32_t vel)
     if (k == K_OCTDN || k == K_OCTUP || k == K_TONEDN || k == K_TONEUP) {
         ui.bends |= 1u << k;
         bend_apply();
+    } else if (k == K_GLIDE) {
+        glide_grab(tr);
     } else if (k == K_LATCH) {
         ui.latch_on = (uint8_t)!ui.latch_on;
         if (!ui.latch_on)
@@ -358,6 +428,8 @@ static void key_down(uint32_t k, uint32_t vel)
 static void key_up(uint32_t k)
 {
     gr_at[k] = 0;
+    if (k == K_GLIDE)
+        glide_let_go();
     if (ui.kn[k]) {
         notes_off(ui.ktr[k], ui.knotes[k], ui.kn[k]);
         if (last_note == ui.knotes[k][0])
@@ -2015,7 +2087,7 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
         } else if (i == 2u) {
             arp_knob(tr, ui.arow, ui.gd_c, e);
         }
-    } else if (ui.sec == S_SCL && ui.page[S_SCL] == 1u) {   /* BEND: TOP, LOW, SPREAD, ALL (live; the chord let go puts them back) */
+    } else if (ui.sec == S_SCL && ui.page[S_SCL] == 1u) {   /* CHORD: TOP, LOW, SPREAD, ALL (live bends; the chord let go puts them back) */
         synth_bend_step(tr, i, e);
         app_say(BEND_N[i & 3u], "");
     } else if (ui.sec == S_SCL) {
@@ -2370,7 +2442,7 @@ static void harp_lights(uint32_t *lit, uint32_t *glow, uint32_t *mid)
         if (nt[i])
             plate |= 1u << PLATE_K[i];
     bends = 1u << K_OCTDN | 1u << K_OCTUP | 1u << K_TONEDN | 1u << K_TONEUP;
-    *glow = chords | latch | bends;
+    *glow = chords | latch | bends | 1u << K_GLIDE;
     *mid = 0;
     if (plate) {
         uint32_t n = (uint32_t)__builtin_popcount(plate), ph, j = 0, nw = down & plate, add = nw & ~prev;
@@ -2418,7 +2490,7 @@ static void harp_lights(uint32_t *lit, uint32_t *glow, uint32_t *mid)
     }
     chords &= ~pc;
     wave |= pp;
-    *lit = (chords & ~down) | wave | (ui.latch_on ? latch : 0u) | (bends & down);
+    *lit = (chords & ~down) | wave | (ui.latch_on ? latch : 0u) | (bends & down) | (down & 1u << K_GLIDE);
 }
 
 static uint32_t key_light(uint32_t k)              /* (the host's klK) key k's light now: KL_DARK .. KL_BREATH */

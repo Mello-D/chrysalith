@@ -924,7 +924,7 @@ static uint32_t vw_page(void)
 static int vw_seq_page(uint32_t pg) { return pg >= PG_STEP && pg <= PG_IDEA; }
 static int vw_cards_page(uint32_t pg) { return pg <= PG_MIXER || pg == PG_BEND || (pg >= PG_SCALE && pg <= PG_TRIM && pg != PG_ARP) || vw_seq_page(pg); }
 static int vw_song_page(uint32_t pg) { return pg >= PG_PROJECT && pg <= PG_TRIM; }
-static int vw_open_page(uint32_t pg) { return vw_cards_page(pg) && pg != PG_TRACKS && pg != PG_MIXER && !vw_seq_page(pg); }   /* the open
+static int vw_open_page(uint32_t pg) { return vw_cards_page(pg) && pg != PG_BEND && pg != PG_TRACKS && pg != PG_MIXER && !vw_seq_page(pg); }   /* the open
                                                                                     * band shows the lattice */
 static int vw_pr_mode(void) { return vw_page() == PG_PRESETS; }
 static void vw_role_sym(int32_t x, int32_t y, uint32_t role, uint16_t col);
@@ -1678,6 +1678,8 @@ static uint32_t pg_signature(uint32_t tr, uint32_t pg)   /* what a page's ink sh
     int32_t b;
     if (pg == PG_MIXER || pg == PG_TRACKS)                /* (the strips, rows: every track's) */
         s ^= tr ^ (uint32_t)set.mute << 8 ^ (uint32_t)set.solo << 12;
+    if (pg == PG_BEND)                                    /* (the keyboard: the keys held, the chord, the set) */
+        s ^= ui.keys * 0x9e3779b1u ^ cur_chord * 0x85ebca6bu ^ (uint32_t)set.root << 20 ^ (uint32_t)ui.latch_on << 24;
     if (pg == PG_GLO || pg == PG_ARP)
         return s;
     if (!vw_cards_page(pg) || pg == PG_CRYSTAL)
@@ -1875,7 +1877,7 @@ static void vw_pg_panels(uint32_t tr, uint32_t pg)
             vw_dim(0, PG_PAT, 240, VW_CARDS - 2 - PG_PAT, 52u);
             vw_rrect(2.5f + (float)tr * 60.0f, (float)PG_PAT + 1.5f, 55.0f, (float)(VW_CARDS - 4 - PG_PAT) - 1.0f, 4.0f,
                      0.5f);
-        } else if (vw_seq_page(pg))
+        } else if (vw_seq_page(pg) || pg == PG_BEND)
             vw_dim(0, PG_PAT, 240, VW_CARDS - 2 - PG_PAT, 52u);
         else if (vw_song_page(pg))
             vw_dim(0, SG_Y - 4, 240, PG_INFO + 14 - (SG_Y - 4), 90u);
@@ -2300,6 +2302,73 @@ static void view_as_tick(void)                            /* a frame of the row:
     }
 }
 
+/* CHORD (SEL's second page): the 27 keys as a keyboard, F3 to G5, as the panel has them: the twelve chord keys carry the set's
+ * chords (the sounding one lit), the white keys above them the plate's notes of the chord, the black ones the bend keys, GLIDE
+ * and LATCH. A key held is full */
+#define CK_Y 90
+#define CK_WH 54
+#define CK_BH 32
+static void vw_pg_chord(uint32_t tr)
+{
+    static const uint8_t WH[12] = {1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1};     /* C .. B: a white key */
+    const cr_crystal_t *g = CRYSTAL(tr);
+    uint32_t k, wi, pass, nb = 0;
+    uint8_t nt[SYN_NPLATE];
+    char t[24];
+    if (!vw_in(PG_PAT, VW_CARDS - PG_PAT))
+        return;
+    synth_chord_plate(cur_chord, set.root, nt);
+    for (pass = 0; pass < 2u; pass++)                     /* the white keys, the black over them */
+        for (k = 0, wi = 0, nb = 0; k < 27u; k++) {
+            const uint32_t pc = (5u + k) % 12u, white = WH[pc], down = ui.keys >> k & 1u;
+            const int32_t x = white ? (int32_t)wi * 15 : (int32_t)wi * 15 - 4;
+            uint32_t a = 70, i, pl = 99;
+            uint16_t col = g->main;
+            const char *lab = 0;
+            if ((white ? 1u : 0u) == pass) {              /* (this pass's keys) */
+                if (k < SYN_CHORDS_A_SET) {
+                    a = down ? 256u : chord_id(k) == cur_chord ? 230u : white ? 120u : 56u;
+                } else if (white) {
+                    for (i = 0; i < SYN_NPLATE; i++)
+                        pl = PLATE_K[i] == k ? i : pl;
+                    col = g->hi;
+                    a = pl < SYN_NPLATE && nt[pl] ? (down ? 256u : 120u) : 26u;
+                } else {
+                    col = k == K_GLIDE ? RGB(255, 170, 70) : k == K_LATCH ? RGB(90, 220, 130) : RGB(110, 140, 235);
+                    a = down || (k == K_LATCH && ui.latch_on) ? 256u : 90u;
+                }
+                if (white) {
+                    cv_rect(x, CK_Y, 14, CK_WH, vw_mix(C_BLACK, col, a));
+                    if (pl < SYN_NPLATE && nt[pl]) {
+                        const char *nn = PC_N[nt[pl] % 12u];
+                        cv_text(x + 7 - text_w(&FONT_XS, nn) / 2, CK_Y + CK_WH - 10, &FONT_XS, nn, C_WHITE);
+                    }
+                } else {
+                    cv_rect(x, CK_Y, 9, CK_BH, C_BLACK);
+                    cv_rect(x + 1, CK_Y, 7, CK_BH - 1, vw_mix(C_BLACK, col, a));
+                }
+                t[0] = 0;
+                if (k < SYN_CHORDS_A_SET) {
+                    synth_chord_name(chord_id(k), set.root, t);
+                    lab = t;
+                } else if (!white) {
+                    lab = k == K_GLIDE ? "GLD" : k == K_LATCH ? "LTCH" : k == K_OCTDN ? "-8" : k == K_OCTUP ? "+8"
+                        : k == K_TONEDN ? "-2" : "+2";
+                }
+                if (lab) {
+                    const int32_t cx = x + (white ? 7 : 4);
+                    const int32_t y = white ? CK_Y + CK_WH + 3 + (int32_t)(wi & 1u) * 9 : CK_Y - 20 + (int32_t)(nb & 1u) * 9;
+                    cv_text(cx - text_w(&FONT_XS, lab) / 2, y, &FONT_XS, lab,
+                            k < SYN_CHORDS_A_SET && chord_id(k) == cur_chord ? C_WHITE : RGB(170, 182, 230));
+                }
+            }
+            if (white)
+                wi++;
+            else
+                nb++;
+        }
+}
+
 static void vw_pg_mixer(void)
 {
     uint32_t tr;
@@ -2507,6 +2576,8 @@ static void vw_pg_over(uint32_t tr, uint32_t pg)
             vw_pg_tracks();
         } else if (pg == PG_MIXER) {
             vw_pg_mixer();
+        } else if (pg == PG_BEND) {
+            vw_pg_chord(tr);
         } else if (vw_seq_page(pg)) {
             vw_pg_roll(tr, pg);
         } else if (vw_song_page(pg)) {
@@ -2880,9 +2951,7 @@ static void vw_head_own(uint32_t tr, uint32_t pg)
     text_cat(t, PAGE_N[ui.sec][ui.page[ui.sec] % SEC_NP[ui.sec]]);
     cv_text(VW_HX, 4, &FONT_B, t, c->hi);
     m[0] = 0;
-    if (pg == PG_BEND) {                                  /* the live bends of the chord */
-        text_cat(s, "LIVE");
-    } else if (pg == PG_SCALE) {                          /* the root, and the chord set */
+    if (pg == PG_SCALE || pg == PG_BEND) {                          /* the root, and the chord set */
         text_cat(m, PC_N[set.root]);
         synth_chord_set_name(set.chord_set, s);
     } else if (pg == PG_GLO) {                            /* the row: 3 OF 5 */
@@ -3529,7 +3598,7 @@ static void vw_build(uint8_t *ink, uint32_t b, uint32_t e)   /* (ink: band b's f
     ya = vw_y0 > VW_LAT0 ? vw_y0 : VW_LAT0;
     lat1 = vw_cards_page(vw_page()) ? VW_CARDS : VW_LAT1;   /* (the user, 2026-11-25: none behind the cards) */
     yb = vw_y0 + vw_hb < lat1 ? vw_y0 + vw_hb : lat1;
-    if (vw_page() == PG_PRESETS || vw_page() == PG_TRACKS || vw_page() == PG_MIXER || vw_page() == PG_EDIT || vw_page() == PG_GLO ||
+    if (vw_page() == PG_BEND || vw_page() == PG_PRESETS || vw_page() == PG_TRACKS || vw_page() == PG_MIXER || vw_page() == PG_EDIT || vw_page() == PG_GLO ||
         vw_page() == PG_ARP || vw_page() == PG_ASSIST || vw_seq_page(vw_page()))
         yb = ya;                                          /* (the user, 2026-11-30: no lattice on these, as it hardly shows;
                                                            * a scrolling word's rows are built again and again) */

@@ -1383,6 +1383,34 @@ static void trk_note_off1(track_t *t, uint32_t note)
         }
 }
 
+/* (2026-12-18, CHORD GLIDE) a held note of the chord on its way to the next chord's: the voice that sounds `old` slides to `nw` over about
+ * 300 ms (its envelope goes on; poly parts only). first: a new set of pairs (a voice moved once is not moved again by a later pair) */
+static uint8_t gl_moved[NTRK];
+static void trk_glide1(track_t *t, uint32_t old, uint32_t nw, uint32_t first)
+{
+    const uint32_t ti = (uint32_t)(t - trk) % NTRK;
+    uint32_t i;
+    if (first)
+        gl_moved[ti] = 0;
+    if (!voice_poly((int)trk_vmode(t)))
+        return;
+    for (i = 0; i < NVOICE; i++) {
+        voice_t *v = &t->v[i];
+        int32_t d;
+        if (!v->active || !v->gate || v->note != old || (gl_moved[ti] >> i & 1u))
+            continue;
+        gl_moved[ti] = (uint8_t)(gl_moved[ti] | 1u << i);
+        glide_from_trk(t, v);
+        v->note = (uint8_t)nw;
+        v->pitch16 = ((int32_t)nw + trk_trans(t)) * 16 + t->pfx_rpit;
+        d = v->pitch16 - v->pitch_cur;
+        d = d < 0 ? -d : d;
+        v->gacc = 0;
+        v->gstep = d ? (d * 256 / 413 > 0 ? d * 256 / 413 : 1) : 0;
+        break;
+    }
+}
+
 static void trk_all_off1(track_t *t)
 {
     uint32_t i;

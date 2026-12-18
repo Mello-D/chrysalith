@@ -51,6 +51,7 @@ int synth_arp_take(uint32_t part, int16_t *arp);   /* the arp a roll set since t
 int synth_part_arp(uint32_t part, int16_t *arp);   /* arp[8] */
 void synth_sound(uint32_t part, uint32_t engine, uint32_t preset);   /* a preset of an engine on a part */
 void synth_note_on(uint32_t part, uint32_t note, uint32_t vel);
+void synth_chord_glide(uint32_t part, uint32_t from, uint32_t to, uint32_t first);   /* CHORD GLIDE: the held note from slides to to */
 void synth_note_off(uint32_t part, uint32_t note);
 void synth_all_off(void);
 

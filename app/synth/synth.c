@@ -61,7 +61,7 @@ static uint32_t syn_part_cap(const struct track *t, uint32_t n)
 static int syn_is_drum(const track_t *t) { return ENGINES[eng_idx(t->eng_req)] == &ENG_DRUM; }
 
 /* --------------------------------------------------------------------------------------------- events --- */
-enum { EV_ON, EV_OFF, EV_ALLOFF, EV_LOAD };
+enum { EV_ON, EV_OFF, EV_ALLOFF, EV_LOAD, EV_GLIDE };
 typedef struct { uint8_t type, part, note, vel; } syn_ev_t;
 #define SYN_NEV 64u                                          /* a power of two */
 static syn_ev_t syn_ev[SYN_NEV];
@@ -566,6 +566,7 @@ static void drum_hit(track_t *t, uint32_t hit, uint32_t vel)
 
 void synth_note_on(uint32_t part, uint32_t note, uint32_t vel) { ev_put(EV_ON, part, note, vel); }
 void synth_note_off(uint32_t part, uint32_t note) { ev_put(EV_OFF, part, note, 0); }
+void synth_chord_glide(uint32_t part, uint32_t from, uint32_t to, uint32_t first) { ev_put(EV_GLIDE, part, from, (to & 127u) | (first ? 128u : 0u)); }
 void synth_all_off(void)
 {
     uint32_t k;
@@ -1300,6 +1301,12 @@ YH_RAM void synth_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         else if (ev->type == EV_OFF) {
             if (!syn_is_drum(t))                             /* (a hit is let go by itself) */
                 trk_note_off(t, ev->note);
+        } else if (ev->type == EV_GLIDE) {                   /* (CHORD GLIDE: a held note slides to the next chord's) */
+            if (!syn_is_drum(t)) {
+                syn_ln_put(&syn_lnq, ev->part, ev->note, 0, 0);
+                syn_ln_put(&syn_lnq, ev->part, ev->vel & 127u, 100, 1);
+                YH_FAR(trk_glide1)(t, ev->note, ev->vel & 127u, ev->vel >> 7);
+            }
         } else if (ev->type == EV_LOAD) {                    /* (seq.c's panic on a load: the held notes onto a new
                                                               * engine, the rest let go, fading on the old values) */
             uint8_t hn[4], hv[4];
