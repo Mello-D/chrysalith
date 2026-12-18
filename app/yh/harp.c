@@ -196,11 +196,11 @@ static const harp_ch_t HARP_STD[HARP_NSTD][HARP_NCH] = {
     STD_DEG(69, M69, M69, 69, 69, M69, DIM, 69, M69, M69, 69, 69),   /* 6/9 (2026-12-16: the major 6/9 and the minor, TEMPER DYNAMIC) */
     STD_ALL(69), STD_ALL(9), STD_ALL(6), STD_ALL(ADD9),   /* ALL 6/9, ALL 9, ALL 6, ALL ADD9 (2026-12-16) */
     /* COLOUR (2026-12-18, the chords of the Alobend promos: a 6th, 9th, or both over a triad, and the dominant 9th; the user
-     * wanted a mixed set): C major's degrees, then the borrowed ones; COLOUR MIN the same in C minor */
-    {HCH(C, 69), HCH(D, MADD9), HCH(E, MADD9), HCH(F, 6), HCH(G, 9), HCH(A, MADD9), HCH(B, M7B5), HCH(EB, 6), HCH(F, 69),
-     HCH(G, 69), HCH(AB, MAJ9), HCH(BB, 9)},
-    {HCH(C, M69), HCH(D, M7B5), HCH(EB, 69), HCH(F, MADD9), HCH(G, 9), HCH(AB, MAJ9), HCH(BB, 6), HCH(C, MADD9), HCH(EB, MAJ9),
-     HCH(F, M69), HCH(G, M9), HCH(BB, 9)}};
+     * wanted a mixed set; 2026-12-18: no dominant 9th, m7b5 or m6/9: they jarred among the lush chords): C major's degrees, then the borrowed ones; COLOUR MIN the same in C minor */
+    {HCH(C, 69), HCH(D, MADD9), HCH(E, MADD9), HCH(F, 6), HCH(G, ADD9), HCH(A, MADD9), HCH(B, M69), HCH(EB, 6), HCH(F, 69),
+     HCH(G, 69), HCH(AB, MAJ9), HCH(BB, 69)},
+    {HCH(C, MADD9), HCH(D, SUS2), HCH(EB, 69), HCH(F, MADD9), HCH(G, 69), HCH(AB, MAJ9), HCH(BB, 6), HCH(EB, MAJ9), HCH(F, 6),
+     HCH(G, SUS4), HCH(AB, 69), HCH(BB, MAJ9)}};
 #undef HCH
 static const char *const HARP_STD_NAME[HARP_NSTD] = {"TRIAD", "7TH", "ADD9", "SUS2", "SUS4", "ALL MAJ", "ALL MIN", "ALL 7",
                                                      "ALL MAJ7", "ALL MIN7", "ALL 5", "6/9", "ALL 6/9", "ALL 9", "ALL 6", "ALL ADD9", "COLOUR", "COLOUR MIN"};
