@@ -331,6 +331,8 @@ int32_t synth_chord_xpc(uint32_t chord_id, uint32_t root, int32_t *xo)
     for (i = 0; i < n; i++)
         pcs |= 1u << (nt[i] + 120u - lo) % 12u;
     six = pcs >> 9 & 1u;
+    if (!(pcs >> 2 & 1u) && !six)                /* (only a chord with a 9th or a 6th, as the recording's: on a triad or a sus4 the top's major third is a major 7th, a semitone off the root) */
+        return -1;
     *xo = TEMPER_OFF[0][(top + 120u - synth_chord_root(chord_id, root) % 12u) % 12u] + (six ? 1 : -2);
     top += six ? 2u : 4u;
     for (i = 0; i < n && pcs >> 4 & 1u; i++)               /* (a chord with a major third: no note a semitone from one of its tones, the #11 over a 9th against the 5th) */
