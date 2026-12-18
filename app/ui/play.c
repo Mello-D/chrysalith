@@ -1439,7 +1439,7 @@ static void arp_text(uint32_t tr, uint32_t pg, uint32_t k, char *w, int32_t *bar
     w[0] = 0;
     *bar = -1;
     if (pg == 2u) {                                   /* GROOVE (arp.c AX_*) */
-        static const char *const RN[4] = {"OFF", "2 HITS", "3 HITS", "4 HITS"};
+        static const char *const RN[4] = {"OFF", "x2", "x3", "x4"};
         if (k == 0u) {
             uint32_t v = AX_GET(a[SYN_ARP_ORDER], 1, 15u);
             if (!v)
@@ -1451,7 +1451,6 @@ static void arp_text(uint32_t tr, uint32_t pg, uint32_t k, char *w, int32_t *bar
             }
         } else if (k == 1u) {
             int_text(ARP_EVERY[AX_GET(a[SYN_ARP_ORDER], 5, 3u)], w);
-            text_cat(w, " STEPS");
         } else if (k == 2u)
             text_cat(w, RN[AX_GET(a[SYN_ARP_HOLD], 1, 3u)]);
         else {

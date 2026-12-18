@@ -355,6 +355,7 @@ void synth_chord_tune(uint32_t chord_id, uint32_t root)   /* the resonators' not
     for (i = 0, pc = 0; i < n; i++)
         pc |= 1u << (nt[i] + 120u - ly_gl.root) % 12u;
     ly_gl.ov[0] = (pc & 0x84u) == 0x84u ? (uint8_t)((ly_gl.root + 9u) % 12u | 1u << 4) : 15u;   /* (a 6th over a 5th and a 9th: 5th + 9:8, 27:16, +1 step) */
+    ly_gl.ov[2] = (pc & 0x410u) == 0x410u ? (uint8_t)((ly_gl.root + 10u) % 12u | 11u << 4) : 15u;   /* (DYN SEPT: a major third and a minor 7th, the seventh at 7:4, -5 steps: the 4:5:6:7 chord) */
     xp = synth_chord_xpc(chord_id, root, &xo);
     if (xp >= 0 && (pc >> (((uint32_t)xp + 120u - ly_gl.root) % 12u) & 1u))   /* (already one of the chord's tones: keep its own tuning) */
         xp = -1;

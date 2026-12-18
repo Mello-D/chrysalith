@@ -1796,22 +1796,22 @@ static const int8_t TEMPER_OFF[5][12] = {
  * live one, or a chunk's copy for a part split over the cores (synth.c split_fx: its layers a chunk behind) */
 typedef struct {
     uint8_t ch[6], chn, key, chgen, root;   /* (root: the chord's root, a pitch class: TEMPER DYNAMIC, voice.c; in what was padding) */
-    uint8_t ov[2];                          /* (TEMPER DYNAMIC's own tunings for a pitch class: its pitch class in the low four bits, 15 none, its tuning in
+    uint8_t ov[3];                          /* (TEMPER DYNAMIC's own tunings for a pitch class: its pitch class in the low four bits, 15 none, its tuning in
                                              * 1/16 semitone in the high four. [0] the 6th of a chord with a 5th and a 9th, the Pythagorean one (5th + 9:8);
-                                             * [1] DYN+TOP's note over the top: the top's own tuning and the pure interval over it. In the padding again) */
-    uint32_t six;
+                                             * [1] DYN+TOP's note over the top: the top's own tuning and the pure interval over it; [2] DYN SEPT's 7:4 seventh of a chord with a major third and a minor seventh) */
+    uint16_t six;                           /* (a 1/16 in samples: 256 .. 16537 at 40 BPM, 16 bits: the ov table's third byte took the padding) */
 } ly_gv_t;
 static volatile ly_gv_t ly_gl = {.six = 7350};        /* (90 BPM) */
 static int32_t temper_off(const track_t *t, int32_t pitch16)
 {
     const int32_t m = t->p[P_TEMPER], k = ((pitch16 + 8) >> 4) + 120;
     int32_t d;
-    if (m <= 0 || m > 7)
+    if (m <= 0 || m > 8)
         return 0;
     if (m < 6)
         return TEMPER_OFF[m - 1][(k - t->p[P_ROOT]) % 12];
-    /* (DYNAMIC, 6: the JUST row from the sounding chord's root, every chord pure and its root at its 12-TET pitch; 7 DYN+TOP too adds a note over each chord, app.c chord_notes) */
-    for (d = (int32_t)(m == 7); d >= 0; d--)               /* (the chord's own tunings, ov, 7: both) */
+    /* (DYNAMIC, 6: the JUST row from the sounding chord's root, every chord pure and its root at its 12-TET pitch; 7 DYN+TOP too adds a note over each chord, app.c chord_notes; 8 DYN SEPT the dominant 7th as 7:4) */
+    for (d = m - 6; d >= 0; d--)                           /* (the chord's own tunings, ov: 6 the first, 7 two, 8 all three) */
         if ((ly_gl.ov[d] & 15) == (uint32_t)k % 12u)
             return (int8_t)ly_gl.ov[d] >> 4;
     return TEMPER_OFF[0][(k - ly_gl.root) % 12];

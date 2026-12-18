@@ -107,14 +107,14 @@ static void arp_set(uint32_t tr, const uint8_t *p, uint32_t pat, uint32_t more)
  * echoes again. DRUMS has none. */
 static const uint8_t ARP_MODES[] = {AM_OFF, AM_UP, AM_DN, AM_UPDN, AM_DNUP, AM_UP8, AM_CONV, AM_DIVG, AM_PINKY, AM_THUMB,
                                     AM_WALK, AM_RND, AM_REPEAT, AM_SKIP, AM_HOLD, AM_CHORD, AM_TURING};
-static const char *const ARP_MODE_N[] = {"OFF", "UP", "DOWN", "UP-DOWN", "DOWN-UP", "UP + OCTAVE", "CONVERGE",
+static const char *const ARP_MODE_N[] = {"OFF", "UP", "DOWN", "UP-DOWN", "DOWN-UP", "UP+OCT", "CONVERGE",
                                          "DIVERGE", "PINKY", "THUMB", "WALK", "RANDOM", "REPEAT", "SKIP", "HOLD", "CHORD",
                                          "TURING"};
 #define ARP_NMODES (sizeof ARP_MODES)
 /* RATE, slow to fast (ARP_TICKS' indices), and its names */
 static const uint8_t ARP_RATES[ARP_NRATE] = {9, 8, 7, 6, 10, 0, 4, 11, 1, 5, 12, 2, 3, 13, 14};
-static const char *const ARP_RATE_N[ARP_NRATE] = {"1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T", "1/2", "1/1", "2 BARS",
-                                                  "4 BARS", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED", "1/32T", "1/64"};
+static const char *const ARP_RATE_N[ARP_NRATE] = {"1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T", "1/2", "1/1", "2 BAR",
+                                                  "4 BAR", "1/4 DOT", "1/8 DOT", "1/16 DOT", "1/32T", "1/64"};
 
 static uint32_t arp_mode_at(uint32_t m)          /* a MODE's place in ARP_MODES (one not there: UP's) */
 {
