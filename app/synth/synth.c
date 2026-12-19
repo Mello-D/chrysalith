@@ -269,43 +269,61 @@ void synth_send(uint32_t part, int32_t send)
 /* (2026-12-18, BEND) the live bends of a part's chord, a card each: TOP and LOW (the highest and lowest note, 1/16 semitone a step, +-32), SPREAD (the
  * two apart or together, +-48: left = LOW down and TOP up), ALL (the whole part, as TOP). A new chord, or the chord let go,
  * puts them back (a pitch wheel's spring). */
-static int8_t syn_bnd[NTRK][4];
 static void bend_apply(uint32_t k)
 {
-    const int32_t s = syn_bnd[k][2];                       /* (TOP, LOW, SPREAD: quarter semitones, +-48; ALL: 1/16 semitone, +-32) */
-    nb_goal[k][0] = (int16_t)((syn_bnd[k][1] + s) * 4);
-    nb_goal[k][1] = (int16_t)((syn_bnd[k][0] - s) * 4);
+    /* (the roles' goals are read from syn_bnd in voice.c: quarter semitones, +-48; ALL: 1/16 semitone, +-32) */
     key_bend_goal[k] = syn_bnd[k][3] * 16;
 }
 void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
 {
     const uint32_t k = part % NTRK;
-    uint32_t i, lo = 0, hi = 0;
+    uint32_t i, lo = 0, hi = 0, j;
     for (i = 1; i < n; i++) {
         lo = nt[i] < nt[lo] ? i : lo;
         hi = nt[i] > nt[hi] ? i : hi;
     }
-    nb_note[k][0] = n >= 2u && nt[lo] != nt[hi] ? (uint8_t)(nt[lo] + 1u) : 0;
-    nb_note[k][1] = nb_note[k][0] ? (uint8_t)(nt[hi] + 1u) : 0;
-    memset(syn_bnd[k], 0, 4);
-    nb_cur[k][0] = nb_cur[k][1] = 0;
+    memset(nb_note[k], 0, 5);
+    if (n >= 2u && nt[lo] != nt[hi]) {
+        static const uint8_t R3[4] = {4, 3, 5, 2}, R5[3] = {7, 6, 8};
+        const uint32_t root = ly_gl.root % 12u;
+        nb_note[k][0] = (uint8_t)(nt[lo] + 1u);
+        nb_note[k][1] = (uint8_t)(nt[hi] + 1u);
+        for (j = 0; j < 4u && !nb_note[k][2]; j++)             /* the third (a 2nd or 4th in a sus chord) */
+            for (i = 0; i < n; i++)
+                if ((nt[i] % 12u + 12u - root) % 12u == R3[j] && !nb_note[k][2])
+                    nb_note[k][2] = (uint8_t)(nt[i] + 1u);
+        for (j = 0; j < 3u && !nb_note[k][3]; j++)             /* the fifth (or its flat or sharp) */
+            for (i = 0; i < n; i++)
+                if ((nt[i] % 12u + 12u - root) % 12u == R5[j] && !nb_note[k][3])
+                    nb_note[k][3] = (uint8_t)(nt[i] + 1u);
+        for (i = 0; i < n; i++) {                               /* the colour: the highest 6th or 7th, else a 9th over a third */
+            const uint32_t iv = (nt[i] % 12u + 12u - root) % 12u;
+            if ((iv >= 9u || (iv == 2u && nb_note[k][2] && nt[i] + 1u != nb_note[k][2] && (nb_note[k][2] - 1u) % 12u != nt[i] % 12u)) &&
+                nt[i] + 1u > nb_note[k][4])
+                nb_note[k][4] = (uint8_t)(nt[i] + 1u);
+        }
+    }
+    memset(syn_bnd[k], 0, 8);
+    for (j = 0; j < 6u; j++)
+        nb_cur[k][j] = 0;
     key_bend_cur[k] = 0;
     bend_apply(k);
 }
 void synth_bend_release(uint32_t part)
 {
     const uint32_t k = part % NTRK;
-    memset(syn_bnd[k], 0, 4);
+    memset(syn_bnd[k], 0, 8);
     bend_apply(k);
 }
 void synth_bend_step(uint32_t part, uint32_t c, int32_t e)
 {
     const uint32_t k = part % NTRK;
     const int32_t m = c == 3u ? 32 : 48;
-    syn_bnd[k][c & 3u] = (int8_t)clamp(syn_bnd[k][c & 3u] + e * (c == 3u ? 4 : c == 2u ? 8 : 6), -m, m);   /* (a detent: TOP, LOW 1.5 semitones, SPREAD 2, ALL 25 cents: 8, 6, 8 a side) */
+    c &= 7u;
+    syn_bnd[k][c] = (int8_t)clamp(syn_bnd[k][c] + e * (c == 3u ? 4 : c == 2u ? 8 : 6), -m, m);   /* (a detent: TOP, LOW 1.5 semitones, SPREAD 2, ALL 25 cents: 8, 6, 8 a side) */
     bend_apply(k);
 }
-int32_t synth_bend_get(uint32_t part, uint32_t c) { return syn_bnd[part % NTRK][c & 3u]; }
+int32_t synth_bend_get(uint32_t part, uint32_t c) { return syn_bnd[part % NTRK][c & 7u]; }
 void synth_tune(uint32_t part, int32_t cents) { syn_tune_goal[part % NTRK] = clamp(cents, -4800, 4800); }
 void synth_colour(uint32_t c) { syn_colour = (uint8_t)(c < SYN_NCOLOURS ? c : 0u); }
 void synth_part_pan(uint32_t part, int32_t pan)   /* -64 (left) .. 0 .. +63: the far side down, the near one kept */

@@ -80,9 +80,9 @@ enum { ASK_CLEARALL = 1, ASK_ROLE, ASK_DELROW, ASK_ERASE, ASK_CLEARSEC, ASK_UREP
 enum { P_CRYSTAL, P_PRESETS, P_TRACKS, P_MIXER, P_ASSIST, NHOME };   /* (the user, 2026-11-29: TRACK gone; this order; 2026-12-05 ASSIST) */
 enum { P_PROJECT, P_ARRANGE, P_TRIM, NSONGP };
 enum { P_STEP, P_NOTE, P_SPICE, P_IDEA, NSEQP };
-static const uint8_t SEC_NP[NSEC] = {NHOME, 2, 1, 1, NSONGP, 1, 1, 1, NSEQP};   /* (ARP one page of rows, 2026-11-29) */
+static const uint8_t SEC_NP[NSEC] = {NHOME, 3, 1, 1, NSONGP, 1, 1, 1, NSEQP};   /* (ARP one page of rows, 2026-11-29) */
 static const uint8_t SEC_BTN[NSEC] = {B_HOME, B_SEL, B_GLO, B_ARP, B_SAVE, B_EDIT, B_ENV, B_LFO, B_SEQ};
-static const char *const PAGE_N[NSEC][NHOME] = {{"CRYSTAL", "PRESETS", "TRACKS", "MIXER", "ASSIST"}, {"SCALE", "CHORD"}, {"GLO"},
+static const char *const PAGE_N[NSEC][NHOME] = {{"CRYSTAL", "PRESETS", "TRACKS", "MIXER", "ASSIST"}, {"SCALE", "CHORD", "NOTES"}, {"GLO"},
                                                  {"ARP"}, {"PROJECT", "ARRANGE", "TRIM"}, {"SOUND"}, {"ENV"},
                                                  {"LFO"}, {"STEP", "NOTE", "SPICE", "IDEA"}};
 #define ED_SEC(s) ((s) >= S_EDIT && (s) <= S_LFO)        /* the sound's own pages (synth.h SYN_EP_*: S_EDIT + page) */
@@ -1433,11 +1433,11 @@ static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
 
 /* the HOME layer (HOME held): resets. K1..K4 and the page: on EDIT ENV LFO the lit row's settings (the page's) back to
  * the preset's; on CRYSTAL the knobs to 0. ALL: the track's edits and its four knobs */
-enum { H_K1 = 0, H_K2 = 2, H_K3 = 4, H_K4 = 6, H_PAGE = 7, H_ALL = 9 };   /* F3 G3 A3 B3, C4, D4 */
-#define NHLAYER 6u
-static const uint8_t HLAYER_K[NHLAYER] = {H_K1, H_K2, H_K3, H_K4, H_PAGE, H_ALL};
-static const char *const HLAYER_N[NHLAYER] = {"RESET K1", "RESET K2", "RESET K3", "RESET K4", "RESET PAGE", "RESET ALL"};
-static const char *const HLAYER_KEY[NHLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4"};
+enum { H_K1 = 0, H_K2 = 2, H_K3 = 4, H_K4 = 6, H_PAGE = 7, H_ALL = 9, H_PMC = 11, H_PMK = 12 };   /* F3 G3 A3 B3, C4, D4; E4 F4: the play mode */
+#define NHLAYER 8u
+static const uint8_t HLAYER_K[NHLAYER] = {H_K1, H_K2, H_K3, H_K4, H_PAGE, H_ALL, H_PMC, H_PMK};
+static const char *const HLAYER_N[NHLAYER] = {"RESET K1", "RESET K2", "RESET K3", "RESET K4", "RESET PAGE", "RESET ALL", "PLAY CHORDS", "PLAY KEYS"};
+static const char *const HLAYER_KEY[NHLAYER] = {"F3", "G3", "A3", "B3", "C4", "D4", "E4", "F4"};
 static void sound_again(uint32_t tr)                /* the preset again under the edits left */
 {
     track_sound(tr);
@@ -1448,6 +1448,14 @@ static void home_key(uint32_t k)
     uint32_t tr = set.sel, i, r, n = 0, pg, ix;
     int32_t kk = k == H_K1 ? 0 : k == H_K2 ? 1 : k == H_K3 ? 2 : k == H_K4 ? 3 : -1;
     const char *l = 0;
+    if (k == H_PMC || k == H_PMK) {                   /* the play mode, from anywhere (HOME held) */
+        set.playmode = (uint8_t)(k == H_PMK ? PM_KEYS : PM_CHORD);
+        set_dirty = 1;
+        all_keys_up();
+        h_dirty = 1;
+        app_say("PLAY MODE", k == H_PMK ? "KEYS" : "CHORDS");
+        return;
+    }
     if (k == H_ALL) {
         ge_forget(tr, SYN_EDIT_NONE);
         for (i = 0; i < CR_NCTL; i++)
@@ -2064,7 +2072,7 @@ static void play_pressed(void)                    /* PLAY: stop; or the song, a 
     }
 }
 
-static const char *const BEND_N[4] = {"TOP", "LOW", "SPREAD", "ALL"};
+static const char *const BEND_N[8] = {"TOP", "LOW", "SPREAD", "ALL", "3RD", "5TH", "COLOUR", "INNER"};
 static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
 {
     char t[24];
@@ -2087,9 +2095,9 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
         } else if (i == 2u) {
             arp_knob(tr, ui.arow, ui.gd_c, e);
         }
-    } else if (ui.sec == S_SCL && ui.page[S_SCL] == 1u) {   /* CHORD: TOP, LOW, SPREAD, ALL (live bends; the chord let go puts them back) */
-        synth_bend_step(tr, i, e);
-        app_say(BEND_N[i & 3u], "");
+    } else if (ui.sec == S_SCL && ui.page[S_SCL] >= 1u) {   /* CHORD: TOP, LOW, SPREAD, ALL (live bends; the chord let go puts them back) */
+        synth_bend_step(tr, i + (ui.page[S_SCL] == 2u ? 4u : 0u), e);
+        app_say(BEND_N[(i & 3u) + (ui.page[S_SCL] == 2u ? 4u : 0u)], "");
     } else if (ui.sec == S_SCL) {
         if (i == 0u)
             set_step(e);

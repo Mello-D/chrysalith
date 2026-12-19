@@ -1848,8 +1848,31 @@ static int32_t temper_off(const track_t *t, int32_t pitch16)
  * the way there (a short glide: ~1/12 of the way a block, ~30 ms) */
 static int32_t key_bend_goal[NTRK], key_bend_cur[NTRK];
 /* (2026-12-18, BEND) a chord's lowest and highest note bent on their own: the note + 1 (0 none), the bend now and its goal, in 1/16 semitone */
-static uint8_t nb_note[NTRK][2];
-static int16_t nb_goal[NTRK][2], nb_cur[NTRK][2];
+/* (NOTES) five roles by note (lowest, highest, third, fifth, colour) and INNER (between the lowest and the highest): the bend of each, 1/16 semitone */
+static uint8_t nb_note[NTRK][5];
+static int16_t nb_cur[NTRK][6];
+static int8_t syn_bnd[NTRK][8];                         /* the cards: TOP LOW SPREAD ALL, 3RD 5TH COLOUR INNER (synth.c) */
+#define NB_GOAL(ti, j) ((j) == 0u ? (syn_bnd[ti][1] + syn_bnd[ti][2]) * 4 : (j) == 1u ? (syn_bnd[ti][0] - syn_bnd[ti][2]) * 4 : syn_bnd[ti][(j) + 2u] * 4)
+static __attribute__((noinline)) void nb_glide(uint32_t ti)
+{
+    uint32_t i;
+    for (i = 0; i < 6u; i++) {
+        int32_t d = NB_GOAL(ti, i) - nb_cur[ti][i];
+        nb_cur[ti][i] = (int16_t)(nb_cur[ti][i] + (d > 0 ? (d < 4 ? d : (d + 7) / 8) : (d > -4 ? d : (d - 7) / 8)));
+    }
+}
+static __attribute__((noinline)) int32_t nb_off(uint32_t ti, uint32_t note)   /* (flash: called far from the RAM render) */
+{
+    const uint8_t *q = nb_note[ti], n1 = (uint8_t)(note + 1u);
+    int32_t s = 0;
+    uint32_t j;
+    for (j = 0; j < 5u; j++)
+        if (q[j] == n1)
+            s += nb_cur[ti][j];
+    if (q[0] && n1 > q[0] && n1 < q[1])
+        s += nb_cur[ti][5];
+    return s;
+}
 static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
 {
     const engine_t *e = ENGINES[t->engine];
@@ -1872,10 +1895,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         int32_t d = key_bend_goal[ti] - key_bend_cur[ti];
         key_bend_cur[ti] += d > 0 ? (d < 6 ? d : (d + 11) / 12) : (d > -6 ? d : (d - 11) / 12);
     }
-    for (i = 0; i < 2u; i++) {                          /* (BEND) the two notes' bends glide to their goals */
-        int32_t d = nb_goal[ti][i] - nb_cur[ti][i];
-        nb_cur[ti][i] = (int16_t)(nb_cur[ti][i] + (d > 0 ? (d < 4 ? d : (d + 7) / 8) : (d > -4 ? d : (d - 7) / 8)));
-    }
+    YH_FAR(nb_glide)(ti);                               /* (BEND) the roles' bends glide to their goals */
     bend = midi_bend_q8[ti] + key_bend_cur[ti];
     bend16 = bend >= 0 ? bend / 16 : -((-bend + 15) / 16);
     bend_fine = (bend - bend16 * 16) * 2367 / 2560;
@@ -1984,7 +2004,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         if (!env && !m.amp0 && v->stage == 2 && !e->sampled)
             continue;                                   /* held at a silent sustain (SUS 0): nothing to render */
         pitch = v->pitch_cur + temper_off(t, v->pitch16) + t->pfx_pit + tune + bend16 +
-                (v->note + 1u == nb_note[ti][0] ? nb_cur[ti][0] : v->note + 1u == nb_note[ti][1] ? nb_cur[ti][1] : 0) + ((lfo * p[P_LD_PIT] * 3) >> 15) + ((m.envq15 * p[P_ED_PIT] * 3) >> 15);
+                YH_FAR(nb_off)(ti, v->note) + ((lfo * p[P_LD_PIT] * 3) >> 15) + ((m.envq15 * p[P_ED_PIT] * 3) >> 15);
         m.pitch16 = clamp(pitch, 0, 2047);
         m.inc = pitch_inc(m.pitch16);
         dfine = dcut = 0;

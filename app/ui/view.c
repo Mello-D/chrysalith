@@ -906,7 +906,7 @@ static uint32_t vw_page(void)
     if (ED_SEC(ui.sec))
         return PG_EDIT;
     if (ui.sec == S_SCL)
-        return ui.page[S_SCL] == 1u ? PG_BEND : PG_SCALE;
+        return ui.page[S_SCL] >= 1u ? PG_BEND : PG_SCALE;
     if (ui.sec == S_GLO)
         return PG_GLO;
     if (ui.sec == S_ARP)
@@ -1650,11 +1650,12 @@ static void pg_card(uint32_t tr, uint32_t pg, uint32_t k, const char **name, cha
             base_text(tr, w);
         break;
     case PG_BEND: {                                       /* TOP LOW SPREAD ALL: cents */
-        static const char *const N_BEND[4] = {"TOP", "LOW", "SPREAD", "ALL"};
-        const int32_t v = synth_bend_get(tr, k), a = v < 0 ? -v : v, m = k == 3u ? 32 : 48;
-        *name = N_BEND[k];
+        static const char *const N_BEND[8] = {"TOP", "LOW", "SPREAD", "ALL", "3RD", "5TH", "COLOUR", "INNER"};
+        const uint32_t kk = k + (ui.page[S_SCL] == 2u ? 4u : 0u);
+        const int32_t v = synth_bend_get(tr, kk), a = v < 0 ? -v : v, m = k + (ui.page[S_SCL] == 2u ? 4u : 0u) == 3u ? 32 : 48;
+        *name = N_BEND[kk];
         text_cat(w, v < 0 ? "-" : v > 0 ? "+" : "");
-        if (k == 3u) {                                    /* ALL: cents */
+        if (kk == 3u) {                                    /* ALL: cents */
             int_text(a * 25 / 4, w + (v != 0));
         } else {                                          /* TOP LOW SPREAD: semitones, in quarters */
             static const char *const Q[4] = {"", ".25", ".5", ".75"};
@@ -1685,7 +1686,7 @@ static uint32_t pg_signature(uint32_t tr, uint32_t pg)   /* what a page's ink sh
     if (pg == PG_MIXER || pg == PG_TRACKS)                /* (the strips, rows: every track's) */
         s ^= tr ^ (uint32_t)set.mute << 8 ^ (uint32_t)set.solo << 12;
     if (pg == PG_BEND)                                    /* (the keyboard: the keys held, the chord, the set) */
-        s ^= ui.keys * 0x9e3779b1u ^ cur_chord * 0x85ebca6bu ^ (uint32_t)set.root << 20 ^ (uint32_t)ui.latch_on << 24;
+        s ^= ui.keys * 0x9e3779b1u ^ (uint32_t)ui.page[S_SCL] << 28 ^ cur_chord * 0x85ebca6bu ^ (uint32_t)set.root << 20 ^ (uint32_t)ui.latch_on << 24;
     if (pg == PG_GLO || pg == PG_ARP)
         return s;
     if (!vw_cards_page(pg) || pg == PG_CRYSTAL)
@@ -1775,6 +1776,9 @@ static uint32_t vw_lcells(uint32_t tr, uint32_t pg, vw_lc_t *c)
                     o->st = LC_DIM;
             } else if (i == 5u) {
                 text_cat(o->val, "EDITS + KNOBS");
+            } else if (i == 6u || i == 7u) {                  /* the play mode: the one on lit */
+                o->st = set.playmode == i - 6u ? LC_ON : LC_OFF;
+                text_cat(o->val, set.playmode == i - 6u ? "ON" : "");
             } else {
                 o->st = LC_DIM;
             }
