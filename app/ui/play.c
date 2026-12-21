@@ -157,10 +157,10 @@ static void say_track(void)
 }
 
 /* ------------------------------------------------------------------------------------------ the keys --- */
-static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure. TEST (2026-12-21): all four keys, sensed or not, to see which
-                                                     * respond: a key with no pressure reading (C#5 and up, if the hardware has none) then bends nothing */
+static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure where the key has a sensor (F3 to C5: the octave keys;
+                                                     * checked on the device 2026-12-21: C#5 and up read none, so the tone keys keep their full bend) */
 {
-    return ui.pbend ? full * (int32_t)touch_pressure(k) / 127 : full;
+    return ui.pbend && touch_sensed(k) ? full * (int32_t)touch_pressure(k) / 127 : full;
 }
 static void bend_apply(void)
 {
