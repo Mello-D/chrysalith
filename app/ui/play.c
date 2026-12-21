@@ -157,9 +157,10 @@ static void say_track(void)
 }
 
 /* ------------------------------------------------------------------------------------------ the keys --- */
-static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure (the sensed keys; C#5 and up have none) */
+static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure. TEST (2026-12-21): all four keys, sensed or not, to see which
+                                                     * respond: a key with no pressure reading (C#5 and up, if the hardware has none) then bends nothing */
 {
-    return ui.pbend && touch_sensed(k) ? full * (int32_t)touch_pressure(k) / 127 : full;
+    return ui.pbend ? full * (int32_t)touch_pressure(k) / 127 : full;
 }
 static void bend_apply(void)
 {
@@ -169,9 +170,9 @@ static void bend_apply(void)
     if (ui.bends >> K_OCTUP & 1u)
         c += bend_amt(K_OCTUP, 1200);
     if (ui.bends >> K_TONEDN & 1u)
-        c -= 200;
+        c -= bend_amt(K_TONEDN, 200);
     if (ui.bends >> K_TONEUP & 1u)
-        c += 200;
+        c += bend_amt(K_TONEUP, 200);
     tune_bend[set.sel] = (float)c;                   /* (crystal_tick sends it, with the drift) */
 }
 
@@ -2193,7 +2194,7 @@ static void input(void)
     uint32_t keys, btn = plat_buttons(), k, now = plat_ms();
     int32_t e;
     touch_poll();                                     /* the sensed keys' presses, velocities and pressure */
-    if (ui.pbend && (ui.bends & (1u << K_OCTDN | 1u << K_OCTUP)))
+    if (ui.pbend && ui.bends)
         bend_apply();                                 /* (PRESS BEND: the pressure moves) */
     keys = touch_keys();
     if (ui.rec_t && !ui.layer && now - ui.rec_t >= HOLD_MS) {   /* REC held: its layer */
