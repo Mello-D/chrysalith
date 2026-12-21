@@ -94,6 +94,7 @@ static uint8_t p_on[NKEYS], p_val[NKEYS];
  * Keys 0..19 only (the analog rows) */
 #define FK 20u
 static float f_rest[FK], f_s[FK];
+static uint16_t f_pk[FK];                                /* the pressure's peak, falling 3% every 5 ms: a bounce in a quick hard press does not drop it */
 static uint16_t f_val[FK];                               /* 0..4095: fine steps (the 0..127 steps were 9 to 19 cents of an octave bend) */
 void touch_update(void)
 {
@@ -111,6 +112,7 @@ void touch_update(void)
             if (i < FK) {
                 f_s[i] = 0.0f;
                 f_val[i] = 0;
+                f_pk[i] = 0;
             }
             continue;
         }
@@ -133,12 +135,19 @@ void touch_update(void)
             if (now - p_t0[i] >= P_SETTLE) {                   /* (seated: a lighter reading is the rest now, a firmer one only creeps it down) */
                 if (f_rest[i] <= 0.0f || d > f_rest[i])
                     f_rest[i] = d;
-                else
-                    f_rest[i] += (d - f_rest[i]) * 0.0002f;
+                else if (f_s[i] < 0.3f)                        /* (the rest eases down only while the key is lightly held: a held bend no longer fades;
+                                                                * measured 2026-12-21: it fell 5 to 7 points a second with the bend held) */
+                    f_rest[i] += (d - f_rest[i]) * 0.002f;
             }
             if (f_rest[i] > 0.0f)
                 fl = fm_log2f(f_rest[i] / d);
-            x = fm_clampf((fl - P_DEAD) / (P_SPAN(sens) * 1.6f), 0.0f, 1.0f);   /* (FIRM: a wider range than AFTER's: full took too little) */
+            x = fm_clampf((fl - P_DEAD) / (P_SPAN(sens) * 2.2f), 0.0f, 1.0f);   /* (FIRM: a wider range than AFTER's; measured on the device: rest ~725,
+                                                                                * a light hold 650..700, a hard press 350..460: full at about 1 octave) */
+            {
+                const uint16_t xq = (uint16_t)(x * 4095.0f);
+                f_pk[i] = xq > f_pk[i] ? xq : (uint16_t)(f_pk[i] - (f_pk[i] >> 5) - (f_pk[i] ? 1u : 0u));
+                x = (float)f_pk[i] * (1.0f / 4095.0f);
+            }
             f_s[i] += (x - f_s[i]) * 0.3f;
             f_val[i] = (uint16_t)(f_s[i] * 4095.0f + 0.5f);
         }
