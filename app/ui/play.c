@@ -165,8 +165,10 @@ static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS 
         return full;
     if (ui.pbend == 1u)
         return full * (int32_t)touch_pressure(k) / 127;
-    p = (int32_t)touch_pressure_firm(k);                 /* FIRM: squared, so the small bends have room (half the pressure, a quarter of the bend) */
-    return full * p * p / (127 * 127);
+    {                                                    /* FIRM: squared, so the small bends have room (half the pressure, a quarter of the bend) */
+        const float x = (float)touch_pressure_firm(k) * (1.0f / 4095.0f);
+        return (int32_t)((float)full * x * x + 0.5f);
+    }
 }
 static void bend_apply(void)
 {
@@ -179,6 +181,12 @@ static void bend_apply(void)
         c -= bend_amt(K_TONEDN, 200);
     if (ui.bends >> K_TONEUP & 1u)
         c += bend_amt(K_TONEUP, 200);
+    if (ui.pbend == 2u) {                             /* FIRM: one more smoothing, so the pressure's small wobbles do not ride into the pitch */
+        static float ps;
+        ps = ui.bends ? ps + ((float)c - ps) * 0.35f : 0.0f;
+        tune_bend[set.sel] = ps;
+        return;
+    }
     tune_bend[set.sel] = (float)c;                   /* (crystal_tick sends it, with the drift) */
 }
 
