@@ -243,6 +243,8 @@ static tr_sound_t snd[NT];
 static float vec[NT][CR_NVERBS];         /* each track's layers and aids (the host's checks) */
 static float tune_bend[NT];              /* CHORDS' bend keys, in cents (the drift is added) */
 static void mix_apply(uint32_t tr);
+static float trem_g = 1.0f;                       /* the TREMOLO key's gain on the selected track (1 off) */
+static uint32_t trem_tr;
 
 static int32_t rnd(float x) { return (int32_t)(x < 0.0f ? x - 0.5f : x + 0.5f); }
 static float fabs_(float x) { return x < 0.0f ? -x : x; }
@@ -687,8 +689,6 @@ static void notes_on(uint32_t tr, const uint8_t *nt, uint32_t n, uint32_t vel)
 static void notes_off(uint32_t tr, const uint8_t *nt, uint32_t n)
 {
     uint32_t f = plat_lock(), i;
-    if (n >= 2u)
-        synth_bend_release(tr);                  /* (BEND: a chord let go) */
     for (i = 0; i < n; i++) {
         pend_cancel(tr, nt[i]);                  /* (a strummed note not yet sounded: never) */
         if (arp_on(tr))
@@ -1367,7 +1367,7 @@ static int track_silent(uint32_t tr)
 static void mix_apply(uint32_t tr)
 {
     int32_t db = set.level[tr];
-    float g = 4096.0f * fm_db2lin((float)db) + 0.5f;
+    float g = 4096.0f * fm_db2lin((float)db) * (tr == trem_tr ? trem_g : 1.0f) + 0.5f;
     synth_part_gain(tr, track_silent(tr) ? 0u : g > 16384.0f ? 16384u : (uint32_t)g);
     synth_part_pan(tr, set.pan[tr]);
 }

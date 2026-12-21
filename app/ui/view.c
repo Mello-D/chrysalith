@@ -1649,20 +1649,11 @@ static void pg_card(uint32_t tr, uint32_t pg, uint32_t k, const char **name, cha
         else
             base_text(tr, w);
         break;
-    case PG_BEND: {                                       /* TOP LOW SPREAD ALL: cents */
-        static const char *const N_BEND[8] = {"TOP", "LOW", "SPREAD", "ALL", "3RD", "5TH", "COLOUR", "INNER"};
-        const uint32_t kk = k + (ui.page[S_SCL] == 2u ? 4u : 0u);
-        const int32_t v = synth_bend_get(tr, kk), a = v < 0 ? -v : v, m = k + (ui.page[S_SCL] == 2u ? 4u : 0u) == 3u ? 32 : 48;
-        *name = N_BEND[kk];
-        text_cat(w, v < 0 ? "-" : v > 0 ? "+" : "");
-        if (kk == 3u) {                                    /* ALL: cents */
-            int_text(a * 25 / 4, w + (v != 0));
-        } else {                                          /* TOP LOW SPREAD: semitones, in quarters */
-            static const char *const Q[4] = {"", ".25", ".5", ".75"};
-            int_text(a / 4, w + (v != 0));
-            text_cat(w, Q[a & 3]);
-        }
-        *bar = (v + m) * 127 / (2 * m);
+    case PG_BEND: {                                       /* the notes the bend keys bend, their range, the glide and its time */
+        static const char *const N_BEND[4] = {"BEND", "RANGE", "GLIDE", "TIME"};
+        *name = N_BEND[k];
+        text_cat(w, k == 0u ? BSEL_N[ui.bsel % 9u] : k == 1u ? BRNG_N[ui.brng & 3u] : k == 2u ? GMODE_N[ui.gmode % 3u] : GTIME_N[ui.gtime & 3u]);
+        *bar = -1;
         break;
     }
     case PG_PROJECT:
@@ -1686,7 +1677,7 @@ static uint32_t pg_signature(uint32_t tr, uint32_t pg)   /* what a page's ink sh
     if (pg == PG_MIXER || pg == PG_TRACKS)                /* (the strips, rows: every track's) */
         s ^= tr ^ (uint32_t)set.mute << 8 ^ (uint32_t)set.solo << 12;
     if (pg == PG_BEND)                                    /* (the keyboard: the keys held, the chord, the set) */
-        s ^= ui.keys * 0x9e3779b1u ^ (uint32_t)ui.page[S_SCL] << 28 ^ cur_chord * 0x85ebca6bu ^ (uint32_t)set.root << 20 ^ (uint32_t)ui.latch_on << 24;
+        s ^= ui.keys * 0x9e3779b1u ^ (uint32_t)ui.page[S_SCL] << 28 ^ (uint32_t)ui.brng << 16 ^ cur_chord * 0x85ebca6bu ^ (uint32_t)set.root << 20 ^ (uint32_t)ui.latch_on << 24;
     if (pg == PG_GLO || pg == PG_ARP)
         return s;
     if (!vw_cards_page(pg) || pg == PG_CRYSTAL)
@@ -2461,8 +2452,9 @@ static void vw_pg_chord(uint32_t tr)
             ns++;
         } else if (ns) {
             const int32_t x = 12 + (int32_t)ns * 24 - 9, on = down || (k == K_LATCH && ui.latch_on);
-            const char *lab = k == K_GLIDE ? "GLD" : k == K_LATCH ? "L" : k == K_OCTDN ? "-8" : k == K_OCTUP ? "+8"
-                            : k == K_TONEDN ? "-2" : "+2";
+            static const char *const DN[4] = {"-2", "-5", "-8", "-15"}, *const UP[4] = {"+2", "+5", "+8", "+15"};
+            const char *lab = k == K_LATCH ? "L" : k == K_OCTDN ? DN[ui.brng & 3u] : k == K_OCTUP ? UP[ui.brng & 3u] : k == K_VIB ? "VIB"
+                            : k == K_TREM ? "TRM" : k == K_DBL ? "8VA" : "";
             cv_rect(x, by + (on ? 1 : 0), 18, 22, on ? vw_mix(C_BLACK, cb, 70) : vw_mix(C_BLACK, cb, 24));
             vw_ol(x, by + (on ? 1 : 0), 18, 22, on ? cb : vw_mix(C_BLACK, cb, 120));
             cv_text(x + 9 - text_w(&FONT_XS, lab) / 2, by + 5 + (on ? 1 : 0), &FONT_XS, lab, on ? C_WHITE : RGB(185, 195, 235));

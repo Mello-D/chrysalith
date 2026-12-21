@@ -116,10 +116,10 @@ void synth_send(uint32_t part, int32_t send);
 /* the part's pitch in cents (bends, drift): it glides there at SYN_TUNE_RATE cents a millisecond */
 #define SYN_TUNE_RATE 30
 void synth_tune(uint32_t part, int32_t cents);
-void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n);   /* BEND: a chord starts: its lowest and highest note, the bends back to 0 */
-void synth_bend_release(uint32_t part);                                /* .. the chord let go: the bends glide back */
-void synth_bend_step(uint32_t part, uint32_t card, int32_t e);         /* .. card 0 TOP, 1 LOW, 2 SPREAD, 3 ALL */
-int32_t synth_bend_get(uint32_t part, uint32_t card);
+void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n);   /* BEND: a chord starts: its lowest and highest note, */
+void synth_bend_live(uint32_t part, uint32_t target, int32_t cents);   /* .. the bend keys: target 0 TOP 1 LOW 2 TOP+LOW 3 SPREAD 4 ALL (not here) 5 3RD 6 5TH 7 COLOUR 8 INNER */
+uint32_t synth_part_voices(uint32_t part);                             /* the part's voices at most (its sound's, the cap) */
+void synth_glide_time(uint32_t ms);                                   /* CHORD GLIDE: how long a slide takes */
 void synth_part_pan(uint32_t part, int32_t pan);   /* MIXER's PAN: -64 left .. 0 .. +63 right (a balance) */
 void synth_part_gain(uint32_t part, uint32_t q12);   /* the part's level, 4096 = as designed (max 16384) */
 void synth_voice_cap(uint32_t part, uint32_t n);     /* at most n voices (a new note takes the quietest released one,

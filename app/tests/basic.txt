@@ -19,10 +19,10 @@ expect set 0
 # HARP MAJ1's scale is C major (C D E F G A B: bits 0 2 4 5 7 9 11)
 expect scale 2741
 expect chord 1
-# CHORDS' lights, Yehnah's HARP: the chord keys lit, LATCH (F#5, off) and the bend keys (G#4) in the glow
+# CHORDS' lights, Yehnah's HARP: the chord keys lit, LATCH (F#5, off) and the vibrato key (A#4) in the glow (the two bend keys breathe, against each other)
 expect kl0 3
 expect kl25 1
-expect kl15 1
+expect kl17 1
 # GLO, one page of rows (the user, 2026-11-29): SELECT the row lit (TIME SPACE KEYS PLAY CPU), K1..K4 its four. KEYS: K4
 # LEDS; LEDS 5 (the default) is the driver's level 2, 0 its 0
 tap GLO

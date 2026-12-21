@@ -1386,6 +1386,7 @@ static void trk_note_off1(track_t *t, uint32_t note)
 /* (2026-12-18, CHORD GLIDE) a held note of the chord on its way to the next chord's: the voice that sounds `old` slides to `nw` over about
  * 300 ms (its envelope goes on; poly parts only). first: a new set of pairs (a voice moved once is not moved again by a later pair) */
 static uint8_t gl_moved[NTRK];
+static int32_t gl_len = 413;                           /* the glide in 1/4 of a render tick: 413 about 300 ms (synth_glide_time) */
 static void trk_glide1(track_t *t, uint32_t old, uint32_t nw, uint32_t first)
 {
     const uint32_t ti = (uint32_t)(t - trk) % NTRK;
@@ -1406,7 +1407,7 @@ static void trk_glide1(track_t *t, uint32_t old, uint32_t nw, uint32_t first)
         d = v->pitch16 - v->pitch_cur;
         d = d < 0 ? -d : d;
         v->gacc = 0;
-        v->gstep = d ? (d * 256 / 413 > 0 ? d * 256 / 413 : 1) : 0;
+        v->gstep = d ? (d * 256 / gl_len > 0 ? d * 256 / gl_len : 1) : 0;
         break;
     }
 }
@@ -1846,13 +1847,16 @@ static int32_t temper_off(const track_t *t, int32_t pitch16)
 }
 /* (chord-harp fork) HARP / PROG's bend keys (seq.c harp_bend_k): the bend they hold (1/256 semitone), and where it is on
  * the way there (a short glide: ~1/12 of the way a block, ~30 ms) */
-static int32_t key_bend_goal[NTRK], key_bend_cur[NTRK];
 /* (2026-12-18, BEND) a chord's lowest and highest note bent on their own: the note + 1 (0 none), the bend now and its goal, in 1/16 semitone */
 /* (NOTES) five roles by note (lowest, highest, third, fifth, colour) and INNER (between the lowest and the highest): the bend of each, 1/16 semitone */
 static uint8_t nb_note[NTRK][5];
 static int16_t nb_cur[NTRK][6];
-static int8_t syn_bnd[NTRK][8];                         /* the cards: TOP LOW SPREAD ALL, 3RD 5TH COLOUR INNER (synth.c) */
-#define NB_GOAL(ti, j) ((j) == 0u ? (syn_bnd[ti][1] + syn_bnd[ti][2]) * 4 : (j) == 1u ? (syn_bnd[ti][0] - syn_bnd[ti][2]) * 4 : syn_bnd[ti][(j) + 2u] * 4)
+static int16_t syn_lb[NTRK];                            /* the live bend (1/16 semitone: the bend keys' now) and what it bends (synth.c) */
+static uint8_t syn_bt[NTRK];
+/* the notes bent: TOP, LOW, TOP+LOW, SPREAD (the two apart), ALL (the part: not here), 3RD, 5TH, COLOUR, INNER; by role: lowest, highest, 3rd, 5th, colour, inner */
+static const int8_t NB_W[9][6] = {{0, 1, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0}, {1, 1, 0, 0, 0, 0}, {-1, 1, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0},
+                                  {0, 0, 1, 0, 0, 0}, {0, 0, 0, 1, 0, 0}, {0, 0, 0, 0, 1, 0}, {0, 0, 0, 0, 0, 1}};
+#define NB_GOAL(ti, j) (NB_W[syn_bt[ti]][j] * syn_lb[ti])
 static __attribute__((noinline)) void nb_glide(uint32_t ti)
 {
     uint32_t i;
@@ -1891,12 +1895,8 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         /* ~6 ms smoothing, with an exact landing (no permanent small offset). */
         midi_bend_q8[ti] += d > 0 ? (d < 4 ? d : (d + 3) / 4) : (d > -4 ? d : (d - 3) / 4);
     }
-    {   /* (chord-harp fork) the bend keys' glide */
-        int32_t d = key_bend_goal[ti] - key_bend_cur[ti];
-        key_bend_cur[ti] += d > 0 ? (d < 6 ? d : (d + 11) / 12) : (d > -6 ? d : (d - 11) / 12);
-    }
     YH_FAR(nb_glide)(ti);                               /* (BEND) the roles' bends glide to their goals */
-    bend = midi_bend_q8[ti] + key_bend_cur[ti];
+    bend = midi_bend_q8[ti];
     bend16 = bend >= 0 ? bend / 16 : -((-bend + 15) / 16);
     bend_fine = (bend - bend16 * 16) * 2367 / 2560;
     uint32_t nr = 0, fade = t->xf_on && t->xf, snap = fade && xf_snap_t == ti;

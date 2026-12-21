@@ -266,14 +266,16 @@ void synth_send(uint32_t part, int32_t send)
     syn_send[part] = (uint8_t)clamp(syn_send_pre[part] + syn_send_add[part], 0, 127);
 }
 
-/* (2026-12-18, BEND) the live bends of a part's chord, a card each: TOP and LOW (the highest and lowest note, 1/16 semitone a step, +-32), SPREAD (the
- * two apart or together, +-48: left = LOW down and TOP up), ALL (the whole part, as TOP). A new chord, or the chord let go,
- * puts them back (a pitch wheel's spring). */
-static void bend_apply(uint32_t k)
+/* (2026-12-21, BEND) the bend keys' bend of a chord's notes: what is bent (target: NB_W's rows) and by how much (cents, now: the keys' pressure, range
+ * and the rest are the UI's). The notes' roles come from the chord (synth_bend_chord). */
+void synth_bend_live(uint32_t part, uint32_t target, int32_t cents)
 {
-    /* (the roles' goals are read from syn_bnd in voice.c: quarter semitones, +-48; ALL: 1/16 semitone, +-32) */
-    key_bend_goal[k] = syn_bnd[k][3] * 16;
+    const uint32_t k = part % NTRK;
+    syn_bt[k] = (uint8_t)(target < 9u ? target : 4u);
+    syn_lb[k] = (int16_t)clamp(cents >= 0 ? (cents * 16 + 50) / 100 : -((-cents * 16 + 50) / 100), -400, 400);
 }
+uint32_t synth_part_voices(uint32_t part) { return trk_nvoice(&trk[part % NTRK]); }
+void synth_glide_time(uint32_t ms) { gl_len = (int32_t)(ms < 15u ? 15u : ms > 6000u ? 6000u : ms) * 1377 / 1000; }
 void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
 {
     const uint32_t k = part % NTRK;
@@ -303,27 +305,7 @@ void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
                 nb_note[k][4] = (uint8_t)(nt[i] + 1u);
         }
     }
-    memset(syn_bnd[k], 0, 8);
-    for (j = 0; j < 6u; j++)
-        nb_cur[k][j] = 0;
-    key_bend_cur[k] = 0;
-    bend_apply(k);
 }
-void synth_bend_release(uint32_t part)
-{
-    const uint32_t k = part % NTRK;
-    memset(syn_bnd[k], 0, 8);
-    bend_apply(k);
-}
-void synth_bend_step(uint32_t part, uint32_t c, int32_t e)
-{
-    const uint32_t k = part % NTRK;
-    const int32_t m = c == 3u ? 32 : 48;
-    c &= 7u;
-    syn_bnd[k][c] = (int8_t)clamp(syn_bnd[k][c] + e * (c == 3u ? 4 : c == 2u ? 8 : 6), -m, m);   /* (a detent: TOP, LOW 1.5 semitones, SPREAD 2, ALL 25 cents: 8, 6, 8 a side) */
-    bend_apply(k);
-}
-int32_t synth_bend_get(uint32_t part, uint32_t c) { return syn_bnd[part % NTRK][c & 7u]; }
 void synth_tune(uint32_t part, int32_t cents) { syn_tune_goal[part % NTRK] = clamp(cents, -4800, 4800); }
 void synth_colour(uint32_t c) { syn_colour = (uint8_t)(c < SYN_NCOLOURS ? c : 0u); }
 void synth_part_pan(uint32_t part, int32_t pan)   /* -64 (left) .. 0 .. +63: the far side down, the near one kept */
