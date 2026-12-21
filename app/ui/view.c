@@ -1540,8 +1540,7 @@ static __attribute__((noinline)) void vw_glo_over(uint32_t tr)
         vw_rowname(arp ? AROW_N[row] : GROW_N[row], y + 13 + 17, me ? c->hi : RGB(110, 120, 170));
         for (k = 0; k < 4u; k++) {
             const int ok = arp || k < glo_n(row);
-            static const char *const DG_N[4] = {"D NOW", "REST", "FIRM NOW", "FIRM PEAK"};   /* (DIAGNOSTIC: the CPU row with PRESS BEND on) */
-            const char *l = arp ? ARP_KNOB_N[row % NAROW][k] : row == 4u && ui.pbend ? DG_N[k] : GLO_N[row][k];
+            const char *l = arp ? ARP_KNOB_N[row % NAROW][k] : GLO_N[row][k];
             if (arp)
                 arp_text(tr, row, k, w, &b);
             else
