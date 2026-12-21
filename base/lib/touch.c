@@ -131,8 +131,11 @@ void touch_update(void)
         if (i < FK) {
             float fl = 0.0f;
             if (now - p_t0[i] >= P_SETTLE) {                   /* (seated: a lighter reading is the rest now, a firmer one only creeps it down) */
-                if (f_rest[i] <= 0.0f || d > f_rest[i])
+                if (f_rest[i] <= 0.0f)
                     f_rest[i] = d;
+                else if (d > f_rest[i])                        /* (a lighter reading: taken over ~170 ms, so the spike as a finger lifts after a hard press
+                                                                * does not become the rest: the next press read too far) */
+                    f_rest[i] += (d - f_rest[i]) * 0.03f;
                 else
                     f_rest[i] += (d - f_rest[i]) * 0.0002f;
             }
