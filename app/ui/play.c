@@ -2908,8 +2908,8 @@ int app_expect(const char *what, int *got)
         *got = (int)(map_chord % SYN_CHORDS_A_SET) + 1;
     else if (!strcmp(what, "set"))
         *got = set.chord_set;
-    else if (!strncmp(what, "role", 4))               /* roleJ: the selected track's bend role J (0 lowest 1 highest 2 third 3 fifth 4 colour): its note + 1, 0 none */
-        *got = (int)synth_bend_role(set.sel, (uint32_t)atoi(what + 4));
+    else if (!strncmp(what, "brole", 5))              /* broleJ: the selected track's bend role J (0 lowest 1 highest 2 third 3 fifth 4 colour): its note + 1, 0 none */
+        *got = (int)synth_bend_role(set.sel, (uint32_t)atoi(what + 5));
     else if (!strncmp(what, "keynote", 7))             /* keynoteK / keylvlK: the selected BASS / LEAD track's key K: its note (-1 none), its tier level (3 lit .. 0) */
         *got = follows(set.sel) ? h_map[set.sel].note[atoi(what + 7) % CR_NKEYS] : -2;
     else if (!strncmp(what, "keylvl", 6))
