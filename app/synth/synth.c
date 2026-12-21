@@ -274,8 +274,11 @@ void synth_bend_live(uint32_t part, uint32_t target, int32_t cents)
     syn_bt[k] = (uint8_t)(target < 9u ? target : 4u);
     syn_lb[k] = (int16_t)clamp(cents >= 0 ? (cents * 16 + 50) / 100 : -((-cents * 16 + 50) / 100), -400, 400);
 }
+uint32_t synth_bend_role(uint32_t part, uint32_t j) { return j < 5u ? nb_note[part % NTRK][j] : 0u; }   /* (a probe: the note + 1 of a role, 0 none) */
 uint32_t synth_part_voices(uint32_t part) { return trk_nvoice(&trk[part % NTRK]); }
 void synth_glide_time(uint32_t ms) { gl_len = (int32_t)(ms < 15u ? 15u : ms > 6000u ? 6000u : ms) * 1377 / 1000; }
+static uint8_t nb_rpc = 255;                        /* the chord's own root (a pitch class) for the next synth_bend_chord, 255 none */
+void synth_bend_root(uint32_t pc) { nb_rpc = (uint8_t)(pc % 12u); }
 void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
 {
     const uint32_t k = part % NTRK;
@@ -287,7 +290,7 @@ void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n)
     memset(nb_note[k], 0, 5);
     if (n >= 2u && nt[lo] != nt[hi]) {
         static const uint8_t R3[4] = {4, 3, 5, 2}, R5[3] = {7, 6, 8};
-        const uint32_t root = ly_gl.root % 12u;
+        const uint32_t root = nb_rpc < 12u ? nb_rpc : ly_gl.root % 12u;   /* (the third, fifth and colour of the chord itself, not of the scale) */
         nb_note[k][0] = (uint8_t)(nt[lo] + 1u);
         nb_note[k][1] = (uint8_t)(nt[hi] + 1u);
         for (j = 0; j < 4u && !nb_note[k][2]; j++)             /* the third (a 2nd or 4th in a sus chord) */

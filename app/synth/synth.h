@@ -117,7 +117,9 @@ void synth_send(uint32_t part, int32_t send);
 #define SYN_TUNE_RATE 30
 void synth_tune(uint32_t part, int32_t cents);
 void synth_bend_chord(uint32_t part, const uint8_t *nt, uint32_t n);   /* BEND: a chord starts: its lowest and highest note, */
+void synth_bend_root(uint32_t pc);                                     /* .. the next chord's own root, for its third, fifth and colour */
 void synth_bend_live(uint32_t part, uint32_t target, int32_t cents);   /* .. the bend keys: target 0 TOP 1 LOW 2 TOP+LOW 3 SPREAD 4 ALL (not here) 5 3RD 6 5TH 7 COLOUR 8 INNER */
+uint32_t synth_bend_role(uint32_t part, uint32_t j);                   /* (host probe) */
 uint32_t synth_part_voices(uint32_t part);                             /* the part's voices at most (its sound's, the cap) */
 void synth_glide_time(uint32_t ms);                                   /* CHORD GLIDE: how long a slide takes */
 void synth_part_pan(uint32_t part, int32_t pan);   /* MIXER's PAN: -64 left .. 0 .. +63 right (a balance) */

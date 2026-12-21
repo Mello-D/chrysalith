@@ -955,6 +955,7 @@ static uint32_t note_sound(uint32_t tr, uint32_t note, uint32_t vel, uint8_t *nt
  * note down an octave; open: the second note up an octave; wide: the root down one too, and the fourth up) */
 static uint32_t chord_notes(uint32_t tr, uint32_t id, uint8_t *nt)
 {
+    synth_bend_root(synth_chord_root(SQ_ID(id), set.root));   /* (BEND: the next chord's notes' roles are of its own root) */
     uint32_t i, n = synth_chord_notes(SQ_ID(id), set.root, nt);
     if (ROLE(tr) == CR_GUITAR && n) {                      /* GUITAR: the chord's shape on six strings (guitar.c), OCT
                                                             * the pitch an octave a step */
