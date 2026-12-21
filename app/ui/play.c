@@ -100,6 +100,7 @@ static struct {
     uint8_t latch_on, latch_n, latch_notes[6];
     uint32_t latch_rec;
     uint32_t bends;                      /* the bend keys held */
+    uint8_t pbend;                       /* GLO > PLAY: PRESS BEND on (the octave keys bend by how hard they are held; not saved) */
     uint8_t gl_n, gl_tr, gl_k, gl_notes[6];   /* CHORD GLIDE: the chord held for the glide (its track, its key, its notes) */
     int8_t lastck;                       /* .. the chord key struck last */
     uint32_t rec_t;                      /* REC went down (0: up) */
@@ -156,13 +157,17 @@ static void say_track(void)
 }
 
 /* ------------------------------------------------------------------------------------------ the keys --- */
+static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure (the sensed keys; C#5 and up have none) */
+{
+    return ui.pbend && touch_sensed(k) ? full * (int32_t)touch_pressure(k) / 127 : full;
+}
 static void bend_apply(void)
 {
     int32_t c = 0;
     if (ui.bends >> K_OCTDN & 1u)
-        c -= 1200;
+        c -= bend_amt(K_OCTDN, 1200);
     if (ui.bends >> K_OCTUP & 1u)
-        c += 1200;
+        c += bend_amt(K_OCTUP, 1200);
     if (ui.bends >> K_TONEDN & 1u)
         c -= 200;
     if (ui.bends >> K_TONEUP & 1u)
@@ -1629,7 +1634,7 @@ static const char *const GROW_N[NGROW] = {"TIME", "SPACE", "KEYS", "PLAY", "CPU"
 static const char *const PM_NAME[PM_N] = {"CHORD", "KEYS"};
 static const char *const LOAD_NAME[3] = {"FULL", "LITE", "ECO"};   /* (voice.c sys_load: how much of the CPU the heavy parts may take) */
 static const char *const GLO_N[NGROW][4] = {{"TEMPO", "SWING", "CLICK", "COUNT-IN"}, {"SIZE", "TONE", "COLOUR", "MASTER"},
-                                            {"VELOCITY", "CURVE", "FIXED AT", "LEDS"}, {"MODE", "SHUFFLE", "LOAD", ""},
+                                            {"VELOCITY", "CURVE", "FIXED AT", "LEDS"}, {"MODE", "SHUFFLE", "LOAD", "PRESS BEND"},
                                             {"CPU", "PEAK", "DROPOUTS", "VOICES CUT"}};
 static uint32_t cpu_xr0;                          /* (CPU: the dropouts' count at the reset) */
 static uint32_t key_vel(uint32_t k) { return set.vel_fixed ? set.vel_level : touch_vel(k); }   /* a key's velocity */
@@ -1658,7 +1663,7 @@ static void glo_cell(uint32_t row, uint32_t k, char *w, int32_t *bar)   /* GLO's
     case GR_PLAY * 4u + 0u: text_cat(w, PM_NAME[set.playmode % PM_N]); break;
     case GR_PLAY * 4u + 1u: int_text(set.shuffle, w); text_cat(w, " %"); break;
     case GR_PLAY * 4u + 2u: text_cat(w, LOAD_NAME[synth_get_load() % 3u]); break;
-    case GR_PLAY * 4u + 3u: break;
+    case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend ? "ON" : "OFF"); break;
     case GR_CPU * 4u + 0u: int_text((int32_t)plat_cpu_pct(), w); text_cat(w, "%"); break;
     default:
         synth_load_stats(&pk, &cut);
@@ -1697,6 +1702,10 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
             set_dirty = 1;
             break;
         }
+        if (k == 3u) {                            /* PRESS BEND: the octave keys by pressure (not saved) */
+            ui.pbend = (uint8_t)!ui.pbend;
+            break;
+        }
         if (k == 2u) {                            /* LOAD: FULL, LITE, ECO (the heavy parts lighten while they sound) */
             synth_set_load((uint32_t)clamp((int32_t)synth_get_load() + (e > 0 ? 1 : -1), 0, 2));
             set_dirty = 1;
@@ -1730,7 +1739,7 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
     app_say(GLO_N[row][k], t);
 }
 /* GLO as the EDIT grid: K1 the row (round; the window of four moves at its edge), K2 the setting along the row, K3 its value, K4 nothing */
-static uint32_t glo_n(uint32_t row) { return row == GR_PLAY ? 3u : 4u; }   /* (PLAY has three settings) */
+static uint32_t glo_n(uint32_t row) { return 4u; }   /* (all rows have four) */
 static void glo_fix(void)
 {
     if (ui.gd_c >= glo_n(ui.grow))
@@ -2184,6 +2193,8 @@ static void input(void)
     uint32_t keys, btn = plat_buttons(), k, now = plat_ms();
     int32_t e;
     touch_poll();                                     /* the sensed keys' presses, velocities and pressure */
+    if (ui.pbend && (ui.bends & (1u << K_OCTDN | 1u << K_OCTUP)))
+        bend_apply();                                 /* (PRESS BEND: the pressure moves) */
     keys = touch_keys();
     if (ui.rec_t && !ui.layer && now - ui.rec_t >= HOLD_MS) {   /* REC held: its layer */
         ui.layer = 1;
