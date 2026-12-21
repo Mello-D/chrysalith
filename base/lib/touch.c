@@ -94,6 +94,7 @@ static uint8_t p_on[NKEYS], p_val[NKEYS];
  * Keys 0..19 only (the analog rows) */
 #define FK 20u
 static float f_rest[FK], f_s[FK];
+static uint16_t f_dp[FK];                                /* the last reading, to tell a steady one from a moving one */
 static uint16_t f_val[FK];                               /* 0..4095: fine steps (the 0..127 steps were 9 to 19 cents of an octave bend) */
 void touch_update(void)
 {
@@ -111,6 +112,7 @@ void touch_update(void)
             if (i < FK) {
                 f_s[i] = 0.0f;
                 f_val[i] = 0;
+                f_dp[i] = 0;
             }
             continue;
         }
@@ -131,14 +133,18 @@ void touch_update(void)
         if (i < FK) {
             float fl = 0.0f;
             if (now - p_t0[i] >= P_SETTLE) {                   /* (seated: a lighter reading is the rest now, a firmer one only creeps it down) */
+                const float dp = (float)f_dp[i];
                 if (f_rest[i] <= 0.0f)
                     f_rest[i] = d;
-                else if (d > f_rest[i])                        /* (a lighter reading: taken over ~170 ms, so the spike as a finger lifts after a hard press
-                                                                * does not become the rest: the next press read too far) */
-                    f_rest[i] += (d - f_rest[i]) * 0.03f;
-                else
-                    f_rest[i] += (d - f_rest[i]) * 0.0002f;
+                else if (d > f_rest[i]) {                      /* a lighter reading, taken at once when it holds still: the spike as a finger lifts after a
+                                                                * hard press moves fast and is not taken as the rest */
+                    if (dp > 0.0f && (d > dp ? d - dp : dp - d) <= dp * 0.03f + 1.0f)
+                        f_rest[i] = d;
+                } else {
+                    f_rest[i] += (d - f_rest[i]) * 0.00005f;   /* (a hard hold eases the rest down over minutes only) */
+                }
             }
+            f_dp[i] = (uint16_t)d;
             if (f_rest[i] > 0.0f)
                 fl = fm_log2f(f_rest[i] / d);
             x = fm_clampf((fl - P_DEAD) / (P_SPAN(sens) * 1.6f), 0.0f, 1.0f);   /* (FIRM: a wider range than AFTER's: full took too little) */
