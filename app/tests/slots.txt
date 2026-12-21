@@ -209,7 +209,7 @@ turn K2 9
 expect gdc 3                  # (TIME has four settings: stops at the end)
 turn K1 3
 expect erow 3
-expect gdc 2                  # (PLAY has three: the cursor comes back)
+expect gdc 3                  # (PLAY has four now: PRESS BEND; the cursor stays)
 turn K1 1
 turn K1 1
 expect erow 0                 # (wraps round the five rows)
