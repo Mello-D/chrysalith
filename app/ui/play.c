@@ -404,7 +404,19 @@ static void chords_down(uint32_t tr, uint32_t k, uint32_t vel)
     uint32_t n, i, id;
     if (k < SYN_CHORDS_A_SET) {                       /* a chord */
         id = chord_id(k);
-        if (ui.latch_on) {                            /* LATCH: it sounds till the next chord */
+        if (ui.latch_on && ui.gmode && ROLE(tr) != CR_GUITAR && ui.latch_k >= 0 && ui.latch_k != (int8_t)k && ui.latch_tr == tr && ui.latch_n &&
+            ui.latch_n <= 6u && !ui.gl_n) {           /* LATCH with a glide set: the latched chord slides to the new one (a key struck again: afresh) */
+            memcpy(ui.gl_notes, ui.latch_notes, 6);
+            ui.gl_n = ui.latch_n;
+            seq_rec_off(ui.latch_rec);
+            glide_chord(tr, k, id, vel, 0);
+            memcpy(ui.latch_notes, ui.gl_notes, 6);
+            ui.latch_n = ui.gl_n;
+            ui.latch_k = (int8_t)k;
+            ui.latch_rec = ui.krec[k];
+            ui.krec[k] = 0;
+            ui.gl_n = 0;
+        } else if (ui.latch_on) {                     /* LATCH: it sounds till the next chord */
             latch_release();                          /* (the same key again strikes it afresh) */
             n = chord_notes(tr, id, ui.latch_notes);
             gt_step[tr] = 0;
@@ -2910,6 +2922,8 @@ int app_expect(const char *what, int *got)
         *got = set.chord_set;
     else if (!strncmp(what, "brole", 5))              /* broleJ: the selected track's bend role J (0 lowest 1 highest 2 third 3 fifth 4 colour): its note + 1, 0 none */
         *got = (int)synth_bend_role(set.sel, (uint32_t)atoi(what + 5));
+    else if (!strcmp(what, "pvoices"))                /* the selected track's voice cap */
+        *got = (int)synth_part_voices(set.sel);
     else if (!strncmp(what, "keynote", 7))             /* keynoteK / keylvlK: the selected BASS / LEAD track's key K: its note (-1 none), its tier level (3 lit .. 0) */
         *got = follows(set.sel) ? h_map[set.sel].note[atoi(what + 7) % CR_NKEYS] : -2;
     else if (!strncmp(what, "keylvl", 6))
