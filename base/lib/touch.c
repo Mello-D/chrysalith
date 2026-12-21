@@ -89,6 +89,12 @@ int touch_take(touch_ev_t *e)
 static float p_base[NKEYS], p_s[NKEYS];
 static uint32_t p_t0[NKEYS], p_t;
 static uint8_t p_on[NKEYS], p_val[NKEYS];
+/* (2026-12-21, CHRYSALITH) FIRM pressure for the bend keys: the same lean, but from a rest the key remembers between presses (the lightest
+ * seated reading, after the settle; it drifts down over ~25 s only), so a quick hard press reads at once instead of being taken as the rest.
+ * Keys 0..19 only (the analog rows) */
+#define FK 20u
+static float f_rest[FK], f_s[FK];
+static uint8_t f_val[FK];
 void touch_update(void)
 {
     uint32_t i, now = plat_ms();
@@ -102,6 +108,10 @@ void touch_update(void)
             p_on[i] = 0;
             p_s[i] = 0.0f;
             p_val[i] = 0;
+            if (i < FK) {
+                f_s[i] = 0.0f;
+                f_val[i] = 0;
+            }
             continue;
         }
         d = (float)(sn_key[i].d > SN_DBASE + 1u ? sn_key[i].d - SN_DBASE : 1u);
@@ -118,9 +128,24 @@ void touch_update(void)
         x = fm_clampf((lean - P_DEAD) / P_SPAN(sens), 0.0f, 1.0f);
         p_s[i] += (x - p_s[i]) * 0.17f;
         p_val[i] = (uint8_t)(p_s[i] * 127.0f + 0.5f);
+        if (i < FK) {
+            float fl = 0.0f;
+            if (now - p_t0[i] >= P_SETTLE) {                   /* (seated: a lighter reading is the rest now, a firmer one only creeps it down) */
+                if (f_rest[i] <= 0.0f || d > f_rest[i])
+                    f_rest[i] = d;
+                else
+                    f_rest[i] += (d - f_rest[i]) * 0.0002f;
+            }
+            if (f_rest[i] > 0.0f)
+                fl = fm_log2f(f_rest[i] / d);
+            x = fm_clampf((fl - P_DEAD) / P_SPAN(sens), 0.0f, 1.0f);
+            f_s[i] += (x - f_s[i]) * 0.3f;
+            f_val[i] = (uint8_t)(f_s[i] * 127.0f + 0.5f);
+        }
     }
 }
 uint8_t touch_pressure(uint32_t key) { return key < NKEYS ? p_val[key] : 0; }
+uint8_t touch_pressure_firm(uint32_t key) { return key < FK ? f_val[key] : 0; }
 int touch_down(uint32_t key) { return key < NKEYS && touch_live && sn_key[key].st == SN_DOWN && sn_key[key].dn; }
 
 void touch_poll(void)

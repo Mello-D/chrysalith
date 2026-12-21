@@ -100,7 +100,7 @@ static struct {
     uint8_t latch_on, latch_n, latch_notes[6];
     uint32_t latch_rec;
     uint32_t bends;                      /* the bend keys held */
-    uint8_t pbend;                       /* GLO > PLAY: PRESS BEND on (the octave keys bend by how hard they are held; not saved) */
+    uint8_t pbend;                       /* GLO > PLAY: PRESS BEND 0 off, 1 AFTER (the push after landing), 2 FIRM (a remembered rest); not saved */
     uint8_t gl_n, gl_tr, gl_k, gl_notes[6];   /* CHORD GLIDE: the chord held for the glide (its track, its key, its notes) */
     int8_t lastck;                       /* .. the chord key struck last */
     uint32_t rec_t;                      /* REC went down (0: up) */
@@ -160,7 +160,7 @@ static void say_track(void)
 static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure where the key has a sensor (F3 to C5: the octave keys;
                                                      * checked on the device 2026-12-21: C#5 and up read none, so the tone keys keep their full bend) */
 {
-    return ui.pbend && touch_sensed(k) ? full * (int32_t)touch_pressure(k) / 127 : full;
+    return ui.pbend && touch_sensed(k) ? full * (int32_t)(ui.pbend == 2u ? touch_pressure_firm(k) : touch_pressure(k)) / 127 : full;
 }
 static void bend_apply(void)
 {
@@ -1664,7 +1664,7 @@ static void glo_cell(uint32_t row, uint32_t k, char *w, int32_t *bar)   /* GLO's
     case GR_PLAY * 4u + 0u: text_cat(w, PM_NAME[set.playmode % PM_N]); break;
     case GR_PLAY * 4u + 1u: int_text(set.shuffle, w); text_cat(w, " %"); break;
     case GR_PLAY * 4u + 2u: text_cat(w, LOAD_NAME[synth_get_load() % 3u]); break;
-    case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend ? "ON" : "OFF"); break;
+    case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend == 2u ? "FIRM" : ui.pbend ? "AFTER" : "OFF"); break;
     case GR_CPU * 4u + 0u: int_text((int32_t)plat_cpu_pct(), w); text_cat(w, "%"); break;
     default:
         synth_load_stats(&pk, &cut);
@@ -1704,7 +1704,7 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
             break;
         }
         if (k == 3u) {                            /* PRESS BEND: the octave keys by pressure (not saved) */
-            ui.pbend = (uint8_t)!ui.pbend;
+            ui.pbend = (uint8_t)((ui.pbend + (e > 0 ? 1u : 2u)) % 3u);   /* OFF, AFTER, FIRM */
             break;
         }
         if (k == 2u) {                            /* LOAD: FULL, LITE, ECO (the heavy parts lighten while they sound) */
