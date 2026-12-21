@@ -100,7 +100,7 @@ static struct {
     uint8_t latch_on, latch_n, latch_notes[6];
     uint32_t latch_rec;
     uint32_t bends;                      /* the bend keys held */
-    uint8_t pbend;                       /* GLO > PLAY: PRESS BEND 0 off, 1 AFTER (the push after landing), 2 FIRM (a remembered rest); not saved */
+    uint8_t pbend;                       /* GLO > PLAY: PRESS BEND on (the octave keys bend by how hard they are pressed; not saved) */
     uint8_t gl_n, gl_tr, gl_k, gl_notes[6];   /* CHORD GLIDE: the chord held for the glide (its track, its key, its notes) */
     int8_t lastck;                       /* .. the chord key struck last */
     uint32_t rec_t;                      /* REC went down (0: up) */
@@ -160,12 +160,9 @@ static void say_track(void)
 static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure where the key has a sensor (F3 to C5: the octave keys;
                                                      * checked on the device 2026-12-21: C#5 and up read none, so the tone keys keep their full bend) */
 {
-    int32_t p;
     if (!ui.pbend || !touch_sensed(k))
         return full;
-    if (ui.pbend == 1u)
-        return full * (int32_t)touch_pressure(k) / 127;                   /* (2 FIRM, 3 SMOOTH, 4 DEAD: below) */
-    {                                                    /* FIRM: squared, so the small bends have room (half the pressure, a quarter of the bend) */
+    {                                                    /* squared, so the small bends have room (half the pressure, a quarter of the bend) */
         float x = (float)touch_pressure_firm(k) * (1.0f / 3900.0f);   /* (full from 3900 of 4095: a hard press peaked at 4042 and a squared 98.7% was short) */
         x = x > 1.0f ? 1.0f : x;
         return (int32_t)((float)full * x * x + 0.5f);
@@ -182,18 +179,15 @@ static void bend_apply(void)
         c -= bend_amt(K_TONEDN, 200);
     if (ui.bends >> K_TONEUP & 1u)
         c += bend_amt(K_TONEUP, 200);
-    if (ui.pbend >= 2u) {                             /* FIRM and its tests: one more smoothing (SMOOTH: twice as long), and (DEAD) the output
-                                                       * holds still until the pressure has moved 12 cents (a small wobble goes nowhere) */
+    if (ui.pbend) {                                   /* smoothed, and the output holds still until the pressure has moved 12 cents (a small wobble
+                                                       * goes nowhere) */
         static float ps, hold;
         if (!ui.bends) {
             ps = hold = 0.0f;
         } else {
             const float f = (float)c;
-            if (ui.pbend == 4u)
-                hold = f > hold + 12.0f ? f - 12.0f : f < hold - 12.0f ? f + 12.0f : hold;
-            else
-                hold = f;
-            ps += (hold - ps) * (ui.pbend == 3u ? 0.16f : 0.35f);
+            hold = f > hold + 12.0f ? f - 12.0f : f < hold - 12.0f ? f + 12.0f : hold;
+            ps += (hold - ps) * 0.35f;
         }
         tune_bend[set.sel] = ps;
         return;
@@ -1689,31 +1683,8 @@ static void glo_cell(uint32_t row, uint32_t k, char *w, int32_t *bar)   /* GLO's
     case GR_PLAY * 4u + 0u: text_cat(w, PM_NAME[set.playmode % PM_N]); break;
     case GR_PLAY * 4u + 1u: int_text(set.shuffle, w); text_cat(w, " %"); break;
     case GR_PLAY * 4u + 2u: text_cat(w, LOAD_NAME[synth_get_load() % 3u]); break;
-    case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend == 2u ? "FIRM" : ui.pbend == 3u ? "SMOOTH" : ui.pbend == 4u ? "DEAD" : ui.pbend ? "AFTER" : "OFF"); break;
-    case GR_CPU * 4u + 0u:
-    case GR_CPU * 4u + 1u:
-    case GR_CPU * 4u + 2u:
-    case GR_CPU * 4u + 3u:
-        if (ui.pbend) {                               /* DIAGNOSTIC (PRESS BEND on): the +8 key\'s readings: CPU = D now, PEAK = REST, DROPOUTS = FIRM
-                                                       * now (0..4095), VOICES CUT = FIRM at its peak since the key went down */
-            static uint16_t fpk;
-            int32_t d, rest, aft;
-            const uint32_t fm = touch_pressure_firm(K_OCTUP);
-            touch_debug(K_OCTUP, &d, &rest, &aft);
-            fpk = d ? (fm > fpk ? (uint16_t)fm : fpk) : 0;
-            int_text(k == 0u ? d : k == 1u ? rest : k == 2u ? (int32_t)fm : (int32_t)fpk, w);
-            return;
-        }
-        if (k == 0u) {
-            int_text((int32_t)plat_cpu_pct(), w);
-            text_cat(w, "%");
-            break;
-        }
-        synth_load_stats(&pk, &cut);
-        int_text((int32_t)(k == 1u ? pk : k == 2u ? plat_xruns() - cpu_xr0 : cut), w);
-        if (k == 1u)
-            text_cat(w, "%");
-        break;
+    case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend ? "ON" : "OFF"); break;
+    case GR_CPU * 4u + 0u: int_text((int32_t)plat_cpu_pct(), w); text_cat(w, "%"); break;
     default:
         synth_load_stats(&pk, &cut);
         int_text((int32_t)(k == 1u ? pk : k == 2u ? plat_xruns() - cpu_xr0 : cut), w);
@@ -1752,7 +1723,7 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
             break;
         }
         if (k == 3u) {                            /* PRESS BEND: the octave keys by pressure (not saved) */
-            ui.pbend = (uint8_t)((ui.pbend + (e > 0 ? 1u : 4u)) % 5u);   /* OFF, AFTER, FIRM, SMOOTH, DEAD */
+            ui.pbend = (uint8_t)(e > 0);
             break;
         }
         if (k == 2u) {                            /* LOAD: FULL, LITE, ECO (the heavy parts lighten while they sound) */

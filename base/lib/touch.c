@@ -157,13 +157,6 @@ void touch_update(void)
     }
 }
 uint8_t touch_pressure(uint32_t key) { return key < NKEYS ? p_val[key] : 0; }
-/* DIAGNOSTIC (2026-12-21): a key's live readings: the resistance reading d (the base taken off), the remembered rest, the AFTER pressure 0..127 */
-void touch_debug(uint32_t key, int32_t *d, int32_t *rest, int32_t *aft)
-{
-    *d = key < NKEYS && sn_key[key].dn && sn_key[key].d > SN_DBASE ? (int32_t)(sn_key[key].d - SN_DBASE) : 0;
-    *rest = key < FK ? (int32_t)f_rest[key] : 0;
-    *aft = key < NKEYS ? p_val[key] : 0;
-}
 uint16_t touch_pressure_firm(uint32_t key) { return key < FK ? f_val[key] : 0; }
 int touch_down(uint32_t key) { return key < NKEYS && touch_live && sn_key[key].st == SN_DOWN && sn_key[key].dn; }
 
