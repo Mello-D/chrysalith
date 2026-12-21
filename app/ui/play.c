@@ -1684,7 +1684,31 @@ static void glo_cell(uint32_t row, uint32_t k, char *w, int32_t *bar)   /* GLO's
     case GR_PLAY * 4u + 1u: int_text(set.shuffle, w); text_cat(w, " %"); break;
     case GR_PLAY * 4u + 2u: text_cat(w, LOAD_NAME[synth_get_load() % 3u]); break;
     case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend ? "ON" : "OFF"); break;
-    case GR_CPU * 4u + 0u: int_text((int32_t)plat_cpu_pct(), w); text_cat(w, "%"); break;
+    case GR_CPU * 4u + 0u:
+    case GR_CPU * 4u + 1u:
+    case GR_CPU * 4u + 2u:
+    case GR_CPU * 4u + 3u:
+        if (ui.pbend) {                               /* DIAGNOSTIC (PRESS BEND on): the bend key held (-8 else +8): card 1 its reading now, 2 its rest,
+                                                       * 3 its pressure now (0..4095), 4 that at its peak since the key went down */
+            static uint16_t fpk;
+            int32_t d, rest;
+            const uint32_t dk = ui.bends >> K_OCTDN & 1u ? K_OCTDN : K_OCTUP;
+            const uint32_t fm = touch_pressure_firm(dk);
+            touch_debug(dk, &d, &rest);
+            fpk = d ? (fm > fpk ? (uint16_t)fm : fpk) : 0;
+            int_text(k == 0u ? d : k == 1u ? rest : k == 2u ? (int32_t)fm : (int32_t)fpk, w);
+            return;
+        }
+        if (k == 0u) {
+            int_text((int32_t)plat_cpu_pct(), w);
+            text_cat(w, "%");
+            break;
+        }
+        synth_load_stats(&pk, &cut);
+        int_text((int32_t)(k == 1u ? pk : k == 2u ? plat_xruns() - cpu_xr0 : cut), w);
+        if (k == 1u)
+            text_cat(w, "%");
+        break;
     default:
         synth_load_stats(&pk, &cut);
         int_text((int32_t)(k == 1u ? pk : k == 2u ? plat_xruns() - cpu_xr0 : cut), w);

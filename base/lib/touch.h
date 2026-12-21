@@ -38,6 +38,7 @@ uint32_t touch_keys(void);               /* state: every key held, bit k = key k
 uint8_t touch_vel(uint32_t key);         /* state: the velocity of the key's last press, 1..127 */
 uint8_t touch_vel_contact(uint32_t key); /* a top-row key just pressed: its velocity, 0 when there is no reading */
 uint16_t touch_pressure_firm(uint32_t key);  /* (CHRYSALITH) as touch_pressure but 0..4095, from a rest remembered between presses: a quick hard press reads at once */
+void touch_debug(uint32_t key, int32_t *d, int32_t *rest);   /* (DIAGNOSTIC) */
 uint8_t touch_pressure(uint32_t key);    /* a held sensed key: how much harder it is pressed than it rests, 0..127 */
 int touch_down(uint32_t key);            /* a sensed key is seated (its pressure counts; lifting, it does not) */
 
