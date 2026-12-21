@@ -166,7 +166,7 @@ static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS 
     if (ui.pbend == 1u)
         return full * (int32_t)touch_pressure(k) / 127;                   /* (2 FIRM, 3 SMOOTH, 4 DEAD: below) */
     {                                                    /* FIRM: squared, so the small bends have room (half the pressure, a quarter of the bend) */
-        float x = (float)touch_pressure_firm(k) * (1.0f / 3700.0f);   /* (full from 3700 of 4095: a hard press peaked at 4042 and a squared 98.7% was short) */
+        float x = (float)touch_pressure_firm(k) * (1.0f / 3900.0f);   /* (full from 3900 of 4095: a hard press peaked at 4042 and a squared 98.7% was short) */
         x = x > 1.0f ? 1.0f : x;
         return (int32_t)((float)full * x * x + 0.5f);
     }

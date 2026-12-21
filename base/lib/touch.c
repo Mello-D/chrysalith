@@ -133,8 +133,11 @@ void touch_update(void)
         if (i < FK) {
             float fl = 0.0f;
             if (now - p_t0[i] >= P_SETTLE) {                   /* (seated: a lighter reading is the rest now, a firmer one only creeps it down) */
-                if (f_rest[i] <= 0.0f || d > f_rest[i])
+                if (f_rest[i] <= 0.0f)
                     f_rest[i] = d;
+                else if (d > f_rest[i])                        /* a lighter reading: taken over ~170 ms (not at once), so the brief light spike as a finger
+                                                                * lifts after a hard press does not become the rest: the next press then jumped to full */
+                    f_rest[i] += (d - f_rest[i]) * 0.03f;
                 else if (f_s[i] < 0.3f)                        /* (the rest eases down only while the key is lightly held: a held bend no longer fades;
                                                                 * measured 2026-12-21: it fell 5 to 7 points a second with the bend held) */
                     f_rest[i] += (d - f_rest[i]) * 0.002f;
