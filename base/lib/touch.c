@@ -138,7 +138,7 @@ void touch_update(void)
             }
             if (f_rest[i] > 0.0f)
                 fl = fm_log2f(f_rest[i] / d);
-            x = fm_clampf((fl - P_DEAD) / P_SPAN(sens), 0.0f, 1.0f);
+            x = fm_clampf((fl - P_DEAD) / (P_SPAN(sens) * 1.6f), 0.0f, 1.0f);   /* (FIRM: a wider range than AFTER's: full took too little) */
             f_s[i] += (x - f_s[i]) * 0.3f;
             f_val[i] = (uint8_t)(f_s[i] * 127.0f + 0.5f);
         }

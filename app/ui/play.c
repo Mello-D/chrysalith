@@ -160,7 +160,13 @@ static void say_track(void)
 static int32_t bend_amt(uint32_t k, int32_t full)   /* a bend key's bend: PRESS BEND: by its pressure where the key has a sensor (F3 to C5: the octave keys;
                                                      * checked on the device 2026-12-21: C#5 and up read none, so the tone keys keep their full bend) */
 {
-    return ui.pbend && touch_sensed(k) ? full * (int32_t)(ui.pbend == 2u ? touch_pressure_firm(k) : touch_pressure(k)) / 127 : full;
+    int32_t p;
+    if (!ui.pbend || !touch_sensed(k))
+        return full;
+    if (ui.pbend == 1u)
+        return full * (int32_t)touch_pressure(k) / 127;
+    p = (int32_t)touch_pressure_firm(k);                 /* FIRM: squared, so the small bends have room (half the pressure, a quarter of the bend) */
+    return full * p * p / (127 * 127);
 }
 static void bend_apply(void)
 {
