@@ -141,8 +141,8 @@ void touch_update(void)
             }
             if (f_rest[i] > 0.0f)
                 fl = fm_log2f(f_rest[i] / d);
-            x = fm_clampf((fl - P_DEAD) / (P_SPAN(sens) * 2.2f), 0.0f, 1.0f);   /* (FIRM: a wider range than AFTER's; measured on the device: rest ~725,
-                                                                                * a light hold 650..700, a hard press 350..460: full at about 1 octave) */
+            x = fm_clampf((fl - P_DEAD) / (P_SPAN(sens) * 1.3f), 0.0f, 1.0f);   /* (FIRM: a wider range than AFTER's; measured on the device: rest ~725,
+                                                                                * a light hold 650..700, a hard press 350..460: full near a reading of 465: a quick hard press 430..460 now reaches it) */
             {
                 const uint16_t xq = (uint16_t)(x * 4095.0f);
                 f_pk[i] = xq > f_pk[i] ? xq : (uint16_t)(f_pk[i] - (f_pk[i] >> 5) - (f_pk[i] ? 1u : 0u));
