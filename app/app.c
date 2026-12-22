@@ -1428,7 +1428,7 @@ typedef struct {
     int8_t master;
     uint8_t vel_fixed, vel_level;
     int8_t vel_curve;
-    uint8_t load, rsv;                           /* GLO > PLAY's LOAD (0 FULL, 1 LITE, 2 ECO); a record before it held 0 there: FULL */
+    uint8_t load, light;                         /* GLO > PLAY's LOAD (0 FULL, 1 LITE, 2 ECO); LOOK's THEME (0 dark); a record before them held 0 there */
 } globals_t;
 static void globals_get(globals_t *g)
 {
@@ -1445,6 +1445,7 @@ static void globals_get(globals_t *g)
     g->vel_level = set.vel_level;
     g->vel_curve = set.vel_curve;
     g->load = (uint8_t)synth_get_load();
+    g->light = th_light;
 }
 static void globals_put(const globals_t *g)
 {
@@ -1459,6 +1460,7 @@ static void globals_put(const globals_t *g)
     set.vel_level = g->vel_level;
     set.vel_curve = g->vel_curve;
     synth_set_load(g->load);
+    th_light = g->light == 1u;
 }
 static void globals_from(const settings_t *s)    /* (a section coming in) the instrument's own kept from s, and the
                                                  * track selected */

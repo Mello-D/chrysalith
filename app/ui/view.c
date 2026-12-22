@@ -196,12 +196,14 @@ static void vw_palette(uint32_t gem)
     static const float POS[6] = {0.0f, 0.16f, 0.44f, 0.58f, 0.82f, 1.0f};
     const cr_crystal_t *c = &CR_CRYSTALS[gem % CR_NCRYSTALS];
     uint32_t v;
-    if (gem == vw_lut_gem)
+    if ((gem | (uint32_t)th_light << 7) == vw_lut_gem)
         return;
-    vw_lut_gem = (uint8_t)gem;
+    vw_lut_gem = (uint8_t)(gem | (uint32_t)th_light << 7);
     for (v = 0; v < 256u; v++) {
         float x = (float)v * (1.0f / 255.0f), q, rgb[3];
         uint32_t k, i;
+        if (th_light)                                 /* (light: the faint ink made stronger, or it is lost on white) */
+            x = sqrtfx(x);
         for (k = 1; k < 5u && x > POS[k]; k++)
             ;
         q = (x - POS[k - 1u]) / (POS[k] - POS[k - 1u]);
@@ -209,7 +211,12 @@ static void vw_palette(uint32_t gem)
             float a = k == 1u ? 0.0f : (float)c->pal[k - 2u][i], b = (float)c->pal[k - 1u][i];
             rgb[i] = a + (b - a) * q;
         }
-        vw_lut[v] = swap16(RGB((uint32_t)rgb[0], (uint32_t)rgb[1], (uint32_t)rgb[2]));
+        if (th_light && x > 0.66f) {                  /* (light: above the lines' ink one hue, the lines', going to white and */
+            const float f = x >= 0.94f ? 1.0f : (x - 0.66f) * (1.0f / 0.28f);   /* so turned to near black: two hues */
+            for (i = 0; i < 3u; i++)                  /* at a word's soft edges printed it twice) */
+                rgb[i] = (float)c->pal[1][i] + (255.0f - (float)c->pal[1][i]) * f;
+        }
+        vw_lut[v] = swap16(th_col(RGB((uint32_t)rgb[0], (uint32_t)rgb[1], (uint32_t)rgb[2])));
     }
     vw_pals++;
 }
@@ -3533,8 +3540,8 @@ static void vw_split(uint8_t *ink, int32_t rows, float p)
 {
     const float d = VW_SPLIT(p);
     const int32_t di = (int32_t)d;
-    const uint32_t f = (uint32_t)((d - (float)di) * 256.0f), L = (uint32_t)(VW_SPLIT_L * 255.0f),
-                   R = (uint32_t)(VW_SPLIT_R * 255.0f);
+    const uint32_t f = (uint32_t)((d - (float)di) * 256.0f), L = th_light ? 80u : (uint32_t)(VW_SPLIT_L * 255.0f),
+                   R = th_light ? 100u : (uint32_t)(VW_SPLIT_R * 255.0f);   /* (light: fainter, or the words print twice) */
     uint8_t row[240];
     int32_t y, x;
     if (d <= 0.0f)

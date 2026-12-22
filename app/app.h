@@ -88,3 +88,38 @@ void app_say(const char *a, const char *b);   /* a short message on the screen a
 /* the host simulator's checks (host/plat_host.c "expect"): octave, wave, note (-1 none), dirty, turnsN */
 #define APP_HOST_EXPECT
 int app_expect(const char *what, int *got);
+
+/* THE THEME (GLO > LOOK): dark, as designed, or light: every colour drawn has its lightness turned over, its hue and
+ * saturation kept (an accent held dark enough to read on white). Applied where the canvas is drawn (gfx.c CV_THEME) and
+ * to the lattice's palette (view.c). th_light is the instrument's own, kept with the globals */
+static uint8_t th_light;
+static uint32_t th_key;                              /* (the last colour turned: a run of pixels asks for one) */
+static uint16_t th_out;
+static uint16_t th_col(uint16_t c)
+{
+    int32_t v[3], mx, mn, l, l2, span, span2, i;
+    if (!th_light)
+        return c;
+    if (th_key == (1u << 16 | c))
+        return th_out;
+    v[0] = (c >> 8 & 0xF8) | c >> 13;
+    v[1] = (c >> 3 & 0xFC) | (c >> 9 & 3);
+    v[2] = (c << 3 & 0xF8) | (c >> 2 & 7);
+    mx = v[0] > v[1] ? v[0] : v[1], mx = mx > v[2] ? mx : v[2];
+    mn = v[0] < v[1] ? v[0] : v[1], mn = mn < v[2] ? mn : v[2];
+    l = (mx + mn) / 2;
+    span = 255 - (2 * l > 255 ? 2 * l - 255 : 255 - 2 * l);
+    l2 = 245 - l * 230 / 255;
+    if (mx - mn > 80 && l > 64 && l < 200)          /* (a bright accent; a dim fill or a pale white turns over) */
+        l2 = l2 < 72 ? 72 : l2 > 108 ? 108 : l2;
+    span2 = 255 - (2 * l2 > 255 ? 2 * l2 - 255 : 255 - 2 * l2);
+    for (i = 0; i < 3; i++) {
+        v[i] = l2 + (span ? (v[i] - l) * span2 / span : 0);
+        v[i] = v[i] < 0 ? 0 : v[i] > 255 ? 255 : v[i];
+    }
+    th_key = 1u << 16 | c;
+    th_out = (uint16_t)((v[0] >> 3) << 11 | (v[1] >> 2) << 5 | v[2] >> 3);
+    return th_out;
+}
+#define CV_THEME(c) th_col(c)
+

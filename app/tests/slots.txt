@@ -143,11 +143,11 @@ wait 30
 expect stp 0
 tap HOME
 
-# GLO: one row of twenty, four lit; SELECT scrolls it, GLO again jumps to the next page's four (TIME SPACE KEYS PLAY CPU), round
+# GLO: one row of twenty-one, four lit; SELECT scrolls it, GLO again jumps to the next page's four (TIME SPACE KEYS PLAY CPU LOOK), round
 tap GLO
 wait 30
 expect erow 0
-expect stn 20
+expect stn 21
 wait 100
 turn SELECT 3
 wait 100
@@ -163,11 +163,14 @@ expect erow 4
 expect stc 16
 tap GLO
 wait 30
+expect stc 17                  # (LOOK: THEME alone, the three before it lit too)
+tap GLO
+wait 30
 expect erow 0
 wait 100
 turn SELECT 99
 wait 100
-expect stc 16
+expect stc 17
 shot glo-grid.png
 tap HOME
 
