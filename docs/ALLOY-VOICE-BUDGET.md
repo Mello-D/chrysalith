@@ -84,6 +84,12 @@ Host probes used: `pvoices`, `busy0`, `brole0..4` (in the repo) and, only in the
 
 An experiment let the reserve voice ignore the shared budgets. On the device, TABLE PAD with latched chords and fast plate keys peaked at 88 % and the load guard cut nearly every plate note. Reverted: the shared cap is what keeps those patches under the load guard's limits. Heavy patches keep trading a chord note for CPU.
 
+### Tried and dropped: ALLOY's render path in RAM (2026-12-22)
+
+CPU-LEDGER.md shows moving the FM6, kit, plate and layers' per-block code into RAM took the four-part test scene from 161 % to 44 % (the XIP cache, 32 KB shared by both cores, was the cost). ALLOY's render path (al_render 10 KB, al_src_basic 5 KB, the MULTI, ENS, ADD, VPS and UNISON sources: about 19.6 KB hot) still runs from flash, so it was tried the same way: YH_RAM on al_render, the sources, al_xtab and al_block; res_blob, al_fdesc, al_ss_init and fmx_geta called far; the tables read through a far res_blob. To make room for the test, one pattern buffer and a half-length echo. The build and its checks passed (RAM code 90 to 115 KB: flatten copied al_src_basic into two functions).
+
+Device, SUPER KEYS, chords latched, fast plate keys, 3 chord voices plus the plate reserve: PEAK 69 % from flash, **68 % from RAM**, 0 dropouts, 0 cut either way. No gain, so nothing was kept (the scratch tree was never committed). ALLOY's cost is its own arithmetic, not cache misses, and the unit model holds: 4 voices x 9 units x ~1.4 % = ~50 %, plus ~19 % for everything else in the scene.
+
 ### Not done
 
 - A chord of three notes on a part with fewer than three voices still loses notes: the factory presets that cost over 16 units a voice (SWEEP LEAD, SWEEP BASS, UNI SYNC LEAD) hold one voice at 32 units; they are leads and basses.
