@@ -78,6 +78,12 @@ Host probes used: `pvoices`, `busy0`, `brole0..4` (in the repo) and, only in the
 - **RANDOM minimum.** The PAD and KEYS types now draw three to four voices (PAD) and three (KEYS) (`AL_TY` in `app/yh/eng_alloy.c`: `vlo` 3), and the roll trims a patch to fit 32/3 = 10 units a voice (`al_gen`'s `vmin` already follows `vlo`). WEIGHT HEAVY still asks for one voice on purpose. Host, 40 rolls a type, voices held: PAD {2: 6, 3: 33, 4: 1} (was 11 of 40 on one voice), KEYS {2: 11, 3: 29} (was 17 of 40 on one). BASS, LEAD, FX, ARP, PLUCK and PERC are unchanged (mostly one or two voices): a chord is not their job. A few PAD and KEYS rolls still hold two voices: their patch will not trim below 10 units.
 - **Voices readout.** The PLAY page's info line (keys mode, octave) now ends the mode with the part's voices at most ("HARP LATCH +0 3V") for chord parts (`app/ui/view.c`, `synth_part_voices`). Not seen on a screenshot: check it on the device.
 
+### Tried and reverted: the reserve voice outside the shared budget (2026-12-22)
+
+`harp_on` is always 0 in this firmware, so the shared cost budget (`UCAP_BASE` 40) charges each part's real patch cost, not a flat 4. A heavy poly patch (TABLE PAD, VOWEL PAD and WRAP BRASS, 14 to 15 units a voice) holds two voices and cannot afford the reserve voice, so a plate key takes a chord voice. Host sweep of the 58 presets: 25 lose chord notes under plate keys, 19 of them mono basses and leads (a chord is one note there by design), the three above, and SWEEP LEAD, SWEEP BASS and UNI SYNC LEAD (one voice at 32 units).
+
+An experiment let the reserve voice ignore the shared budgets. On the device, TABLE PAD with latched chords and fast plate keys peaked at 88 % and the load guard cut nearly every plate note. Reverted: the shared cap is what keeps those patches under the load guard's limits. Heavy patches keep trading a chord note for CPU.
+
 ### Not done
 
 - A chord of three notes on a part with fewer than three voices still loses notes: the factory presets that cost over 16 units a voice (SWEEP LEAD, SWEEP BASS, UNI SYNC LEAD) hold one voice at 32 units; they are leads and basses.
