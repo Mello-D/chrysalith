@@ -1,0 +1,34 @@
+# HOME: SELECT walks the pages, through ASSIST's words and round (page: 0 CRYSTAL 1 PRESETS 2 TRACKS 3 MIXER 4 ASSIST)
+wait 600
+expect page 0
+turn SELECT 1
+wait 200
+expect page 1
+turn SELECT 1
+wait 200
+turn SELECT 1
+wait 200
+expect page 3
+turn SELECT 1
+wait 200
+expect page 4
+expect asc 0
+shot walk-assist-first.png
+turn SELECT 18
+wait 200
+expect page 4
+expect asc 18
+shot walk-assist-last.png
+turn SELECT 1
+wait 200
+expect page 0
+turn SELECT -1
+wait 200
+expect page 4
+expect asc 18
+turn SELECT -18
+wait 200
+expect asc 0
+turn SELECT -1
+wait 200
+expect page 3

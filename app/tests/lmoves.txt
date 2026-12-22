@@ -16,7 +16,7 @@ expect page 4
 expect lm2 0
 expect lm5 0
 wait 100
-turn SELECT 19
+turn SELECT 18
 wait 100
 turn K2 5
 wait 100

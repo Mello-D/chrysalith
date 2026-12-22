@@ -7,7 +7,9 @@
  *                   plate; G#4 / A#4 an octave down / up and C#5 / D#5 a tone down / up while held; F#5 LATCH);
  *                   BASS and LEAD the current chord's notes (WHITE, LIGHT, GUIDE on SCALE); DRUMS chromatic (stand-in,
  *                   till the drum engine, step 4). A track's ROLE sets its keys
- *   SELECT          along the page's settings (EDIT ENV LFO GLO ARP ASSIST)     ALGO  the track (an armed REC switches off; REC layer FOLLOW: it
+ *   SELECT          along the page's settings (EDIT ENV LFO GLO ARP ASSIST);      ALGO  the track (an armed REC switches off; REC layer FOLLOW: it
+ *                   elsewhere the pages, round; ASSIST's words are
+ *                   passed through on the way
  *   PRESET          the track's sound                      moves along)
  *   HOME            CRYSTAL  the lattice page: K1 GEM (nine; its two effects loaded)  K2 PATTERN (OFF, then ten x 3
  *                            rhythms)  K3 AGE  K4 IMPURITY (0: the preset; DESIGN.md §1.5)
@@ -2299,6 +2301,30 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
     }
 }
 
+/* SELECT off the strip: the section's pages, round. ASSIST is a row inside that walk (the user, 2026-12-22): SELECT scrolls
+ * its words, and turned past either end goes on to the next page. Walked into forwards it starts at its first word,
+ * backwards at its last */
+static void page_select(int32_t e)
+{
+    const int32_t np = SEC_NP[ui.sec], top = (int32_t)(as_n() - AS_LIT);
+    int32_t p = ui.page[ui.sec];
+    if (ui.sec == S_HOME && p == P_ASSIST) {
+        if (e > 0 ? (int32_t)as_c0() < top : as_c0() > 0u) {
+            as_select(e);
+            return;
+        }
+        e = e > 0 ? 1 : -1;
+    }
+    if (np < 2)
+        return;
+    p = ((p + e) % np + np) % np;
+    ui.page[ui.sec] = (uint8_t)p;
+    if (ui.sec == S_HOME && p == P_ASSIST)
+        ui.as_c = (uint8_t)(e > 0 ? 0 : top);
+    ui.redraw = 1;
+    app_say(PAGE_N[ui.sec][p], "");
+}
+
 static void section_go(uint32_t s)                /* a section's button: its page; again, its next one, round */
 {
     if (ui.sec == s && st_on()) {
@@ -2505,11 +2531,13 @@ static void input(void)
             app_say("PRESET", synth_preset_name(INST(tr)->engine, set.preset[tr]));
         } else if (k == EN_ALGO) {                    /* the track, round */
             track_select((uint32_t)((((int32_t)set.sel + e) % NT + NT) % NT));
-        } else if (k == EN_SELECT) {                  /* along the page's settings */
-            if (!ui.ask && !ui.layer && st_on())
-                st_select(set.sel, e);
-            else if (!ui.ask && !ui.layer && ui.sec == S_HOME && ui.page[S_HOME] == P_ASSIST)
-                as_select(e);
+        } else if (k == EN_SELECT) {                  /* along the page's settings; else the section's pages */
+            if (!ui.ask && !ui.layer) {
+                if (st_on())
+                    st_select(set.sel, e);
+                else
+                    page_select(e);
+            }
         } else if (!ui.ask) {
             knob(k - EN_K1, e);
         }

@@ -173,10 +173,10 @@ wait 100
 expect asq3 2
 expect asq4 -3
 wait 100
-turn SELECT 30
+turn SELECT 18
 wait 100
 expect asc 18
 wait 100
-turn SELECT -30
+turn SELECT -18
 wait 100
 expect asc 0

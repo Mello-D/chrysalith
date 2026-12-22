@@ -14,7 +14,7 @@ tap HOME
 wait 30
 wait 100
 wait 100
-turn SELECT 19
+turn SELECT 18
 wait 100
 turn K2 5
 wait 100
