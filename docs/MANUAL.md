@@ -5,8 +5,7 @@ You play the selected track on the 27 keys, record it, and shape it with four kn
 pictures are the host simulator's own screens (`./build.sh --host`), not mock-ups.
 
 This is a development version. Nothing here says a sound is good: much of it has not been listened to, and the device
-build has not been run on hardware since the ASSIST and GLO pages were redesigned. If something differs on your unit, please
-report it.
+build has not been run on hardware since the menus were redesigned. If something differs on your unit, please report it.
 
 ![The CRYSTAL page: the selected track's lattice, its four knobs, the page names](img/home-crystal.png)
 
@@ -58,6 +57,7 @@ If the FM-1 will not start, hold **REC** while switching it on for update mode.
 2. Turn **ALGO** to another track, press REC again, and play a second part over the first.
 3. Press **SAVE**, turn **K4** until it says SAVE (or use the REC layer's section keys, §12) and press **OCT+**.
 4. The music starts from its defaults at every power-on; load a saved section to get it back (§11).
+5. To keep just a sound, hold **SAVE** on any page: it goes into your user presets (§4, PRESETS).
 
 ---
 
@@ -67,27 +67,27 @@ If the FM-1 will not start, hold **REC** while switching it on for update mode.
 
 | Control | What it does |
 | --- | --- |
-| **SELECT** | walks the pages of the section you are in (round); on EDIT, ENV and LFO, the page groups; GLO and ARP have one page, so it does nothing there |
+| **SELECT** | on EDIT, ENV, LFO, GLO, ARP and ASSIST, scrolls the settings (§3); elsewhere it walks the pages of the section you are in |
 | **ALGO** | picks the selected track (1 to 4) |
 | **PRESET** | walks the selected track's presets, on into the next engine's |
-| **K1 to K4** | the page's four values; their names are on the cards at the bottom of the screen |
+| **K1 to K4** | the four settings shown on the cards |
 
 ### Buttons
 
 | Button | What it does |
 | --- | --- |
 | **HOME** | the HOME pages (§4). Held: the HOME layer (§12) |
-| **SEL** | SCALE (§10) |
+| **SEL** | SCALE and CHORD (§10) |
 | **GLO** | the global settings (§13) |
 | **ARP** | the arpeggiator (§10) |
-| **SAVE** | PROJECT, ARRANGE, TRIM (§11) |
+| **SAVE** | tapped: PROJECT, ARRANGE, TRIM (§11). Held: keeps the track's sound as a new user preset |
 | **EDIT**, **ENV**, **LFO** | the sound's own settings (§7) |
 | **SEQ** | STEP, NOTE, SPICE, IDEA (§9). Held: the clear tools |
 | **FX** | held: choose AGE's and IMPURITY's effect on the CRYSTAL page (§6) |
 | **PLAY**, **REC** | transport and recording (§9). REC held: the REC layer |
 | **OCT-**, **OCT+** | the octave, and "no" / "yes" to a question and to keeping or undoing a change on some pages |
 
-A button's page opens when you tap it; tapping the same button again returns to HOME's page.
+A button opens its page when you tap it; tapping it again goes to its next page, and **HOME** takes you out.
 
 ### The keys
 
@@ -98,21 +98,37 @@ can be pressed harder; GLO > KEYS sets the velocity curve or a fixed velocity.
 
 ## 3. Pages and navigation
 
-The screen is 240 × 240. At the top: the track's gem, its name, its preset, the role and the tempo. Under it, the **page
-names** of the section you are in, the one shown lit. At the bottom, the **cards** for K1 to K4: each shows its name and
-its value.
+The screen is 240 × 240.
 
-| Section (button) | Pages (SELECT walks them) |
+| Section (button) | Pages |
 | --- | --- |
 | HOME | CRYSTAL, PRESETS, TRACKS, MIXER, ASSIST |
-| SEL | SCALE |
+| SEL | SCALE, CHORD |
 | GLO | TIME, SPACE, KEYS, PLAY, CPU |
-| ARP | ARP, FEEL |
+| ARP | ARP, FEEL, GROOVE |
 | SAVE | PROJECT, ARRANGE, TRIM |
-| EDIT, ENV, LFO | the engine's own rows (they differ by engine, §7) |
+| EDIT, ENV, LFO | the engine's own pages (they differ by engine, §7) |
 | SEQ | STEP, NOTE, SPICE, IDEA |
 
-EDIT, ENV and LFO are a grid with the page tabs along the top: SELECT the page group, K1 the row, K2 the column, K3 the value. GLO and ARP are the same: K1 the row, K2 along it, K3 the value.
+Pressing a section's button again goes to its next page, round.
+
+### The scrolling menus: EDIT, ENV, LFO, GLO and ARP
+
+All five look and work the same way.
+
+![A scrolling menu: page tabs, the row of settings, four lit cards, and the footer](img/glo-time.png)
+
+- Along the top are the **page tabs**.
+- Under them is the **row**: a small box for every setting, with the four **lit** ones outlined.
+- The four **cards** are the lit settings. **K1 to K4** change them.
+- **SELECT** scrolls the row one setting at a time (faster if you turn it fast). It runs across all the section's pages,
+  and the lit tab follows. It stops at the ends.
+- **The section's button** jumps a whole page. The footer says so (for example `ENV: PAGE >`), and shows where you are
+  (`5-8 OF 20`).
+- A card that belongs to a different page from the lit tab shows that page's name in its corner.
+
+ASSIST (§4) uses the same cards and SELECT, without pages. On the other pages (HOME's, SCALE, CHORD, SEQ and SAVE),
+K1 to K4 are fixed and SELECT moves from page to page.
 
 ---
 
@@ -160,8 +176,8 @@ points and shapes to the net, IMPURITY splits its colour.
 
 ![PRESETS](img/home-presets.png)
 
-One list over every engine, showing each preset's name, type and engine, with the total ("of 1006"). The list
-moves as you turn PRESET.
+One list over every engine, showing each preset's name, type and engine, with the number in the list. The list moves
+as you turn PRESET.
 
 | Knob | Does |
 | --- | --- |
@@ -169,6 +185,9 @@ moves as you turn PRESET.
 | **K2 ENGINE** | jumps to an engine and loads its first preset |
 | **K3 LETTER** | jumps to a letter and loads |
 | **K4 SORT** | ENGINE, TYPE or A-Z; the sound stays |
+
+**Hold SAVE on any page** to keep the track's sound as it is now, including a RANDOM roll, as a new user preset. It uses
+the same memory as UNDO, so an UNDO from before the save is gone.
 
 At the end of the list are your **user presets**. A user preset keeps the track's engine and preset, its edits, the
 ASSIST's moves and its gem set-up. On the USER view K4 chooses an action (SAVE NEW, REPLACE, DELETE) and **OCT+** does
@@ -249,9 +268,13 @@ follow it, so a song comes together without you choosing every note.
 | --- | --- |
 | F3 to E4 (the lowest 12, black keys included) | the set's 12 chords |
 | F4 G4 A4 B4 C5 D5 E5 F5 G5 (white) | the **plate**: the last chord's notes, one a key, to strum |
-| G#4, A#4 | octave bend down and up while held |
-| C#5, D#5 | whole-tone bend down and up while held |
+| F#4, G#4 | bend down and bend up while held (what bends, how far and how fast: the CHORD page, §10) |
+| A#4 | vibrato while held |
+| C#5 | tremolo while held |
+| D#5 | the chord's notes an octave up as well, while held |
 | F#5 | latch |
+
+**PRESS BEND** (GLO > PLAY, on at power-on) makes the bend, vibrato and tremolo keys follow how hard you press them.
 
 The **set** and the **root** come from the SCALE page (§10). A chord is stored as a chord ID, so changing the set
 afterwards moves what was recorded.
@@ -351,9 +374,9 @@ continuous and reversible. A section keeps the seeds.
 Any engine can go on any pitched track. **23 engines**, 1,018 presets in all (the README lists each engine's count).
 PRESET walks the selected track's engine, then on into the next.
 
-**EDIT**, **ENV** and **LFO** open the engine's own settings, as a grid of cards, four rows shown at a time. Along the top are the **page tabs**: four names, each over a column of cards, the lit page filled; a small arrow in the first or last tab and a bar under them show there are more pages. **SELECT** moves from group to group (round);
-**K1** moves down the rows, **K2** along the row and **K3** changes the lit card (K4 does nothing). An edited value shows in the gem's colour, and the head says how many edits ("2 EDITS",
-or "AS THE PRESET").
+**EDIT**, **ENV** and **LFO** open the engine's own settings as scrolling menus (§3): SELECT runs through every setting,
+the section's button jumps a page, and K1 to K4 change the four lit cards. An edited value shows in the gem's colour, and
+the head says how many edits ("2 EDITS", or "AS THE PRESET").
 
 ![EDIT: the sound's settings](img/edit-sound.png)
 
@@ -395,16 +418,35 @@ settings for that module. ROUTE puts the slot on bus A or B, and for a source sa
 
 Every source also has a **TUNE** row: SEMI (-12 to +12 semitones off the note), FINE (-50 to +50 cents) and RESET (FREE: the phase starts at random; KEY: every note starts the source at the same phase, for a punchy start). Two sources a few cents apart, or a fifth apart, make a unison or a chord from any wave. A stack of SAWS also has a **WAVE** setting: SAW, SQUARE, TRI or SINE, so the same spread, sides and drift work on other waves (at the same RMS as the saw).
 
-**EDIT, ENV and LFO pages are a grid** (every engine): rows of up to four cards, four rows on the screen at once, and a small label over each card, with the page tabs along the top. **SELECT** walks the pages (round; the tabs scroll to keep the lit one in view), **K1** moves the lit row (it wraps; the window moves only when the lit row reaches its edge), **K2** moves along the row and stops at its ends, **K3** changes the lit card, K4 does nothing. A card the row does not have is crossed out. HOLD HOME: K3 resets the lit card, the page key resets the row. **Press EDIT, ENV or LFO again** to go to the next group of pages, as SELECT does; the HOME button is the way out. A group of more than four settings is cut into rows of four or fewer, shared out evenly. **ALLOY's EDIT opens on the SLOTS grid.** Four of the eight slots are on the screen at a time, each a row of four settings under a small label: MODULE, ROUTE, AMOUNT, S1 to S4, then the TUNE settings (SEMI, FINE, SYNC, WAVE or BANK), eleven in all; **K2 moves along them** (the row slides), **K3 changes the lit one**, **K1 moves from slot to slot** and wraps round (the slot number and the lit setting's label are pink). The page tabs run along the top as on every engine, and **SELECT** walks them. A setting a slot has no use for is a card with an **X** through it, and K2 skips it. On the left a green dot is a source and a yellow square a processor, drawn on the lane of the bus it is on (A blue, B orange). **A processor with nothing before it on its bus does nothing, so its four cards are red.** The groups are SLOTS, MOD TO, **PART** (the settings for the whole part: FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER), then RANDOM, which is always last, then back to SLOTS. With HOME held, K3 resets the lit setting and the page key resets the whole slot.
+**ALLOY's EDIT** starts with a page for each **slot**, up to the last one in use and one free, named with its number and
+module (`1 SAWS`, `2 OFF`). Each holds that slot's settings: MODULE, ROUTE, AMOUNT, the module's own, and TUNE. Then come
+**MOD TO**, **PART** (the settings for the whole part: FILTER, VOICE, OSC +, EQ, COMP, FLANGER, UNISON, FX ORDER) and
+**RANDOM**. A green MODULE is a source and a yellow one a processor. **A processor with nothing before it on its bus does
+nothing, and its cards are red.** The head shows LEFT, the voice budget still free.
 
-On ALLOY, SELECT walks the groups SLOTS, MOD TO, PART and RANDOM, as it does on every engine.
+**The RANDOM page** (ALLOY's last) holds **ENGINE, TYPE, MOVE, AMOUNT, MODE, WEIGHT, SIZE, VOICES, COST, LEFT** and the
+two seeds. **OCT+** rolls a new sound and **OCT-** goes back to the one before (§12, RANDOM). **Hold SAVE** to keep one you
+like.
 
-**The RANDOM page** (ALLOY's last page group, after SLOTS, MOD TO and PART) is three rows of four: **TYPE, MOVE, MODE, AMOUNT** (what is turned most), then ROLL, WEIGHT, SIZE, VOICES, then SEED, SEED 2, COST, LEFT. **MOVE** (ANY, DRIFT, WAH, SWELL, PITCH, TREM, WIDE, MORPH, GRIT, STEPS) asks a roll for a kind of motion: its LFO and envelope routes, rates and shapes (WAH and SWELL also start the low-pass closed; MORPH makes sure a source can morph), over whatever the roll builds; ANY leaves the motion to the roll as before. **AMOUNT** says how much of it: ANY draws a different amount with each roll, 0 is none (a roll as ANY), 8 the usual depth, 13 and up the deepest; with MOVE at ANY it does nothing. Both take effect at the next roll or SEED turn. **WEIGHT** (MID, LITE, HEAVY) says how much of the allowance a roll may spend on one voice: MID is the type's own (one voice's worth for a mono type, half for a poly one), LITE builds a light sound for three voices, HEAVY the richest sound it can make for one. **MODE** (AUTO, MONO, POLY) overrides the type's mono or poly; AUTO leaves it to the type. Both take effect at the next roll or SEED turn. **TYPE** (ANY, BASS, LEAD, PAD, KEYS, PLUCK, FX, ARP) says what a roll may build: its sources and processors, the amp envelope, mono or poly and the VOICES it draws (a bass one or two, a pad two to four). ANY is the whole range, as before. ANY draws an envelope of its own, so a roll is not always an instant attack. A rich roll keeps its sources and holds fewer voices, instead of being cut to a plain saw. **Turn ROLL either way** and the part builds a new random sound: a fresh seed (1 to 9999), a size (3 to 8 slots) and a VOICES (1 to 4) are drawn, and the chain is built to fit. SEED then shows the seed it used; set VOICES afterwards if you want more or fewer notes (a richer sound at fewer voices). A sound you like is kept like any other: **save it as a user preset** (the seed, size and VOICES come back with it, and the edits you made after the roll go over it). Typing a SEED yourself still works, and the same seed, size and VOICES always build the same chain.
+- **TYPE** (ANY, BASS, LEAD, PAD, KEYS, PLUCK, FX, ARP, PERC) says what a roll may build: its sources and processors, the
+  envelope, mono or poly and the voices it asks for. A PAD asks for three or four voices and KEYS for three.
+- **MOVE** (ANY, DRIFT, WAH, SWELL, PITCH, TREM, WIDE, MORPH, GRIT, STEPS) asks for a kind of motion, and **AMOUNT** how
+  much of it (0 is none, 8 the usual depth, 13 and up the deepest; ANY draws one each time).
+- **MODE** (AUTO, MONO, POLY) overrides the type's mono or poly.
+- **WEIGHT** (MID, LITE, HEAVY): LITE builds a light sound for three voices, HEAVY the richest sound it can make for one.
+- **SEED** and **SEED 2** are the roll. The same seeds, SIZE and VOICES always build the same chain.
 
-**VOICES, COST and LEFT** (on the same page): the part holds VOICES notes at once (1 to 8, 4 when you do not set it) and its patch costs COST units a voice; the part may spend 24, so
-LEFT is 24 less the voices playing x COST. **The voices follow the patch**: VOICES is the most you want, and when the patch is heavier the part plays as many as the 24 hold (a message says `VOICES NOW 3` as you add a module; the SLOTS page shows LEFT in its head, yellow when it is low and red at none); an edit is refused only when even ONE voice of the patch would pass 24. A lean
-patch holds more notes, a heavy one fewer: a filter is 3 units, a ladder 5, a table 7 (9 with a warp, about 2.5 more for each extra unison voice), an FM 14, a stack of five saws about 4, a plain wave 1 to 2, and the voice itself 2.
-Loading a preset or turning RANDOM sets VOICES to what the patch fits (at most four). The notes beyond VOICES take the oldest ones over, as they do on any engine.
+**VOICES, COST and LEFT** (on the same page): the part holds VOICES notes at once (1 to 8, 4 when you do not set it) and
+its patch costs COST units a voice. The part may spend **32**, so LEFT is 32 less the voices playing × COST. **The voices
+follow the patch**: VOICES is the most you want, and when the patch is heavier the part plays as many as the 32 hold (a
+message says `VOICES NOW 3` as you add a module). An edit is refused only when even one voice of the patch would not fit.
+
+A filter is about 3 units, a ladder 5, a table 7 (9 with a warp, and about 2.5 more for each extra unison voice), an FM 14,
+a stack of five saws about 4, a plain wave 1 to 2, and the voice itself 2.
+
+**Chords and the plate.** A plate note may use one voice beyond the part's number, so strumming over a latched chord does
+not take a note out of it, and latched notes are the last a new note takes. A heavy poly patch can still lose a chord note
+when the instrument as a whole is out of voices or processor. GLO > PLAY's info line shows the part's voices (`3V`).
 
 A processor changes only its own bus, and only what the slots **before it** put there. The sources are level-matched by
 RMS, so changing one for another does not change the loudness much. A heavier patch costs more voices (the unit's voice
@@ -440,7 +482,7 @@ lane (§14).
 ## 9. The sequencer
 
 **PLAY** starts and stops the transport. **REC** arms recording on the selected track; while it is lit a tap turns it
-off. What you play is stored as events (free in time, 48 ticks a 1/16). Every track holds **up to 128 steps**, 64 to start,
+off. What you play is stored as events (free in time, 48 ticks a 1/16). Every track holds **up to 128 steps**, 32 to start,
 each track with its own length (TRACKS > K3).
 
 - **REC held**: the REC layer (§12): MODE (one pass or loop), TAP tempo, UNDO, RESTART, FOLLOW, Bluetooth, DEVICE and the
@@ -513,11 +555,17 @@ The SEL button. K1 **SET** picks the chord set (from Yehnah's chord sets, shared
 CHORDS track), K2 **ROOT** moves it to any key, K3 **KEYS** is the selected track's key mode (WHITE, LIGHT, GUIDE), K4
 **BASE** its lowest note. See the picture in §5.
 
+### CHORD
+
+The SEL button's second page sets what the bend keys do: K1 **BEND** (which of the chord's notes bend), K2 **RANGE**, K3
+**GLIDE** and K4 the glide's **TIME**.
+
 ### ARP
 
 ![ARP](img/arp.png)
 
-Three rows, walked with K1 (K2 along the row, K3 the value). The selected track's arpeggiator, the preset's until you turn it.
+A scrolling menu (§3) with three pages, ARP, FEEL and GROOVE, of four settings each. The selected track's arpeggiator,
+the preset's until you turn it.
 
 | Row | 1st | 2nd | 3rd | 4th |
 | --- | --- | --- | --- | --- |
@@ -566,8 +614,8 @@ The REC layer's section keys (§12) play sections, chain them and record a song 
 
 ### What is kept at power-on
 
-Only the instrument's own settings (GLO's LEDS and velocity, click, count-in, REC mode and FOLLOW, MASTER, Bluetooth)
-survive a power-off. The music starts from its defaults; load a section to get it back. A section that does not fit is
+Your user presets and saved sections are kept. Of the settings, only the instrument's own (GLO's LEDS and velocity,
+click, count-in, REC mode and FOLLOW, MASTER, Bluetooth) survive a power-off; PRESS BEND comes back on. The music starts from its defaults; load a section to get it back. A section that does not fit is
 refused ("SAVE TOO FULL").
 
 ---
@@ -599,9 +647,10 @@ In every layer (REC, SEQ and HOME held) the keys are the white keys from the low
 
 ![HOME layer](img/layer-home.png)
 
-F3 G3 A3 B3 reset K1 to K4 (on EDIT, ENV and LFO the lit card is K3, so A3 resets it; to the preset's, or to 0 on CRYSTAL); C4 resets the page; D4 resets ALL (the track's edits
-and its four CRYSTAL knobs).
-**RANDOM on every engine** (2026-12-16): a roll also sets the shared settings (the part filter, OSC +, EQ, COMP, FLANGER, UNISON and FX ORDER; TUNING is left alone); every engine's rolls are brought to about the same loudness by an offset for the engine (PERC hits by their peak); FM6 also draws its six operators (ratios, levels, envelopes) over the factory patch its SLOT drew, the patch then being its own; DRUM moves each of the kit's eight sounds (PITCH PMOD DECAY NOISE COLOR, sometimes PM.TYPE and DRIVE) from where the kit has it. All the instruments roll (ALLOY, ANALOG, DIGITAL, PHASE, LOFI, VOICE, WHEEL, NOISE, JUNO, OMNI, KALIMBA, GUITAR, ACID, DRIFT, PLAITS, STRINGS, VPS, MODAL, PROPHET, DRUM, WSEQ, FM6, MINI). Every track's SOUND (EDIT) section ends with a RANDOM page: ENGINE, TYPE, MOVE, AMOUNT (and for ALLOY MODE, WEIGHT, SIZE, VOICES, COST, LEFT) and the two seeds. A roll draws the engine's knobs and settings over their ranges, the envelope, voice mode and sends by TYPE, and movement (the LFOs and ENV 2 sent to its knobs, pitch, level and pan) by MOVE and AMOUNT; **it also reaches the arpeggiator**: TYPE ARP sets one, TYPE ANY does one time in five and otherwise turns the arp off, any other type leaves it alone.
+F3 G3 A3 B3 reset K1 to K4 (on EDIT, ENV and LFO the four lit cards, back to the preset's; on CRYSTAL, to 0); C4 resets
+the page; D4 resets ALL (the track's edits and its four CRYSTAL knobs).
+
+**RANDOM on every engine** (2026-12-16): a roll also sets the shared settings (the part filter, OSC +, EQ, COMP, FLANGER, UNISON and FX ORDER; TUNING is left alone); every engine's rolls are brought to about the same loudness by an offset for the engine (PERC hits by their peak); FM6 also draws its six operators (ratios, levels, envelopes) over the factory patch its SLOT drew, the patch then being its own; DRUM moves each of the kit's eight sounds (PITCH PMOD DECAY NOISE COLOR, sometimes PM.TYPE and DRIVE) from where the kit has it. All the instruments roll (ALLOY, ANALOG, DIGITAL, PHASE, LOFI, VOICE, WHEEL, NOISE, JUNO, OMNI, KALIMBA, GUITAR, ACID, DRIFT, PLAITS, STRINGS, VPS, MODAL, PROPHET, DRUM, WSEQ, FM6, MINI). Every track's SOUND (EDIT) section ends with a RANDOM page: ENGINE, TYPE, MOVE, AMOUNT (and for ALLOY MODE, WEIGHT, SIZE, VOICES, COST, LEFT) and the two seeds. ENGINE starts at ANY, so a first roll may change the track's instrument. A roll draws the engine's knobs and settings over their ranges, the envelope, voice mode and sends by TYPE, and movement (the LFOs and ENV 2 sent to its knobs, pitch, level and pan) by MOVE and AMOUNT; **it also reaches the arpeggiator**: TYPE ARP sets one, TYPE ANY does one time in five and otherwise turns the arp off, any other type leaves it alone.
 
 **TYPE PERC** (2026-12-16) makes a hit from any engine: no attack, a short decay, nothing held, no glide (ALLOY draws its sources and processors from noise, FM, tables and crushers); with ENGINE ANY on a melodic track it draws ALLOY, MODAL, KALIMBA, ACID, GUITAR, DIGITAL, OMNI, WHEEL or VPS (the ones that make a usable hit; name another engine on the card to try it) (a drums track keeps its kits: its notes are hits by lane, so it takes no melodic engine).
 
@@ -619,7 +668,7 @@ AGE's and IMPURITY's effects, and the gem (§6).
 
 ## 13. GLO
 
-The GLO button opens one grid of rows: TIME, SPACE, KEYS, PLAY and CPU, four rows on the screen at once. K1 moves the lit row (it wraps), K2 moves along the row, K3 changes the lit setting, K4 and SELECT do nothing. Each row has its name on the left. Pressing GLO again does nothing (HOME leaves). (The pictures below show the older one-row-per-page screens.)
+A scrolling menu (§3) with five pages of four settings: TIME, SPACE, KEYS, PLAY and CPU.
 
 ![GLO TIME](img/glo-time.png)
 
@@ -628,7 +677,7 @@ The GLO button opens one grid of rows: TIME, SPACE, KEYS, PLAY and CPU, four row
 | **TIME** | TEMPO | SWING | CLICK | COUNT-IN |
 | **SPACE** | SIZE | TONE | COLOUR (clean, tape, drive) | MASTER |
 | **KEYS** | VELOCITY | CURVE | FIXED AT | LEDS |
-| **PLAY** | MODE (CHORD, KEYS) | SHUFFLE | LOAD (FULL, LITE, ECO) | |
+| **PLAY** | MODE (CHORD, KEYS) | SHUFFLE | LOAD (FULL, LITE, ECO) | PRESS BEND |
 | **CPU** | CPU | PEAK | DROPOUTS | VOICES CUT |
 
 <table>
