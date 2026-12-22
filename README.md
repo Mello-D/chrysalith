@@ -182,7 +182,7 @@ one moves. The reverb is a port of Mutable Instruments' plate, set by GLO > SPAC
 All five work the same way. **SELECT** scrolls through every setting in the section, across its pages; **K1..K4** change
 the four lit ones; pressing the section's button again jumps a page. **GLO** holds TIME (tempo, swing, click,
 count-in), SPACE (reverb size, tone, colour, master), KEYS (velocity, curve, fixed level, LEDs), PLAY (mode, shuffle,
-**LOAD**, press bend), CPU and LOOK (a dark or light theme). **EDIT, ENV** and **LFO** are the engine's own settings, kept over the preset, and EDIT's
+**LOAD**, press bend) and CPU. **EDIT, ENV** and **LFO** are the engine's own settings, kept over the preset, and EDIT's
 **RANDOM** page rolls a new sound on any engine.
 
 <table>

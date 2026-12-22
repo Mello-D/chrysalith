@@ -1505,14 +1505,13 @@ static void arp_knob(uint32_t tr, uint32_t pg, uint32_t k, int32_t e)
  * four. TIME; SPACE; KEYS (the keys' velocity as played or fixed, its curve, the fixed level; LEDS, Yehnah's MENU >
  * LEDS); CPU (the audio's CPU now, the worst half, the dropouts, the voices cut: any knob resets them) */
 static uint32_t leds_level(void) { return 5u - (set.leds_dn > 5u ? 0u : set.leds_dn); }
-enum { GR_TIME, GR_SPACE, GR_KEYS, GR_PLAY, GR_CPU, GR_LOOK, NGROW };
-#define GLO_CELLS (NGROW * 4u - 3u)               /* (LOOK, the last page, has THEME alone) */
-static const char *const GROW_N[NGROW] = {"TIME", "SPACE", "KEYS", "PLAY", "CPU", "LOOK"};
+enum { GR_TIME, GR_SPACE, GR_KEYS, GR_PLAY, GR_CPU, NGROW };
+static const char *const GROW_N[NGROW] = {"TIME", "SPACE", "KEYS", "PLAY", "CPU"};
 static const char *const PM_NAME[PM_N] = {"CHORD", "KEYS"};
 static const char *const LOAD_NAME[3] = {"FULL", "LITE", "ECO"};   /* (voice.c sys_load: how much of the CPU the heavy parts may take) */
 static const char *const GLO_N[NGROW][4] = {{"TEMPO", "SWING", "CLICK", "COUNT-IN"}, {"SIZE", "TONE", "COLOUR", "MASTER"},
                                             {"VELOCITY", "CURVE", "FIXED AT", "LEDS"}, {"MODE", "SHUFFLE", "LOAD", "PRESS BEND"},
-                                            {"CPU", "PEAK", "DROPOUTS", "VOICES CUT"}, {"THEME", "", "", ""}};
+                                            {"CPU", "PEAK", "DROPOUTS", "VOICES CUT"}};
 static uint32_t cpu_xr0;                          /* (CPU: the dropouts' count at the reset) */
 static uint32_t key_vel(uint32_t k) { return set.vel_fixed ? set.vel_level : touch_vel(k); }   /* a key's velocity */
 static void glo_cell(uint32_t row, uint32_t k, char *w, int32_t *bar)   /* GLO's setting: its word, a 0..127 bar */
@@ -1542,7 +1541,6 @@ static void glo_cell(uint32_t row, uint32_t k, char *w, int32_t *bar)   /* GLO's
     case GR_PLAY * 4u + 2u: text_cat(w, LOAD_NAME[synth_get_load() % 3u]); break;
     case GR_PLAY * 4u + 3u: text_cat(w, ui.pbend ? "ON" : "OFF"); break;
     case GR_CPU * 4u + 0u: int_text((int32_t)plat_cpu_pct(), w); text_cat(w, "%"); break;
-    case GR_LOOK * 4u + 0u: text_cat(w, th_light ? "LIGHT" : "DARK"); break;
     default:
         synth_load_stats(&pk, &cut);
         int_text((int32_t)(k == 1u ? pk : k == 2u ? plat_xruns() - cpu_xr0 : cut), w);
@@ -1606,9 +1604,6 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
         else
             set.leds_dn = (uint8_t)(5 - clamp((int32_t)leds_level() + e, 0, 5));
         break;
-    case GR_LOOK:
-        th_light = (uint8_t)(e > 0);
-        break;
     default:                                      /* CPU: the peak, dropouts and voices cut from now */
         cpu_xr0 = plat_xruns();
         synth_load_reset();
@@ -1660,7 +1655,7 @@ static uint32_t st_pcur(uint32_t tr)                  /* the page on */
 {
     uint32_t k, cur;
     if (ui.sec == S_GLO)
-        return ui.gl_c0 + 4u >= GLO_CELLS ? NGROW - 1u : (ui.gl_c0 + 1u) / 4u;
+        return (ui.gl_c0 + 1u) / 4u;
     if (ui.sec == S_ARP)
         return (ui.arp_c0 + 1u) / 4u;
     st_build(tr);
@@ -1800,7 +1795,7 @@ static uint32_t st_walk(uint32_t tr, uint32_t i, uint32_t *ix, const char **l, u
 static uint32_t st_n(uint32_t tr)
 {
     if (ui.sec == S_GLO)
-        return GLO_CELLS;
+        return NGROW * 4u;
     if (ui.sec == S_ARP)
         return NAROW * 4u;
     st_build(tr);
@@ -2915,7 +2910,7 @@ void app_ui_init(void)
         if (spl_on)
             return;
     }
-    lcd_fill(0, 0, 240, 240, th_col(C_BLACK));
+    lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = 1;
 }
 
@@ -2936,7 +2931,7 @@ void app_frame(void)
         bn_show = 0;
         spl_start();
         if (!spl_on) {
-            lcd_fill(0, 0, 240, 240, th_col(C_BLACK));
+            lcd_fill(0, 0, 240, 240, C_BLACK);
             ui.redraw = 1;
         }
     }
@@ -2945,7 +2940,7 @@ void app_frame(void)
         int touched = ui.keys || ui.btn || ui.redraw || sh_redraw;
         if (spl_tick(touched))
             return;
-        lcd_fill(0, 0, 240, 240, th_col(C_BLACK));
+        lcd_fill(0, 0, 240, 240, C_BLACK);
     }
     synth_assist_settle(set.sel, ui.sec == S_HOME && ui.page[S_HOME] == P_ASSIST);   /* (a preview not of this part on this page goes) */
     for (tr = 0; tr < NT; tr++) {                     /* the playhead moved, a pattern changed */

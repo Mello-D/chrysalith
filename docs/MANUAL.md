@@ -103,7 +103,7 @@ The screen is 240 × 240.
 | --- | --- |
 | HOME | CRYSTAL, PRESETS, TRACKS, MIXER, ASSIST |
 | SEL | SCALE, CHORD |
-| GLO | TIME, SPACE, KEYS, PLAY, CPU, LOOK |
+| GLO | TIME, SPACE, KEYS, PLAY, CPU |
 | ARP | ARP, FEEL, GROOVE |
 | SAVE | PROJECT, ARRANGE, TRIM |
 | EDIT, ENV, LFO | the engine's own pages (they differ by engine, §7) |
@@ -667,8 +667,7 @@ AGE's and IMPURITY's effects, and the gem (§6).
 
 ## 13. GLO
 
-A scrolling menu (§3) with six pages: TIME, SPACE, KEYS, PLAY, CPU and LOOK. **LOOK** has one setting, **THEME**: DARK, or
-LIGHT for dark ink on a white screen. It is kept over a power-off.
+A scrolling menu (§3) with five pages of four settings: TIME, SPACE, KEYS, PLAY and CPU.
 
 ![GLO TIME](img/glo-time.png)
 

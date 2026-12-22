@@ -59,12 +59,6 @@ static void palette_set(uint32_t i)
         pal[k] = PALETTES[i % NPALETTES].c[k];
 }
 
-#ifndef CV_THEME                     /* (app.h may turn every colour drawn: a theme) */
-#define CV_THEME(c) (c)
-#endif
-#ifndef CV_INK                       /* (the same for text, which a theme may hold darker) */
-#define CV_INK(c) CV_THEME(c)
-#endif
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
 
 static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
@@ -80,7 +74,6 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
     cv_oy = cv_y0 = 0;
     cv_y1 = (int32_t)h;
     n = w * h;
-    bg = CV_THEME(bg);
     for (i = 0; i < n; i++)
         cv_px[i] = swap16(bg);
 }
@@ -106,13 +99,13 @@ static inline void cv_pset(int32_t x, int32_t y, uint16_t c)
 {
     y += cv_oy;
     if ((uint32_t)x < cv_w && y >= cv_y0 && y < cv_y1)
-        cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(CV_THEME(c));
+        cv_px[(uint32_t)y * cv_w + (uint32_t)x] = swap16(c);
 }
 
 static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 {
     int32_t x1 = x + w, y1 = y + h + cv_oy, i;
-    uint16_t sc = swap16(CV_THEME(c));
+    uint16_t sc = swap16(c);
     y += cv_oy;                             /* clipped once, then filled row by row */
     if (x < 0)
         x = 0;
@@ -222,9 +215,7 @@ static const uint8_t *font_cached(const felucca_font_t *f, const uint8_t *gd, ui
  * anti-aliased face on a coloured box gets no dark fringe); returns the end x */
 static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
-    uint32_t r, g, b;
-    c = CV_INK(c);
-    r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;
+    uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;
     for (; *s; s++) {
         uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w, bpr;
         const uint8_t *gd;
