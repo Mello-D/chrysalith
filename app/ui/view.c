@@ -2683,6 +2683,12 @@ static void vw_pg_over(uint32_t tr, uint32_t pg)
             text_cat(t, o < 0 ? " -" : " +");
             int_text(o < 0 ? -o : o, w);
             text_cat(t, w);
+            if (CR_CHORDY(ROLE(tr))) {                    /* (2026-12-22) the part's voices at most: a chord longer than this loses notes */
+                int_text((int32_t)synth_part_voices(tr), w);
+                text_cat(t, " ");
+                text_cat(t, w);
+                text_cat(t, "V");
+            }
             x = cv_text(8, PG_INFO, &FONT_T, t, RGB(185, 195, 235));
             if (map_chord != cur_chord) {                 /* the next chord, as the bass and lead already see it */
                 synth_chord_name(map_chord, set.root, w);

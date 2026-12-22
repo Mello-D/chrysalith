@@ -73,7 +73,12 @@ Host probes used: `pvoices`, `busy0`, `brole0..4` (in the repo) and, only in the
 
 36 was too close to the 80 % shed point, so 32 was chosen. Over 65 % the load guard stops adding voices (tail taken instead); cuts start at 80 %.
 
+### Rolls and the readout (2026-12-22, second step)
+
+- **RANDOM minimum.** The PAD and KEYS types now draw three to four voices (PAD) and three (KEYS) (`AL_TY` in `app/yh/eng_alloy.c`: `vlo` 3), and the roll trims a patch to fit 32/3 = 10 units a voice (`al_gen`'s `vmin` already follows `vlo`). WEIGHT HEAVY still asks for one voice on purpose. Host, 40 rolls a type, voices held: PAD {2: 6, 3: 33, 4: 1} (was 11 of 40 on one voice), KEYS {2: 11, 3: 29} (was 17 of 40 on one). BASS, LEAD, FX, ARP, PLUCK and PERC are unchanged (mostly one or two voices): a chord is not their job. A few PAD and KEYS rolls still hold two voices: their patch will not trim below 10 units.
+- **Voices readout.** The PLAY page's info line (keys mode, octave) now ends the mode with the part's voices at most ("HARP LATCH +0 3V") for chord parts (`app/ui/view.c`, `synth_part_voices`). Not seen on a screenshot: check it on the device.
+
 ### Not done
 
-- RANDOM minimum voices for chord and pad rolls (E), a voices readout on GLO (F): not started. With the reserve, a rolled one-voice sound now sounds chord and plate together, but a chord of three notes on one voice is still one note.
+- A chord of three notes on a part with fewer than three voices still loses notes: the factory presets that cost over 16 units a voice (SWEEP LEAD, SWEEP BASS, UNI SYNC LEAD) hold one voice at 32 units; they are leads and basses.
 - A chord note can still lose a voice when the shared 8-voice budget across parts is full.
