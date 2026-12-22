@@ -199,14 +199,7 @@ static __attribute__((noinline)) void ladder_coef(ladder_t *c, int32_t cut, int3
 /* one sample: x (clamped to +-131072); s[4] the stages (Q12).
  * (CHRYSALITH, 2026-11-24, the CPU: the same sums in float, the stages kept as Q12 integers, rounded, as before: in
  * 64 bits it took ten products a sample out of line (CPU.md), JUNO's chord of four ~55 % of a core) */
-/* round half away from zero: the half taken with v's own sign bit (no compare or branch; 2026-12-22, the CPU: the same result for every v, -0.0 included) */
-static inline int32_t ly_rnd(float v)
-{
-    union { float f; uint32_t u; } a, h;
-    a.f = v;
-    h.u = (a.u & 0x80000000u) | 0x3F000000u;
-    return (int32_t)(v + h.f);
-}
+static inline int32_t ly_rnd(float v) { return (int32_t)(v + (v < 0.0f ? -0.5f : 0.5f)); }
 static inline int32_t ly_flr(float v)
 {
     int32_t i = (int32_t)v;
