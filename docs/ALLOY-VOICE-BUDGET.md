@@ -90,6 +90,14 @@ CPU-LEDGER.md shows moving the FM6, kit, plate and layers' per-block code into R
 
 Device, SUPER KEYS, chords latched, fast plate keys, 3 chord voices plus the plate reserve: PEAK 69 % from flash, **68 % from RAM**, 0 dropouts, 0 cut either way. No gain, so nothing was kept (the scratch tree was never committed). ALLOY's cost is its own arithmetic, not cache misses, and the unit model holds: 4 voices x 9 units x ~1.4 % = ~50 %, plus ~19 % for everything else in the scene.
 
+### The CPU work after the RAM test (2026-12-22)
+
+- **Saw loops (kept, 9c722b8, c4973d2):** away from a saw's edge the anti-aliasing correction is 0, so those stretches run without tests (al_saw_run); every ALLOY preset renders byte-identical. Host bench, SUPER KEYS with a latched chord and plate keys: readout 448 to 388 (-13 %). Device: PEAK 69 % to 64 % (the host overstates this kind of saving by about half).
+- **Where the ALLOY time goes (gprof, 58 presets):** al_src_basic about 35 %, the filter (al_proc) 26 %, the saws and their blep 12 %, the sine 8 %. Hoisting the filter's reciprocal is impossible (it follows the filter's own state); the table's two cubics cannot be blended first without the same operation count. Nothing left worth tuning by hand.
+- **Voice split across the cores (not built):** the part's setup (LFOs, glide, matrix, engine block) mutates the part once a block and feeds every voice, and the track-level filter and effects run on the summed sound. Splitting voices means handing per-voice settings to the other core while both run, with races only the device can show. Estimated gain 64 % to about 55 %; judged not worth the risk.
+- **Engine ranking (host S4):** PROPHET 629, JUNO 499, FM6/ALLOY/DRIFT about 250. PROPHET and JUNO spend about 35-40 % in dsp.c's ladder_tick (and its ly_rnd / ly_flr roundings).
+- **Ladder rounding by sign bit (tried, reverted):** ly_rnd taking its half from the value's sign bit, byte-identical on 120 presets. Device, PROPHET init patch, peak of a held chord: 75 % on 9c722b8, 81 % with this change. The direction was wrong (a peak reading varies with how it is played, but not by 6 points in the wrong direction every time), so it was reverted. The union through memory probably costs more on the device than the compare.
+
 ### Not done
 
 - A chord of three notes on a part with fewer than three voices still loses notes: the factory presets that cost over 16 units a voice (SWEEP LEAD, SWEEP BASS, UNI SYNC LEAD) hold one voice at 32 units; they are leads and basses.
