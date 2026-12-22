@@ -113,7 +113,7 @@ static struct {
     uint8_t hlayer;                      /* HOME held: its layer (the resets) */
     uint8_t as_c;                        /* ASSIST: the first lit word (SELECT scrolls it; the amounts live in edit.c: synth_assist_q) */
     uint8_t epg[SYN_NEP];                /* EDIT ENV LFO: the page (SELECT turns it) */
-    uint8_t ecol[SYN_NEP][16];           /* .. each page's first lit setting (SELECT scrolls it) */
+    int8_t eoff[SYN_NEP];                /* .. the first lit setting, from the start of the page on (SELECT scrolls) */
     uint8_t gl_c0, arp_c0;               /* GLO, ARP: the first lit setting of the section's one row */
     uint8_t gr_t[SYN_NEP + 2];           /* the page names: the first on screen (EDIT ENV LFO GLO ARP) */
     uint8_t sl_on, sl_r;                 /* ALLOY's EDIT: a slot's page shown, which */
@@ -1616,11 +1616,13 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
 }
 
 /* THE STRIP (the user's new menu, 2026-12-22; after ASSIST's): EDIT ENV LFO, GLO, ARP. A section has PAGES (its button again:
- * the next, round); a page is one row of settings; SELECT scrolls it, K1..K4 are the four lit ones. EDIT ENV LFO's pages are the
- * page groups, ALLOY's EDIT a page for each slot first (to the last used one, and one free). GLO and ARP are one row each, the
- * whole section's: their button jumps to the next page's four. */
-static struct { uint32_t n, key; } st_it;   /* EDIT ENV LFO's page now: how many settings (no list is kept: SRAM; st_walk finds one) */
-#define ST_PAGES 16u   /* (the pages whose scroll is remembered; more would share) */
+ * the next, round). All a section's pages are one row of settings: SELECT scrolls it, across the pages too, K1..K4 are the four
+ * lit ones, the tab lit is the page they are on; the button jumps a page (the user, 2026-12-22: every page the same). EDIT ENV LFO's
+ * pages are the page groups, ALLOY's EDIT a page for each slot first (to the last used one, and one free). */
+#define ST_PAGES 32u
+static struct { uint32_t n, key; uint8_t cnt[ST_PAGES], np; } st_it;   /* EDIT ENV LFO's row: its length and each page's (no list is kept: SRAM; st_walk finds one) */
+static uint32_t st_np(uint32_t tr);
+static uint32_t st_pcur(uint32_t tr);
 static int st_on(void) { return ED_SEC(ui.sec) || ui.sec == S_GLO || ui.sec == S_ARP; }
 static uint32_t st_sx(void) { return ED_SEC(ui.sec) ? (uint32_t)(ui.sec - S_EDIT) : ui.sec == S_GLO ? SYN_NEP : SYN_NEP + 1u; }
 static uint32_t ed_nslots(uint32_t tr)               /* ALLOY's EDIT: the slot pages */
@@ -1689,31 +1691,34 @@ static void st_pname(uint32_t tr, uint32_t k, char *t)
         text_cat(t, gr_name(tr, ui.sec - S_EDIT, f[k - ns + (ns ? 1u : 0u)]));
     }
 }
-/* EDIT ENV LFO: the page's settings in order. Setting `want`: its index, label and column (a slot's; else 0xFF) given, `want`
- * returned; past the last (0xFFFFFFFF: to count them) the number there are, ix SYN_EDIT_NONE */
-static uint32_t st_walk(uint32_t tr, uint32_t want, uint32_t *ix, const char **l, uint32_t *col)
+/* EDIT ENV LFO, page k's settings in order (ns: the slot pages before the groups). Setting `want` of the page: its index, label
+ * and column (a slot's: slot << 8 | column; else 0xFF) given, `want` returned; past the last, the number there are */
+static uint32_t st_page_walk(uint32_t tr, uint32_t k, uint32_t ns, uint32_t want, uint32_t *ix, const char **l, uint32_t *col)
 {
     const uint32_t pg = ui.sec - S_EDIT;
     uint32_t c, n = 0;
     *ix = SYN_EDIT_NONE;
     *l = 0;
     *col = 0xFFu;
-    if (sl_on(tr)) {
+    if (k < ns) {
         for (c = 0; c < SYN_SLOT_COLS; c++) {
             const char *sl = 0;
-            const uint32_t x = synth_edit_slotcell(tr, ui.sl_r, c, &sl);
+            const uint32_t x = synth_edit_slotcell(tr, k, c, &sl);
             if (x == SYN_EDIT_NONE)
                 continue;
             if (n == want) {
-                *ix = x, *l = sl, *col = c;
+                *ix = x, *l = sl, *col = k << 8 | c;
                 return n;
             }
             n++;
         }
     } else {
-        uint32_t r0, r1, p;
-        gd_range(tr, pg, &r0, &r1);
-        for (p = r0; p < r1; p++) {
+        uint16_t f[GR_MAX];
+        const uint32_t ng = gr_scan(tr, pg, f), g = k - ns + (ns ? 1u : 0u), rows = ge_pages(tr, pg);
+        uint32_t p;
+        if (g >= ng)
+            return 0;
+        for (p = f[g]; p < rows && (p == f[g] || sl_same(ge_page_name(tr, pg, p - 1u), ge_page_name(tr, pg, p))); p++) {
             const uint32_t cn = ge_cols(tr, pg, p) > 16u ? 16u : ge_cols(tr, pg, p);
             uint16_t x[16];
             const char *ls[16];
@@ -1731,19 +1736,54 @@ static uint32_t st_walk(uint32_t tr, uint32_t want, uint32_t *ix, const char **l
     }
     return n;
 }
-static void st_build(uint32_t tr)                     /* EDIT ENV LFO: the count (kept until something moves) */
+static void st_build(uint32_t tr)                     /* EDIT ENV LFO: the counts (kept until something moves) */
 {
-    uint32_t pg, key, ix, col;
+    uint32_t pg, key, ns, k, np, ix, col, n = 0;
     const char *l;
     if (!ED_SEC(ui.sec))
         return;
     pg = ui.sec - S_EDIT;
-    key = (tr * 0x9E3779B1u ^ pg << 8 ^ (uint32_t)ed_page(tr, pg) << 12 ^ (uint32_t)set.inst[tr] << 20 ^ (uint32_t)set.preset[tr] << 26) * 0x01000193u;
-    key = ((key ^ synth_edit_sig()) * 0x01000193u ^ (uint32_t)sl_on(tr) << 1 ^ (uint32_t)ui.sl_r << 2 ^ (uint32_t)ROLE(tr) << 5) | 1u;   /* (bit 0: never 0) */
+    ns = ed_nslots(tr);
+    key = (tr * 0x9E3779B1u ^ pg << 8 ^ ns << 12 ^ (uint32_t)set.inst[tr] << 20 ^ (uint32_t)set.preset[tr] << 26) * 0x01000193u;
+    key = ((key ^ synth_edit_sig()) * 0x01000193u ^ (uint32_t)ROLE(tr) << 5) | 1u;   /* (bit 0: never 0) */
     if (key == st_it.key)
         return;
     st_it.key = key;
-    st_it.n = st_walk(tr, 0xFFFFFFFFu, &ix, &l, &col);
+    np = st_np(tr);
+    if (np > ST_PAGES)
+        np = ST_PAGES;
+    for (k = 0; k < np; k++) {
+        const uint32_t c = st_page_walk(tr, k, ns, 0xFFFFFFFFu, &ix, &l, &col);
+        st_it.cnt[k] = (uint8_t)c;
+        n += c;
+    }
+    st_it.np = (uint8_t)np;
+    st_it.n = n;
+}
+static uint32_t st_start(uint32_t tr, uint32_t k)     /* page k's first setting in the row */
+{
+    uint32_t i, at = 0;
+    if (!ED_SEC(ui.sec))
+        return k * 4u;
+    st_build(tr);
+    for (i = 0; i < k && i < st_it.np; i++)
+        at += st_it.cnt[i];
+    return at;
+}
+static uint32_t st_pageof(uint32_t tr, uint32_t i)    /* the page setting i is on */
+{
+    uint32_t k = 0;
+    if (!ED_SEC(ui.sec))
+        return i / 4u;
+    st_build(tr);
+    while (k + 1u < st_it.np && i >= st_it.cnt[k])
+        i -= st_it.cnt[k++];
+    return k;
+}
+static uint32_t st_walk(uint32_t tr, uint32_t i, uint32_t *ix, const char **l, uint32_t *col)   /* the row's setting i */
+{
+    const uint32_t k = st_pageof(tr, i);
+    return st_page_walk(tr, k, ed_nslots(tr), i - st_start(tr, k), ix, l, col);
 }
 static uint32_t st_n(uint32_t tr)
 {
@@ -1754,43 +1794,46 @@ static uint32_t st_n(uint32_t tr)
     st_build(tr);
     return st_it.n;
 }
-static uint8_t *st_at(uint32_t tr)                    /* where the page's first lit setting is kept */
-{
-    if (ui.sec == S_GLO)
-        return &ui.gl_c0;
-    if (ui.sec == S_ARP)
-        return &ui.arp_c0;
-    return &ui.ecol[ui.sec - S_EDIT][st_pcur(tr) % ST_PAGES];
-}
 static uint32_t st_c0(uint32_t tr)                    /* the first lit setting */
 {
     const uint32_t n = st_n(tr), top = n > 4u ? n - 4u : 0u;
-    uint8_t *c = st_at(tr);
-    if (*c > top)
-        *c = (uint8_t)top;
-    return *c;
+    if (ED_SEC(ui.sec))
+        return (uint32_t)clamp((int32_t)st_start(tr, st_pcur(tr)) + ui.eoff[ui.sec - S_EDIT], 0, (int32_t)top);
+    {
+        uint8_t *c = ui.sec == S_GLO ? &ui.gl_c0 : &ui.arp_c0;
+        if (*c > top)
+            *c = (uint8_t)top;
+        return *c;
+    }
 }
-static void st_pgo(uint32_t tr, uint32_t k)           /* page k */
+static void st_show(uint32_t tr, uint32_t k)          /* EDIT ENV LFO: page k is the one on (the tab, RANDOM's keys, ALLOY's slot) */
 {
+    const uint32_t pg = ui.sec - S_EDIT, ns = ed_nslots(tr);
     uint16_t f[GR_MAX];
+    if (k == st_pcur(tr))
+        return;
+    if (k < ns) {
+        ui.sl_on = 1;
+        ui.sl_r = (uint8_t)k;
+    } else {
+        if (pg == SYN_EP_SOUND)
+            ui.sl_on = 0;
+        gr_scan(tr, pg, f);
+        ui.epg[pg] = (uint8_t)f[k - ns + (ns ? 1u : 0u)];
+    }
+    ui.redraw = 1;
+    view_mark_head();
+}
+static void st_pgo(uint32_t tr, uint32_t k)           /* jump to page k */
+{
     char t[24];
-    uint32_t ns;
     if (ui.sec == S_GLO) {
         ui.gl_c0 = (uint8_t)(k * 4u);
     } else if (ui.sec == S_ARP) {
         ui.arp_c0 = (uint8_t)(k * 4u);
     } else {
-        const uint32_t pg = ui.sec - S_EDIT;
-        ns = ed_nslots(tr);
-        if (k < ns) {
-            ui.sl_on = 1;
-            ui.sl_r = (uint8_t)k;
-        } else {
-            if (pg == SYN_EP_SOUND)
-                ui.sl_on = 0;
-            gr_scan(tr, pg, f);
-            ui.epg[pg] = (uint8_t)f[k - ns + (ns ? 1u : 0u)];
-        }
+        st_show(tr, k);
+        ui.eoff[ui.sec - S_EDIT] = 0;
     }
     ui.redraw = 1;
     view_mark_head();
@@ -1810,9 +1853,16 @@ static void st_select(uint32_t tr, int32_t e)         /* SELECT: along the row, 
     const int32_t top = n > 4u ? (int32_t)n - 4 : 0, v = clamp((int32_t)st_c0(tr) + (now - last_at < 70u ? e * 3 : e), 0, top);
     char t[24], w[24], a[8];
     last_at = now;
-    *st_at(tr) = (uint8_t)v;
-    if (ED_SEC(ui.sec))                               /* (ed_place: the page is as it was) */
-        st_build(tr);
+    if (ED_SEC(ui.sec)) {                             /* (the tab: the first lit's page at the start, the last lit's at the end) */
+        const uint32_t k = st_pageof(tr, (uint32_t)(v + (top ? (v * 3 + top / 2) / top : 0)));
+        const int32_t off = v - (int32_t)st_start(tr, k);
+        st_show(tr, k);
+        ui.eoff[ui.sec - S_EDIT] = (int8_t)clamp(off, -127, 127);
+    } else if (ui.sec == S_GLO) {
+        ui.gl_c0 = (uint8_t)v;
+    } else {
+        ui.arp_c0 = (uint8_t)v;
+    }
     w[0] = 0;
     int_text(v + 1, w);
     text_cat(w, "-");
@@ -1864,6 +1914,12 @@ static void st_knob(uint32_t tr, uint32_t k, int32_t e)   /* K1..K4: the four li
         return;
     }
     st_walk(tr, i, &ix, &l, &col);
+    {                                                 /* (the page turned is the one on: its settings may come and go, the lit four stay) */
+        const uint32_t pk = st_pageof(tr, i), c0 = i - k;
+        const int32_t off = (int32_t)c0 - (int32_t)st_start(tr, pk);
+        st_show(tr, pk);
+        ui.eoff[ui.sec - S_EDIT] = (int8_t)clamp(off, -127, 127);
+    }
     vb = synth_edit_voices(tr);
     if (ge_turn(tr, ix, e, fast) < 0) {
         app_say("EDITS FULL", "HOLD HOME TO RESET");
@@ -1882,8 +1938,9 @@ static void st_reset(uint32_t tr, int32_t kk)         /* HOME held, EDIT ENV LFO
     uint32_t i, m = 0, done = 0, ix, col;
     const char *l;
     uint16_t was[48];                                     /* (the page as it was: a reset TYPE changes what follows it) */
+    const uint32_t cur = st_pcur(tr), from = st_start(tr, cur), to = from + st_it.cnt[cur];
     for (i = 0; i < n && m < 48u; i++)
-        if (kk < 0 || i == c0 + (uint32_t)kk) {
+        if (kk < 0 ? i >= from && i < to : i == c0 + (uint32_t)kk) {
             st_walk(tr, i, &ix, &l, &col);
             was[m++] = (uint16_t)ix;
         }
@@ -3229,9 +3286,9 @@ int app_expect(const char *what, int *got)
         *got = what[5] == 'x' ? (ix == SYN_EDIT_NONE ? -1 : (int)ix) : what[5] == 'a' ? (l ? l[0] : -1) : (int)synth_edit_slotinfo(0, app_epg[1]);
     }
     else if (!strcmp(what, "stn"))                    /* the strip: its settings, the first lit, the page on, the pages */
-        *got = st_on() ? (int)st_n(set.sel) : -1;
+        *got = !st_on() ? -1 : ED_SEC(ui.sec) ? (st_build(set.sel), (int)st_it.cnt[st_pcur(set.sel)]) : (int)st_n(set.sel);   /* (EDIT ENV LFO: the page on's) */
     else if (!strcmp(what, "stc"))
-        *got = st_on() ? (int)st_c0(set.sel) : -1;
+        *got = !st_on() ? -1 : (int)st_c0(set.sel) - (ED_SEC(ui.sec) ? (int)st_start(set.sel, st_pcur(set.sel)) : 0);
     else if (!strcmp(what, "stp"))
         *got = st_on() ? (int)st_pcur(set.sel) : -1;
     else if (!strcmp(what, "stnp"))
@@ -3249,7 +3306,7 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "epage"))                  /* EDIT ENV LFO: the page shown, its first lit column, the pages, its columns */
         *got = ED_SEC(ui.sec) ? (int)ed_page(set.sel, ui.sec - S_EDIT) : -1;
     else if (!strcmp(what, "ecol"))
-        *got = ED_SEC(ui.sec) ? (int)st_c0(set.sel) : -1;
+        *got = ED_SEC(ui.sec) ? (int)st_c0(set.sel) - (int)st_start(set.sel, st_pcur(set.sel)) : -1;
     else if (!strcmp(what, "epages"))
         *got = ED_SEC(ui.sec) ? (int)ge_pages(set.sel, ui.sec - S_EDIT) : -1;
     else if (!strcmp(what, "ecols"))

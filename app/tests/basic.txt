@@ -1200,9 +1200,9 @@ wait 30
 expect page 50
 expect epages >3
 wait 100
-turn SELECT 9
+turn SELECT 1
 wait 30
-expect epage 0                                     # (SELECT scrolls the page's settings, it does not leave the page)
+expect epage 0                                     # (one step along: still on the first page)
 tap EDIT
 wait 30
 expect page 50                                     # (EDIT again is the next group, not HOME)
@@ -1365,7 +1365,6 @@ epage 0 2 0
 wait 30
 expect edk1 0
 expect edk2 0
-expect edk3 -999
 shot edit-kit-smpl-s4.png
 turn PRESET -13
 wait 80

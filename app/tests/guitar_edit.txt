@@ -15,65 +15,66 @@ wait 200
 tap EDIT
 wait 30
 expect page 50
+# (the row's last page has three settings: K1 is the page before's last, K2..K4 the three)
 epage 0 99
 wait 30
-expect edk1 2
-expect edk2 3
-expect edk3 20
-turn K1 -2
-turn K2 -1
-turn K3 5
-wait 30
-expect edk1 0
 expect edk2 2
-expect edk3 25
-turn K1 5
-turn K2 9
-turn K3 200
+expect edk3 3
+expect edk4 20
+turn K2 -2
+turn K3 -1
+turn K4 5
 wait 30
-expect edk1 5
+expect edk2 0
+expect edk3 2
+expect edk4 25
+turn K2 5
+turn K3 9
+turn K4 200
+wait 30
 expect edk2 5
-expect edk3 100
-turn K1 -5
-turn K2 -9
-turn K3 -200
+expect edk3 5
+expect edk4 100
+turn K2 -5
+turn K3 -9
+turn K4 -200
 wait 30
-expect edk1 0
 expect edk2 0
 expect edk3 0
+expect edk4 0
 wav guitar-modes.wav
-turn K3 20
-turn K1 0
+turn K4 20
+turn K2 0
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-turn K1 1
+turn K2 1
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-turn K1 2
+turn K2 2
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-turn K1 1
+turn K2 1
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-turn K1 1
+turn K2 1
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-turn K1 1
+turn K2 1
 wait 100
 key 0 down 100
 wait 100

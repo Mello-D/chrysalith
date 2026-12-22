@@ -1,0 +1,36 @@
+# the strip: all a section's pages are one row. SELECT runs across them, the section's button jumps one, both stop or wrap as before
+wait 600
+sound 0 ANALOG FAT LEAD
+wait 300
+tap ENV
+wait 300
+expect stp 0
+expect stc 0
+turn SELECT 40
+wait 500
+shot row-mid.png
+turn SELECT 200
+wait 500
+shot row-end.png
+turn SELECT -250
+wait 500
+expect stp 0
+expect stc 0
+tap ENV
+wait 500
+expect stp 1
+expect stc 0
+tap ENV
+wait 500
+expect stp 2
+turn SELECT -1
+wait 500
+shot row-cross.png
+tap GLO
+wait 300
+turn SELECT 3
+wait 500
+shot row-glo.png
+tap LFO
+wait 300
+shot row-lfo.png

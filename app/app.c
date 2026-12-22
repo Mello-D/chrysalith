@@ -1702,7 +1702,11 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                     at += ge_col(tr, sec, q, k, &l) != SYN_EDIT_NONE;
             }
             ui.epg[sec] = (uint8_t)r0;
-            *st_at(tr) = (uint8_t)at;
+            st_build(tr);
+            {                                           /* (the lit four inside the page where it has four) */
+                const uint32_t cn = st_it.cnt[st_pcur(tr)], top = cn > 4u ? cn - 4u : 0u;
+                ui.eoff[sec] = (int8_t)(at < top ? at : top);
+            }
             ui.sec = (uint8_t)was;
         }
         view_mark_head();

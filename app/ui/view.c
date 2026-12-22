@@ -1103,7 +1103,7 @@ static int vw_fx_card(uint32_t tr, uint32_t k, const char **name, char *w, int32
 #define ES_P 26                                          /* .. up to nine boxes, 26 apart, the row centred; the lit three moves along it */
 #define EC_Y 85                                          /* the lit cards */
 #define EC_H 135
-#define EC_HR 86                                         /* .. on RANDOM (the roll's words under them) */
+#define EC_HR 72                                         /* .. on RANDOM (the roll's words under them) */
 #define EC_W 56
 static float vw_ed_norm(uint32_t tr, uint32_t ix)
 {
@@ -1228,8 +1228,6 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
     const uint32_t pg = ed ? ui.sec - S_EDIT : 0u;
     const uint32_t n = st_n(tr), c0 = st_c0(tr);
     const int roll = ed && !sl_on(tr) && synth_edit_on_random(tr, pg, ed_page(tr, pg));
-    const uint32_t inf = ed && sl_on(tr) ? synth_edit_slotinfo(tr, ui.sl_r) : 0u;
-    const uint32_t dead = inf >> 5 & 1u;                  /* (a processor with no source before it on its bus) */
     const int32_t eh = roll ? EC_HR : EC_H;
     const float st = vw_ed_start(n);
     int32_t j, cf = (int32_t)st - 1 < 0 ? 0 : (int32_t)st - 1, cn = (int32_t)n - cf < 0 ? 0 : (int32_t)n - cf > 16 ? 16 : (int32_t)n - cf;
@@ -1324,7 +1322,7 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
         const int lit = j >= (int32_t)c0 && j < (int32_t)c0 + 4;
         const char *l = 0, *fxn;
         int32_t bar, fb, col;
-        uint32_t ix, f;
+        uint32_t ix, f, inf, dead;
         uint16_t vcol = lit ? C_WHITE : RGB(120, 128, 170);
         float v;
         int fxc = 0;
@@ -1333,12 +1331,17 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
         ix = st_item(tr, (uint32_t)j, &l, w, &bar);
         v = ix != SYN_EDIT_NONE ? vw_ed_norm(tr, ix) : bar < 0 ? -1.0f : (float)bar / 127.0f;
         col = -1;
-        if (ed && sl_on(tr)) {                            /* (which of the slot's columns) */
+        inf = 0u;
+        if (ed) {                                         /* (a slot's setting: which column, of which slot) */
             uint32_t x, sc;
             const char *sl;
             st_walk(tr, (uint32_t)j, &x, &sl, &sc);
-            col = (int32_t)sc;
+            if (sc != 0xFFu) {
+                col = (int32_t)(sc & 0xFFu);
+                inf = synth_edit_slotinfo(tr, sc >> 8);
+            }
         }
+        dead = inf >> 5 & 1u;                             /* (a processor with no source before it on its bus) */
         if (col == 0)                                     /* (a slot's MODULE: a source green, a processor yellow) */
             vcol = (inf & 3u) == 1u ? RGB(110, 230, 140) : (inf & 3u) == 2u ? RGB(255, 226, 122) : RGB(120, 128, 170);
         else if (col == 1)                                /* (.. ROUTE: its bus) */
@@ -1356,6 +1359,12 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
             char kk[3] = {'K', (char)('1' + (j - (int32_t)c0)), 0};
             cv_text(cx + 5, EC_Y + 5, &FONT_XS, kk, c->hi);
         }
+        if (st_pageof(tr, (uint32_t)j) != st_pcur(tr)) {   /* (a card off the tab's page says whose it is) */
+            char pn[24];
+            st_pname(tr, st_pageof(tr, (uint32_t)j), pn);
+            vw_cut(pn, &FONT_T, cw - 22);
+            cv_text(cx + cw - 4 - text_w(&FONT_T, pn), EC_Y + 5, &FONT_T, pn, RGB(130, 145, 200));
+        }
         t[0] = 0;
         text_cat(t, l ? l : "");
         {
@@ -1366,7 +1375,7 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
         for (f = 0; f < 3u && text_w(BIG[f], w) > cw - 6; f++)
             ;
         vw_cut(w, BIG[f], cw - 4);
-        cv_text(cx + (cw - text_w(BIG[f], w)) / 2, EC_Y + eh / 2 - (int32_t)BIG[f]->h / 2 + 8, BIG[f], w, vcol);
+        cv_text(cx + (cw - text_w(BIG[f], w)) / 2, EC_Y + eh / 2 - (int32_t)BIG[f]->h / 2 + (roll ? 13 : 8), BIG[f], w, vcol);
         if (v >= 0.0f)
             vw_ed_meter(cx + 7, EC_Y + eh - 10, cw - 14, v, lit ? c->hi : RGB(90, 96, 140), RGB(40, 42, 62));
         if (!fxc && ix != SYN_EDIT_NONE && ge_touched(tr, ix))
@@ -1378,8 +1387,9 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
             synth_edit_roll_text(tr, k, t, sizeof t);
             cv_text(TX0, EC_Y + EC_HR + 3 + (int32_t)k * 12, &FONT_T, t, k == 3u ? RGB(150, 200, 255) : C_WHITE);
         }
-        cv_text(TX0, 226, &FONT_T, "HOLD SAVE: KEEP AS A USER SOUND", c->hi);
-    } else if (n > 4u) {                                  /* under the cards: where the lit four are */
+        cv_text(TX0, 211, &FONT_T, "HOLD SAVE: KEEP AS A USER SOUND", c->hi);
+    }
+    if (n > 4u) {                                  /* under the cards: where the lit four are */
         char a[8];
         cv_text(5, EC_Y + EC_H + 5, &FONT_XS, "< SELECT >", c->hi);
         t[0] = 0;
@@ -1391,6 +1401,14 @@ static __attribute__((noinline)) void vw_st_over(uint32_t tr)
         int_text((int32_t)n, a);
         text_cat(t, a);
         cv_text(235 - text_w(&FONT_XS, t), EC_Y + EC_H + 5, &FONT_XS, t, RGB(130, 145, 200));
+        if (st_np(tr) > 1u) {                             /* (the section's button: a page on) */
+            const int32_t left = 5 + text_w(&FONT_XS, "< SELECT >"), right = 235 - text_w(&FONT_XS, t);
+            char h[24];
+            h[0] = 0;
+            text_cat(h, ui.sec == S_EDIT ? "EDIT" : ui.sec == S_ENV ? "ENV" : ui.sec == S_LFO ? "LFO" : ui.sec == S_GLO ? "GLO" : "ARP");
+            text_cat(h, ": PAGE >");
+            cv_text((left + right - text_w(&FONT_XS, h)) / 2, EC_Y + EC_H + 5, &FONT_XS, h, c->hi);
+        }
     }
 }
 /* a frame of the strip: the glide of ed_pos to the setting SELECT chose (a page or sound change: at once), and anything the strip
@@ -1404,8 +1422,8 @@ static void view_st_tick(void)
         return;
     n = st_n(tr);
     to = (float)st_c0(tr);
-    h = (tr * 0x9E3779B1u ^ (uint32_t)ui.sec << 8 ^ (ED_SEC(ui.sec) ? st_pcur(tr) : 0u) << 12 ^ (uint32_t)set.inst[tr] << 16 ^ (uint32_t)set.preset[tr] << 20) * 0x01000193u;
-    if (h != ed_pos_key) {                                /* (another page, track or sound: its position at once; GLO ARP: one row, its pages glide) */
+    h = (tr * 0x9E3779B1u ^ (uint32_t)ui.sec << 8 ^ (uint32_t)set.inst[tr] << 16 ^ (uint32_t)set.preset[tr] << 20) * 0x01000193u;
+    if (h != ed_pos_key) {                                /* (another section, track or sound: its position at once; its pages are one row and glide) */
         ed_pos_key = h;
         ed_pos = to;
     }
@@ -1419,7 +1437,7 @@ static void view_st_tick(void)
     }
     ed_tick_ms = now;
     h = (h ^ (uint32_t)fx_held() << 5 ^ set.fx[tr][0] << 6 ^ set.fx[tr][1] << 12 ^ (uint32_t)set.ctl[tr][1] << 18 ^ (uint32_t)set.ctl[tr][2] << 24) * 0x01000193u;
-    h = (h ^ (uint32_t)to ^ n << 8) * 0x01000193u;
+    h = (h ^ (uint32_t)to ^ n << 8 ^ st_pcur(tr) << 20) * 0x01000193u;
     if (vp == PG_EDIT) {
         h = ((((synth_edit_sig() ^ h) * 0x01000193u ^ set.gtr[tr][0]) * 0x01000193u ^ set.gtr[tr][1]) * 0x01000193u ^ set.gtr[tr][2]) * 0x01000193u;
     } else {                                              /* (GLO's CPU is live: the words themselves) */
