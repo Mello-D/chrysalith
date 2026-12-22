@@ -62,6 +62,9 @@ static void palette_set(uint32_t i)
 #ifndef CV_THEME                     /* (app.h may turn every colour drawn: a theme) */
 #define CV_THEME(c) (c)
 #endif
+#ifndef CV_INK                       /* (the same for text, which a theme may hold darker) */
+#define CV_INK(c) CV_THEME(c)
+#endif
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
 
 static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
@@ -220,7 +223,7 @@ static const uint8_t *font_cached(const felucca_font_t *f, const uint8_t *gd, ui
 static int32_t cv_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     uint32_t r, g, b;
-    c = CV_THEME(c);
+    c = CV_INK(c);
     r = c >> 11, g = (c >> 5) & 63u, b = c & 31u;
     for (; *s; s++) {
         uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w, bpr;

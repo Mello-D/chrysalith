@@ -95,26 +95,26 @@ int app_expect(const char *what, int *got);
 static uint8_t th_light;
 static uint32_t th_key;                              /* (the last colour turned: a run of pixels asks for one) */
 static uint16_t th_out;
-static uint16_t th_col(uint16_t c)
+static uint8_t th_l;                                 /* (its lightness as designed) */
+static __attribute__((noinline)) uint16_t th_col(uint16_t c)
 {
-    int32_t v[3], mx, mn, l, l2, span, span2, i;
+    int32_t v[3], mx, mn, l, l2, i;
     if (!th_light)
         return c;
     if (th_key == (1u << 16 | c))
         return th_out;
-    v[0] = (c >> 8 & 0xF8) | c >> 13;
-    v[1] = (c >> 3 & 0xFC) | (c >> 9 & 3);
-    v[2] = (c << 3 & 0xF8) | (c >> 2 & 7);
+    v[0] = c >> 8 & 0xF8;
+    v[1] = c >> 3 & 0xFC;
+    v[2] = c << 3 & 0xF8;
     mx = v[0] > v[1] ? v[0] : v[1], mx = mx > v[2] ? mx : v[2];
     mn = v[0] < v[1] ? v[0] : v[1], mn = mn < v[2] ? mn : v[2];
     l = (mx + mn) / 2;
-    span = 255 - (2 * l > 255 ? 2 * l - 255 : 255 - 2 * l);
+    th_l = (uint8_t)l;
     l2 = 245 - l * 230 / 255;
     if (mx - mn > 80 && l > 64 && l < 200)          /* (a bright accent; a dim fill or a pale white turns over) */
         l2 = l2 < 72 ? 72 : l2 > 108 ? 108 : l2;
-    span2 = 255 - (2 * l2 > 255 ? 2 * l2 - 255 : 255 - 2 * l2);
     for (i = 0; i < 3; i++) {
-        v[i] = l2 + (span ? (v[i] - l) * span2 / span : 0);
+        v[i] += l2 - l;                               /* (the channels' differences kept: the hue) */
         v[i] = v[i] < 0 ? 0 : v[i] > 255 ? 255 : v[i];
     }
     th_key = 1u << 16 | c;
@@ -122,4 +122,20 @@ static uint16_t th_col(uint16_t c)
     return th_out;
 }
 #define CV_THEME(c) th_col(c)
+
+/* text on light: what still reads faint after turning is darkened, hue kept, an eighth at a time to about 4.5:1 on the
+ * white (dim inks 3:1, so they stay dim). Luminance: the 565 channels squared and weighted */
+static __attribute__((noinline)) uint16_t th_ink(uint16_t c)
+{
+    uint32_t t = th_col(c), r, g, b;
+    if (th_light && th_l >= 70)                       /* (below: black on a filled box, already white) */
+        for (;;) {
+            r = t >> 11, g = t >> 5 & 63u, b = t & 31u;
+            if (14u * r * r + 11u * g * g + 5u * b * b <= (th_l < 96 ? 18500u : 11500u))
+                break;
+            t -= t >> 3 & 0x18E3u;
+        }
+    return (uint16_t)t;
+}
+#define CV_INK(c) th_ink(c)
 
