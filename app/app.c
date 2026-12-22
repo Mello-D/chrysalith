@@ -658,6 +658,7 @@ static void vw_ev(uint32_t tr, uint32_t note, uint32_t vel)
 
 #include "arp.c"                          /* NOTE REPEATS as an arp, when the preset sets one */
 
+static uint8_t note_plate;                /* (the plate's notes: the part's reserve voice may sound them) */
 static void note_start(uint32_t tr, uint32_t note, uint32_t vel)   /* (under plat_lock): one note, its gate */
 {
     if (arp_on(tr)) {                         /* (the arp holds it: arp.c plays it) */
@@ -666,7 +667,10 @@ static void note_start(uint32_t tr, uint32_t note, uint32_t vel)   /* (under pla
     }
     if (ROLE(tr) == CR_GUITAR)
         pend_cancel_off(tr, note);                /* (a string struck again: its slow release is dropped) */
-    synth_note_on(tr, note, vel ? vel : 1u);
+    if (note_plate)
+        synth_plate_on(tr, note, vel ? vel : 1u);
+    else
+        synth_note_on(tr, note, vel ? vel : 1u);
     vw_ev(tr, note, vel);
     if (snd[tr].gate_ms && pend_n < NPEND) {
         pend_t *p = &pend[pend_n++];

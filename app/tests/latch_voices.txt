@@ -1,0 +1,47 @@
+# LATCH and the PLATE RESERVE (2026-12-22): a latched chord's voices are the last a plate note takes, and a plate note has one voice beyond the part's own:
+# C E G latched on three voices: a plate key sounds in the reserve voice, the chord whole; a second plate key takes the first plate note, not a chord note
+# (pmask: C3 = bit 8, E3 12, G3 15, the plate's E4 = bit 24, G4 = bit 27). On one voice the chord's G3 sounds and the plate key still has its own voice
+wait 3000
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4598 3
+wait 100
+key 25 down 100
+key 25 up
+wait 50
+key 0 down 100
+wait 120
+key 0 up
+wait 800
+expect pmask 37120
+key 14 down 100
+wait 500
+expect pmask 16814336
+key 16 down 100
+wait 600
+expect pmask 134254848
+key 14 up
+key 16 up
+key 25 down 100
+key 25 up
+wait 1500
+
+sound 0 ALLOY ALLOY INIT
+wait 300
+par 0 4598 1
+wait 100
+key 25 down 100
+key 25 up
+wait 50
+key 0 down 100
+wait 120
+key 0 up
+wait 800
+expect pmask 32768
+key 14 down 100
+wait 500
+expect pmask 16809984
+key 14 up
+key 25 down 100
+key 25 up
+wait 1500

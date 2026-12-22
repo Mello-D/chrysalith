@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 /* ------------------------------------------------------------ sizes --- */
+extern uint8_t voice_plate;     /* (2026-12-22) set while a plate note starts: it may use the part's PLATE_RESERVE extra voice (voice.c voice_alloc) */
 #define NVOICE 8                 /* slots per part; shared admission budget is separate (voice.c) */
 #ifndef NPART                    /* (CHRYSALITH: its own count, yh_compat.h) */
 #define NPART 6                  /* synth parts: tracks 1..6 (0.6: was 4) */
@@ -383,7 +384,7 @@ uint32_t alloy_roll_ok(uint32_t ei);       /* eng_alloy.c: the engine rolls (ALL
 void alloy_roll(struct track *t);          /* eng_alloy.c: a random seed, size and VOICES, the chain built (ROLL) */
 uint32_t alloy_voices(const int16_t *p);  /* the part's VOICES as set: 1..8 */
 uint32_t alloy_vnow(const int16_t *p);    /* voice.c: the voices it plays now: VOICES, or fewer when VOICES x COST would pass ALLOY_ALLOW (at least 1) */
-#define ALLOY_ALLOW 24                    /* the units one ALLOY part may spend: VOICES x COST */
+#define ALLOY_ALLOW 32                    /* the units one ALLOY part may spend: VOICES x COST */
 uint32_t alloy_cost(const int16_t *p);   /* voice.c: the patch's cost in voices' weight (ALLOY) */
 #define ALB_SLOT(s) {P_AL0 + 3 * (s), 0, 6, 0}, {P_AL0 + 3 * (s), 6, 3, 0}, {P_E0 + (s), 0, 15, 0}, {P_AL0 + 3 * (s) + 1, 0, 8, 128}, \
     {P_AL0 + 3 * (s) + 1, 8, 8, 128}, {P_AL0 + 3 * (s) + 2, 0, 8, 128}, {P_AL0 + 3 * (s) + 2, 8, 8, 128}

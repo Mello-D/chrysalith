@@ -238,6 +238,7 @@ static void latch_release(void)
     }
     ui.latch_k = -1;
     ui.latch_n = 0;
+    synth_latched(ui.latch_tr, ui.latch_notes, 0);
     ui.latch_rec = 0;
 }
 
@@ -412,6 +413,7 @@ static void chords_down(uint32_t tr, uint32_t k, uint32_t vel)
             glide_chord(tr, k, id, vel, 0);
             memcpy(ui.latch_notes, ui.gl_notes, 6);
             ui.latch_n = ui.gl_n;
+            synth_latched(tr, ui.latch_notes, ui.latch_n);
             ui.latch_k = (int8_t)k;
             ui.latch_rec = ui.krec[k];
             ui.krec[k] = 0;
@@ -426,6 +428,7 @@ static void chords_down(uint32_t tr, uint32_t k, uint32_t vel)
                 gl_vel = vel;
             }
             ui.latch_n = (uint8_t)n;
+            synth_latched(tr, ui.latch_notes, n);
             ui.latch_k = (int8_t)k;
             ui.latch_tr = (uint8_t)tr;
             ui.latch_rec = seq_rec_on(tr, SQ_CHORD, id, vel);
@@ -476,7 +479,9 @@ strike:
                 ui.knotes[k][0] = (uint8_t)clamp((int32_t)nt[i] + 12 * set.oct[tr], 0, 127);
             }
             ui.kn[k] = 1;
+            note_plate = 1;
             notes_on(tr, ui.knotes[k], 1, vel);
+            note_plate = 0;
             ui.krec[k] = seq_rec_on(tr, SQ_NOTE, ui.knotes[k][0], vel);
             last_note = ui.knotes[k][0];
             return;
@@ -2922,6 +2927,8 @@ int app_expect(const char *what, int *got)
         *got = set.chord_set;
     else if (!strncmp(what, "brole", 5))              /* broleJ: the selected track's bend role J (0 lowest 1 highest 2 third 3 fifth 4 colour): its note + 1, 0 none */
         *got = (int)synth_bend_role(set.sel, (uint32_t)atoi(what + 5));
+    else if (!strcmp(what, "pmask"))                  /* part 0's held notes, a bit a note from 40 */
+        *got = (int)synth_part_mask(0);
     else if (!strcmp(what, "pvoices"))                /* the selected track's voice cap */
         *got = (int)synth_part_voices(set.sel);
     else if (!strncmp(what, "keynote", 7))             /* keynoteK / keylvlK: the selected BASS / LEAD track's key K: its note (-1 none), its tier level (3 lit .. 0) */

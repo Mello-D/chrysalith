@@ -35,7 +35,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 3            # (VOICES 4 by default; seven saws on INIT cost 11 units a voice since the 2026-12-13 re-pricing from the device, so the part cost cap of 40 holds three of the six notes)
+expect busy0 4            # (VOICES 4 by default; seven saws on INIT cost 11 units a voice since the 2026-12-13 re-pricing from the device, so the part cost cap of 40 holds three of the six notes) # (the allowance is 32 units since 2026-12-22, was 24: 3 voices before)
 midi 80 2d 0
 midi 80 34 0
 midi 80 39 0
@@ -57,7 +57,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 1
+expect busy0 2   # (the allowance is 32 units since 2026-12-22, was 24: 1 voice before)
 midi 80 2d 0
 midi 80 34 0
 midi 80 39 0
@@ -95,7 +95,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 1
+expect busy0 2   # (the allowance is 32 units since 2026-12-22, was 24: 1 voice before)
 
 # the voice cost follows the patch's measured cost (voice.c alloy_vcost, 2026-12-09: ~50 host ticks a unit): five saws, a basic source, a filter and a fold cost 12 a voice, so a six-note chord keeps three under the 40 budget;
 # one saw costs ANALOG's 4, and six sound
@@ -112,7 +112,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 3            # (the filter and the fold are refused: five saws, a filter and a fold cost 12 a voice, over the part's 24 at four voices; the cost guard has nothing to cut)
+expect busy0 4            # (the filter and the fold are refused: five saws, a filter and a fold cost 12 a voice, over the part's 24 at four voices; the cost guard has nothing to cut) # (the allowance is 32 units since 2026-12-22, was 24: 3 voices before)
 sound 0 ALLOY ALLOY INIT
 par 0 412 1
 wait 200
@@ -123,7 +123,7 @@ midi 90 3c 64
 midi 90 40 64
 midi 90 47 64
 wait 400
-expect busy0 3
+expect busy0 4   # (the allowance is 32 units since 2026-12-22, was 24: 3 voices before)
 # the slot bank (ix 397 + 7 slot + field: MODULE ROUTE AMOUNT S1..S4; slot 0 SAWS, 1 the basic source, 2 the high-pass, 4..7 the old stages): a preset sets it, a turn takes
 # the new range (SAWS 1..7), and a held note still sounds
 sound 0 ALLOY ALLOY SINE SUB
@@ -233,7 +233,7 @@ sound 0 ALLOY TABLE PAD
 wait 100
 key 0 down 100
 wait 400
-expect busy0 1   # (TABLE PAD and the like: a table with warp and a filter cost 11 to 14 units a voice: a load sets VOICES to what the part's 24 holds, here one)
+expect busy0 2   # (TABLE PAD and the like: a table with warp and a filter cost 11 to 14 units a voice: a load sets VOICES to what the part's 24 holds, here one) # (the allowance is 32 units since 2026-12-22, was 24: 1 voice before)
 key 0 up
 wait 800
 sound 0 ALLOY SYNC SWEEP
@@ -251,7 +251,7 @@ wait 100
 expect preset 12
 key 0 down 100
 wait 400
-expect busy0 2
+expect busy0 3   # (the allowance is 32 units since 2026-12-22, was 24: 2 voices before)
 key 0 up
 wait 800
 sound 0 ALLOY FM BASS

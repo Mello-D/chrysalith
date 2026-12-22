@@ -61,7 +61,7 @@ static uint32_t syn_part_cap(const struct track *t, uint32_t n)
 static int syn_is_drum(const track_t *t) { return ENGINES[eng_idx(t->eng_req)] == &ENG_DRUM; }
 
 /* --------------------------------------------------------------------------------------------- events --- */
-enum { EV_ON, EV_OFF, EV_ALLOFF, EV_LOAD, EV_GLIDE };
+enum { EV_ON, EV_OFF, EV_ALLOFF, EV_LOAD, EV_GLIDE, EV_ONP };   /* EV_ONP: a plate note on (one voice beyond the part's cap may sound it) */
 typedef struct { uint8_t type, part, note, vel; } syn_ev_t;
 #define SYN_NEV 64u                                          /* a power of two */
 static syn_ev_t syn_ev[SYN_NEV];
@@ -275,6 +275,26 @@ void synth_bend_live(uint32_t part, uint32_t target, int32_t cents)
     syn_lb[k] = (int16_t)clamp(cents >= 0 ? (cents * 16 + 50) / 100 : -((-cents * 16 + 50) / 100), -400, 400);
 }
 uint32_t synth_bend_role(uint32_t part, uint32_t j) { return j < 5u ? nb_note[part % NTRK][j] : 0u; }   /* (a probe: the note + 1 of a role, 0 none) */
+#ifdef PLAT_HOST
+uint32_t synth_part_mask(uint32_t part)                  /* (host probe pmask) the notes a part's held voices play, one bit a note from 40 */
+{
+    const track_t *t = &trk[part % NTRK];
+    uint32_t i, m = 0;
+    for (i = 0; i < NVOICE; i++)
+        if (t->v[i].active && t->v[i].gate && t->v[i].stage != 4u && t->v[i].note >= 40 && t->v[i].note < 72)
+            m |= 1u << (t->v[i].note - 40);
+    return m;
+}
+#endif
+void synth_latched(uint32_t part, const uint8_t *notes, uint32_t n)   /* the part's latched chord (n 0: none): its voices are the last a new note takes */
+{
+    track_t *t = &trk[part % NTRK];
+    uint32_t i;
+    n = n > sizeof t->held ? (uint32_t)sizeof t->held : n;
+    for (i = 0; i < n; i++)
+        t->held[i] = notes[i];
+    t->nheld = (uint8_t)n;
+}
 uint32_t synth_part_voices(uint32_t part) { return trk_nvoice(&trk[part % NTRK]); }
 void synth_glide_time(uint32_t ms) { gl_len = (int32_t)(ms < 15u ? 15u : ms > 6000u ? 6000u : ms) * 1377 / 1000; }
 static uint8_t nb_rpc = 255;                        /* the chord's own root (a pitch class) for the next synth_bend_chord, 255 none */
@@ -568,6 +588,7 @@ static void drum_hit(track_t *t, uint32_t hit, uint32_t vel)
 }
 
 void synth_note_on(uint32_t part, uint32_t note, uint32_t vel) { ev_put(EV_ON, part, note, vel); }
+void synth_plate_on(uint32_t part, uint32_t note, uint32_t vel) { ev_put(EV_ONP, part, note, vel); }
 void synth_note_off(uint32_t part, uint32_t note) { ev_put(EV_OFF, part, note, 0); }
 void synth_chord_glide(uint32_t part, uint32_t from, uint32_t to, uint32_t first) { ev_put(EV_GLIDE, part, from, (to & 127u) | (first ? 128u : 0u)); }
 void synth_all_off(void)
@@ -1294,13 +1315,17 @@ YH_RAM void synth_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     while (syn_ev_r != syn_ev_w) {                           /* the events since the last block */
         const syn_ev_t *ev = &syn_ev[syn_ev_r % SYN_NEV];
         track_t *t = &trk[ev->part];
-        if (ev->type == EV_ON || ev->type == EV_OFF)        /* (the gem's shaping reads the notes: layers.c; render_chunk
+        const int ev_on = ev->type == EV_ON || ev->type == EV_ONP;
+        if (ev_on || ev->type == EV_OFF)                    /* (the gem's shaping reads the notes: layers.c; render_chunk
                                                               * hands them on, the split part's a chunk late) */
-            syn_ln_put(&syn_lnq, ev->part, ev->note, ev->vel, ev->type == EV_ON);
-        if (ev->type == EV_ON && syn_is_drum(t))
+            syn_ln_put(&syn_lnq, ev->part, ev->note, ev->vel, ev_on);
+        if (ev_on && syn_is_drum(t))
             drum_hit(t, ev->note, ev->vel);
-        else if (ev->type == EV_ON)
+        else if (ev_on) {
+            voice_plate = ev->type == EV_ONP;
             trk_note_on(t, ev->note, ev->vel);
+            voice_plate = 0;
+        }
         else if (ev->type == EV_OFF) {
             if (!syn_is_drum(t))                             /* (a hit is let go by itself) */
                 trk_note_off(t, ev->note);

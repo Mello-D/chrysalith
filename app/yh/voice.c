@@ -619,6 +619,8 @@ uint32_t synth_bass_split(uint32_t part) { return !sys_load && trk[part % NTRK].
 #define LITE_FM6_POLY 2u
 #define ECO_POLY 4u
 #define ECO_VOICES 6u            /* (0.6.70) LOAD ECO: the voices all parts share (NVOICE else) */
+uint8_t voice_plate;
+#define PLATE_RESERVE 1u         /* (2026-12-22) the voices a plate note may use beyond the part's cap: a note over a chord takes this one, not a chord voice */
 static uint32_t trk_nvoice(const track_t *t)
 {
     uint32_t c = ENGINES[t->engine]->poly;
@@ -778,9 +780,7 @@ static uint32_t lowest_held(const track_t *t)           /* index of the lowest h
  * was full and the plate's own were still down: the chord dropped out */
 static int voice_latched(const track_t *t, const voice_t *v)
 {
-    uint32_t j;
-    if (!t->p[P_AHOLD] || t->p[P_AMODE])
-        return 0;
+    uint32_t j;                                         /* (2026-12-21: t->held is filled by synth_latched, the UI's LATCH; nothing else wrote it) */
     for (j = 0; j < t->nheld; j++)
         if (t->held[j] == v->note)
             return 1;
@@ -899,14 +899,15 @@ static voice_t *voice_reuse(track_t *t, voice_t *v)
  * in place instead. */
 static voice_t *voice_alloc(track_t *t, uint32_t note)
 {
-    uint32_t i, np = trk_nvoice(t), best = np, low = np, nfree = 0;
+    const uint32_t np0 = trk_nvoice(t), nall = voice_plate && np0 + PLATE_RESERVE <= NVOICE ? np0 + PLATE_RESERVE : np0;   /* (a plate note: the reserve too) */
+    uint32_t i, np = np0, best = np, low = np, nfree = 0;
     int32_t bd = 0x7FFFFFFF;
     if (t->engine == ENGI_DRUM) {
         voice_t *v = drum_reuse(t, note);
         if (v)
             return voice_reuse(t, v);
     }
-    for (i = 0; i < np; i++) {
+    for (i = 0; i < nall; i++) {
         if (t->v[i].active && t->v[i].note == note)
             return voice_reuse(t, &t->v[i]);
         nfree += !t->v[i].active;
@@ -914,18 +915,21 @@ static voice_t *voice_alloc(track_t *t, uint32_t note)
     if (nfree && (voice_full(t) || load_tight)) {       /* (0.6.16: the load budget too; 0.6.18: a dying tail) */
         track_t *vp = 0;
         uint32_t full = voice_full(t), k = full ? voice_victim(t, 0, &vp) : quiet_tail(&vp);
-        if (k < np && vp == t)
+        if (k < nall && vp == t)
             return &t->v[k];                            /* our own: restart it in place (no click) */
         if (k < NVOICE) {
             voice_kill(&vp->v[k]);
             voice_trims += !full;                       /* (the load budget's quiet tail, not a steal) */
         }
         while (full && voice_full(t) && (k = voice_victim(t, 0, &vp)) < NVOICE) {   /* (the cost budget: a cheaper victim) */
-            if (k < np && vp == t)
+            if (k < nall && vp == t)
                 return &t->v[k];
             voice_kill(&vp->v[k]);
         }
     }
+    for (i = np; i < nall; i++)                         /* a plate note: the reserve voice first (the chord keeps its own) */
+        if (!t->v[i].active)
+            return &t->v[i];
     if (t->p[P_ALLOC] || t->p[P_GLIDE]) {
         for (i = 0; i < np; i++) {
             int32_t d = t->v[i].pitch_cur - (int32_t)note * 16;
@@ -949,6 +953,8 @@ static voice_t *voice_alloc(track_t *t, uint32_t note)
     }
     if (best < np)
         return &t->v[best];
+    np = nall;                                           /* (the steal: a plate note may also take the reserve voice's note) */
+    low = best = np;
     for (i = 0; i < np; i++)                             /* the lowest held note is protected */
         if (t->v[i].gate && (low == np || t->v[i].note < t->v[low].note))
             low = i;
