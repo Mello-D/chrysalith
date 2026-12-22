@@ -603,7 +603,7 @@ and its four CRYSTAL knobs).
 
 **TYPE PERC** (2026-12-16) makes a hit from any engine: no attack, a short decay, nothing held, no glide (ALLOY draws its sources and processors from noise, FM, tables and crushers); with ENGINE ANY on a melodic track it draws ALLOY, MODAL, KALIMBA, ACID, GUITAR, DIGITAL, OMNI, WHEEL or VPS (the ones that make a usable hit; name another engine on the card to try it) (a drums track keeps its kits: its notes are hits by lane, so it takes no melodic engine).
 
-**On the RANDOM page OCT+ is a new roll and OCT- goes back to the roll before** (as IDEA's OCT+ throws and OCT- puts back; on every other page the octave keys are the octave). ENGINE THIS rolls the track as it is; ANY, or an instrument named on the card, takes the track to that instrument first (a drums track stays DRUM) with the preset the roll's second seed picks, so the seed brings the same sound back; OCT- takes the instrument back too. The page's last lines say what the roll made: the engine, its type and move, the sound (ALLOY's chain, or the first knobs), the movement's routes and the arp.
+**On the RANDOM page OCT+ is a new roll and OCT- goes back to the roll before** (as IDEA's OCT+ throws and OCT- puts back; on every other page the octave keys are the octave). ENGINE ANY (the default) or an instrument named on the card takes the track to an instrument first (a drums track stays DRUM) with the preset the roll's second seed picks, so the seed brings the same sound back; OCT- takes the instrument back too; THIS rolls the track as it is. The page's last lines say what the roll made: the engine, its type and move, the sound (ALLOY's chain, or the first knobs), the movement's routes and the arp.
 
 ### SEQ held
 

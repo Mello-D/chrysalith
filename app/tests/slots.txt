@@ -205,7 +205,7 @@ tap OCT+
 wait 50
 expect page 50
 
-# the ENGINE card (2026-12-16): THIS rolls the track as it is, an instrument by name takes the track to it (OCT+ on the RANDOM page), OCT- goes back to the roll before and its instrument
+# the ENGINE card (2026-12-16; ANY is the default): THIS rolls the track as it is, an instrument by name takes the track to it (OCT+ on the RANDOM page), OCT- goes back to the roll before and its instrument
 sound 0 ALLOY ALLOY INIT
 wait 300
 par 0 352 777

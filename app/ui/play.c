@@ -1166,7 +1166,7 @@ static void ge_forget(uint32_t tr, uint32_t ix)
         set_dirty = 1;
     }
 }
-/* RANDOM's OCT+ and OCT- (2026-12-16): ENGINE THIS rolls the track as it is; ANY or an instrument by name takes the track to one (a drums track stays DRUM) with the preset
+/* RANDOM's OCT+ and OCT- (2026-12-16): ENGINE THIS rolls the track as it is; ANY (the default) or an instrument by name takes the track to one (a drums track stays DRUM) with the preset
  * its second seed picks, so the seed brings the same sound back; OCT- goes back to the roll before, its instrument too */
 static void roll_inst(uint32_t tr, uint32_t in, uint32_t sh)
 {
@@ -1205,10 +1205,10 @@ static void roll_new(uint32_t tr)
     uint32_t in = cur, i, n = 0, cand[IN_N];
     roll_snap_t st;
     for (i = 0; i < IN_N; i++)
-        if (inst_fits(ROLE(tr), i) && (ch == 1u && (synth_roll_type(tr) != 8u || i == IN_ALLOY || i == IN_MODAL || i == IN_KALIMBA || i == IN_ACID || i == IN_GUITAR || i == IN_DIGITAL || i == IN_OMNI || i == IN_WHEEL || i == IN_VPS) || (ch >= 2u && in_name_eq(INSTS[i]->name, synth_roll_name(ch)))))
+        if (inst_fits(ROLE(tr), i) && (ch == 0u && (synth_roll_type(tr) != 8u || i == IN_ALLOY || i == IN_MODAL || i == IN_KALIMBA || i == IN_ACID || i == IN_GUITAR || i == IN_DIGITAL || i == IN_OMNI || i == IN_WHEEL || i == IN_VPS) || (ch >= 2u && in_name_eq(INSTS[i]->name, synth_roll_name(ch)))))
             cand[n++] = i;
-    if (ch >= 1u && n)
-        in = cand[ch == 1u ? ia_rng() % n : 0u];
+    if (ch != 1u && n)
+        in = cand[ch == 0u ? ia_rng() % n : 0u];
     synth_roll_mark(tr, cur);
     synth_roll_save(tr, &st);
     if (in != cur) {

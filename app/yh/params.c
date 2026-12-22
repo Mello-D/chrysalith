@@ -421,7 +421,7 @@ static const char *const N_AL_WEIGHT[] = {"MID", "LITE", "HEAVY"};
 static const char *const N_AL_MODE[] = {"AUTO", "MONO", "POLY"};
 static const char *const N_AL_MOVE[] = {"ANY", "DRIFT", "WAH", "SWELL", "PITCH", "TREM", "WIDE", "MORPH", "GRIT", "STEPS"};
 static const char *const N_AL_AMT[] = {"ANY", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"};
-static const char *const N_AL_ENG[] = {"THIS", "ANY", "ALLOY", "ANALOG", "DIGITAL", "PHASE", "LOFI", "VOICE", "WHEEL", "NOISE", "JUNO", "OMNI", "KALIMBA", "GUITAR", "ACID", "DRIFT", "PLAITS", "STRINGS", "VPS",
+static const char *const N_AL_ENG[] = {"ANY", "THIS", "ALLOY", "ANALOG", "DIGITAL", "PHASE", "LOFI", "VOICE", "WHEEL", "NOISE", "JUNO", "OMNI", "KALIMBA", "GUITAR", "ACID", "DRIFT", "PLAITS", "STRINGS", "VPS",
                                        "MODAL", "PROPHET", "DRUM", "WSEQ", "FM6", "MINI"};   /* (RANDOM's ENGINE: the instruments that roll, by their names: play.c) */
 static const param_desc_t FMX_ALMV_D[3] = {{"MOVE", F_ENUM, 0, 0, 9, 0, N_AL_MOVE}, {"AMOUNT", F_ENUM, 0, 0, 16, 0, N_AL_AMT}, {"ENGINE", F_ENUM, 0, 0, 24, 0, N_AL_ENG}};
 static const param_desc_t FMX_ALWT_D[2] = {{"WEIGHT", F_ENUM, 0, 0, 2, 0, N_AL_WEIGHT}, {"MODE", F_ENUM, 0, 0, 2, 0, N_AL_MODE}};

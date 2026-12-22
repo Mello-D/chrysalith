@@ -1959,7 +1959,7 @@ __attribute__((minsize)) uint32_t synth_roll_choice(uint32_t part)
 {
     return (uint32_t)fmx_get(trk[part % NTRK].p, FX_ALEG);
 }
-__attribute__((minsize)) const char *synth_roll_name(uint32_t v)   /* an ENGINE card value's name: THIS ANY ALLOY .. */
+__attribute__((minsize)) const char *synth_roll_name(uint32_t v)   /* an ENGINE card value's name: ANY THIS ALLOY .. */
 {
     const param_desc_t *d = track_desc_ix(&trk[0], ed_ix(VF(FX_ALEG)));
     return d->names && v <= (uint32_t)d->max ? d->names[v] : "";
