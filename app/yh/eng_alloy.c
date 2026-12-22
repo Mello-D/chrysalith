@@ -204,6 +204,38 @@ static void al_dec(const float *yb, uint32_t m2, float *dst, float scale)
     }
 }
 
+/* cnt samples of the saw from phase q (step inc, correction width d), each times g, added to yb: al_saw's samples exactly, the stretches away from the edge (where the correction is 0 and
+ * the saw is u + u - 1) run with no tests (2026-12-22, the CPU: the margin 1e-5 of a turn covers the float's rounding; a stretch's length from a reciprocal of inc, no divide, one short) */
+static void al_saw_run(uint32_t q, uint32_t inc, float d, float g, float *yb, uint32_t cnt)
+{
+    uint32_t j = 0;
+    if (inc && d + d < 0.0625f) {
+        const uint32_t qlo = (uint32_t)((d + d + 1e-5f) * 4294967296.0f), qhi = (uint32_t)((1.0f - d - d - 1e-5f) * 4294967296.0f);
+        const float rinc = al_rcp((float)inc);
+        while (j < cnt) {
+            uint32_t n = 0;
+            if (q >= qlo && q <= qhi) {
+                n = (uint32_t)((float)(qhi - q) * rinc);
+                n = n > 1u ? n - 1u : 0u;
+                n = n < cnt - j ? n : cnt - j;
+            }
+            if (n >= 4u) {
+                const uint32_t e = j + n;
+                for (; j < e; j++, q += inc) {
+                    const float u = (float)q * 2.3283064e-10f;
+                    yb[j] += (u + u - 1.0f) * g;
+                }
+            } else {
+                yb[j++] += al_saw((float)q * 2.3283064e-10f, d) * g;
+                q += inc;
+            }
+        }
+        return;
+    }
+    for (; j < cnt; j++, q += inc)
+        yb[j] += al_saw((float)q * 2.3283064e-10f, d) * g;
+}
+
 /* SAWS: up to seven detuned saws (SUPER's oscillator) */
 static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_t *vs, const voice_t *v, float incf, uint32_t m2, float *yb, float g, uint32_t wave, float *lo)
 {
@@ -228,34 +260,8 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
             ss->w[k] = (int32_t)((uint32_t)ss->w[k] + m2 * 2u * inc);
             continue;
         }
-        if (wave == 0u && inc && d + d < 0.0625f) {
-            /* (2026-12-22, the CPU) the plain saw: away from its edge the correction is 0, and the saw is u + u - 1 (the same floats as al_saw's, so the same samples):
-             * run those stretches with no tests, the rest a sample at a time. A stretch is from q to hi (the margin 1e-5 of a turn covers the float's rounding); its length
-             * from a reciprocal of inc (no divide), one short */
-            const uint32_t qlo = (uint32_t)((d + d + 1e-5f) * 4294967296.0f), qhi = (uint32_t)((1.0f - d - d - 1e-5f) * 4294967296.0f);
-            const float rinc = al_rcp((float)inc);
-            j = 0;
-            while (j < cnt) {
-                uint32_t n = 0;
-                if (q >= qlo && q <= qhi) {
-                    n = (uint32_t)((float)(qhi - q) * rinc);
-                    n = n > 1u ? n - 1u : 0u;
-                    n = n < cnt - j ? n : cnt - j;
-                }
-                if (n >= 4u) {
-                    const uint32_t e = j + n;
-                    for (; j < e; j++) {
-                        const float u = (float)q * 2.3283064e-10f;
-                        yb[j] += (u + u - 1.0f) * gg;
-                        q += inc;
-                    }
-                } else {
-                    const float u = (float)q * 2.3283064e-10f;
-                    yb[j] += al_saw(u, d) * gg;
-                    q += inc;
-                    j++;
-                }
-            }
+        if (wave == 0u) {
+            al_saw_run(q, inc, d, gg, yb, cnt);
         } else
         for (j = 0; j < cnt; j++) {
             const float u = (float)q * 2.3283064e-10f;                  /* (WAVE: a saw, a square (a saw less its half-cycle copy), a triangle, a sine: all at the saw's RMS) */
@@ -344,8 +350,7 @@ static void al_src_basic(al_ss_t *ss, uint32_t mod, const int16_t *sv, const vmo
     if (!pm && (mod == ALM_SAW || mod == ALM_SQUARE || mod == ALM_TRI || mod == ALM_SINE)) {   /* the plain waves, no modulation: a loop each, nothing decided a sample */
         q = (uint32_t)ss->w[0] - (AL_TAPS - 1u) * inc;
         if (mod == ALM_SAW) {
-            for (j = 0; j < cnt; j++, q += inc)
-                yb[j] += al_saw((float)q * 2.3283064e-10f, d) * g;
+            al_saw_run(q, inc, d, g, yb, cnt);
         } else if (mod == ALM_SQUARE) {
             for (j = 0; j < cnt; j++, q += inc) {
                 const float u = (float)q * 2.3283064e-10f;
