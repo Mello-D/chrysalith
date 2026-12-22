@@ -228,6 +228,35 @@ static void al_src_saws(al_ss_t *ss, const int16_t *sv, uint32_t s, const al_vs_
             ss->w[k] = (int32_t)((uint32_t)ss->w[k] + m2 * 2u * inc);
             continue;
         }
+        if (wave == 0u && inc && d + d < 0.0625f) {
+            /* (2026-12-22, the CPU) the plain saw: away from its edge the correction is 0, and the saw is u + u - 1 (the same floats as al_saw's, so the same samples):
+             * run those stretches with no tests, the rest a sample at a time. A stretch is from q to hi (the margin 1e-5 of a turn covers the float's rounding); its length
+             * from a reciprocal of inc (no divide), one short */
+            const uint32_t qlo = (uint32_t)((d + d + 1e-5f) * 4294967296.0f), qhi = (uint32_t)((1.0f - d - d - 1e-5f) * 4294967296.0f);
+            const float rinc = al_rcp((float)inc);
+            j = 0;
+            while (j < cnt) {
+                uint32_t n = 0;
+                if (q >= qlo && q <= qhi) {
+                    n = (uint32_t)((float)(qhi - q) * rinc);
+                    n = n > 1u ? n - 1u : 0u;
+                    n = n < cnt - j ? n : cnt - j;
+                }
+                if (n >= 4u) {
+                    const uint32_t e = j + n;
+                    for (; j < e; j++) {
+                        const float u = (float)q * 2.3283064e-10f;
+                        yb[j] += (u + u - 1.0f) * gg;
+                        q += inc;
+                    }
+                } else {
+                    const float u = (float)q * 2.3283064e-10f;
+                    yb[j] += al_saw(u, d) * gg;
+                    q += inc;
+                    j++;
+                }
+            }
+        } else
         for (j = 0; j < cnt; j++) {
             const float u = (float)q * 2.3283064e-10f;                  /* (WAVE: a saw, a square (a saw less its half-cycle copy), a triangle, a sine: all at the saw's RMS) */
             float u2 = u + 0.5f;
