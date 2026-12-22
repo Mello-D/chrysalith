@@ -33,6 +33,8 @@ static uint32_t pr_want_ms, pr_want_tr;
 static uint8_t pr_act;                             /* USER's K4: 0 OFF, 1 SAVE NEW, 2 REPLACE Un, 3 DELETE */
 static uint8_t up_from[NT];                        /* the slot a track's sound was loaded from or saved to (0 none; valid while the slot is
                                                     * there and holds the track's instrument and preset) */
+static uint8_t up_cur;                             /* USER's cursor, a slot (0: the track's sound's): its own, so it passes a user
+                                                    * preset the track's role refuses (it had stayed on the sound, and stuck) */
 static uint32_t pr_eng(uint16_t e) { return e & PR_UBIT ? up_engine(e & 0xFFu) : e >> 8; }
 static uint32_t pr_pre(uint16_t e) { return e & PR_UBIT ? up_preset(e & 0xFFu) : e & 0xFFu; }
 static const char *pr_tname(uint32_t t) { return t == PR_USER ? "USER" : PT_NAME[t % SYN_NTYPES]; }
@@ -170,13 +172,15 @@ static uint32_t pr_at(uint32_t tr)
         if (i < pr_n)
             return i;
     }
-    if (pr_type == PR_USER) {                          /* USER: the slot the sound came from, else the first slot */
+    if (pr_type == PR_USER) {                          /* USER: its cursor, else the slot the sound came from, else the first */
+        const uint32_t s = up_cur && up_row(up_cur) ? up_cur : pr_slot(tr);
+        uint32_t first;
         for (i = 0; i < pr_n && !(pr_list[i] & PR_UBIT); i++)
             ;
-        if (pr_slot(tr))
-            for (; i < pr_n && pr_list[i] != (uint16_t)(PR_UBIT | pr_slot(tr)); i++)
-                ;
-        return i < pr_n ? i : 0u;
+        first = i;
+        for (; s && i < pr_n && pr_list[i] != (uint16_t)(PR_UBIT | s); i++)
+            ;
+        return i < pr_n ? i : first < pr_n ? first : 0u;
     }
     for (i = 0; i < pr_n && pr_list[i] != me; i++)
         ;
@@ -232,7 +236,10 @@ static int32_t pr_row(uint32_t at, uint32_t r)
         for (k = 1; k < PR_WIN; k++) {
             while (i >= 0 && ++i < (int32_t)pr_n && !pr_shows(pr_list[i]))
                 ;
-            if (i >= (int32_t)pr_n)
+            if (i >= (int32_t)pr_n && pr_type == PR_USER)  /* (USER is short: its rows go round, all of them in sight) */
+                for (i = 0; i < (int32_t)at && !pr_shows(pr_list[i]); i++)
+                    ;
+            if (i >= (int32_t)pr_n || (i == (int32_t)at && k))
                 i = -1;
             win[k] = i;
         }
@@ -290,6 +297,8 @@ static void pr_load_now(uint32_t tr, uint32_t i)  /* the list's entry i into the
 static void pr_load(uint32_t tr, uint32_t i)     /* the cursor to list entry i; the sound loads when the knob rests (pr_flush) */
 {
     pr_want = pr_list[i % pr_n];
+    if (pr_want & PR_UBIT)
+        up_cur = (uint8_t)(pr_want & 0xFFu);
     pr_want_tr = tr;
     pr_want_ms = plat_ms();
 }
@@ -386,8 +395,10 @@ static void pr_type_step(uint32_t tr, int32_t e)
     pr_type = order[(uint32_t)(((int32_t)cur + e) % (int32_t)n + (int32_t)n) % n];
     pr_act = 0;
     app_say("TYPE", pr_type ? pr_tname(pr_type) : "ALL");
-    if (pr_type == PR_USER)                            /* (nothing loaded by arriving: SAVE NEW needs the sound as it is) */
+    if (pr_type == PR_USER) {                          /* (nothing loaded by arriving: SAVE NEW needs the sound as it is) */
+        up_cur = 0;
         return;
+    }
     at = pr_at(tr);
     if (!pr_on(tr, pr_list[at])) {
         int32_t f = pr_seek(tr, pr_n - 1u, 1, pr_any);
@@ -484,6 +495,7 @@ static void pr_save_new(uint32_t tr)              /* the track's sound into a ne
     r = up_put(tr, 0u, &need);
     if (r) {
         up_from[tr] = (uint8_t)r;
+        up_cur = (uint8_t)r;
         pr_built = 0xFFu;
         pr_say_slot("SAVED", r, "");
     } else if (song_busy()) {
