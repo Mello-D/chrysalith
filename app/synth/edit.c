@@ -1135,8 +1135,8 @@ __attribute__((minsize)) void synth_host_floor(uint32_t part, const char *name, 
  * a POSITION -10..+10 on a part (as_pos, kept per part and word; 0 = as the preset was): a step moves each parameter a tenth of its
  * range (times the word's weight for that axis, its sign from the move, flipped for a negative step), so +10 / -10 are where the
  * parameters stop. K3 sets a position LIVE: the steps from the committed position are applied (and logged: as_log), and turning K3 again
- * puts the logged values back first, so a preview never piles up. OCT+ commits (the position is kept, the log dropped); OCT-, a
- * different word / part or leaving the page puts the committed sound back. A new sound on the part (synth_edit_forget) resets its
+ * puts the logged values back first, so a preview never piles up. OCT+, another part or leaving the page commits (the position is
+ * kept, the log dropped); OCT- puts the committed sound back. A new sound on the part (synth_edit_forget) resets its
  * positions. A parameter move is an edit (kept over the preset, saved with the section); a layer move is live (the next sound drops it). */
 #include "assist_tab.h"
 #define AS_MAXLOG 96u
@@ -1381,7 +1381,7 @@ __attribute__((minsize)) static void as_unlog(void)                             
         lay_floor(k, f);
 }
 uint32_t synth_assist_pending(void) { return as_log.on; }
-__attribute__((minsize)) void synth_assist_revert(void)                            /* OCT-, another word, part or page: the committed sound back */
+__attribute__((minsize)) void synth_assist_revert(void)                            /* OCT-: the committed sound back */
 {
     if (as_log.on)
         as_unlog();
@@ -1471,7 +1471,7 @@ __attribute__((minsize)) uint32_t synth_assist_set(uint32_t part, uint32_t w, in
     w %= AS_NWORD;
     q = clamp(q, -10, 10);
     if (as_log.on && as_log.part != part)
-        as_unlog();
+        synth_assist_commit(as_log.part);
     as_standing(part);
     if (as_log.on)
         as_unlog();
@@ -1496,10 +1496,10 @@ __attribute__((minsize)) void synth_assist_commit(uint32_t part)                
         as_log.on = 0;
     }
 }
-__attribute__((minsize)) void synth_assist_settle(uint32_t part, uint32_t on_page)   /* each frame: a preview not of this part on this page goes */
+__attribute__((minsize)) void synth_assist_settle(uint32_t part, uint32_t on_page)   /* each frame: a preview not of this part on this page is kept (the user, 2026-12-22) */
 {
     if (as_log.on && (!on_page || as_log.part != part % NTRK))
-        as_unlog();
+        synth_assist_commit(as_log.part);
 }
 /* the pending preview's changes as "CONTROL +N" (what the preview did, from the log; up to maxn lines of 16 characters) */
 __attribute__((minsize)) uint32_t synth_assist_changes(char (*lines)[16], uint32_t maxn)

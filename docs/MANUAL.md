@@ -208,15 +208,17 @@ it, the pan as a dot on a line, and MUTE / SOLO. A solo dims the silenced tracks
 
 The sound assistant is a simpler way to get the sound you want: instead of hunting through an engine's parameters, you scroll
 a row of words and turn up how much of each you want. It is one row of 22 words (BRIGHT, GRITTY, THICK, PUNCHY, TIGHT, FAT, SMOOTH, CRISP, ALIVE, SHINY, WIDE,
-FULL, BITING, WORN, DUSTY, LOFI, ECHOEY, SPACEY, DETUNE, WOBBLY, TINNY, BOXY). Three are lit at a time, and each lit
+FULL, BITING, WORN, DUSTY, LOFI, ECHOEY, SPACEY, DETUNE, WOBBLY, TINNY, BOXY). Four are lit at a time, and each lit
 word has its own card with a short description and an amount from -10 to +10.
 
 | Control | Does |
 | --- | --- |
-| **K1** | scrolls the row |
-| **K2, K3, K4** | the amounts of the three lit words; you hear each change as you make it |
+| **SELECT** | scrolls the row; past either end it goes on to CRYSTAL or back to MIXER |
+| **K1 .. K4** | the amounts of the four lit words; you hear each change as you make it |
 | **OCT+** | keeps the sound |
 | **OCT-** | puts the kept sound back |
+
+Leaving the page or changing track keeps the sound too, so OCT- only undoes what you have changed since you came.
 
 Each word moves several of the engine's parameters, by tables made for each engine
 (`tools/assistant/words.json`, turned into code by `tools/gen_assist.py`). A step moves a parameter a tenth of its

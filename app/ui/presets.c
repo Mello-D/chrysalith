@@ -479,7 +479,9 @@ static void pr_say_slot(const char *a, uint32_t slot, const char *b)
 static void pr_save_new(uint32_t tr)              /* the track's sound into a new user preset (USER's SAVE NEW; SAVE held) */
 {
     uint32_t need = 0;
-    const uint32_t r = up_put(tr, 0u, &need);
+    uint32_t r;
+    synth_assist_commit(tr);                          /* (ASSIST pending: kept, so its positions are saved with its values) */
+    r = up_put(tr, 0u, &need);
     if (r) {
         up_from[tr] = (uint8_t)r;
         pr_built = 0xFFu;

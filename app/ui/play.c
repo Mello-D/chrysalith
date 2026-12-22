@@ -728,7 +728,7 @@ static const char *const MUTE_N[3] = {"OFF", "SOLO", "MUTE"};
 /* ASSIST (2026-12-05, a list 2026-12-06; edit.c synth_assist_*, assist_tab.h from tools/assistant): "MAKE THE SOUND" as a list of the
  * words under their axes, each with what it does and its amount -10..+10 (the user's design). SELECT scrolls the words (across the axes),
  * K1..K4 set the four lit words' amounts, heard live (+10 / -10: the parameters at their limits), OCT+ keeps every word
- * that was moved (the kept amounts stay per word and part), OCT- (or another part or page) puts the kept sound back */
+ * that was moved (the kept amounts stay per word and part), as does leaving the page or the part; OCT- puts the kept sound back */
 #define AS_LIT 4u
 static uint8_t as_ord[24], as_nord;                       /* the words in one row, by axis (the user, 2026-12-08: no pages) */
 static uint32_t as_n(void)

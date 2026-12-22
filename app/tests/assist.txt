@@ -1,6 +1,6 @@
 # The sound assistant (ASSIST, HOME's fifth page: edit.c synth_assist_*, tools/assistant -> assist_tab.h). the list: K1 the word, K2 its amount -10..+10,
-# heard live (a step moves each parameter a tenth of its range; +10 / -10 stop at the limits); OCT+ keeps it, OCT- (another word, part or
-# page) puts the kept sound back; a kept position stays with its word, and a new sound on the part resets them. An edit is kept over a preset
+# heard live (a step moves each parameter a tenth of its range; +10 / -10 stop at the limits); OCT+ keeps it, OCT- puts the kept
+# sound back; leaving the page or the part keeps; a kept position stays with its word, and a new sound on the part resets them. An edit is kept over a preset
 wait 600
 sound 0 JUNO JUNO\ 106\ PAD
 wait 300
@@ -107,7 +107,7 @@ wait 100
 turn SELECT -1
 wait 100
 expect asq 5
-# the other way: -10 is the limit below, and leaving the page puts the kept sound back
+# the other way: -10 is the limit below, and leaving the page keeps it (auto-keep); turned back to 5 and kept for what follows
 turn K1 -16
 wait 100
 expect asq -10
@@ -125,7 +125,13 @@ tap HOME
 wait 30
 wait 100
 expect page 4
+expect asq -10
+turn K1 15
+wait 100
 expect asq 5
+tap OCT+
+wait 100
+expect aspend 0
 # a new sound on the part resets the positions
 # (the positions start where the preset is on each word's scale: STRINGS' cutoff leaves room for 7 steps up, so BRIGHT rests at +3)
 sound 0 JUNO JUNO\ STRINGS
