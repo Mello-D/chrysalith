@@ -1404,8 +1404,8 @@ static void view_st_tick(void)
         return;
     n = st_n(tr);
     to = (float)st_c0(tr);
-    h = (tr * 0x9E3779B1u ^ (uint32_t)ui.sec << 8 ^ st_pcur(tr) << 12 ^ (uint32_t)set.inst[tr] << 16 ^ (uint32_t)set.preset[tr] << 20) * 0x01000193u;
-    if (h != ed_pos_key) {                                /* (another page, track or sound: its position at once) */
+    h = (tr * 0x9E3779B1u ^ (uint32_t)ui.sec << 8 ^ (ED_SEC(ui.sec) ? st_pcur(tr) : 0u) << 12 ^ (uint32_t)set.inst[tr] << 16 ^ (uint32_t)set.preset[tr] << 20) * 0x01000193u;
+    if (h != ed_pos_key) {                                /* (another page, track or sound: its position at once; GLO ARP: one row, its pages glide) */
         ed_pos_key = h;
         ed_pos = to;
     }
