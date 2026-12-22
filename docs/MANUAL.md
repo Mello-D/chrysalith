@@ -4,8 +4,7 @@ CHRYSALITH is a four-track instrument for the M-VAVE FM-1. Every track has a **r
 You play the selected track on the 27 keys, record it, and shape it with four knobs. This manual goes page by page. The
 pictures are the host simulator's own screens (`./build.sh --host`), not mock-ups.
 
-This is a development version. Nothing here says a sound is good: much of it has not been listened to, and the device
-build has not been run on hardware since the menus were redesigned. If something differs on your unit, please report it.
+This is a development version.If something differs on your unit, please report it.
 
 ![The CRYSTAL page: the selected track's lattice, its four knobs, the page names](img/home-crystal.png)
 

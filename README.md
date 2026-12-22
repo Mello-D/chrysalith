@@ -29,8 +29,7 @@ knobs (GEM, PATTERN, AGE, IMPURITY) move and colour its sound, and it is drawn a
 chord set and play its chords; the bass and lead keys offer the notes that work over the chord now playing. You record
 each part, build songs from sections, and shape any sound with the **sound assistant**.
 
-> **Status:** a working firmware, not a finished one. It plays and sequences on the device, but the device build has not
-> been run on hardware since the menus were redesigned, and little of the sound work has been listened
+> **Status:** a working firmware, not a finished one. It plays and sequences on the device, and little of the sound work has been listened
 > to. This is custom firmware: install it at your own risk. Expect rough edges, and please report them.
 
 CHRYSALITH is free software, built on [Yehnah](https://github.com/Mello-D/yehnah)'s engines and presets and on
@@ -69,8 +68,7 @@ pictures in this repository come from it).
 
 ## Install
 
-This is custom firmware, at your own risk, and the build has not yet been tried on a real FM-1 since the menus were
-redesigned. Installing can lose what CHRYSALITH has saved: back it up first (the installer's page links to it).
+This is custom firmware, at your own risk. Installing can lose what CHRYSALITH has saved: back it up first (the installer's page links to it).
 
 1. **In the browser** (Chrome or Edge): open the **[installer](https://mello-d.github.io/chrysalith/install/)**, connect the
    FM-1 by USB and follow the page. It installs release 0.2, the build named in the `STABLE` file.
