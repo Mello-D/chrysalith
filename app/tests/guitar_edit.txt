@@ -2,7 +2,10 @@
 # Renders guitar-modes.wav: C struck in each mode (DOWN UP BLOCK BASS+CH UP-DN-UP), then the plate run up the shape.
 #   app/build/host/chrysalith_host app/tests/guitar_edit.txt app/build/host
 wait 600
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 turn K1 -1
 wait 30
@@ -17,76 +20,60 @@ wait 30
 expect edk1 2
 expect edk2 3
 expect edk3 20
-ecur 1
-turn K3 -2
-ecur 2
-turn K3 -1
-ecur 3
+turn K1 -2
+turn K2 -1
 turn K3 5
 wait 30
 expect edk1 0
 expect edk2 2
 expect edk3 25
-ecur 1
-turn K3 5
-ecur 2
-turn K3 9
-ecur 3
+turn K1 5
+turn K2 9
 turn K3 200
 wait 30
 expect edk1 5
 expect edk2 5
 expect edk3 100
-ecur 1
-turn K3 -5
-ecur 2
-turn K3 -9
-ecur 3
+turn K1 -5
+turn K2 -9
 turn K3 -200
 wait 30
 expect edk1 0
 expect edk2 0
 expect edk3 0
 wav guitar-modes.wav
-ecur 3
 turn K3 20
-ecur 1
-turn K3 0
+turn K1 0
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-ecur 1
-turn K3 1
+turn K1 1
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-ecur 1
-turn K3 2
+turn K1 2
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-ecur 1
-turn K3 1
+turn K1 1
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-ecur 1
-turn K3 1
+turn K1 1
 wait 100
 key 0 down 100
 wait 100
 key 0 up
 wait 1000
-ecur 1
-turn K3 1
+turn K1 1
 wait 100
 key 0 down 100
 wait 100

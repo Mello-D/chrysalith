@@ -476,32 +476,36 @@ static void pr_say_slot(const char *a, uint32_t slot, const char *b)
     int_text((int32_t)slot, u + 1);
     app_say(a, b[0] ? b : u);
 }
+static void pr_save_new(uint32_t tr)              /* the track's sound into a new user preset (USER's SAVE NEW; SAVE held) */
+{
+    uint32_t need = 0;
+    const uint32_t r = up_put(tr, 0u, &need);
+    if (r) {
+        up_from[tr] = (uint8_t)r;
+        pr_built = 0xFFu;
+        pr_say_slot("SAVED", r, "");
+    } else if (song_busy()) {
+        app_say("STOP THE SONG", "FIRST");
+    } else if (up_n() >= UP_MAX) {
+        app_say("BANK FULL", "64 SOUNDS");
+    } else {
+        char b[40], n1[12], n2[12];
+        int_text((int32_t)need, n1);
+        int_text((int32_t)up_free(), n2);
+        b[0] = 0;
+        text_cat(b, "NEEDS ");
+        text_cat(b, n1);
+        text_cat(b, " B, ");
+        text_cat(b, n2);
+        text_cat(b, " LEFT");
+        app_say("BANK FULL", b);
+    }
+}
 static void pr_act_do(uint32_t tr)
 {
-    uint32_t need = 0, r;
     pr_flush(1);                                       /* (the sound at the cursor, not the one before) */
     if (pr_act == 1u) {
-        r = up_put(tr, 0u, &need);
-        if (r) {
-            up_from[tr] = (uint8_t)r;
-            pr_built = 0xFFu;
-            pr_say_slot("SAVED", r, "");
-        } else if (song_busy()) {
-            app_say("STOP THE SONG", "FIRST");
-        } else if (up_n() >= UP_MAX) {
-            app_say("BANK FULL", "64 SOUNDS");
-        } else {
-            char b[40], n1[12], n2[12];
-            int_text((int32_t)need, n1);
-            int_text((int32_t)up_free(), n2);
-            b[0] = 0;
-            text_cat(b, "NEEDS ");
-            text_cat(b, n1);
-            text_cat(b, " B, ");
-            text_cat(b, n2);
-            text_cat(b, " LEFT");
-            app_say("BANK FULL", b);
-        }
+        pr_save_new(tr);
         pr_act = 0;
     } else if (pr_act >= 2u) {
         const uint32_t slot = pr_cur_slot(tr);

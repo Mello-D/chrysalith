@@ -4,15 +4,23 @@ wait 600
 expect upn 0
 sound 0 FM6 TINE EP
 wait 300
-turn SELECT 4
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 100
-turn K1 19
+wait 100
+turn SELECT 19
 wait 100
 turn K2 5
 wait 100
 tap OCT+
 wait 100
-expect asq 8
+expect asq3 8
 expect lm2 68
 expect lm5 68
 up gem 0 4 3 2 5 80 0
@@ -43,7 +51,7 @@ expect uprc 0
 wait 200
 expect lm2 68
 expect lm5 68
-expect asq 8
+expect asq3 8
 expect crystal 4
 expect ctl0 3
 expect ctl1 80

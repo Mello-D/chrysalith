@@ -254,6 +254,7 @@ static int up_open(void)
     return 1;
 }
 static uint32_t glo_sig(void);
+static void arp_from_roll(uint32_t tr);
 static int up_commit(void)                       /* the open record, with the globals as they are, into the store, and its index: 0 done */
 {
     int rc;
@@ -326,6 +327,7 @@ static int up_load(uint32_t tr, uint32_t slot)
     track_sound(tr);
     synth_edit_unpack(tr, ed);
     synth_apos_set(tr, v + UPB_NF);
+    arp_from_roll(tr);                              /* (a kept roll's arpeggiator: the seed just built it) */
     ctl_apply_all();
     set_dirty = 1;
     return 0;

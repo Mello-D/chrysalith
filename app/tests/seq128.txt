@@ -2,9 +2,11 @@
 #   ./build.sh --host, then app/build/host/chrysalith_host app/tests/seq128.txt app/build/host
 wait 600
 expect track 0
+wait 30
 tap HOME
 wait 30
-turn SELECT 2
+tap HOME
+wait 30
 wait 30
 expect page 2
 turn K3 16

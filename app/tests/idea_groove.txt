@@ -3,7 +3,12 @@
 wait 600
 tap SEQ
 wait 30
-turn SELECT 3
+tap SEQ
+wait 30
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 83
 # POP (the 28th genre; its bass follows the kick, ROCK drives eighths), K4 ALL: every track thrown, the drums first

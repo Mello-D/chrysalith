@@ -2,7 +2,10 @@
 # strums again at the tempo (1/8), down and up. Renders guitar-strum.wav (a tap each: C, Am, F, G; then C held 1.5 s).
 #   app/build/host/chrysalith_host app/tests/guitar.txt app/build/host
 wait 600
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 turn K1 -1
 wait 30

@@ -1,6 +1,7 @@
 # PRESETS: a TYPE filter the track's sound is not of (the sound changed elsewhere) is let go (ALL), not shown among the wrong rows
 wait 600
-turn SELECT 1
+tap HOME
+wait 30
 wait 300
 turn K1 3 200
 wait 300

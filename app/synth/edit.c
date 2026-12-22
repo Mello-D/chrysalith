@@ -2019,6 +2019,11 @@ __attribute__((minsize)) int synth_edit_unroll(uint32_t part)   /* the roll befo
     fmx_set(t->p, FX_ALV, roll_prev[k].szv >> 4);
     roll_prev[k].sd = 0;
     ed_put(k, P_ALSD, t->p[P_ALSD]);                                  /* (the seed put again: the sound and its arp built) */
+    ed_mark(k, P_ALSD, 1);                                            /* (edits, as a roll's: they bring it back from a save; a change of instrument had dropped them) */
+    ed_mark(k, P_ALSZ, 1);
+    ed_mark(k, P_ALSH, 1);
+    ed_mark(k, P_AL24, 1);
+    ed_mark(k, P_AL25, 1);
     return 1;
 }
 __attribute__((minsize)) int synth_edit_roll(uint32_t part)
@@ -2119,8 +2124,11 @@ __attribute__((minsize)) static uint32_t ed_keep(uint32_t k, uint16_t *ix, int16
 __attribute__((minsize)) static void ed_restore(uint32_t k, const uint16_t *ix, const int16_t *v, uint32_t n, int ops)
 {
     uint32_t i;
+    for (i = 0; i < n && !ops; i++)                               /* (the VOICES and TYPE words go in before the seed that builds inside them) */
+        if (ix[i] == P_AL24 || ix[i] == P_AL25)
+            ed_put(k, ix[i], v[i]);
     for (i = 0; i < n && !ops; i++)                               /* (ALLOY's RANDOM first: it fills the slots, the edits made after it go over them) */
-        if (ix[i] == P_AL24 || ix[i] == P_AL25 || ix[i] == P_ALSD || ix[i] == P_ALSZ || ix[i] == P_ALSH)    /* (the VOICES word goes in before the seed that builds inside it) */
+        if (ix[i] == P_ALSD || ix[i] == P_ALSZ || ix[i] == P_ALSH)
             ed_put(k, ix[i], v[i]);
     for (i = 0; i < n; i++) {
         uint32_t kd = ed_kind(k, ix[i]);
@@ -2176,6 +2184,11 @@ __attribute__((minsize)) void synth_edit_unpack(uint32_t part, const uint8_t *bu
     int8_t lm[SYN_NLM] = {0};
     memset(ed_touch[k], 0, sizeof ed_touch[k]);
     synth_assist_forget(k);
+    for (i = 0; i < n; i++) {                                     /* (the VOICES and TYPE words before the seed, as ed_restore: without them a roll came back as another sound) */
+        const uint32_t ix = buf[1u + 4u * i] | (uint32_t)buf[2u + 4u * i] << 8;
+        if (ix == P_AL24 || ix == P_AL25)
+            ed_put(k, ix, (int16_t)(buf[3u + 4u * i] | buf[4u + 4u * i] << 8));
+    }
     for (i = 0; i < n; i++) {                                     /* (ALLOY's RANDOM first, as ed_restore) */
         const uint32_t ix = buf[1u + 4u * i] | (uint32_t)buf[2u + 4u * i] << 8;
         if (ix == P_ALSD || ix == P_ALSZ || ix == P_ALSH) {

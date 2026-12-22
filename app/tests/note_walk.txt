@@ -3,17 +3,24 @@
 wait 600
 tap SEQ
 wait 30
-turn SELECT 3
+tap SEQ
+wait 30
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 83
 turn K4 1
 tap OCT+
 wait 60
 expect nev0 >0
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 expect page 80
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 expect page 81
 expect stepcur 0

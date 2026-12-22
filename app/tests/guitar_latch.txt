@@ -2,7 +2,10 @@
 # release. Renders guitar-latch.wav: LATCH on, C tapped (repeats 2 s), Am (replaces it), LATCH off (rings out).
 #   app/build/host/chrysalith_host app/tests/guitar_latch.txt app/build/host
 wait 600
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 turn K1 -1
 wait 30

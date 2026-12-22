@@ -6,14 +6,9 @@ sound 0 FM6 TINE EP
 wait 30
 tap ARP
 wait 80
-ecur 3
-turn K2 1
 wait 30
 shot arp_row0.png
-turn SELECT 1
 wait 30
 shot arp_row1.png
-ecur 4
-turn K2 1
 wait 30
 shot arp_row1b.png

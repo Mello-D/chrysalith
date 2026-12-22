@@ -290,7 +290,10 @@ expect xp332 76
 expect xp333 32168
 # the EDIT page (2026-12-11, the user's: rows of four, SELECT the row, K1..K4 its cells, no scroll): slot 1's first row is MODULE, ROUTE, AMOUNT on K1..K3 (a module turn names the next settings)
 wait 600
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 turn K1 -1
 wait 30
@@ -299,18 +302,18 @@ par 0 4598 2
 wait 200
 tap EDIT
 wait 30
-expect slon 1                                    # (the SLOTS grid: slot 1, K1 the setting, K2 its value; slv the lit setting's value)
-expect slv 1
-turn K3 3
+expect slon 1                                    # (slot 1's page: MODULE ROUTE LEVEL .., K1..K4 the four lit)
+expect edk1 1
+turn K1 3
 wait 30
-expect slv 4
+expect edk1 4
 expect edits >2
-turn K2 2
+turn K3 200
 wait 30
-expect slv 127
+expect edk3 127
 turn K3 -7
 wait 30
-expect slv 120
+expect edk3 120
 expect edits 4         # (the two of the user preset above are still on the part: word 0 and 1 of slot 2)
 # the join modes (stage B, 2026-12-09): a slot's ROUTE is its bus (A B) and, for a source, how it joins: added, MULT (the bus times the source: a ring modulator), > FM (its signal moves the next
 # basic source's phase). Slot 0 a sine, slot 1 a sine joined by MULT (ROUTE 2) or FM (ROUTE 4): each holds a note (the sidebands are measured by hand: 165 and 275 Hz for the ring of 55 and 220)

@@ -3,7 +3,12 @@
 wait 600
 tap SEQ
 wait 30
-turn SELECT 3
+tap SEQ
+wait 30
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 83
 turn ALGO 3

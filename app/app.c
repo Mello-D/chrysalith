@@ -1685,18 +1685,27 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         plat_unlock(f);
         return 1;
     }
-    if (!strcmp(cmd, "epage")) {                /* epage SEC PAGE [COL]: EDIT (0) ENV (1) LFO (2) on that page, scrolled to that column (the tests) */
+    if (!strcmp(cmd, "epage")) {                /* epage SEC PAGE [COL]: EDIT (0) ENV (1) LFO (2): that row's page, the strip scrolled to its column COL (the tests) */
         uint32_t f = plat_lock(), sec = (uint32_t)atoi(a) % SYN_NEP;
-        ui.epg[sec] = (uint8_t)atoi(b);
-        ui.sl_on = 0;                           /* (ALLOY's SLOTS grid is not a numbered page) */
-        ui.ecol[sec][(uint32_t)atoi(b) % 16u] = (uint8_t)atoi(c);
+        {
+            const uint32_t tr = set.sel, n = ge_pages(tr, sec), was = ui.sec;
+            uint32_t p = (uint32_t)atoi(b), r0, r1, q, at = 0;          /* (COL is read by nothing: a row is four at most) */
+            p = p < n ? p : n - 1u;
+            ui.sec = (uint8_t)(S_EDIT + sec);
+            ui.sl_on = 0;
+            ui.epg[sec] = (uint8_t)p;
+            gd_range(tr, sec, &r0, &r1);
+            for (q = r0; q < p; q++) {                 /* (the settings the rows before it have: a hidden one is not in the strip) */
+                const char *l;
+                uint32_t k;
+                for (k = 0; k < ge_cols(tr, sec, q); k++)
+                    at += ge_col(tr, sec, q, k, &l) != SYN_EDIT_NONE;
+            }
+            ui.epg[sec] = (uint8_t)r0;
+            *st_at(tr) = (uint8_t)at;
+            ui.sec = (uint8_t)was;
+        }
         view_mark_head();
-        plat_unlock(f);
-        return 1;
-    }
-    if (!strcmp(cmd, "ecur")) {                 /* ecur N: the lit setting of the grids' row, 1..4 (the tests: K2 then changes cell N) */
-        uint32_t f = plat_lock();
-        ui.gd_c = (uint8_t)((uint32_t)atoi(a) - 1u);
         plat_unlock(f);
         return 1;
     }

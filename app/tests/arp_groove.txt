@@ -7,39 +7,36 @@ sound 0 FM6 TINE EP
 wait 30
 tap ARP
 wait 80
-turn K1 2
+wait 100
+turn SELECT 8
 wait 10
 expect erow 2
-turn K3 4                     # ACCENT 4 of 15
+turn K1 4   # ACCENT 4 of 15
 wait 10
 expect arp7 8
-turn K2 1
-turn K3 1                     # EVERY 3 (2 3 4 8)
+turn K2 1   # EVERY 3 (2 3 4 8)
 wait 10
 expect arp7 40
-turn K2 1
-turn K3 2                     # RATCHET: a detent a choice (3 hits is two on)
+turn K3 2   # RATCHET: a detent a choice (3 hits is two on)
 wait 10
 turn K3 1
 wait 10
 expect arp6 4
-turn K2 1
-turn K3 -3                    # RATCH % lower by three eighths: stored 3
+turn K4 -3   # RATCH % lower by three eighths: stored 3
 wait 10
 expect arp6 28
-turn K3 -9                    # (stops at 12%: stored 7)
+turn K4 -9   # (stops at 12%: stored 7)
 wait 10
 expect arp6 60
 # the HOLD card keeps its own bit
-turn K1 -1
-turn K2 -1
+wait 100
+turn SELECT -4
 turn K3 1
 wait 10
 expect arp6 61
 # RATE: 1/16 then 1/32, 1/32T, 1/64 (the last two new)
-turn K1 -1
-turn K2 -9
-turn K2 1
-turn K3 3
+wait 100
+turn SELECT -4
+turn K2 3
 wait 10
 expect arp1 14

@@ -5,7 +5,8 @@ sound 0 FM6 TINE EP
 wait 300
 up gem 0 4 3 2 5 80 0
 wait 100
-turn SELECT 1
+tap HOME
+wait 30
 wait 100
 expect page 1
 expect prtype 0

@@ -1,7 +1,10 @@
 # GUITAR + LATCH while recording to SEQ: the latched chord's event should last till the next chord / LATCH off
 #   app/build/host/chrysalith_host app/tests/guitar_latch_rec.txt app/build/host
 wait 600
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 turn K1 -1
 wait 30

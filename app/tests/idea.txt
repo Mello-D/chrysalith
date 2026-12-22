@@ -7,7 +7,12 @@ expect nev0 0
 tap SEQ
 wait 30
 expect page 80
-turn SELECT 3
+tap SEQ
+wait 30
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 83
 # CHORDS: a throw writes chord events; a second throw (no keep) replaces them; OCT- puts back the empty pattern

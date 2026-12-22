@@ -4,21 +4,28 @@
 wait 600
 sound 0 JUNO JUNO\ 106\ PAD
 wait 300
-turn SELECT 4
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 100
 expect page 4
 expect asq 0
 expect xp307 0
 # K2 live: EQ HI moves on a curve (x^1.25 of 12): 1 -> 1, 2 -> 3, and ten steps are at the limit
-turn K2 1
+turn K1 1
 wait 100
 expect asq 1
 expect aspend 1
 expect xp307 1
-turn K2 1
+turn K1 1
 wait 100
 expect xp307 3
-turn K2 10
+turn K1 10
 wait 100
 expect asq 10
 expect xp307 12
@@ -29,73 +36,93 @@ expect asq 0
 expect aspend 0
 expect xp307 0
 # OCT+ keeps a position; K1 to the next word and back, the amount still there (and the sound)
-turn K2 3
+turn K1 3
 wait 100
 tap OCT+
 wait 100
 expect asq 3
 expect aspend 0
 expect xp307 5
-turn K1 1
+wait 100
+turn SELECT 1
 wait 100
 expect asq 0
-turn K1 -1
+wait 100
+turn SELECT -1
 wait 100
 expect asq 3
 expect xp307 5
 # from the kept 3, a preview; another word does NOT put it back (the list): both stay pending, OCT+ keeps both, OCT- drops both
-turn K2 2
+turn K1 2
 wait 100
 expect xp307 10
-turn K1 1
+wait 100
+turn SELECT 1
 wait 100
 expect aspend 1
 expect xp307 10
-turn K2 2
+turn K1 2
 wait 100
 expect asq 2
-turn K1 -1
+wait 100
+turn SELECT -1
 wait 100
 expect asq 5
 tap OCT+
 wait 100
 expect aspend 0
 expect asq 5
-turn K1 1
+wait 100
+turn SELECT 1
 wait 100
 expect asq 2
-turn K2 -3
+turn K1 -3
 tap OCT-
 wait 100
 expect asq 2
 expect aspend 0
-turn K1 -1
+wait 100
+turn SELECT -1
 wait 100
 expect asq 5
 # K1 scrolls on three words (GRITTY is the fourth word) and back
 # (a word whose primary parameter is already at its limit rests at -10 / +10: this pad's drive is at its lowest, so GRITTY rests at -10)
-turn K1 1
 wait 100
-turn K1 1
+turn SELECT 1
 wait 100
-turn K1 1
+wait 100
+turn SELECT 1
+wait 100
+wait 100
+turn SELECT 1
 wait 100
 expect asq -10
-turn K1 -1
 wait 100
-turn K1 -1
+turn SELECT -1
 wait 100
-turn K1 -1
+wait 100
+turn SELECT -1
+wait 100
+wait 100
+turn SELECT -1
 wait 100
 expect asq 5
 # the other way: -10 is the limit below, and leaving the page puts the kept sound back
-turn K2 -16
+turn K1 -16
 wait 100
 expect asq -10
-turn SELECT -1
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 100
 expect aspend 0
-turn SELECT 1
+tap HOME
+wait 30
 wait 100
 expect page 4
 expect asq 5
@@ -108,40 +135,48 @@ expect aspend 0
 # a word whose primary parameter is already at its limit rests at -10 / +10 (the preset has all of it it can); turning back moves away
 sound 0 DIGITAL RHODES
 wait 300
-turn K1 1
 wait 100
-turn K1 1
+turn SELECT 1
 wait 100
-turn K1 1
+wait 100
+turn SELECT 1
+wait 100
+wait 100
+turn SELECT 1
 wait 100
 expect asq -10
-turn K2 1
+turn K1 1
 wait 100
 expect asq -9
 expect aspend 1
-turn K2 -1
+turn K1 -1
 wait 100
 expect asq -10
 # the rest position is where the preset sits on the word's scale: the first word (BRIGHT) on this preset has its cutoff 7 steps below the top
 sound 0 DIGITAL RHODES
 wait 300
-turn K1 -1
 wait 100
-turn K1 -1
+turn SELECT -1
 wait 100
-turn K1 -1
+wait 100
+turn SELECT -1
+wait 100
+wait 100
+turn SELECT -1
 wait 100
 expect asq 3
 # K3 and K4 are the next two words (SMOOTH, CRISP): the amounts apart, K1 stops at the last column (22 words, the lit three end at 22)
 expect asc 0
-turn K3 2
-turn K4 -3
+turn K2 2
+turn K3 -3
 wait 100
 expect asq3 2
 expect asq4 -3
-turn K1 30
 wait 100
-expect asc 19
-turn K1 -30
+turn SELECT 30
+wait 100
+expect asc 18
+wait 100
+turn SELECT -30
 wait 100
 expect asc 0

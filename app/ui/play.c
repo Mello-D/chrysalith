@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Mello-D */
-/* The panel, the key lights and the screen (docs/DESIGN.md §9.1), laid out as Yehnah's: SELECT walks the pages,
- * ALGO picks the track, PRESET its sound, everywhere; K1..K4 are the page's four values. Part of app.c's unity build.
+/* The panel, the key lights and the screen (docs/DESIGN.md §9.1): a section's button shows its page, pressed again the next one;
+ * SELECT scrolls a page's settings; ALGO picks the track, PRESET its sound, everywhere; K1..K4 are the four settings shown. Part of app.c's unity build.
  *
  *   keys            the selected track: CHORDS Yehnah's HARP (F3..E4 the set's 12 chords; F4..G5's white keys the
  *                   plate; G#4 / A#4 an octave down / up and C#5 / D#5 a tone down / up while held; F#5 LATCH);
  *                   BASS and LEAD the current chord's notes (WHITE, LIGHT, GUIDE on SCALE); DRUMS chromatic (stand-in,
  *                   till the drum engine, step 4). A track's ROLE sets its keys
- *   SELECT          the section's pages, round      ALGO  the track (an armed REC switches off; REC layer FOLLOW: it
+ *   SELECT          along the page's settings (EDIT ENV LFO GLO ARP ASSIST)     ALGO  the track (an armed REC switches off; REC layer FOLLOW: it
  *   PRESET          the track's sound                      moves along)
  *   HOME            CRYSTAL  the lattice page: K1 GEM (nine; its two effects loaded)  K2 PATTERN (OFF, then ten x 3
  *                            rhythms)  K3 AGE  K4 IMPURITY (0: the preset; DESIGN.md §1.5)
@@ -18,7 +18,8 @@
  *   SEL (SCL)       SCALE    K1 SET  K2 ROOT  K3 KEYS  K4 BASE (the track's: BASS and LEAD)
  *   GLO             GLO      K1 TEMPO  K2 SWING  K3 CLICK  K4 COUNT-IN
  *                   SPACE    K1 SIZE  K2 TONE  K3 COLOUR (clean, tape, drive)  K4 MASTER
- *                   (a section's button again: back to HOME's page)
+ *                   (a section's button again: its next page; the HOME button leaves; HOME again: HOME's next page)
+ *   SAVE held       the track's sound into a new user preset (a RANDOM roll kept), from any page
  *   PLAY            start / stop             REC   arm / disarm the selected track; held, the REC layer:
  *                   F3 MODE  G3 TAP  A3 UNDO  B3 RESTART  C4 FOLLOW  D4 BLUETOOTH  E4 DEVICE; F4 G4
  *                   A4 B4 C5 the project's sections A..E (on the next bar; two or more in one hold: a quick chain), D5
@@ -36,10 +37,9 @@
  *                   themselves once stopped and left alone: song/song.c; DESIGN.md §4.1)
  *   FX held         K3 AGE's effect  K4 IMPURITY's, each from its own list (crystal.h CR_FX), on the CRYSTAL page only (the
  *                   other pages keep their own K3 K4); the cards show them while held; a tap nothing (DESIGN.md §1.5.4). SEQ's FILL plays while it is held
- *   EDIT ENV LFO    SOUND / ENV / LFO: the sound's own settings (synth.h synth_edit_*; DESIGN.md §9.1) as rows of four:
- *                   SELECT the row lit (each row's place on its left, "3/8"), K1..K4 its four; an edit (in the gem's
- *                   colour) is kept over the preset (PRESET keeps it; another engine drops the engine's own), saved
- *                   with the section
+ *   EDIT ENV LFO    SOUND / ENV / LFO: the sound's own settings (synth.h synth_edit_*; DESIGN.md §9.1), a page a group (ALLOY's EDIT:
+ *                   a page a slot first); SELECT scrolls the page's settings, K1..K4 the four shown; an edit (marked) is kept over the
+ *                   preset (PRESET keeps it; another engine drops the engine's own), saved with the section
  *   HOME held       the HOME layer: F3 G3 A3 B3 reset K1..K4, C4 the page, D4 ALL (the track's edits and its
  *                   CRYSTAL knobs); on EDIT ENV LFO back to the preset's, on CRYSTAL to 0 (K1: the gem's own two
  *                   effects again). HOME acts on release
@@ -109,13 +109,13 @@ static struct {
     uint8_t layer;                       /* REC held: its layer */
     uint32_t home_t;                     /* HOME went down (0: up): a tap on release, held the HOME layer */
     uint8_t hlayer;                      /* HOME held: its layer (the resets) */
-    uint8_t as_c;                        /* ASSIST: the first lit word, K2 (K1 scrolls it; the amounts live in edit.c: synth_assist_q) */
+    uint8_t as_c;                        /* ASSIST: the first lit word (SELECT scrolls it; the amounts live in edit.c: synth_assist_q) */
     uint8_t epg[SYN_NEP];                /* EDIT ENV LFO: the page (SELECT turns it) */
-    uint8_t ecol[SYN_NEP][8];            /* .. each page's first lit column, K2 (K1 scrolls it): kept for every page */
-    uint8_t gl_t;                           /* GLO as the same grid: the first row on screen (the lit setting is gd_c) */
-    uint8_t gd_c, gd_t[SYN_NEP];            /* ALLOY's other pages as the same grid: the lit setting of the row, the first row on screen (counted from the group's first) */
-    uint8_t gr_t[SYN_NEP];                  /* the page rail: the first group name on screen (SELECT moves between the groups) */
-    uint8_t sl_on, sl_r, sl_c, sl_f, sl_t;   /* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): shown (EDIT's first page), the lit slot and setting, the first setting and the first slot on screen */
+    uint8_t ecol[SYN_NEP][16];           /* .. each page's first lit setting (SELECT scrolls it) */
+    uint8_t gl_c0, arp_c0;               /* GLO, ARP: the first lit setting of the section's one row */
+    uint8_t gr_t[SYN_NEP + 2];           /* the page names: the first on screen (EDIT ENV LFO GLO ARP) */
+    uint8_t sl_on, sl_r;                 /* ALLOY's EDIT: a slot's page shown, which */
+    uint32_t save_t;                     /* SAVE went down (0: up): a tap on release, held the sound kept */
     uint8_t sec, page[NSEC];             /* the section (S_HOME ..) and each one's page */
     uint8_t touched;                     /* CRYSTAL: the knob last turned (its card lit a moment) */
     uint32_t touched_at;
@@ -127,8 +127,6 @@ static struct {
     int32_t steps_seen[NT];
     uint8_t playing_seen, rec_seen, mode_seen;
     uint32_t cnt_seen[NT];
-    uint8_t grow;                        /* GLO: the row lit (SELECT moves it) */
-    uint8_t arow;                        /* ARP: the row lit (ARP, FEEL) */
     uint8_t redraw;
     uint8_t sg_sect, sg_act3, sg_act4;   /* PROJECT: the section picked, K3's and K4's actions */
     uint8_t arr_sect, arr_bars, arr_row; /* ARRANGE: the next row's section and bars, the row on (n: END) */
@@ -726,10 +724,10 @@ static uint32_t wrapn(uint32_t v, int32_t d, uint32_t n) { return (uint32_t)(((i
 /* MUTE (MIXER's K3, TRACKS' K2; Yehnah's): OFF, SOLO, MUTE, a step a detent. A solo silences the tracks not soloed */
 static const char *const MUTE_N[3] = {"OFF", "SOLO", "MUTE"};
 /* ASSIST (2026-12-05, a list 2026-12-06; edit.c synth_assist_*, assist_tab.h from tools/assistant): "MAKE THE SOUND" as a list of the
- * words under their axes, each with what it does and its amount -10..+10 (the user's design). K1 scrolls the words (across the axes),
- * K2 sets the word's amount, heard live (+10 / -10: the parameters at their limits), K3 jumps to the next axis, OCT+ keeps every word
+ * words under their axes, each with what it does and its amount -10..+10 (the user's design). SELECT scrolls the words (across the axes),
+ * K1..K4 set the four lit words' amounts, heard live (+10 / -10: the parameters at their limits), OCT+ keeps every word
  * that was moved (the kept amounts stay per word and part), OCT- (or another part or page) puts the kept sound back */
-#define AS_LIT 3u
+#define AS_LIT 4u
 static uint8_t as_ord[24], as_nord;                       /* the words in one row, by axis (the user, 2026-12-08: no pages) */
 static uint32_t as_n(void)
 {
@@ -747,27 +745,27 @@ static uint32_t as_word(void) { return as_wd(as_c0()); }
 static int32_t as_q(uint32_t tr) { return synth_assist_q(tr, as_word()); }
 static void ge_forget(uint32_t tr, uint32_t ix);
 static void sound_again(uint32_t tr);
-static void as_knob(uint32_t tr, uint32_t i, int32_t e)
+static void as_select(int32_t e)                  /* SELECT scrolls the words, one a detent (turned fast: three), stopping at the ends */
 {
-    const int32_t d = e > 0 ? 1 : -1;
-    if (i == 0u) {                                    /* K1 scrolls the words, one a detent (a fast turn three), stopping at the ends */
-        static uint32_t last_at;
-        const uint32_t now = plat_ms(), n = as_n();
-        char w[16], x[8];
-        const int32_t st = now - last_at < 70u ? d * 3 : d;
-        last_at = now;
-        ui.as_c = (uint8_t)clamp((int32_t)as_c0() + st, 0, (int32_t)(n - AS_LIT));
-        w[0] = 0;
-        int_text((int32_t)as_c0() + 1, w);
-        text_cat(w, "-");
-        int_text((int32_t)as_c0() + 3, x);
-        text_cat(w, x);
-        app_say("ASSIST", w);
-    } else {                                          /* K2 K3 K4: the three lit words' amounts, heard live */
-        const uint32_t wd = as_wd(as_c0() + i - 1u);
-        synth_assist_set(tr, wd, synth_assist_q(tr, wd) + d);
-        set_dirty = 1;
-    }
+    static uint32_t last_at;
+    const uint32_t now = plat_ms(), n = as_n();
+    char w[16], x[8];
+    const int32_t st = now - last_at < 70u ? e * 3 : e;
+    last_at = now;
+    ui.as_c = (uint8_t)clamp((int32_t)as_c0() + st, 0, (int32_t)(n - AS_LIT));
+    w[0] = 0;
+    int_text((int32_t)as_c0() + 1, w);
+    text_cat(w, "-");
+    int_text((int32_t)(as_c0() + AS_LIT), x);
+    text_cat(w, x);
+    app_say("ASSIST", w);
+    ui.redraw = 1;
+}
+static void as_knob(uint32_t tr, uint32_t i, int32_t e)   /* K1..K4: the four lit words' amounts, heard live */
+{
+    const uint32_t wd = as_wd(as_c0() + i);
+    synth_assist_set(tr, wd, synth_assist_q(tr, wd) + (e > 0 ? 1 : -1));
+    set_dirty = 1;
     ui.redraw = 1;
 }
 static void as_do(uint32_t tr, int undo)          /* OCT+ keeps the position, OCT- puts the kept sound back */
@@ -1181,9 +1179,23 @@ static void roll_inst(uint32_t tr, uint32_t in, uint32_t sh)
             pg--;
         ui.epg[0] = (uint8_t)pg;
         ui.sl_on = 0;
-        ui.gd_c = 0;
         view_mark_head();
     }
+}
+/* (2026-12-22) after a roll: the sound built again exactly as a saved one loads (song/userpre.c up_load: the edits packed, the preset in, the edits
+ * over it). A roll kept some of what the one before had made, so what SAVE kept was not always what was heard */
+static void roll_settle(uint32_t tr)
+{
+    uint8_t ed[SYN_EDIT_BYTES];
+    int8_t pos[SYN_NAW];
+    synth_edit_pack(tr, ed);
+    synth_apos_get(tr, pos);
+    synth_edit_forget(tr, SYN_EDIT_NONE);
+    track_sound(tr);
+    synth_edit_unpack(tr, ed);
+    synth_apos_set(tr, pos);
+    arp_from_roll(tr);
+    ctl_apply_all();
 }
 static void roll_new(uint32_t tr)
 {
@@ -1212,6 +1224,7 @@ static void roll_new(uint32_t tr)
         synth_roll_load(tr, &st, 1);
     }
     arp_from_roll(tr);
+    roll_settle(tr);
     app_say("ROLL", INSTS[set.inst[tr]]->name);
 }
 static void roll_back(uint32_t tr)
@@ -1230,6 +1243,7 @@ static void roll_back(uint32_t tr)
     }
     if (synth_edit_unroll(tr)) {
         arp_from_roll(tr);
+        roll_settle(tr);
         app_say("ROLL BACK", INSTS[set.inst[tr]]->name);
     }
 }
@@ -1263,47 +1277,13 @@ static uint32_t ed_page(uint32_t tr, uint32_t pg)   /* the page shown, inside th
         ui.epg[pg] = (uint8_t)(n ? n - 1u : 0u);
     return ui.epg[pg];
 }
-#define ED_LIT(tr, pg) 4u   /* the columns lit at once: every engine's pages are rows of four (synth_edit_four is 1 for all; the pages of three, with K1 scrolling, are gone) */
-#define ED_K0(tr, pg) 0u     /* the knob before the first lit column's: none (K1 is the first cell, or on ALLOY's grids the cursor) */
-static uint32_t ed_col(uint32_t tr, uint32_t pg)    /* the page's first lit column */
-{
-    uint32_t p = ed_page(tr, pg), n = ge_cols(tr, pg, p), top = n > ED_LIT(tr, pg) ? n - ED_LIT(tr, pg) : 0u;
-    uint8_t *c = &ui.ecol[pg][p % 8u];
-    if (*c > top)
-        *c = (uint8_t)top;
-    return *c;
-}
-static void ed_place(uint32_t tr, uint32_t pg, char *w)   /* "3/8": the page's place */
-{
-    char n[8];
-    w[0] = 0;
-    int_text((int32_t)ed_page(tr, pg) + 1, w);
-    text_cat(w, "/");
-    int_text((int32_t)ge_pages(tr, pg), n);
-    text_cat(w, n);
-}
-/* ALLOY's SLOTS grid (docs/ALLOY-SLOTS-PAGE-SPEC.md): four slots by four settings of eleven; SELECT the slot (round), K1 the setting (skipping the X cells, stopping at the ends), K2 its value.
- * EDIT cycles the page groups: SLOTS, then the engine's others, back to SLOTS. */
+/* ALLOY's slots: a page each on EDIT (docs/ALLOY-SLOTS-PAGE-SPEC.md) */
 static int sl_alloy(uint32_t tr)
 {
     const char *l;
     return synth_edit_slotcell(tr, 0, 0, &l) != SYN_EDIT_NONE;
 }
 static int sl_on(uint32_t tr) { return ui.sec == S_EDIT && ui.sl_on && sl_alloy(tr); }
-static void sl_fix(uint32_t tr)                     /* the cursor on a setting the slot has (the nearest to the left), both windows holding it */
-{
-    const char *l;
-    while (ui.sl_c && synth_edit_slotcell(tr, ui.sl_r, ui.sl_c, &l) == SYN_EDIT_NONE)
-        ui.sl_c--;
-    if (ui.sl_c < ui.sl_f)
-        ui.sl_f = ui.sl_c;
-    if (ui.sl_c > ui.sl_f + 3u)
-        ui.sl_f = (uint8_t)(ui.sl_c - 3u);
-    if (ui.sl_r < ui.sl_t)
-        ui.sl_t = ui.sl_r;
-    if (ui.sl_r > ui.sl_t + 3u)
-        ui.sl_t = (uint8_t)(ui.sl_r - 3u);
-}
 static void ed_voices_say(uint32_t tr)              /* ALLOY: the patch now affords this many voices */
 {
     char w[12], n[4];
@@ -1313,82 +1293,12 @@ static void ed_voices_say(uint32_t tr)              /* ALLOY: the patch now affo
     text_cat(w, n);
     app_say("VOICES", w);
 }
-static void sl_say(uint32_t tr)
-{
-    char w[12], n[4];
-    const char *l = 0;
-    uint32_t ix = synth_edit_slotcell(tr, ui.sl_r, ui.sl_c, &l);
-    w[0] = 0;
-    text_cat(w, "SLOT ");
-    int_text((int32_t)ui.sl_r + 1, n);
-    text_cat(w, n);
-    if (ix != SYN_EDIT_NONE) {
-        char t[16];
-        ge_text(tr, ix, t);
-        app_say(l ? l : w, t);
-    } else {
-        app_say("SLOTS", w);
-    }
-}
-static void sl_select(uint32_t tr, int32_t e)
-{
-    ui.sl_r = (uint8_t)((((int32_t)ui.sl_r + e) % 8 + 8) % 8);
-    sl_fix(tr);
-    view_mark_head();
-    sl_say(tr);
-}
-static void sl_scroll(uint32_t tr, int32_t e)
-{
-    static uint32_t last_at;
-    const uint32_t now = plat_ms();
-    const char *l;
-    int32_t d = e < 0 ? -1 : 1, n = (e < 0 ? -e : e) * (now - last_at < 70u ? 3 : 1), c = (int32_t)ui.sl_c, j;
-    last_at = now;
-    for (; n > 0; n--) {
-        for (j = c + d; j >= 0 && j < (int32_t)SYN_SLOT_COLS && synth_edit_slotcell(tr, ui.sl_r, (uint32_t)j, &l) == SYN_EDIT_NONE; j += d)
-            ;
-        if (j < 0 || j >= (int32_t)SYN_SLOT_COLS)
-            break;
-        c = j;
-    }
-    ui.sl_c = (uint8_t)c;
-    sl_fix(tr);
-    view_mark_head();
-    sl_say(tr);
-}
 static int sl_same(const char *a, const char *b)
 {
     while (*a && *a == *b)
         a++, b++;
     return *a == *b;
 }
-static void sl_cycle(uint32_t tr)                   /* EDIT ENV LFO again: the next group of pages (ALLOY's EDIT: SLOTS is the first), round; never HOME (the HOME button is) */
-{
-    const uint32_t pg = ui.sec - S_EDIT, n = ge_pages(tr, pg), p = ed_page(tr, pg);
-    const char *cur = ge_page_name(tr, pg, p);
-    uint32_t q = p + 1u;
-    if (sl_on(tr)) {
-        ui.sl_on = 0;
-        ui.epg[0] = 0;
-    } else {
-        while (q < n && sl_same(ge_page_name(tr, pg, q), cur))
-            q++;
-        if (q < n) {
-            ui.epg[pg] = (uint8_t)q;
-        } else if (pg == SYN_EP_SOUND && sl_alloy(tr)) {
-            ui.sl_on = 1;
-        } else {
-            ui.epg[pg] = 0;
-        }
-    }
-    ui.gd_t[pg] = 0;
-    ui.redraw = 1;
-    view_mark_head();
-    app_say(ui.sl_on ? "SLOTS" : ge_page_name(tr, pg, ed_page(tr, pg)), "");
-}
-/* ALLOY's other pages (MOD TO, PART, RANDOM on EDIT; ENV, LFO) drawn and moved as the SLOTS grid: the rows of the page group (EDIT: the group EDIT is on; ENV LFO: all) four at a time, SELECT the
- * row lit (round, the window moving only at its edge), K1 the setting along the row, K2 its value, K3 K4 nothing */
-static int gd_on(uint32_t tr) { return ED_SEC(ui.sec) && !sl_on(tr); }   /* (every engine's EDIT ENV LFO pages; ALLOY's SLOTS has its own) */
 static void gd_range(uint32_t tr, uint32_t pg, uint32_t *r0, uint32_t *r1)
 {
     const uint32_t n = ge_pages(tr, pg), p = ed_page(tr, pg);
@@ -1438,138 +1348,6 @@ static uint32_t gr_win(uint32_t pg, uint32_t cur, uint32_t n)   /* the rail's fi
         *t = (uint8_t)(n <= 4u ? 0u : n - 4u);
     return *t;
 }
-static void gr_select(uint32_t tr, int32_t e)         /* SELECT: the next / last page group, round */
-{
-    const uint32_t pg = ui.sec - S_EDIT;
-    uint16_t f[GR_MAX];
-    const uint32_t n = gr_scan(tr, pg, f);
-    int32_t g;
-    if (!n)
-        return;
-    g = (int32_t)gr_cur(tr, f, n, ed_page(tr, pg));
-    g = (((g + e) % (int32_t)n) + (int32_t)n) % (int32_t)n;
-    if (f[g] == GR_SLOTS) {
-        ui.sl_on = 1;
-    } else {
-        if (pg == SYN_EP_SOUND)
-            ui.sl_on = 0;
-        ui.epg[pg] = (uint8_t)f[g];
-    }
-    ui.gd_t[pg] = 0;
-    ui.redraw = 1;
-    view_mark_head();
-    app_say(gr_name(tr, pg, f[g]), "");
-}
-static void gd_fix(uint32_t tr)                       /* the lit setting inside the row, the lit row inside the window */
-{
-    const uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg), n = ge_cols(tr, pg, p);
-    uint32_t r0, r1, idx;
-    gd_range(tr, pg, &r0, &r1);
-    idx = p - r0;
-    if (n && ui.gd_c >= n)
-        ui.gd_c = (uint8_t)(n - 1u);
-    if (ui.gd_t[pg] > idx)
-        ui.gd_t[pg] = (uint8_t)idx;
-    if (idx > (uint32_t)ui.gd_t[pg] + 3u)
-        ui.gd_t[pg] = (uint8_t)(idx - 3u);
-    if (r1 - r0 <= 4u)
-        ui.gd_t[pg] = 0;
-}
-static void gd_say(uint32_t tr)
-{
-    const uint32_t pg = ui.sec - S_EDIT, p = ed_page(tr, pg);
-    const char *l = 0;
-    const uint32_t ix = ge_col(tr, pg, p, ui.gd_c, &l);
-    char t[16];
-    if (ix == SYN_EDIT_NONE) {
-        app_say(ge_page_name(tr, pg, p), "");
-        return;
-    }
-    ge_text(tr, ix, t);
-    app_say(l ? l : "", t);
-}
-static void gd_select(uint32_t tr, int32_t e)
-{
-    const uint32_t pg = ui.sec - S_EDIT;
-    uint32_t r0, r1;
-    int32_t n, idx;
-    gd_range(tr, pg, &r0, &r1);
-    n = (int32_t)(r1 - r0);
-    idx = (int32_t)(ed_page(tr, pg) - r0);
-    if (n)
-        ui.epg[pg] = (uint8_t)(r0 + (uint32_t)((((idx + e) % n) + n) % n));
-    gd_fix(tr);
-    view_mark_head();
-    gd_say(tr);
-}
-static void gd_scroll(uint32_t tr, int32_t e)
-{
-    const uint32_t pg = ui.sec - S_EDIT, n = ge_cols(tr, pg, ed_page(tr, pg));
-    ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, n ? (int32_t)n - 1 : 0);
-    view_mark_head();
-    gd_say(tr);
-}
-static void ed_knob(uint32_t tr, uint32_t i, int32_t e)
-{
-    static uint32_t last_at[4];
-    uint32_t pg = ui.sec - S_EDIT, ix, now = plat_ms(), p = ed_page(tr, pg);
-    const char *l = 0;
-    char t[16];
-    int fast = now - last_at[i & 3u] < 40u, r;
-    last_at[i & 3u] = now;
-    if (sl_on(tr)) {                                  /* the SLOTS grid: K1 the slot, K2 the setting, K3 its value, K4 nothing */
-        if (i == 0u) {
-            sl_select(tr, e);
-        } else if (i == 1u) {
-            sl_scroll(tr, e);
-        } else if (i == 2u) {
-            const uint32_t vb = synth_edit_voices(tr);
-            ix = synth_edit_slotcell(tr, ui.sl_r, ui.sl_c, &l);
-            if (ix != SYN_EDIT_NONE) {
-                if (ge_turn(tr, ix, e, fast) < 0) {
-                    app_say("EDITS FULL", "HOLD HOME TO RESET");
-                    return;
-                }
-                sl_fix(tr);
-                if (synth_edit_voices(tr) != vb)         /* (the voices follow the patch: say so) */
-                    ed_voices_say(tr);
-                else
-                    sl_say(tr);
-            }
-        }
-        return;
-    }
-    if (gd_on(tr)) {                                  /* every other page as a grid: K1 the row, K2 the setting along it, K3 its value, K4 nothing */
-        if (i == 0u) {
-            gd_select(tr, e);
-            return;
-        }
-        if (i == 1u) {
-            gd_scroll(tr, e);
-            return;
-        }
-        if (i != 2u)
-            return;
-        gd_fix(tr);
-        ix = ge_col(tr, pg, p, ui.gd_c, &l);
-    } else {
-        return;
-    }
-    if (ix == SYN_EDIT_NONE)
-        return;
-    const uint32_t vb = synth_edit_voices(tr);
-    r = ge_turn(tr, ix, e, fast);
-    if (r < 0) {
-        app_say("EDITS FULL", "HOLD HOME TO RESET");
-        return;
-    }
-    if (synth_edit_voices(tr) != vb) {                /* (ALLOY: the voices follow the patch) */
-        ed_voices_say(tr);
-        return;
-    }
-    ge_text(tr, ix, t);
-    app_say(l ? l : "", t);
-}
 
 /* the HOME layer (HOME held): resets. K1..K4 and the page: on EDIT ENV LFO the lit row's settings (the page's) back to
  * the preset's; on CRYSTAL the knobs to 0. ALL: the track's edits and its four knobs */
@@ -1583,11 +1361,12 @@ static void sound_again(uint32_t tr)                /* the preset again under th
     track_sound(tr);
     ctl_apply_all();
 }
+static int st_on(void);
+static void st_reset(uint32_t tr, int32_t kk);
 static void home_key(uint32_t k)
 {
-    uint32_t tr = set.sel, i, r, n = 0, pg, ix;
+    uint32_t tr = set.sel, i;
     int32_t kk = k == H_K1 ? 0 : k == H_K2 ? 1 : k == H_K3 ? 2 : k == H_K4 ? 3 : -1;
-    const char *l = 0;
     if (k == H_PMC || k == H_PMK) {                   /* the play mode, from anywhere (HOME held) */
         set.playmode = (uint8_t)(k == H_PMK ? PM_KEYS : PM_CHORD);
         set_dirty = 1;
@@ -1605,40 +1384,8 @@ static void home_key(uint32_t k)
         app_say("RESET ALL", ROLE_NAME[ROLE(tr)]);
     } else if (kk < 0 && k != H_PAGE) {
         return;
-    } else if (sl_on(tr)) {                           /* ALLOY's SLOTS grid: K3 the lit setting, PAGE the lit slot's */
-        const char *li = 0;
-        if (kk != 2 && k != H_PAGE) {
-            app_say(kk < 2 ? "K1 K2 SCROLL" : "K4 NOTHING", "K3 RESETS");
-            return;
-        }
-        for (r = 0; r < SYN_SLOT_COLS; r++) {
-            ix = synth_edit_slotcell(tr, ui.sl_r, r, &li);
-            if ((k == H_PAGE || r == ui.sl_c) && ix != SYN_EDIT_NONE && ge_touched(tr, ix)) {
-                ge_forget(tr, ix);
-                n++;
-            }
-        }
-        if (n)
-            sound_again(tr);
-        app_say(k == H_PAGE ? "RESET SLOT" : "RESET K3", n ? "AS THE PRESET" : "NOT EDITED");
-    } else if (gd_on(tr)) {                           /* every other page as a grid: K3 the lit setting, PAGE the lit row's */
-        const uint32_t gp = ui.sec - S_EDIT, gc = ge_cols(tr, gp, ed_page(tr, gp));
-        const char *li = 0;
-        if (kk != 2 && k != H_PAGE) {
-            app_say(kk < 2 ? "K1 K2 SCROLL" : "K4 NOTHING", "K3 RESETS");
-            return;
-        }
-        gd_fix(tr);
-        for (r = 0; r < gc; r++) {
-            ix = ge_col(tr, gp, ed_page(tr, gp), r, &li);
-            if ((k == H_PAGE || r == ui.gd_c) && ix != SYN_EDIT_NONE && ge_touched(tr, ix)) {
-                ge_forget(tr, ix);
-                n++;
-            }
-        }
-        if (n)
-            sound_again(tr);
-        app_say(k == H_PAGE ? "RESET ROW" : "RESET K3", n ? "AS THE PRESET" : "NOT EDITED");
+    } else if (ED_SEC(ui.sec)) {
+        st_reset(tr, kk);
     } else if (ui.sec == S_HOME && ui.page[S_HOME] == P_CRYSTAL) {
         for (i = 0; i < CR_NCTL; i++)                 /* (K2..K4: ctl[0..2]) */
             if (kk < 0 || i + 1u == (uint32_t)kk)
@@ -1752,14 +1499,6 @@ static void arp_knob(uint32_t tr, uint32_t pg, uint32_t k, int32_t e)
     app_say(ARP_KNOB_N[pg % NAROW][k & 3u], w);
 }
 
-static void arp_say(uint32_t tr)                  /* the lit setting: its label and word */
-{
-    char w[24];
-    int32_t bar;
-    arp_text(tr, ui.arow, ui.gd_c, w, &bar);
-    app_say(ARP_KNOB_N[ui.arow % NAROW][ui.gd_c & 3u], w);
-}
-
 /* GLO (the user, 2026-11-29: one page, was GLO SPACE MENU): rows of four as EDIT's, SELECT the row lit, K1..K4 its
  * four. TIME; SPACE; KEYS (the keys' velocity as played or fixed, its curve, the fixed level; LEDS, Yehnah's MENU >
  * LEDS); CPU (the audio's CPU now, the worst half, the dropouts, the voices cut: any knob resets them) */
@@ -1837,7 +1576,7 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
             set_dirty = 1;
             break;
         }
-        if (k == 3u) {                            /* PRESS BEND: the octave keys by pressure (not saved) */
+        if (k == 3u) {                            /* PRESS BEND: the octave keys by pressure (not saved; on at power-on) */
             ui.pbend = (uint8_t)(e > 0);
             break;
         }
@@ -1873,30 +1612,289 @@ static void glo_turn(uint32_t row, uint32_t k, int32_t e)   /* K1..K4 on GLO's l
     glo_cell(row, k, t, &(int32_t){0});
     app_say(GLO_N[row][k], t);
 }
-/* GLO as the EDIT grid: K1 the row (round; the window of four moves at its edge), K2 the setting along the row, K3 its value, K4 nothing */
-static uint32_t glo_n(uint32_t row) { return 4u; }   /* (all rows have four) */
-static void glo_fix(void)
+
+/* THE STRIP (the user's new menu, 2026-12-22; after ASSIST's): EDIT ENV LFO, GLO, ARP. A section has PAGES (its button again:
+ * the next, round); a page is one row of settings; SELECT scrolls it, K1..K4 are the four lit ones. EDIT ENV LFO's pages are the
+ * page groups, ALLOY's EDIT a page for each slot first (to the last used one, and one free). GLO and ARP are one row each, the
+ * whole section's: their button jumps to the next page's four. */
+static struct { uint32_t n, key; } st_it;   /* EDIT ENV LFO's page now: how many settings (no list is kept: SRAM; st_walk finds one) */
+#define ST_PAGES 16u   /* (the pages whose scroll is remembered; more would share) */
+static int st_on(void) { return ED_SEC(ui.sec) || ui.sec == S_GLO || ui.sec == S_ARP; }
+static uint32_t st_sx(void) { return ED_SEC(ui.sec) ? (uint32_t)(ui.sec - S_EDIT) : ui.sec == S_GLO ? SYN_NEP : SYN_NEP + 1u; }
+static uint32_t ed_nslots(uint32_t tr)               /* ALLOY's EDIT: the slot pages */
 {
-    if (ui.gd_c >= glo_n(ui.grow))
-        ui.gd_c = (uint8_t)(glo_n(ui.grow) - 1u);
-    if (ui.grow < ui.gl_t)
-        ui.gl_t = ui.grow;
-    if (ui.grow > ui.gl_t + 3u)
-        ui.gl_t = (uint8_t)(ui.grow - 3u);
+    uint32_t s, n = 1;
+    const char *l;
+    if (ui.sec != S_EDIT || !sl_alloy(tr))
+        return 0;
+    for (s = 0; s < 8u; s++) {
+        const uint32_t ix = synth_edit_slotcell(tr, s, 0, &l);
+        if (ix != SYN_EDIT_NONE && synth_edit_value(tr, ix))
+            n = s + 2u;
+    }
+    if (ui.sl_on && ui.sl_r + 1u > n)                /* (the slot just turned OFF stays while it is shown) */
+        n = ui.sl_r + 1u;
+    return n > 8u ? 8u : n;
 }
-static void glo_say(void)
+static uint32_t st_np(uint32_t tr)                    /* the section's pages */
 {
+    uint16_t f[GR_MAX];
+    uint32_t ng, ns;
+    if (ui.sec == S_GLO)
+        return NGROW;
+    if (ui.sec == S_ARP)
+        return NAROW;
+    ng = gr_scan(tr, ui.sec - S_EDIT, f);
+    ns = ed_nslots(tr);
+    return ns + ng - (ns ? 1u : 0u);                  /* (gr_scan's SLOTS entry is the slots' pages) */
+}
+static uint32_t st_pcur(uint32_t tr)                  /* the page on */
+{
+    uint16_t f[GR_MAX];
+    uint32_t ng, ns;
+    if (ui.sec == S_GLO)
+        return (ui.gl_c0 + 1u) / 4u;
+    if (ui.sec == S_ARP)
+        return (ui.arp_c0 + 1u) / 4u;
+    ns = ed_nslots(tr);
+    if (sl_on(tr))
+        return ui.sl_r;
+    ng = gr_scan(tr, ui.sec - S_EDIT, f);
+    return ns + gr_cur(tr, f, ng, ed_page(tr, ui.sec - S_EDIT)) - (ns ? 1u : 0u);
+}
+static void st_pname(uint32_t tr, uint32_t k, char *t)
+{
+    uint16_t f[GR_MAX];
+    uint32_t ns;
+    t[0] = 0;
+    if (ui.sec == S_GLO) {
+        text_cat(t, GROW_N[k % NGROW]);
+    } else if (ui.sec == S_ARP) {
+        text_cat(t, AROW_N[k % NAROW]);
+    } else if (k < (ns = ed_nslots(tr))) {            /* a slot: its number and module */
+        const char *l;
+        char m[16];
+        const uint32_t ix = synth_edit_slotcell(tr, k, 0, &l);
+        t[0] = (char)('1' + k);
+        t[1] = ' ';
+        t[2] = 0;
+        if (ix != SYN_EDIT_NONE) {
+            ge_text(tr, ix, m);
+            text_cat(t, m);
+        }
+    } else {
+        gr_scan(tr, ui.sec - S_EDIT, f);
+        text_cat(t, gr_name(tr, ui.sec - S_EDIT, f[k - ns + (ns ? 1u : 0u)]));
+    }
+}
+/* EDIT ENV LFO: the page's settings in order. Setting `want`: its index, label and column (a slot's; else 0xFF) given, `want`
+ * returned; past the last (0xFFFFFFFF: to count them) the number there are, ix SYN_EDIT_NONE */
+static uint32_t st_walk(uint32_t tr, uint32_t want, uint32_t *ix, const char **l, uint32_t *col)
+{
+    const uint32_t pg = ui.sec - S_EDIT;
+    uint32_t c, n = 0;
+    *ix = SYN_EDIT_NONE;
+    *l = 0;
+    *col = 0xFFu;
+    if (sl_on(tr)) {
+        for (c = 0; c < SYN_SLOT_COLS; c++) {
+            const char *sl = 0;
+            const uint32_t x = synth_edit_slotcell(tr, ui.sl_r, c, &sl);
+            if (x == SYN_EDIT_NONE)
+                continue;
+            if (n == want) {
+                *ix = x, *l = sl, *col = c;
+                return n;
+            }
+            n++;
+        }
+    } else {
+        uint32_t r0, r1, p;
+        gd_range(tr, pg, &r0, &r1);
+        for (p = r0; p < r1; p++) {
+            const uint32_t cn = ge_cols(tr, pg, p) > 16u ? 16u : ge_cols(tr, pg, p);
+            uint16_t x[16];
+            const char *ls[16];
+            ge_cols_at(tr, pg, p, 0, cn, x, ls);
+            for (c = 0; c < cn; c++) {
+                if (x[c] == SYN_EDIT_NONE)
+                    continue;
+                if (n == want) {
+                    *ix = x[c], *l = ls[c];
+                    return n;
+                }
+                n++;
+            }
+        }
+    }
+    return n;
+}
+static void st_build(uint32_t tr)                     /* EDIT ENV LFO: the count (kept until something moves) */
+{
+    uint32_t pg, key, ix, col;
+    const char *l;
+    if (!ED_SEC(ui.sec))
+        return;
+    pg = ui.sec - S_EDIT;
+    key = (tr * 0x9E3779B1u ^ pg << 8 ^ (uint32_t)ed_page(tr, pg) << 12 ^ (uint32_t)set.inst[tr] << 20 ^ (uint32_t)set.preset[tr] << 26) * 0x01000193u;
+    key = ((key ^ synth_edit_sig()) * 0x01000193u ^ (uint32_t)sl_on(tr) << 1 ^ (uint32_t)ui.sl_r << 2 ^ (uint32_t)ROLE(tr) << 5) | 1u;   /* (bit 0: never 0) */
+    if (key == st_it.key)
+        return;
+    st_it.key = key;
+    st_it.n = st_walk(tr, 0xFFFFFFFFu, &ix, &l, &col);
+}
+static uint32_t st_n(uint32_t tr)
+{
+    if (ui.sec == S_GLO)
+        return NGROW * 4u;
+    if (ui.sec == S_ARP)
+        return NAROW * 4u;
+    st_build(tr);
+    return st_it.n;
+}
+static uint8_t *st_at(uint32_t tr)                    /* where the page's first lit setting is kept */
+{
+    if (ui.sec == S_GLO)
+        return &ui.gl_c0;
+    if (ui.sec == S_ARP)
+        return &ui.arp_c0;
+    return &ui.ecol[ui.sec - S_EDIT][st_pcur(tr) % ST_PAGES];
+}
+static uint32_t st_c0(uint32_t tr)                    /* the first lit setting */
+{
+    const uint32_t n = st_n(tr), top = n > 4u ? n - 4u : 0u;
+    uint8_t *c = st_at(tr);
+    if (*c > top)
+        *c = (uint8_t)top;
+    return *c;
+}
+static void st_pgo(uint32_t tr, uint32_t k)           /* page k */
+{
+    uint16_t f[GR_MAX];
     char t[24];
-    glo_cell(ui.grow, ui.gd_c, t, &(int32_t){0});
-    app_say(GLO_N[ui.grow][ui.gd_c], t);
-}
-static void glo_select(int32_t e)                 /* SELECT: the row lit, round */
-{
-    ui.grow = (uint8_t)((((int32_t)ui.grow + e) % NGROW + NGROW) % NGROW);
-    glo_fix();
+    uint32_t ns;
+    if (ui.sec == S_GLO) {
+        ui.gl_c0 = (uint8_t)(k * 4u);
+    } else if (ui.sec == S_ARP) {
+        ui.arp_c0 = (uint8_t)(k * 4u);
+    } else {
+        const uint32_t pg = ui.sec - S_EDIT;
+        ns = ed_nslots(tr);
+        if (k < ns) {
+            ui.sl_on = 1;
+            ui.sl_r = (uint8_t)k;
+        } else {
+            if (pg == SYN_EP_SOUND)
+                ui.sl_on = 0;
+            gr_scan(tr, pg, f);
+            ui.epg[pg] = (uint8_t)f[k - ns + (ns ? 1u : 0u)];
+        }
+    }
+    ui.redraw = 1;
     view_mark_head();
-    glo_say();
+    st_pname(tr, k, t);
+    app_say(t, "");
 }
+static void st_next(uint32_t tr)                      /* the section's button again: the next page, round */
+{
+    const uint32_t n = st_np(tr);
+    if (n)
+        st_pgo(tr, (st_pcur(tr) + 1u) % n);
+}
+static void st_select(uint32_t tr, int32_t e)         /* SELECT: along the row, stopping at the ends (turned fast: three a detent) */
+{
+    static uint32_t last_at;
+    const uint32_t now = plat_ms(), n = st_n(tr);
+    const int32_t top = n > 4u ? (int32_t)n - 4 : 0, v = clamp((int32_t)st_c0(tr) + (now - last_at < 70u ? e * 3 : e), 0, top);
+    char t[24], w[24], a[8];
+    last_at = now;
+    *st_at(tr) = (uint8_t)v;
+    if (ED_SEC(ui.sec))                               /* (ed_place: the page is as it was) */
+        st_build(tr);
+    w[0] = 0;
+    int_text(v + 1, w);
+    text_cat(w, "-");
+    int_text(v + 4 < (int32_t)n ? v + 4 : (int32_t)n, a);
+    text_cat(w, a);
+    st_pname(tr, st_pcur(tr), t);
+    app_say(t, w);
+}
+/* setting i: its label, its word, a 0..127 bar (-1 none); EDIT ENV LFO's the setting's index, else SYN_EDIT_NONE */
+static uint32_t st_item(uint32_t tr, uint32_t i, const char **l, char *w, int32_t *bar)
+{
+    w[0] = 0;
+    *bar = -1;
+    if (ui.sec == S_GLO) {
+        *l = GLO_N[i / 4u % NGROW][i & 3u];
+        glo_cell(i / 4u % NGROW, i & 3u, w, bar);
+        return SYN_EDIT_NONE;
+    }
+    if (ui.sec == S_ARP) {
+        *l = ARP_KNOB_N[i / 4u % NAROW][i & 3u];
+        arp_text(tr, i / 4u % NAROW, i & 3u, w, bar);
+        return SYN_EDIT_NONE;
+    }
+    {
+        uint32_t ix, col;
+        st_walk(tr, i, &ix, l, &col);
+        if (ix != SYN_EDIT_NONE)
+            ge_text(tr, ix, w);
+        return ix;
+    }
+}
+static void st_knob(uint32_t tr, uint32_t k, int32_t e)   /* K1..K4: the four lit settings */
+{
+    static uint32_t last_at[4];
+    const uint32_t now = plat_ms(), n = st_n(tr), i = st_c0(tr) + k;
+    const int fast = now - last_at[k & 3u] < 40u;
+    uint32_t vb, ix, col;
+    const char *l;
+    char t[24];
+    last_at[k & 3u] = now;
+    if (i >= n)
+        return;
+    if (ui.sec == S_GLO) {
+        glo_turn(i / 4u, i & 3u, e);
+        return;
+    }
+    if (ui.sec == S_ARP) {
+        arp_knob(tr, i / 4u, i & 3u, e);
+        return;
+    }
+    st_walk(tr, i, &ix, &l, &col);
+    vb = synth_edit_voices(tr);
+    if (ge_turn(tr, ix, e, fast) < 0) {
+        app_say("EDITS FULL", "HOLD HOME TO RESET");
+        return;
+    }
+    if (synth_edit_voices(tr) != vb) {                /* (ALLOY: the voices follow the patch) */
+        ed_voices_say(tr);
+        return;
+    }
+    ge_text(tr, ix, t);
+    app_say(l ? l : "", t);
+}
+static void st_reset(uint32_t tr, int32_t kk)         /* HOME held, EDIT ENV LFO: K1..K4 the card's setting, PAGE (kk -1) the page's */
+{
+    const uint32_t n = st_n(tr), c0 = st_c0(tr);
+    uint32_t i, m = 0, done = 0, ix, col;
+    const char *l;
+    uint16_t was[48];                                     /* (the page as it was: a reset TYPE changes what follows it) */
+    for (i = 0; i < n && m < 48u; i++)
+        if (kk < 0 || i == c0 + (uint32_t)kk) {
+            st_walk(tr, i, &ix, &l, &col);
+            was[m++] = (uint16_t)ix;
+        }
+    for (i = 0; i < m; i++)
+        if (was[i] != SYN_EDIT_NONE && ge_touched(tr, was[i])) {
+            ge_forget(tr, was[i]);
+            done++;
+        }
+    if (done)
+        sound_again(tr);
+    app_say(kk < 0 ? "RESET PAGE" : "RESET", done ? "AS THE PRESET" : "NOT EDITED");
+}
+
 
 /* ------------------------------------------------------------------- the SAVE pages (song/song.c) --- */
 static const char *const SA3_N[NSA3] = {"-", "LOAD", "CLEAR", "ERASE"};
@@ -2222,22 +2220,12 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
     uint32_t tr = set.sel;
     if (fx_held()) {
         fx_knob(tr, i, e);
-    } else if (ED_SEC(ui.sec)) {
-        ed_knob(tr, i, e);
+    } else if (st_on()) {
+        st_knob(tr, i, e);
     } else if (ui.sec == S_SEQ) {
         sp_knob(tr, ui.page[S_SEQ], i, e);
     } else if (ui.sec == S_SONG) {
         song_knob(ui.page[S_SONG], i, e);
-    } else if (ui.sec == S_ARP) {                     /* ARP as the grid (as EDIT): K1 the row, K2 along it, K3 the value */
-        if (i == 0u) {
-            ui.arow = (uint8_t)((((int32_t)ui.arow + e) % (int32_t)NAROW + (int32_t)NAROW) % (int32_t)NAROW);
-            arp_say(tr);
-        } else if (i == 1u) {
-            ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, 3);
-            arp_say(tr);
-        } else if (i == 2u) {
-            arp_knob(tr, ui.arow, ui.gd_c, e);
-        }
     } else if (ui.sec == S_SCL && ui.page[S_SCL] >= 1u) {   /* CHORD: K1 the notes the bend keys bend, K2 their range, K3 the glide, K4 its time */
         if (i == 0u) {
             ui.bsel = (uint8_t)clamp((int32_t)ui.bsel + e, 0, 8);
@@ -2265,16 +2253,6 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
             kmode_step(tr, e);
         else
             base_step(tr, e);
-    } else if (ui.sec == S_GLO) {
-        if (i == 0u) {
-            glo_select(e);
-        } else if (i == 1u) {
-            ui.gd_c = (uint8_t)clamp((int32_t)ui.gd_c + e, 0, (int32_t)glo_n(ui.grow) - 1);
-            glo_say();
-        } else if (i == 2u) {
-            glo_fix();
-            glo_turn(ui.grow, ui.gd_c, e);
-        }
     } else if (ui.page[S_HOME] == P_PRESETS) {
         pr_knob(tr, i, e);
     } else if (ui.page[S_HOME] == P_TRACKS) {         /* TRACKS (Yehnah's): ROLE, MUTE, LENGTH, the tempo */
@@ -2321,15 +2299,23 @@ static void knob(uint32_t i, int32_t e)           /* K1..K4 on the page shown */
     }
 }
 
-static void section_go(uint32_t s)                /* a section's button: its page; again, HOME's */
+static void section_go(uint32_t s)                /* a section's button: its page; again, its next one, round */
 {
-    if (ui.sec == s && (s == S_GLO || s == S_ARP))
-        return;                                       /* (one page each: the button again does nothing, the HOME button leaves) */
-    if (ui.sec == s && s != S_HOME)
-        s = S_HOME;
+    if (ui.sec == s && st_on()) {
+        st_next(set.sel);
+        return;
+    }
+    if (ui.sec == s)
+        ui.page[s] = (uint8_t)((ui.page[s] + 1u) % SEC_NP[s]);
     ui.sec = (uint8_t)s;
     ui.redraw = 1;
-    app_say(PAGE_N[s][ui.page[s]], "");
+    if (st_on()) {
+        char t[24];
+        st_pname(set.sel, st_pcur(set.sel), t);
+        app_say(t, "");
+    } else {
+        app_say(PAGE_N[s][ui.page[s]], "");
+    }
 }
 
 static void lights(void);
@@ -2393,23 +2379,12 @@ static void input(void)
             section_go(S_GLO);
         else if (k == B_FX)
             ui.redraw = 1;                            /* (held: K3 K4 the effects, the cards show them; a tap nothing) */
-        else if (k == B_EDIT) {
-            if (ui.sec == S_EDIT)
-                sl_cycle(set.sel);                    /* (EDIT again is the next page group, not HOME) */
-            else
-                section_go(S_EDIT);
-        }
-        else if (k == B_ENV) {
-            if (ui.sec == S_ENV)
-                sl_cycle(set.sel);
-            else
-                section_go(S_ENV);
-        } else if (k == B_LFO) {
-            if (ui.sec == S_LFO)
-                sl_cycle(set.sel);
-            else
-                section_go(S_LFO);
-        }
+        else if (k == B_EDIT)
+            section_go(S_EDIT);
+        else if (k == B_ENV)
+            section_go(S_ENV);
+        else if (k == B_LFO)
+            section_go(S_LFO);
         else if (k == B_SEQ)
             sq_ui.t = now ? now : 1u;                 /* a tap on release (its pages); held, the clears */
         else if (k == B_PLAY) {
@@ -2446,7 +2421,7 @@ static void input(void)
         } else if (k == B_ARP) {
             section_go(S_ARP);
         } else if (k == B_SAVE) {
-            section_go(S_SONG);
+            ui.save_t = now ? now : 1u;           /* a tap on release (its pages); held, the sound kept */
         }
     }
     if ((ui.btn & ~btn) >> B_FX & 1u)                  /* FX let go: the cards back to the page's own */
@@ -2476,6 +2451,19 @@ static void input(void)
             ui.hlayer = 0;
             ui.redraw = 1;
         }
+    }
+    if (ui.save_t && now - ui.save_t >= HOLD_MS) {    /* SAVE held: the track's sound into a new user preset (a roll kept) */
+        ui.save_t = 0;
+        if (!ui.ask && !ui.layer && !ui.hlayer) {
+            pr_flush(1);
+            pr_save_new(set.sel);
+            ui.redraw = 1;
+        }
+    }
+    if (ui.save_t && !(btn >> B_SAVE & 1u)) {         /* SAVE let go: a tap its pages */
+        if (!ui.ask)
+            section_go(S_SONG);
+        ui.save_t = 0;
     }
     if (sq_ui.t && !(btn >> B_SEQ & 1u)) {            /* SEQ let go: a tap its pages; after the layer nothing */
         if (!sq_ui.layer && !ui.ask)
@@ -2517,14 +2505,11 @@ static void input(void)
             app_say("PRESET", synth_preset_name(INST(tr)->engine, set.preset[tr]));
         } else if (k == EN_ALGO) {                    /* the track, round */
             track_select((uint32_t)((((int32_t)set.sel + e) % NT + NT) % NT));
-        } else if (k == EN_SELECT && ED_SEC(ui.sec)) {   /* EDIT ENV LFO: the page group, round (the rail) */
-            gr_select(set.sel, e);
-        } else if (k == EN_SELECT) {                  /* the section's pages, round */
-            int32_t np = SEC_NP[ui.sec];
-            if (np > 1) {
-                ui.page[ui.sec] = (uint8_t)((((int32_t)ui.page[ui.sec] + e) % np + np) % np);
-                app_say(PAGE_N[ui.sec][ui.page[ui.sec]], "");
-            }
+        } else if (k == EN_SELECT) {                  /* along the page's settings */
+            if (!ui.ask && !ui.layer && st_on())
+                st_select(set.sel, e);
+            else if (!ui.ask && !ui.layer && ui.sec == S_HOME && ui.page[S_HOME] == P_ASSIST)
+                as_select(e);
         } else if (!ui.ask) {
             knob(k - EN_K1, e);
         }
@@ -2813,6 +2798,8 @@ void app_ui_init(void)
 {
     ui.brng = 2;                                      /* (the bend keys: an octave; the glide 0.3 s, off) */
     ui.gtime = 1;
+    ui.pbend = 1;                                     /* (PRESS BEND on) */
+    ui.sl_on = 1;                                     /* (ALLOY's EDIT opens on its first slot) */
     static uint8_t booted;
     touch_on(1);                                      /* velocity and pressure: the keys' readings on */
     seq_undo_forget();                                /* (a restore or a resource transfer may have used UNDO's buffer) */
@@ -3213,53 +3200,39 @@ int app_expect(const char *what, int *got)
         const uint32_t ix = synth_edit_slotcell(0, app_epg[1], app_epg[2], &l);
         *got = what[5] == 'x' ? (ix == SYN_EDIT_NONE ? -1 : (int)ix) : what[5] == 'a' ? (l ? l[0] : -1) : (int)synth_edit_slotinfo(0, app_epg[1]);
     }
-    else if (!strcmp(what, "gdon"))                   /* ALLOY's other pages as a grid: on, the lit setting, the first row on screen */
-        *got = ED_SEC(ui.sec) && gd_on(set.sel);
-    else if (!strcmp(what, "gdc"))
-        *got = ui.gd_c;
-    else if (!strcmp(what, "grn") || !strcmp(what, "grcur") || !strcmp(what, "grt")) {   /* the rail: the groups, the one on, the first name on screen */
-        const uint32_t g_pg = ED_SEC(ui.sec) ? ui.sec - S_EDIT : 0;
-        uint16_t gf[GR_MAX];
-        const uint32_t gn = gr_scan(set.sel, g_pg, gf);
-        *got = what[2] == 'n' ? (int)gn : what[2] == 'c' ? (int)gr_cur(set.sel, gf, gn, ed_page(set.sel, g_pg)) : (int)ui.gr_t[g_pg];
-    }
-    else if (!strcmp(what, "gdt"))
-        *got = ui.gd_t[ED_SEC(ui.sec) ? ui.sec - S_EDIT : 0];
+    else if (!strcmp(what, "stn"))                    /* the strip: its settings, the first lit, the page on, the pages */
+        *got = st_on() ? (int)st_n(set.sel) : -1;
+    else if (!strcmp(what, "stc"))
+        *got = st_on() ? (int)st_c0(set.sel) : -1;
+    else if (!strcmp(what, "stp"))
+        *got = st_on() ? (int)st_pcur(set.sel) : -1;
+    else if (!strcmp(what, "stnp"))
+        *got = st_on() ? (int)st_np(set.sel) : -1;
     else if (!strcmp(what, "slleft"))                 /* the LEFT shown in the SLOTS head */
         *got = synth_edit_left(set.sel);
     else if (!strcmp(what, "slon"))                   /* ALLOY's SLOTS grid: shown, the slot lit, the setting lit, the first setting and slot on screen */
         *got = sl_on(set.sel);
-    else if (!strcmp(what, "slv")) {                  /* .. the lit setting's value (-999: an X) */
-        const char *l;
-        const uint32_t ix = synth_edit_slotcell(set.sel, ui.sl_r, ui.sl_c, &l);
-        *got = ix == SYN_EDIT_NONE ? -999 : (int)ge_value(set.sel, ix);
-    }
     else if (!strcmp(what, "slr"))
         *got = ui.sl_r;
-    else if (!strcmp(what, "slc"))
-        *got = ui.sl_c;
-    else if (!strcmp(what, "slf"))
-        *got = ui.sl_f;
-    else if (!strcmp(what, "slt"))
-        *got = ui.sl_t;
     else if (!strcmp(what, "edits"))                  /* the selected track's edits (EDIT ENV LFO) */
         *got = (int)synth_edit_count(set.sel);
     else if (!strcmp(what, "erow"))                   /* .. the row lit on the page shown (GLO, ARP) */
-        *got = ui.sec == S_GLO ? ui.grow : ui.sec == S_ARP ? ui.arow : -1;
+        *got = ui.sec == S_GLO ? ui.gl_c0 / 4 : ui.sec == S_ARP ? ui.arp_c0 / 4 : -1;
     else if (!strcmp(what, "epage"))                  /* EDIT ENV LFO: the page shown, its first lit column, the pages, its columns */
         *got = ED_SEC(ui.sec) ? (int)ed_page(set.sel, ui.sec - S_EDIT) : -1;
     else if (!strcmp(what, "ecol"))
-        *got = ED_SEC(ui.sec) ? (int)ed_col(set.sel, ui.sec - S_EDIT) : -1;
+        *got = ED_SEC(ui.sec) ? (int)st_c0(set.sel) : -1;
     else if (!strcmp(what, "epages"))
         *got = ED_SEC(ui.sec) ? (int)ge_pages(set.sel, ui.sec - S_EDIT) : -1;
     else if (!strcmp(what, "ecols"))
         *got = ED_SEC(ui.sec) ? (int)ge_cols(set.sel, ui.sec - S_EDIT, ed_page(set.sel, ui.sec - S_EDIT)) : -1;
     else if (!strncmp(what, "edk", 3)) {              /* edkK: the setting in cell K of the row, its value (-999: none) */
-        const char *l;
-        uint32_t pg = ui.sec - S_EDIT, k = (uint32_t)atoi(what + 3) - 1u, c = ED_SEC(ui.sec) ? ed_col(set.sel, pg) + k - ED_K0(set.sel, pg) : 0u;
-        uint32_t ix = ED_SEC(ui.sec) && k >= ED_K0(set.sel, pg) && k < 4u && c < ge_cols(set.sel, pg, ed_page(set.sel, pg)) ?
-                          ge_col(set.sel, pg, ed_page(set.sel, pg), c, &l) : SYN_EDIT_NONE;
-        *got = ix == SYN_EDIT_NONE ? -999 : (int)ge_value(set.sel, ix);
+        const uint32_t k = (uint32_t)atoi(what + 3) - 1u, i = ED_SEC(ui.sec) ? st_c0(set.sel) + k : 0u;
+        uint32_t x = SYN_EDIT_NONE, sc;
+        const char *sl;
+        if (ED_SEC(ui.sec) && k < 4u && i < st_n(set.sel))
+            st_walk(set.sel, i, &x, &sl, &sc);
+        *got = x != SYN_EDIT_NONE ? (int)ge_value(set.sel, x) : -999;
     } else if (!strcmp(what, "sgsect"))               /* PROJECT: the section K2 picked */
         *got = ui.sg_sect;
     else if (!strcmp(what, "hlayer"))

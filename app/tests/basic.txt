@@ -29,57 +29,50 @@ tap GLO
 wait 30
 expect page 20
 expect erow 0
-turn K1 2
+wait 100
+turn SELECT 8
 wait 30
 expect page 20
 expect erow 2
 expect leds 5
 expect glow_level 2
-ecur 4
-turn K3 -5
+turn K4 -5
 wait 30
 expect leds 0
 expect glow_level 0
-ecur 4
-turn K3 3
+turn K4 3
 wait 30
 expect leds 3
 expect glow_level 3
-ecur 4
-turn K3 2
+turn K4 2
 wait 30
 expect leds 5
 # KEYS: K1 the velocity FIXED (the default, 2026-11-30; a detent flips it), at K3's level (100, the default; 90 here):
 # every key at it however hard
 expect velfixed 1
-ecur 3
 turn K3 -10
 wait 30
 expect vellevel 90
 expect keyvel 90
-ecur 2
-turn K3 2
+turn K2 2
 wait 30
 expect velcurve 2
 shot glo-keys.png
-ecur 2
-turn K3 -2
+turn K2 -2
 wait 30
-ecur 3
 turn K3 10
 wait 30
-ecur 1
-turn K3 -1
+turn K1 -1
 wait 30
 expect velfixed 0
 # PLAY: K1 MODE (the user, 2026-11-29), CHORD (the default) or KEYS: every pitched track a plain keyboard, CHORDS too
 # (F3 sounds F3 alone, the chord stays); a keyboard's lights (every key the glow, the system's LED level)
-turn K1 1
+wait 100
+turn SELECT 4
 wait 30
 expect erow 3
 expect playmode 0
-ecur 1
-turn K3 1
+turn K1 1
 wait 30
 expect playmode 1
 expect kl0 1
@@ -92,23 +85,22 @@ expect kl0 3
 key 0 up
 wait 30
 shot glo-play.png
-ecur 1
-turn K3 -1
+turn K1 -1
 wait 30
 expect playmode 0
-turn K1 1
+wait 100
+turn SELECT 4
 wait 30
 expect erow 4
 shot glo-cpu.png
-turn K1 -4
+wait 100
+turn SELECT -16
 wait 30
 expect erow 0
-ecur 1
-turn K3 1
+turn K1 1
 wait 30
 expect tempo 91
-ecur 1
-turn K3 -1
+turn K1 -1
 wait 30
 tap HOME
 wait 30
@@ -192,7 +184,7 @@ expect kn3 55
 turn K3 -2
 wait 30
 expect kmode 0
-tap SEL
+tap HOME
 wait 30
 expect page 0
 # OCT+ moves the lead up an octave
@@ -245,7 +237,10 @@ expect page 0
 # REC and PLAY: CHORDS one bar long at 120 BPM (HOME's TRACKS: K4 tempo, K3 length), REC from stop counts a bar in
 turn ALGO -1
 wait 30
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 expect page 2
 turn K4 30
@@ -254,7 +249,12 @@ expect tempo 120
 turn K3 -4
 wait 30
 expect steps0 16
-turn SELECT 3
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 tap REC
 wait 50
@@ -358,7 +358,12 @@ wait 50
 expect playing 0
 # MIXER (HOME's third page; Yehnah's, SPACE for her DJ FILT, 2026-11-29): the selected track's K1 LEVEL (dB), K2 PAN
 # (4 a detent), K3 MUTE (OFF, SOLO, MUTE: a solo silences the others), K4 SPACE (its send, 2 a detent)
-turn SELECT 3
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 expect page 3
 turn K1 -3
@@ -401,7 +406,14 @@ tap OCT+
 wait 30
 expect octave 0
 # TRACKS (HOME's third, before MIXER; Yehnah's): K1 ROLE, K2 MUTE (as MIXER's K3), K3 LENGTH, K4 the tempo
-turn SELECT -1
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 expect page 2
 turn K2 2
@@ -411,7 +423,12 @@ shot tracks.png
 turn K2 -2
 wait 30
 expect mute 0
-turn SELECT 3
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 expect page 0
 shot crystal.png
@@ -422,11 +439,9 @@ tap GLO
 wait 30
 expect page 20
 shot glo.png
-ecur 2
-turn K3 4
+turn K2 4
 wait 30
 expect swing 54
-tap GLO
 wait 30
 expect page 20                                     # (GLO again does nothing: one page, HOME is the way out)
 tap HOME
@@ -589,7 +604,7 @@ wait 30
 release FX
 wait 30
 expect fx3 9
-tap SEL
+tap HOME
 wait 30
 expect page 0
 expect layers 0
@@ -623,7 +638,10 @@ wait 30
 tap PLAY
 wait 30
 expect nev2 1
-turn SELECT 2
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 30
 expect page 2
 turn K1 1
@@ -667,22 +685,22 @@ shot scale.png
 turn K4 -2
 wait 30
 expect base 0
-tap SEL
+tap HOME
 wait 30
 # GLO's SPACE row: K3 the colour
 tap GLO
 wait 30
-turn K1 -5
+wait 100
+turn SELECT 0
 wait 30
-turn K1 1
+wait 100
+turn SELECT 4
 wait 30
 expect erow 1
-ecur 3
 turn K3 1
 wait 30
 expect colour 1
 shot space.png
-ecur 3
 turn K3 -1
 wait 30
 expect colour 0
@@ -800,7 +818,14 @@ expect arp 0
 # Step 7, PRESETS (HOME's 2nd page): one list over every instrument's presets. K1 TYPE filters (LEAD's list: no kits),
 # K2 ENGINE and K3 LETTER jump and load, K4 SORT re-sorts (the sound stays), PRESET walks the list as shown
 expect page 2
-turn SELECT 4
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
+tap HOME
+wait 30
 wait 300
 expect page 1
 shot presets.png
@@ -831,7 +856,8 @@ wait 80
 turn K3 1
 wait 80
 shot presets-k3.png
-turn SELECT 1
+tap HOME
+wait 30
 wait 300
 expect page 2
 # ARP (the ARP button; again: HOME): the selected track's arp, the preset's until turned. CHORDS' TINE EP sets none:
@@ -845,17 +871,14 @@ wait 80
 expect page 30
 expect arp0 0
 expect arpon 0
-ecur 1
-turn K3 1
+turn K1 1
 wait 30
 expect arp0 1
 expect arpon 1
-ecur 2
-turn K3 -1
+turn K2 -1
 wait 30
 expect arp1 12
-ecur 4
-turn K3 1
+turn K4 1
 wait 30
 expect arp3 68
 key 0 down 100
@@ -863,30 +886,26 @@ wait 600
 shot arp.png
 key 0 up
 wait 100
-turn K1 1
+wait 100
+turn SELECT 4
 wait 80
 expect page 30
 expect erow 1
-ecur 3
 turn K3 1
 wait 30
 expect arp6 1
-ecur 4
-turn K3 1
+turn K4 1
 wait 30
 expect arp7 1
 shot arp-feel.png
-ecur 3
 turn K3 -1
-ecur 4
-turn K3 -1
+turn K4 -1
+wait 100
+turn SELECT -4
+wait 30
 turn K1 -1
 wait 30
-ecur 1
-turn K3 -1
-wait 30
 expect arpon 0
-tap ARP
 wait 80
 expect page 30                                     # (ARP again does nothing)
 tap HOME
@@ -952,7 +971,8 @@ wait 100
 expect sused 15
 expect scur 3
 # ARRANGE: K2 the section, K3 TIMES (from x4), OCT+ inserts the row after the one on: A x2, B x2; END STOP
-turn SELECT 1
+tap SAVE
+wait 30
 wait 30
 expect page 41
 turn K3 -2
@@ -965,7 +985,8 @@ expect srow0 2
 expect srow1 102
 expect send 0
 # TRIM: CHORDS (track 1) sits out row 1 (A)'s first bar
-turn SELECT 1
+tap SAVE
+wait 30
 wait 30
 expect page 42
 turn K3 1
@@ -974,7 +995,10 @@ expect scut1 0
 shot song-trim.png
 # PLAY on ARRANGE: the song from the top, the music before it kept (120 BPM here, not saved). A: the chords sit out
 # its first bar; at bar 3 B goes in (124 BPM); B's two bars played, END STOP: the transport stops, the music back
-turn SELECT -1
+tap SAVE
+wait 30
+tap SAVE
+wait 30
 wait 30
 expect page 41
 tap HOME
@@ -1004,7 +1028,10 @@ expect srow -1
 expect scur 3
 expect tempo 120
 # (the fifth section, E, is gone: four sections a project, 2026-12-15)
-turn SELECT -1
+tap SAVE
+wait 30
+tap SAVE
+wait 30
 wait 30
 expect page 40
 # the REC layer: F4 (section A) stopped: in at once; playing, G4 (B) on the next bar
@@ -1057,7 +1084,8 @@ expect schain -1
 # delete it? OCT+ yes
 tap SAVE
 wait 30
-turn SELECT 1
+tap SAVE
+wait 30
 wait 30
 expect page 41
 turn K4 10
@@ -1112,13 +1140,14 @@ expect srow1 <200
 # here); the music starts from its defaults (track 1, 90 BPM, nothing recorded, no section), the projects kept
 tap GLO
 wait 30
-turn K1 -1
+wait 100
+turn SELECT -4
 wait 30
-turn K1 2
+wait 100
+turn SELECT 8
 wait 30
 expect erow 2
-ecur 4
-turn K3 -2
+turn K4 -2
 wait 30
 expect leds 3
 tap HOME
@@ -1155,8 +1184,7 @@ expect edits 0
 expect epages 13                                   # (an FM6 part: ENV 1's CURVE page is hidden, the engine ignores it)
 expect edk1 0
 shot edit-env-before.png
-ecur 1
-turn K3 4
+turn K1 4
 wait 30
 expect edits 1
 expect edk1 4
@@ -1171,20 +1199,17 @@ tap EDIT
 wait 30
 expect page 50
 expect epages >3
-turn K1 1
+wait 100
+turn SELECT 9
 wait 30
-expect epage 0                                     # (SELECT stays in the page group: FM6's first, ALGO, is one row)
-turn K1 -1
-wait 30
-expect epage 0
+expect epage 0                                     # (SELECT scrolls the page's settings, it does not leave the page)
 tap EDIT
 wait 30
 expect page 50                                     # (EDIT again is the next group, not HOME)
 expect epage 1
 wait 30
 epage 0 0
-ecur 1
-turn K3 3
+turn K1 3
 wait 30
 expect edits 2
 shot edit-sound.png
@@ -1192,7 +1217,8 @@ tap LFO
 wait 30
 expect page 70
 expect epages 42
-turn K1 2
+wait 100
+turn SELECT 2
 wait 30
 shot edit-lfo.png
 # HOME held over ENV: G3 resets K2 (ATTACK) to the preset's; let go: still ENV
@@ -1202,10 +1228,9 @@ press HOME
 wait 500
 expect hlayer 1
 shot edit-home-layer.png
-ecur 1
-key 4 down
+key 0 down
 wait 30
-key 4 up
+key 0 up
 release HOME
 wait 30
 expect hlayer 0
@@ -1215,7 +1240,10 @@ expect edk1 0
 # saved with the section (B, the one in), RESET ALL (HOME held, D4), B again: the edit back
 tap SAVE
 wait 30
-turn SELECT -1
+tap SAVE
+wait 30
+tap SAVE
+wait 30
 wait 30
 expect page 40
 turn K2 2
@@ -1256,19 +1284,16 @@ wait 30
 expect epages 21
 expect edk1 0
 expect edk4 98
-ecur 4
-turn K3 -10
+turn K4 -10
 wait 30
 expect edk4 88
 expect edits 2
 epage 0 2 0
-ecur 1
-turn K3 1
+turn K1 1
 wait 30
 expect edk1 1
 expect edits 2
-ecur 1
-turn K3 -1
+turn K1 -1
 wait 30
 epage 0 2 1
 turn PRESET 1
@@ -1281,16 +1306,14 @@ expect edk4 88
 shot edit-fm6op.png
 press HOME
 wait 500
-ecur 4
-key 4 down
+key 6 down
 wait 30
-key 4 up
+key 6 up
 release HOME
 wait 30
 expect edits 1
 expect edk4 98
-ecur 4
-turn K3 -10
+turn K4 -10
 wait 30
 tap SAVE
 wait 30
@@ -1358,18 +1381,15 @@ expect edk2 11
 expect edk3 85
 shot edit-kit.png
 expect edits 0
-ecur 2
-turn K3 5
+turn K2 5
 wait 30
 expect edk2 16
 expect edits 1
-ecur 1
-turn K3 1
+turn K1 1
 wait 30
 expect edk1 1
 expect edits 1
-ecur 1
-turn K3 -1
+turn K1 -1
 wait 30
 turn PRESET 1
 wait 80
@@ -1381,30 +1401,26 @@ expect edk2 16
 epage 0 3 0
 wait 30
 expect edk4 1
-ecur 4
-turn K3 1
+turn K4 1
 wait 30
 expect edk4 2
 epage 0 4 0
 wait 30
 expect edk1 0
-ecur 1
-turn K3 1
+turn K1 1
 wait 30
 expect edk1 1
 expect edits 3
-ecur 4
-turn K3 17
+turn K4 17
 wait 30
 expect edk4 17
 expect edits 4
 shot edit-kit-sound4.png
 press HOME
 wait 500
-ecur 4
-key 4 down
+key 6 down
 wait 30
-key 4 up
+key 6 up
 release HOME
 wait 30
 expect edits 3
@@ -1413,10 +1429,9 @@ epage 0 3 0
 wait 30
 press HOME
 wait 500
-ecur 4
-key 4 down
+key 6 down
 wait 30
-key 4 up
+key 6 up
 release HOME
 wait 30
 expect edits 2
@@ -1441,7 +1456,6 @@ wait 30
 expect playing 0
 press SEQ
 wait 500
-ecur 4
 key 2 down
 wait 30
 key 2 up
@@ -1621,7 +1635,8 @@ wait 30
 expect sql 1
 shot seq_step.png
 # NOTE: K2 FLAG 1, K3 FLAG 2 (never the same), K4 VELOCITY
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 expect page 81
 turn K2 1
@@ -1641,7 +1656,8 @@ wait 30
 expect sqe 90
 shot seq_note.png
 # SPICE: K2 TYPE (OFF CHANCE RATCH NOTES ..), K3 its value, K4 the second component
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 expect page 82
 turn K2 1
@@ -1663,22 +1679,31 @@ expect sqg 2
 expect sqp 60
 shot seq_spice.png
 # a spiced event moves with its spice, and K2 below the lowest takes it away (its spice with it)
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 80
 turn K4 1
 wait 30
 expect sqcur 2
 expect sqp 60
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect sqp 60
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 turn K2 -100
 wait 30
 expect nev1 0
-tap SEQ
+tap HOME
 wait 30
 expect page 2
 # the spice played (SEQ > NOTE, SPICE): BASS 4 steps long, a note on step 1; plain, then RATCH 3, then TRIG 1:2
@@ -1698,7 +1723,8 @@ wait 1000
 tap PLAY
 wait 100
 expect played1 3
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 turn K2 4
 wait 30
@@ -1708,7 +1734,8 @@ wait 1000
 tap PLAY
 wait 100
 expect played1 12
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 turn K2 14
 wait 30
@@ -1720,13 +1747,19 @@ wait 100
 expect played1 18
 expect sqf 8
 # BEND -5 on a note three steps long: the track bent -500 cents after the first step
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 80
 turn K3 2
 wait 30
 expect sql 3
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 turn K2 4
 wait 30
@@ -1817,7 +1850,10 @@ shot seq_end.png
 turn ALGO -1
 wait 30
 expect track 0
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 expect page 80
 turn K1 -70
@@ -1825,7 +1861,10 @@ wait 30
 turn K2 1
 wait 30
 expect sqn 1
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 tap PLAY
 turn K2 1
@@ -1896,14 +1935,18 @@ expect playing 0
 turn ALGO -1
 wait 30
 expect track 3
-turn SELECT 1
+tap SEQ
+wait 30
 wait 30
 turn K1 -70
 wait 30
 turn K3 1
 wait 30
 expect sqn 1
-turn SELECT 2
+tap SEQ
+wait 30
+tap SEQ
+wait 30
 wait 30
 tap PLAY
 turn K2 1

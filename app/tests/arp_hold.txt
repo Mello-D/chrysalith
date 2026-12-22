@@ -7,13 +7,12 @@ wait 30
 tap ARP
 wait 80
 expect page 30
-ecur 1
-turn K3 1
-wait 30
-expect arpon 1
 turn K1 1
 wait 30
-ecur 3
+expect arpon 1
+wait 100
+turn SELECT 4
+wait 30
 turn K3 1
 wait 30
 expect arp6 1
@@ -23,7 +22,6 @@ key 0 up
 wait 300
 expect arpheld 3
 # HOLD off with no key down: nothing held, nothing sounding
-ecur 3
 turn K3 -1
 wait 300
 expect arp6 0

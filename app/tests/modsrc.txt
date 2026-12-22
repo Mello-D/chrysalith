@@ -127,10 +127,10 @@ par 0 4418 100
 par 0 113 60
 tap GLO
 wait 50
-turn K1 3
+wait 100
+turn SELECT 12
 wait 50
 expect load 0
-ecur 3
 turn K3 1
 wait 30
 expect load 1
@@ -138,7 +138,6 @@ key 0 down 100
 wait 300
 key 0 up
 wait 100
-ecur 3
 turn K3 1
 wait 30
 expect load 2
@@ -146,13 +145,10 @@ key 0 down 100
 wait 300
 key 0 up
 wait 100
-ecur 3
 turn K3 1
 wait 30
 expect load 2
-ecur 3
 turn K3 -1
-ecur 3
 turn K3 -1
 wait 30
 expect load 0
