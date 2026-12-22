@@ -1418,6 +1418,7 @@ static void view_st_tick(void)
     uint32_t tr = set.sel, h, now = plat_ms(), n, k, i;
     const uint32_t vp = vw_page();
     float to, d;
+    st_dirty();                                           /* (a new pass: the pages looked at once more) */
     if ((vp != PG_EDIT && vp != PG_GLO && vp != PG_ARP) || !st_on() || ui.ask || ui.layer)
         return;
     n = st_n(tr);
